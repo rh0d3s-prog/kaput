@@ -1,0 +1,464 @@
+/* framing: the thinking around a service job (docs/plan-shops.md §1). Four pieces, for flat service jobs
+   (src/ext/signal.js) and deep systems (src/ext/tree.js).
+   1. "So what was it?" After a fix that solves the job, the customer asks. The player picks the chain of cause and
+      effect that fits (frChains). On a job, a daily or a random job, the third star waits for a right answer; one try.
+   2. Suspects. A drawer on the bench lists the parts that could explain what was seen at the start (on a deep system,
+      the parts and units on the board on screen; a unit stands for all inside it). A part is crossed off only by
+      naming the reading that cleared it (frClearsSet), checked against the engine's alibis.
+   3. Five skills: Observe, Hypothesize, Isolate, Test, Explain. Points from every play (frGains), shown on #skills.
+   4. Field manual: a how-it-works card for each written job, opened only after the job is solved (#fieldmanual).
+      job.how = { h, b } (plain text, b may hold paragraphs split by a blank line) is the card; without it the card is
+      made from the job's story and its fault.
+   Saved in save.x.frame = { sk: { o, h, i, t, e }, fm: { jobId: 1 }, ex: { n, r }, xo: { n, r } }: skill points, the
+   cards opened, explanations asked and right, cross-offs made and right. */
+var FR_SKILLS = [
+  { id: 'o', name: 'Observe', means: 'Notice before you touch. Read the loads, the gauges and the quick look before you spend a test.',
+    earn: 'A point when you solve a job without a test that told you nothing new. Two when what you could see for free was already proof.' },
+  { id: 'h', name: 'Hypothesize', means: 'Say what you think and why, before you look.',
+    earn: 'A point for each reading you call right with Call your shot, up to four a job.' },
+  { id: 'i', name: 'Isolate', means: 'Split the system in half, and rule things out with evidence.',
+    earn: 'A point for each sharp test, up to three a job, and one for each suspect you cross off with the reading that cleared it, up to three.' },
+  { id: 't', name: 'Test', means: 'Choose the cheapest test that decides between causes, and fix only when you have proof.',
+    earn: 'Two points for a job proven at or under par. One for a job proven over par.' },
+  { id: 'e', name: 'Explain', means: 'Tell the chain of cause and effect. What failed, what it did, and why you saw what you saw.',
+    earn: 'Two points when you answer the customer right.' }
+];
+var FR_LEVELS = [[0, 'New'], [5, 'Learning'], [15, 'Steady'], [35, 'Sharp'], [70, 'Expert'], [120, 'Master']];
+var FR_GATED = { job: 1, daily: 1, random: 1, inspect: 1 };
+
+/* ---------- saved data ---------- */
+function frData() {
+  var d = save.x.frame, out = { sk: { o: 0, h: 0, i: 0, t: 0, e: 0 }, fm: {}, ex: { n: 0, r: 0 }, xo: { n: 0, r: 0 } };
+  function n(v) { v = Number(v); return v >= 0 && v < 1e7 ? Math.floor(v) : 0; }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return out;
+  if (d.sk && typeof d.sk === 'object') FR_SKILLS.forEach(function (s) { out.sk[s.id] = n(d.sk[s.id]); });
+  if (d.fm && typeof d.fm === 'object' && !Array.isArray(d.fm)) Object.keys(d.fm).slice(0, 2000).forEach(function (k) { if (!badKey(k) && k.length <= 80 && d.fm[k]) out.fm[k] = 1; });
+  ['ex', 'xo'].forEach(function (k) { if (d[k] && typeof d[k] === 'object') { out[k].n = n(d[k].n); out[k].r = Math.min(n(d[k].r), out[k].n); } });
+  return out;
+}
+function frStore(d) { save.x.frame = d; }
+function frLevel(pts) {
+  var i = 0;
+  while (i + 1 < FR_LEVELS.length && pts >= FR_LEVELS[i + 1][0]) i++;
+  return { i: i, name: FR_LEVELS[i][1], next: i + 1 < FR_LEVELS.length ? FR_LEVELS[i + 1][0] : null, from: FR_LEVELS[i][0] };
+}
+
+/* ---------- 1. so what was it? ---------- */
+// The chains the customer is offered: [{ html, right }], the right one among them, or null when the job has no
+// culprit or no symptom anyone could see. Every claim in a chain is worded from the engine's own readings.
+function frChains(g) {
+  var M = g.T ? frModelTree(g) : frModelFlat(g);
+  return M ? frChainsOf(M, String(g.rig.title)) : null;
+}
+/* The model the chains are built from, the same for a flat rig and a deep system: n points, each with a name, a
+   type and its inputs (point indices); the true and healthy signatures (n per switch setting); the free points the
+   player saw; the culprit point and mode; the hypotheses ({ k, m }) and the alibis, indexed alike. */
+function frModelFlat(g) {
+  var G = g.G, C = G.C, P = g.rig.parts, c = g.cul;
+  if (!c || C.trueH < 0) return null;
+  return { n: C.n, sk: g.rig.skin, nCfg: C.nCfg || 1, cfg0: C.cfg0, T: C.hyps[C.trueH].sig, H: C.healthy, free: C.free,
+    name: function (k) { return P[k].n; }, type: function (k) { return P[k].t; }, ins: function (k) { return P[k].i || []; },
+    cul: c.p, mode: c.mode, hyps: C.hyps.map(function (h) { return { k: h.p, m: h.m }; }), alibi: G.alibi };
+}
+function frModelTree(g) {
+  var G = g.G, T = g.T, c = g.cul;
+  if (!c || T.trueH < 0) return null;
+  var cn = T.nodeOf[c.b][c.p];
+  if (!(cn >= 0)) return null;
+  return { n: T.nN, sk: g.rig.skin, nCfg: T.nCfg || 1, cfg0: T.cfg0, T: T.hyps[T.trueH].sig, H: T.healthy, free: T.freeOf[0],
+    name: function (k) { return T.nodes[k].part.n; }, ins: function (k) { return T.nodes[k].ins || []; },
+    // A unit, a port and a way in are where a board meets the level above: never a link worth naming.
+    type: function (k) { var t = T.nodes[k].t; return t === 'box' || t === 'port' || t === 'in' ? 'switch' : t; },
+    cul: cn, mode: c.mode, hyps: T.hyps.map(function (h) { return { k: h.n, m: h.m }; }), alibi: G.alibi };
+}
+function frChainsOf(M, title) {
+  var n = M.n, T = M.T, Hh = M.H, sk = M.sk, cul = M.cul, i, j, cfg = M.cfg0, syms;
+  function lv(code) { return code >> 3; }
+  function symsAt(f) { var out = []; M.free.forEach(function (k) { if (KS.coarse(T[f * n + k]) !== KS.coarse(Hh[f * n + k])) out.push(k); }); return out; }
+  syms = symsAt(cfg);
+  for (i = 0; !syms.length && i < M.nCfg; i++) { syms = symsAt(i); if (syms.length) cfg = i; }
+  if (!syms.length) return null;
+  var base = cfg * n, s = syms[0];
+  // Downstream of the culprit: follow the wires forward.
+  var kids = [];
+  for (i = 0; i < n; i++) kids.push([]);
+  for (i = 0; i < n; i++) M.ins(i).forEach(function (x) { if (x >= 0 && x < n) kids[x].push(i); });
+  var from = {}, q = [cul], reach = {};
+  reach[cul] = 1;
+  while (q.length) { var a = q.shift(); kids[a].forEach(function (b) { if (!reach[b]) { reach[b] = 1; from[b] = a; q.push(b); } }); }
+  var mid = -1, mode = KS.MODES[M.mode];
+  function out(k) { var t = M.type(k); return t === 'load' || t === 'meter'; }
+  function off(k) { return !out(k) && M.type(k) !== 'switch' && lv(T[base + k]) !== lv(Hh[base + k]); }
+  if (mode === 'short') {
+    // A short drags the node feeding it: that is the link the symptom comes through.
+    var feed = M.ins(cul)[0];
+    if (feed >= 0 && feed < n && off(feed)) mid = feed;
+  } else if (reach[s] && s !== cul) {
+    var path = [], at = s;
+    while (at !== cul && at !== undefined) { path.unshift(at); at = from[at]; }
+    for (i = 0; i < path.length - 1 && mid < 0; i++) if (off(path[i])) mid = path[i];
+  }
+  // Every link is "Part: reading", so the words never have to agree with a plural name.
+  function name(k) { return '<b>' + esc(M.name(k)) + '</b>'; }
+  function gets(k, l) { return name(k) + ': ' + esc(sigWords('meter', l, sk, M.name(k))); }
+  function shows(k, coarse) { return name(k) + ': ' + esc(sigWords('free', coarse, sk)); }
+  // The fault as "Part: what happened" too: "Diodes: putting out noise", never "Diodes was".
+  function what(m) { return esc(String(sigModePastFor(sk, m, M.name(cul))).replace(/^(was|were|had|has) /, '')); }
+  var cause = name(cul) + ': ' + what(mode);
+  // Every chain ends on what the player saw: a wrong one is wrong about how it got there.
+  var symTrue = syms.slice(0, 2).map(function (k) { return shows(k, KS.coarse(T[base + k])); }).join('; ');
+  function chain(links) { return links.join(' <span class="fr-arrow" aria-label="so">→</span> '); }
+  var opts = [{ html: chain(mid >= 0 ? [cause, gets(mid, lv(T[base + mid])), symTrue] : [cause, symTrue]), right: true }];
+  // A wrong middle: a part the fault never reaches, said to be off. Upstream first (the feed), which is where a
+  // short really does show, so the player has to know which kind of fault this was.
+  var other = -1, ups = {};
+  (function up(k, d) { M.ins(k).forEach(function (x) { if (x >= 0 && x < n && !ups[x] && d < 8) { ups[x] = 1; up(x, d + 1); } }); })(cul, 0);
+  function quiet(k) { return k !== cul && k !== mid && !reach[k] && !out(k) && M.type(k) !== 'switch' && lv(T[base + k]) === lv(Hh[base + k]) && lv(T[base + k]) > 0; }
+  for (j = 0; j < n && other < 0; j++) if (ups[j] && quiet(j)) other = j;
+  for (j = 0; j < n && other < 0; j++) if (quiet(j)) other = j;
+  if (other >= 0) opts.push({ html: chain([cause, gets(other, lv(T[base + other]) - 1), symTrue]), right: false });
+  // A wrong direction: the middle the other way from what happened.
+  if (mid >= 0) {
+    var tl = lv(T[base + mid]), hl = lv(Hh[base + mid]), wl = tl < hl ? Math.min(3, hl + 1) : Math.max(0, hl - 1);
+    if (wl === hl) wl = tl < hl ? hl : Math.max(0, hl - 1);
+    if (wl !== tl) opts.push({ html: chain([cause, gets(mid, wl), symTrue]), right: false });
+  }
+  // A wrong cause on the same evidence: another part that fit at the start.
+  if (opts.length < 3) {
+    var alt = -1;
+    for (j = 0; j < M.hyps.length && alt < 0; j++) {
+      var hj = M.hyps[j], al = M.alibi[j];
+      if (hj.k >= 0 && hj.k !== cul && al && al.step > 0) alt = j;
+    }
+    if (alt >= 0) opts.push({ html: chain([name(M.hyps[alt].k) + ': ' + what(KS.MODES[M.hyps[alt].m]), symTrue]), right: false });
+  }
+  var seen = {}, list = [];
+  opts.forEach(function (o) { if (!seen[o.html]) { seen[o.html] = 1; list.push(o); } });
+  if (list.length < 2) return null;
+  var r = hashStr(title + ':' + cul + ':' + M.mode) % list.length;
+  return list.slice(list.length - r).concat(list.slice(0, list.length - r));
+}
+// The job on the screen: a deep system (app.tree) or a flat one (app.sig).
+function frCur() { return app.screen === 'treeplay' ? app.tree : app.sig; }
+// The customer's question is asked on a solved job with a culprit, unless the kind turns it off.
+function frWantsExplain(g) {
+  var K = sigKind(g.src);
+  return K.explain !== false && g.G.solved && g.G.verdict !== 'comeback' && g.G.verdict !== 'repaired' && !!g.cul;
+}
+// The third star waits for the answer on a job, a daily and a random job (lessons and other kinds keep their stars).
+function frGates(g) { return !!FR_GATED[g.src && g.src.kind] && !(g.src.kind === 'job' && g.src.set === 'academy'); }
+function frAsking(g) { return !!(g && g.ex && g.ex.pick < 0 && !g.ex.skip); }
+// The stars a play has now: the engine's, less the third while it waits for the explanation or after a wrong one.
+function frStars(g) {
+  var st = g.T ? KL.stars(g.G, g.par) : KS.stars(g.G, g.par);
+  return g.ex && g.ex.gate && !g.ex.ok ? Math.min(st, 2) : st;
+}
+// Called from sigFinish, before the result is stored: sets up the question and holds the third star.
+function frOnFinish(g, res) {
+  var d = frData(), gain = frGains(g);
+  if (frWantsExplain(g)) {
+    var opts = frChains(g);
+    if (opts) {
+      g.ex = { opts: opts, pick: -1, ok: false, skip: false, gate: frGates(g) && res.stars === 3 };
+      if (g.ex.gate) res.stars = 2;
+    }
+  }
+  FR_SKILLS.forEach(function (s) { d.sk[s.id] += gain[s.id] || 0; });
+  g.frGain = gain;
+  var f = frFieldJob(g);
+  if (f && g.G.solved && g.G.verdict !== 'comeback') { if (!d.fm[f.job.id]) g.frNewCard = true; d.fm[f.job.id] = 1; }
+  frStore(d);
+  if (typeof ptOnFinish === 'function') ptOnFinish(g, res);              // the playtest record (src/ext/playtest.js)
+}
+ACT['fr-ex'] = function (el) {
+  var g = frCur(), i = Number(el && el.getAttribute('data-i'));
+  if (!g || !frAsking(g) || !(i >= 0 && i < g.ex.opts.length)) return;
+  g.ex.pick = i; g.ex.ok = !!g.ex.opts[i].right;
+  var d = frData();
+  d.ex.n++;
+  if (g.ex.ok) { d.ex.r++; d.sk.e += 2; g.frGain.e = (g.frGain.e || 0) + 2; }
+  frStore(d);
+  if (g.ex.ok && g.ex.gate) frRestoreStar(g);
+  if (typeof ptOnExplain === 'function') ptOnExplain(g);
+  persist();
+  (g.ex.ok ? sfx.proven : sfx.wrong)();
+  g.stamped = false;
+  render();
+};
+ACT['fr-ex-skip'] = function () { var g = frCur(); if (g && frAsking(g)) { g.ex.skip = true; if (typeof ptOnExplain === 'function') { ptOnExplain(g); persist(); } render(); } };
+// A right answer gives back the third star, in the saved result, the daily's share text and the log line.
+function frRestoreStar(g) {
+  var s = g.src, d = sigData(), r = g.recRes;
+  if (!r) return;
+  var full = {};
+  Object.keys(r).forEach(function (k) { full[k] = r[k]; });
+  full.stars = frStars(g);
+  if (s.kind === 'job' && !badKey(String(s.id))) {
+    var cur = sigGet(d.jobs, s.id);
+    if (better(cur, full)) { if (cur && cur.mark) full.mark = 1; d.jobs[s.id] = full; }
+  }
+  if (s.kind === 'daily' && !s.practice) {
+    var dr = sigGet(d.daily, s.key);
+    if (dr && dr.total === r.total && dr.verdict === r.verdict && dr.stars === r.stars) { full.share = sigShare(g); d.daily[s.key] = full; }
+  }
+  save.x.signal = d;
+  var L = save.log[g.recLog];
+  if (L && L.k === 'service' && L.at === g.recAt) L.st = full.stars;
+}
+function frAskHTML(g) {
+  var h = '<div class="fr-head"><h2 class="fr-q">“So what was it?”</h2><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip (no third star)' : 'Skip') + '</button></div>' +
+    '<p class="muted fr-sub">The customer asks. Pick the chain of cause and effect that fits what you found. ' +
+    (g.ex.gate ? 'Explain it right for the third star. One try.' : 'One try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
+  g.ex.opts.forEach(function (o, i) { h += '<button class="btn fr-opt" data-act="fr-ex" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + o.html + '</span></button>'; });
+  return h + '</div>';
+}
+// After the answer: what was said, the right chain, the skills gained and the field manual card.
+function frAfterHTML(g) {
+  var h = '';
+  if (g.ex && !g.ex.skip) {
+    var right = '';
+    g.ex.opts.forEach(function (o) { if (o.right) right = o.html; });
+    h += g.ex.ok ? '<p class="fr-exline ok"><b>You explained it.</b> ' + right + '</p>' : '<p class="fr-exline miss"><b>Not quite.</b> What happened: ' + right + '</p>';
+  }
+  var gain = g.frGain || {}, bits = [];
+  FR_SKILLS.forEach(function (s) { if (gain[s.id]) bits.push(s.name + ' +' + gain[s.id]); });
+  if (bits.length) h += '<p class="fr-gain">Skills: ' + bits.join(' · ') + '</p>';
+  return h;
+}
+function frCardButton(g) {
+  var f = frFieldJob(g);
+  return f && frData().fm[f.job.id] ? '<button class="btn" data-act="fr-card">' + (g.frNewCard ? 'New field manual card' : 'Field manual card') + '</button>' : '';
+}
+ACT['fr-card'] = function () { var g = frCur(); if (g) { g.frCard = true; render(); } };
+ACT['fr-card-close'] = function () { var g = frCur(); if (g && g.frCard) { g.frCard = false; render(); } };
+function frCardSheet(g) {
+  var f = frFieldJob(g);
+  if (!f) return '';
+  var c = frCard(f.job, f.set);
+  return sigClosedSheet(fitSheet('fr-card-close', esc(c.h), c.b, 'fr-card-sheet'), !!g.frCard);
+}
+
+/* ---------- 3. skills ---------- */
+function frGains(g) {
+  var G = g.G, out = { o: 0, h: 0, i: 0, t: 0, e: 0 }, tests = 0, wasted = 0, sharp = 0;
+  // A deep system grades its steps on the level screen (treeGrade); a flat one on the step itself.
+  (g.T ? treeLogSteps(g) : G.steps).forEach(function (s) {
+    if (s.k === 'meter' || s.k === 'scope' || s.k === 'flip' || s.k === 'open' || s.k === 'sense' || s.k === 'enter') {
+      var q = g.T ? treeGrade(s) : s.q;
+      tests++;
+      if (q === 'none' || q === 'extra') wasted++;
+      if (q === 'sharp') sharp++;
+    }
+  });
+  if (G.solved && G.verdict !== 'comeback') out.o = tests === 0 && G.verdict === 'proven' ? 2 : wasted === 0 ? 1 : 0;
+  out.h = g.calls ? Math.min(4, sigCallStats(g).right) : 0;
+  out.i = Math.min(3, sharp) + Math.min(3, g.frSus ? g.frSus.right : 0);
+  if (G.verdict === 'proven' || G.verdict === 'cleared') out.t = (g.T ? KL.score(G) : KS.score(G)) <= g.par ? 2 : 1;
+  return out;
+}
+function viewSkills() {
+  var d = frData(), h = topBar() + '<header class="section"><h1>Skills</h1><p class="lede">Five ways of thinking that every shop uses. They grow with every job, whatever the shop.</p></header>';
+  var topics = FR_SKILLS.map(function (s) {
+    var pts = d.sk[s.id], L = frLevel(pts);
+    var body = '<p><b>' + esc(s.means) + '</b></p><p>' + esc(s.earn) + '</p><p>' + plural(pts, 'point', 'points') + '. ' + esc(L.name) +
+      (L.next !== null ? ', ' + (L.next - pts) + ' more for ' + esc(FR_LEVELS[L.i + 1][1]) + '.' : ', the top.') + '</p>';
+    if (s.id === 'e' && d.ex.n) body += '<p class="muted">Explained ' + d.ex.r + ' of ' + d.ex.n + ' right.</p>';
+    if (s.id === 'i' && d.xo.n) body += '<p class="muted">Crossed off ' + d.xo.r + ' of ' + d.xo.n + ' suspects with the right evidence.</p>';
+    var pct = L.next === null ? 100 : Math.round(100 * (pts - L.from) / (L.next - L.from));
+    return [s.id, esc(s.name) + ' <small class="fr-lv">' + esc(L.name) + '</small><span class="fr-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>', body];
+  });
+  h += '<section class="section">' + fitTopics('skills', topics, 'Skills') + '</section>';
+  h += '<section class="section"><div class="actions"><button class="btn" data-act="go" data-to="fieldmanual">Field manual</button><button class="btn quiet" data-act="go" data-to="you">Back</button></div></section>';
+  return h;
+}
+SCREENS.skills = viewSkills;
+HOME_ROWS.push({ section: 'you', group: 'Record', order: 15, html: function () {
+  var d = frData(), tot = 0;
+  FR_SKILLS.forEach(function (s) { tot += d.sk[s.id]; });
+  return rowButton('skills', 'Skills', 'Observe, Hypothesize, Isolate, Test, Explain.', tot ? plural(tot, 'point', 'points') : 'New');
+} });
+
+/* ---------- 4. field manual ---------- */
+// The written job a play belongs to, or null.
+function frFieldJob(g) {
+  var s = g && g.src;
+  if (!s || s.kind !== 'job') return null;
+  var f = sigFindJob(s.set, s.id);
+  return f && f.job ? f : null;
+}
+function frParas(t) { return String(t).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join(''); }
+// A job's card: its own how-it-works text, or one made from its story and its fault.
+function frCard(job, set) {
+  var c = sigJobCard(job), title = c.title || job.id;
+  if (job.how && typeof job.how.h === 'string' && typeof job.how.b === 'string') return { h: job.how.h.slice(0, 80), b: frParas(job.how.b.slice(0, 1500)) };
+  var b = c.story ? '<p class="complaint">' + esc(c.story) + '</p>' : '';
+  var rig = job.rig, f = rig && rig.fault;
+  if (rig && f && rig.parts && rig.parts[f[0]]) {
+    var p = rig.parts[f[0]], sk = rig.skin, m = typeof f[1] === 'number' ? KS.MODES[f[1]] : f[1];
+    b += '<p>What it was: <b>' + esc(p.n) + '</b> ' + esc(sigModePastFor(sk, m, p)) + '.</p>' +
+      '<p><b>' + esc(sigCap(sigTypeName(sk, p.t, p))) + '.</b> ' + esc(sigTypeLineFor(sk, p.t, p)) + '</p>' +
+      '<p><b>' + esc(sigModeName(sk, m, p)) + '.</b> ' + esc(sigModeLineFor(sk, m, p)) + '</p>';
+  }
+  return { h: title, b: b || '<p>' + esc(set && set.title || '') + '</p>' };
+}
+function viewFieldManual() {
+  var d = frData(), sets = sigSets().filter(function (s) { return (s.jobs || []).length; });
+  var h = topBar() + '<header class="section"><h1>Field manual</h1><p class="lede">How things work, one card for each job you have solved. A card opens only after the job is fixed.</p></header>';
+  if (!sets.length) return h + '<section class="section"><p>No jobs yet.</p></section>';
+  var cur = app.fmSet, ok = false;
+  sets.forEach(function (s) { if (s.id === cur) ok = true; });
+  if (!ok) { cur = sets[0].id; sets.forEach(function (s) { if (!ok && (s.jobs || []).some(function (j) { return d.fm[j.id]; })) { cur = s.id; ok = true; } }); }
+  // The set is picked from a list grouped by shop: with thirty sets, a row of buttons ran far past a phone screen.
+  function opt(s) {
+    var got = (s.jobs || []).filter(function (j) { return d.fm[j.id]; }).length;
+    return '<option value="' + esc(s.id) + '"' + (s.id === cur ? ' selected' : '') + '>' + esc(s.title) + ' (' + got + '/' + s.jobs.length + ')</option>';
+  }
+  var listed = {}, groups = '';
+  // Your shop's group first, then the rest in their usual order.
+  var shopIds = typeof shellShops === 'function' ? shellShops().slice() : [], mine = typeof shellShop === 'function' ? shellShop() : '';
+  if (mine && shopIds.indexOf(mine) > 0) { shopIds.splice(shopIds.indexOf(mine), 1); shopIds.unshift(mine); }
+  shopIds.forEach(function (id) {
+    var inShop = shellShopSets(id).filter(function (s) { return !listed[s.id] && sets.indexOf(s) >= 0; });
+    inShop.forEach(function (s) { listed[s.id] = 1; });
+    if (inShop.length) groups += '<optgroup label="' + esc(shellShopOf(id).name) + '">' + inShop.map(opt).join('') + '</optgroup>';
+  });
+  var rest = sets.filter(function (s) { return !listed[s.id]; });
+  if (rest.length) groups += (groups ? '<optgroup label="Other">' : '') + rest.map(opt).join('') + (groups ? '</optgroup>' : '');
+  h += '<section class="section fm-sec"><label class="fm-pick" for="fm-set"><span>Set of jobs</span><select id="fm-set">' + groups + '</select></label>';
+  var set = sets.filter(function (s) { return s.id === cur; })[0], topics = [], locked = 0;
+  set.jobs.forEach(function (j) {
+    if (!d.fm[j.id]) { locked++; return; }
+    var c = frCard(j, set);
+    topics.push([j.id, esc(c.h), c.b]);
+  });
+  h += '<div class="fit-fill">' + (topics.length ? fitTopics('fm-' + set.id, topics, set.title) : '<p class="muted">Solve a job in this set to open its first card.</p>') +
+    (locked && topics.length ? '<p class="muted">' + plural(locked, 'card is', 'cards are') + ' still closed.</p>' : '') + '</div></section>';
+  return h;
+}
+ACT['fm-set'] = function (el) { var s = el && el.getAttribute('data-set'); if (s && !badKey(s)) { app.fmSet = s; app.fitTopic = {}; render(); } };
+ON_CHANGE['fm-set'] = function (t) { var s = t && String(t.value || ''); if (s && !badKey(s) && sigSets().some(function (x) { return x.id === s; })) { app.fmSet = s; app.fitTopic = {}; render(); } };
+SCREENS.fieldmanual = viewFieldManual;
+HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 25, html: function () {
+  var n = Object.keys(frData().fm).length;
+  return rowButton('fieldmanual', 'Field manual', 'How things work, a card for each job you solve.', n ? plural(n, 'card', 'cards') : 'Empty');
+} });
+
+/* ---------- 2. suspects ---------- */
+/* One model for both engines. An entry is something the player can cross off: a part on a flat job; on a deep system
+   a part or a unit on the board on screen (a unit stands for every part inside it). Each entry holds the hypotheses
+   that fit at the start and would put the fault there. Keys: the part index on a flat job, "board:part" on a deep one. */
+function frSusOpen(G, h) { var al = G.alibi[h]; return !al || al.step > 0; }
+function frSusModel(g) {
+  var G = g.G, out = { entries: [], live: g.T ? treeLive() : sigLive() };
+  if (!g.T) {
+    var C = G.C, P = g.rig.parts, by = {};
+    C.hyps.forEach(function (hy, h) { if (hy.p >= 0 && frSusOpen(G, h)) (by[hy.p] = by[hy.p] || []).push(h); });
+    Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (p) { out.entries.push({ key: String(p), name: P[p].n, hs: by[p], q: p }); });
+    out.where = '';
+    out.steps = frEvidenceSteps(G);
+    out.text = function (s) { return sigStepText(g, s); };
+    out.code = function (x, s) { return s.cfg === undefined || s.p === undefined ? undefined : C.hyps[x].sig[s.cfg * C.n + s.p]; };
+    out.crossed = function (e) { return g.frSus && g.frSus.x.hasOwnProperty(e.key) ? g.frSus.x[e.key] : 0; };
+    return out;
+  }
+  var T = g.T, b = treeCur(g), Pb = T.B[b].parts;
+  Pb.forEach(function (p, q) {
+    var nodes = {}, hs = [];
+    if (p.t === 'box') T.subtree[p.b].forEach(function (c) { for (var k = 0; k < T.nN; k++) if (T.nodes[k].b === c) nodes[k] = 1; });
+    else { var n = T.nodeOf[b][q]; if (n >= 0 && T.nodes[n].b === b && !treeIsLevelPart(p.t)) nodes[n] = 1; }
+    T.hyps.forEach(function (hy, h) { if (nodes[hy.n] && frSusOpen(G, h)) hs.push(h); });
+    if (hs.length) out.entries.push({ key: b + ':' + q, name: p.n, hs: hs, q: q, unit: p.t === 'box' });
+  });
+  out.where = treeBName(g, b);
+  out.steps = treeLogSteps(g).filter(function (s) { return ['meter', 'scope', 'flip', 'open', 'enter', 'fix', 'swap'].indexOf(s.k) >= 0; });
+  out.text = function (s) { return treeStepText(g, s); };
+  out.code = function (x, s) {
+    if (s.cfg === undefined || s.p === undefined || s.b === undefined) return undefined;
+    var n = T.nodeOf[s.b][s.p];
+    return n >= 0 ? T.hyps[x].sig[s.cfg * T.nN + n] : undefined;
+  };
+  // Crossed off here, or inside a unit crossed off on a board above.
+  out.crossed = function (e) {
+    var x = g.frSus ? g.frSus.x : {};
+    if (x.hasOwnProperty(e.key)) return x[e.key];
+    for (var c = b; T.parent[c] >= 0; c = T.parent[c]) { var k = T.parent[c] + ':' + T.boxAt[c]; if (x.hasOwnProperty(k)) return x[k]; }
+    return 0;
+  };
+  return out;
+}
+// Does step n clear these hypotheses? Every one must be ruled out by n or before it, and step n must rule out at
+// least one of them itself (the reading that finished it, not any later one): by the engine's alibi, or because its
+// reading plainly contradicts what that fault would show.
+function frClearsSet(G, hs, n, code) {
+  var s = G.steps[n - 1];
+  if (!s || !hs.length) return false;
+  function contra(x) {
+    var c = code(x, s);
+    if (c === undefined) return false;
+    return s.k === 'meter' ? (c >> 3) !== s.val : s.k === 'scope' ? c !== s.val : false;
+  }
+  var all = true, any = false;
+  hs.forEach(function (x) {
+    var al = G.alibi[x];
+    if (!al) { all = false; return; }
+    var k = al.step === n || contra(x);
+    if (k) any = true; else if (al.step > n) all = false;
+  });
+  return all && any;
+}
+function frEvidenceSteps(G) { return G.steps.filter(function (s) { return ['meter', 'scope', 'flip', 'open', 'sense', 'ask', 'compare', 'fix', 'swap', 'reopen'].indexOf(s.k) >= 0; }); }
+function frSusState(g) { if (!g.frSus || typeof g.frSus.pick !== 'string') g.frSus = { x: {}, right: 0, wrong: 0, pick: '' }; return g.frSus; }
+// Flat jobs: a bit mask of the parts crossed off, for the board. Deep systems: { part index: 1 } on the board on screen.
+function frCrossedMask(g) { var m = 0, x = g.frSus ? g.frSus.x : {}; Object.keys(x).forEach(function (p) { m |= (1 << Number(p)); }); return m; }
+function frCrossedOn(g) { var M = frSusModel(g), out = {}; M.entries.forEach(function (e) { if (M.crossed(e)) out[e.q] = 1; }); return out; }
+function frSusButton(g, act) {
+  var M = frSusModel(g), left = M.entries.filter(function (e) { return !M.crossed(e); }).length;
+  frSusState(g);
+  return '<button class="btn small" data-act="' + act + '" data-d="sus" aria-expanded="' + (g.drawer === 'sus' ? 'true' : 'false') + '" title="' + left + ' of ' + M.entries.length + ' suspects not yet crossed off" aria-label="Suspects: ' + left + ' of ' + M.entries.length + ' not yet crossed off">Suspects ' + left + '/' + M.entries.length + '</button>';
+}
+function frSusHTML(g, closeAct) {
+  var M = frSusModel(g), S = frSusState(g), h = '', pick = null;
+  M.entries.forEach(function (e) { if (e.key === S.pick) pick = e; });
+  h += '<aside class="sig-drawer sig-sus" role="dialog" aria-label="Suspects" data-dismissible="' + closeAct + '"><div class="tray-head"><h3>Suspects' + (M.where ? ' on ' + esc(M.where) : '') + '</h3>' + closeX(closeAct) + '</div>';
+  if (pick) {
+    h += '<p>Which step clears <b>' + esc(pick.name) + '</b>' + (pick.unit ? ' and everything inside it' : '') + '?</p>';
+    if (!M.steps.length) h += '<p class="muted">Nothing yet. Take a reading first.</p>';
+    else h += '<ol class="fr-ev">' + M.steps.map(function (s) { return '<li><button class="btn fr-evbtn" data-act="fr-sus-ev" data-n="' + s.n + '"><span class="n">' + s.n + '</span><span>' + M.text(s) + '</span></button></li>'; }).join('') + '</ol>';
+    return h + '<div class="actions"><button class="btn" data-act="fr-sus-back">Back</button></div></aside>';
+  }
+  h += '<p class="muted">' + (g.T ? 'The parts and units on this board that could explain what you saw at the start. A unit stands for everything inside it.'
+    : 'The parts that could explain what you saw at the start.') + ' Cross one off by naming the step that clears it.</p>';
+  if (!M.entries.length) h += '<p class="muted">Nothing on this board could explain it.</p>';
+  else {
+    h += '<ul class="fr-sus">';
+    M.entries.forEach(function (e) {
+      var x = M.crossed(e);
+      h += '<li class="' + (x ? 'off' : '') + '"><span class="fr-sus-n">' + esc(e.name) + (e.unit ? ' <small class="muted">unit</small>' : '') + '</span>' +
+        (x ? '<span class="chip">Crossed off · step ' + x + '</span>' : '<button class="btn small" data-act="fr-sus-pick" data-p="' + esc(e.key) + '">Cross off</button>') + '</li>';
+    });
+    h += '</ul>';
+  }
+  if (S.right || S.wrong) h += '<p class="muted">' + plural(S.right, 'cross-off', 'cross-offs') + ' with the right step' + (S.wrong ? ', ' + S.wrong + ' wrong' : '') + '.</p>';
+  return h + '</aside>';
+}
+ACT['fr-sus-pick'] = function (el) {
+  var g = frCur(), k = String(el && el.getAttribute('data-p'));
+  if (!g) return;
+  var M = frSusModel(g);
+  if (!M.live || !M.entries.some(function (e) { return e.key === k && !M.crossed(e); })) return;
+  frSusState(g).pick = k; render();
+};
+ACT['fr-sus-back'] = function () { var g = frCur(); if (g && g.frSus) { g.frSus.pick = ''; render(); } };
+ACT['fr-sus-ev'] = function (el) {
+  var g = frCur(), n = Number(el && el.getAttribute('data-n'));
+  if (!g) return;
+  var M = frSusModel(g), S = frSusState(g), e = null;
+  M.entries.forEach(function (x) { if (x.key === S.pick) e = x; });
+  if (!M.live || !e || !(n >= 1 && n <= g.G.steps.length) || !M.steps.some(function (s) { return s.n === n; })) return;
+  var d = frData();
+  d.xo.n++;
+  if (frClearsSet(g.G, e.hs, n, M.code)) { S.x[e.key] = n; S.right++; d.xo.r++; toast('Crossed off ' + e.name + '.'); }
+  else { S.wrong++; toast('That step does not clear ' + e.name + ' by itself.'); }
+  frStore(d); persist();
+  S.pick = ''; render();
+};

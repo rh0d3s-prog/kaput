@@ -1,0 +1,469 @@
+/* signal: Service jobs (src/ext/signal*.js). Reuses the play screen's ticket, hud, bench, tray and log. */
+.sig-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1px; background: var(--ink); border: 1px solid var(--ink); max-width: 44rem; }
+.sig-figs > div { background: var(--sheet); padding: .35rem .6rem .4rem; min-width: 0; }
+.sig-figs dt { font: 500 .62rem/1.3 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.sig-figs dd { font: 600 1.15rem/1.3 var(--f-data); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .sig-figs > div { padding: .25rem .4rem; } }
+/* Your record on the service page: three figures side by side must not push a phone screen sideways. */
+@media (max-width: 520px) { .screen-service .sig-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } }
+/* On a short phone the page is full without it, and the same figures are on You, Record. */
+@media (max-width: 520px) and (max-height: 700px) { .screen-service .section:has(> .sig-figs) { display: none; } }
+@media (min-width: 1040px) { .wrap.screen-sigplay { max-width: 74rem; } }
+.hud.sig-hud { grid-template-columns: repeat(5, 1fr); }
+.hud.sig-hud.sig-hud3 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 420px) { .hud.sig-hud, .hud.sig-hud.sig-hud3 { grid-template-columns: repeat(3, 1fr); } }
+.bench.sig-bench { justify-items: stretch; padding-inline: 0; }
+.sig-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.sig-scroll .board { margin: 0 auto; }
+.sig-verdict { font: 500 .8rem var(--f-data); letter-spacing: .03em; color: var(--ink-2); }
+
+/* modules */
+.sig-mod-body, .sig-mod-cell { fill: color-mix(in srgb, var(--ink) 8%, var(--tile)); stroke: var(--ink); stroke-width: 2.2; }
+.sig-mod-cell { stroke: none; }
+.sig-mod-open { fill: transparent; stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 7 5; }
+.sig-mod-name { font: 600 11px var(--f-data); letter-spacing: .08em; text-transform: uppercase; text-anchor: middle; fill: var(--ink-2); }
+.sig-mod.sel .sig-mod-body, .sig-mod.sel .sig-mod-open { stroke: var(--tool-edge); stroke-width: 4.5; }
+.sig-mod.sel .sig-mod-cell { fill: color-mix(in srgb, var(--tool) 35%, var(--tile)); }
+.sig-mod[data-act]:focus-visible .sig-mod-body, .sig-mod[data-act]:focus-visible .sig-mod-open { stroke-width: 5; }
+.sig-mod.sig-culprit .sig-mod-body { stroke: var(--hot); }
+.sig-port { fill: var(--tile); stroke: var(--ink); stroke-width: 2.4; }
+.sig-port-g.sel .sig-port { fill: var(--tool); }
+.sig-port-g[data-act]:focus-visible .sig-port { stroke-width: 4; }
+.sig-gt { font-size: 13px; letter-spacing: .5px; }
+
+/* loads and gauges: the free reading */
+.sig-lamp { fill: var(--unlit); stroke: var(--ink); stroke-width: 2; }
+.sig-lamp.k1 { fill: color-mix(in srgb, var(--sig) 40%, var(--unlit)); }
+.sig-lamp.k2 { fill: var(--sig); filter: drop-shadow(0 0 4px var(--sig)); }
+.sig-lamp.k3 { fill: color-mix(in srgb, var(--sig) 55%, #fff); filter: drop-shadow(0 0 9px var(--sig)); }
+.sig-lamp-x { fill: none; stroke: var(--unlit-glyph); stroke-width: 1.8; stroke-linecap: round; }
+.sig-lamp.k2 + .sig-lamp-x, .sig-lamp.k3 + .sig-lamp-x { stroke: var(--ink); }
+.sig-flick { fill: none; stroke: var(--hot); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sig-needle { stroke: var(--hot); stroke-width: 2.4; stroke-linecap: round; }
+.sig-part.sig-cleared, .sig-port-g.sig-cleared { opacity: .35; }
+.sig-culprit .tile, .sig-culprit .sig-lamp { stroke: var(--hot); stroke-width: 4.5; }
+.sig-culprit.fixed .tile, .sig-culprit.fixed .sig-lamp { stroke: var(--ok); }
+
+/* instrument chips */
+.sig-chip-bg { fill: var(--tray); stroke: var(--tool-edge); stroke-width: 1; }
+.sig-trace { fill: none; stroke: var(--tool); stroke-width: 1.6; stroke-linejoin: round; }
+.sig-bar { fill: color-mix(in srgb, var(--tray-2) 35%, transparent); }
+.sig-bar.on { fill: var(--tool); }
+.sig-chip-word { font: 600 9.5px var(--f-data); fill: var(--tray-ink); }
+.sig-chipsvg { width: 60px; height: 22px; vertical-align: middle; flex: none; }
+.legend.sig-legend svg.sig-chipsvg { width: 45px; height: 16.5px; }
+
+/* tray: naming the fault */
+.sig-modes { display: grid; gap: .4rem; }
+.sig-modes > p { color: var(--tray-ink); font-weight: 500; }
+.tray .btn.sig-mode { display: grid; gap: .1rem; text-align: left; white-space: normal; line-height: 1.2; min-height: 44px; }
+.sig-mode span { font-size: .84rem; font-weight: 400; color: var(--tray-2); }
+.tray .btn.sig-mode.on { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.sig-mode.on span { color: var(--tool-ink); }
+/* Naming the fault, in its sheet: two columns of choices where there is room, the confirm always under them. */
+.sig-fix-sheet .sig-modes { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.sig-fix-sheet .btn.sig-mode { display: grid; gap: .1rem; align-content: start; text-align: left; white-space: normal; line-height: 1.2; min-height: 44px;
+  text-transform: none; letter-spacing: 0; font-family: var(--f-body); font-weight: 400; }
+.sig-fix-sheet .btn.sig-mode b { font-weight: 700; }
+.sig-fix-sheet .sig-mode span { color: var(--ink-2); }
+.sig-fix-sheet .btn.sig-mode.on { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.sig-fix-sheet .btn.sig-mode.on span { color: var(--tool-ink); }
+.sig-fix-sheet .confirm, .sig-fix-pick { margin-top: .6rem; }
+.sig-fix-sheet .sig-modes.picked { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.sig-fix-sheet .sig-modes.picked .sig-mode span { display: none; }
+.sig-fix-sheet .sig-modes.picked .btn.sig-mode { min-height: 0; padding: .35rem .5rem; }
+@media (max-width: 600px) {
+  .sig-fix-sheet .sig-modes { grid-template-columns: 1fr 1fr; gap: .3rem; }
+  .sig-fix-sheet .btn.sig-mode { padding: .3rem .45rem; min-height: 0; }
+  .sig-fix-sheet .sig-mode span { font-size: .74rem; line-height: 1.25; }
+}
+
+/* Call your shot: the call row, the log marks and the fourth mark */
+.sig-call { display: grid; gap: .45rem; border-top: 1px solid var(--tray-2); padding-top: .5rem; }
+.sig-call-q { color: var(--tray-ink); font-weight: 600; }
+.sig-call-row { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tray .btn.sig-callbtn { min-height: 40px; white-space: normal; text-align: left; }
+.tray .btn.sig-callbtn.on { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.sig-call kbd { font: 600 .72rem var(--f-data); border: 1px solid currentColor; border-radius: 3px; padding: 0 .25rem; margin-right: .15rem; opacity: .8; }
+.sig-call-ok { color: var(--ok); }
+.sig-call-miss { color: var(--hot); }
+.sig-mark { display: inline-flex; align-items: center; gap: .35rem; font: 600 .78rem var(--f-data); letter-spacing: .04em; color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 999px; padding: .15rem .6rem .15rem .3rem; background: color-mix(in srgb, var(--ok) 18%, var(--sheet)); vertical-align: middle; }
+.sig-mark svg { width: 1.2rem; height: 1.2rem; flex: none; }
+.sig-mark circle { fill: none; stroke: var(--ok); stroke-width: 2; }
+.sig-mark circle.dot { fill: var(--ok); stroke: none; }
+.sig-mark.small { font-size: .66rem; padding: .05rem .45rem .05rem .2rem; border-width: 1.5px; margin-left: .35rem; }
+.sig-mark.small svg { width: .95rem; height: .95rem; }
+.sig-calls { font-weight: 500; }
+.sig-callpref p { margin-top: .2rem; }
+.sig-fails { margin: 0; padding-left: 1.1rem; display: grid; gap: .15rem; font-size: .9rem; color: var(--ink-2); }
+
+/* the manual */
+.sig-manual-panel { border: 2px solid var(--ink); background: var(--sheet); padding: .8rem .9rem; display: grid; gap: .3rem; }
+.sig-manual-panel .tray-head h3 { margin-right: auto; }
+.sig-man h3 { font-size: 1.15rem; }
+.sig-block { border-left: 3px solid var(--rule); padding: .3rem 0 .3rem .7rem; margin: .5rem 0; display: grid; gap: .25rem; }
+.sig-kv { display: grid; gap: .15rem; font-size: .92rem; }
+.sig-kv div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .5rem; }
+.sig-kv dt { font: 500 .68rem/1.6 var(--f-data); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.sig-refs, .sig-notes { padding: 0; list-style: none; display: grid; gap: .55rem; }
+.sig-notes { list-style: disc; padding-left: 1.2rem; }
+.sig-ref { border-bottom: 1px solid var(--rule); padding-bottom: .45rem; display: grid; gap: .15rem; }
+.sig-tablewrap { width: 100%; overflow-x: auto; }
+.sig-tp { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: .9rem; }
+.sig-tp th, .sig-tp td { text-align: left; vertical-align: middle; padding: .35rem .45rem; border-bottom: 1px solid var(--rule); }
+.sig-tp thead th { font: 500 .66rem var(--f-data); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+.sig-exp { white-space: nowrap; }
+.sig-exp span { white-space: normal; }
+.sig-shapes { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font: 500 .78rem var(--f-data); color: var(--ink-2); }
+.sig-shapes span { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* the car skin */
+.skin-car { --sig: #E2572F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-car { --sig: #FF8A5C; } }
+:root[data-theme="dark"] .skin-car { --sig: #FF8A5C; }
+
+/* nested modules: deeper outlines are lighter and finer */
+.sig-mod.open.d2 .sig-mod-open { stroke-dasharray: 5 4; stroke-width: 1.4; }
+.sig-mod.open.d3 .sig-mod-open { stroke-dasharray: 3 3; stroke-width: 1.2; }
+
+/* the bill */
+.sig-billhud b { color: var(--ink); }
+.sig-bill { margin: .75rem 0; padding: .75rem .9rem; border: 1px solid var(--tool-edge); border-radius: 10px; background: var(--tray); }
+.sig-bill-head { display: flex; gap: .7rem; align-items: center; margin-bottom: .5rem; }
+.sig-bill-head p { margin: .1rem 0 0; }
+.sig-face { font-size: 2rem; line-height: 1; }
+.sig-bill-t { width: 100%; border-collapse: collapse; font: 500 .85rem var(--f-data); }
+.sig-bill-t td { padding: .25rem 0; border-bottom: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); }
+.sig-bill-t td:last-child { text-align: right; white-space: nowrap; padding-left: .75rem; }
+.sig-bill-t tr.sum td { font-weight: 700; border-bottom: 2px solid var(--ink); }
+.sig-bill-t tr.par td { color: var(--ink-2); }
+
+/* motion: a new reading drops in, a bill change pulses. Off for anyone who asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .sig-board .chip-read { animation: sig-drop .22s ease-out; transform-box: fill-box; }
+  .sig-board .sig-lamp { transition: fill .25s ease, filter .25s ease; }
+  .sig-face { animation: sig-pop .35s ease-out; }
+}
+/* The drop uses the translate property, not transform: a chip is placed by its SVG transform attribute, and a CSS
+   transform would replace it, flashing the chip at the corner of the board while it animates. */
+@keyframes sig-drop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: none; } }
+@keyframes sig-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* About this part: the manual page for one part, in the tray */
+.sig-about { margin: .25rem 0 .5rem; }
+.sig-info { margin: .5rem 0 .75rem; padding: .7rem .85rem; border: 1px solid var(--tool-edge); border-left: 4px solid var(--sig); border-radius: 10px; background: var(--tray); }
+.sig-info h3 { margin: 0; font-size: 1rem; }
+.sig-info .tray-head { gap: .5rem; align-items: center; }
+.sig-info .tray-head .btn { margin-left: auto; }
+.sig-info p { margin: .2rem 0 .45rem; }
+.sig-info-k { margin-top: .55rem !important; font: 600 .7rem var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+
+/* the scene, what you can see now, what a reading means, why it looked that way */
+.sig-scene { margin: .35rem 0 .6rem; color: var(--ink-2); font-style: italic; line-height: 1.5; }
+.sig-now { margin: .4rem 0 .7rem; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 9px; padding: .35rem .7rem; }
+.sig-now h4, .sig-now summary { cursor: pointer; font: 600 .75rem var(--f-data); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: .2rem 0; }
+.sig-now ul { list-style: none; margin: .3rem 0 .2rem; padding: 0; display: grid; gap: .35rem; }
+.sig-now li { line-height: 1.4; }
+.sig-now .chip { margin: 0 .25rem; }
+.sig-means { margin: .1rem 0 .55rem; padding-left: .6rem; border-left: 3px solid var(--sig); line-height: 1.45; }
+.sig-why { margin: .6rem 0; }
+.sig-why h3 { margin: 0 0 .3rem; font-size: 1rem; }
+.sig-why ul { margin: .3rem 0; padding-left: 1.1rem; }
+.sig-why li { margin: .2rem 0; }
+
+/* the move this job teaches */
+.sig-move { margin: .75rem 0; padding: .75rem .9rem; border-radius: 10px; border: 2px solid var(--sig); background: color-mix(in srgb, var(--sig) 8%, var(--tray)); }
+.sig-move h3 { margin: .1rem 0 .35rem; font-size: 1.05rem; }
+.sig-move p { margin: .25rem 0; }
+.sig-move .sig-kv { margin: .4rem 0; }
+.sig-move-count { font: 600 .8rem var(--f-data); color: var(--ink-2); }
+
+/* achievements */
+
+.ach-count { font: 600 .85rem var(--f-data); color: var(--ink-2); }
+.ach-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.ach-fam { border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); border-radius: 10px; padding: .6rem .8rem; }
+.ach-fam h2 { margin: 0; font-size: 1rem; }
+.ach-fam > p { margin: .1rem 0 .4rem; }
+.ach-fam ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.ach-item { display: grid; grid-template-columns: auto 1fr auto; gap: .55rem; align-items: center; }
+.ach-item > span:nth-child(2) { display: grid; line-height: 1.3; }
+.ach-item .muted { font-size: .8rem; }
+.ach-prog { font: 600 .72rem var(--f-data); color: var(--ink-2); white-space: nowrap; }
+.ach-medal { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--ink-2); background: transparent; display: inline-block; }
+.ach-medal.t1 { background: #b07a45; border-color: #7d522a; }
+.ach-medal.t2 { background: #b9c1c8; border-color: #808a93; }
+.ach-medal.t3 { background: #e5b93a; border-color: #a7801b; box-shadow: 0 0 6px #e5b93a; }
+.ach-medal.q { border-style: dashed; }
+.ach-hidden b { letter-spacing: .2em; }
+@media (min-width: 1040px) { .wrap.screen-achievements { max-width: 80rem; } .ach-grid { grid-template-columns: repeat(4, 1fr); } }
+.screen-achievements .ach-head { margin-bottom: .4rem; }
+.screen-achievements .ach-head .lede { margin: .1rem 0; }
+.ach-fam { padding: .45rem .65rem; }
+.ach-fam ul { gap: .3rem; }
+.ach-item .muted { font-size: .74rem; }
+.ach-medal { width: 1.3rem; height: 1.3rem; }
+@media (min-width: 1040px) { .ach-fam > p { display: none; } .ach-fam h2 { margin-bottom: .3rem; } .screen-achievements .ach-head h1 { margin: 0; } .ach-grid { gap: .55rem; } }
+
+/* inspections and time limits */
+.sig-end { margin: .6rem 0 0; }
+.sig-timehud b { color: var(--ink); }
+.sig-timehud.low b { color: var(--hot); }
+.hud.sig-hud:has(.sig-timehud) { grid-template-columns: repeat(6, 1fr); }
+.hud.sig-hud.sig-hud3:has(.sig-timehud) { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 420px) { .hud.sig-hud:has(.sig-timehud), .hud.sig-hud.sig-hud3:has(.sig-timehud) { grid-template-columns: repeat(3, 1fr); } }
+.skin-aircraft { --sig: #2F8FE2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-aircraft { --sig: #63B3FF; } }
+:root[data-theme="dark"] .skin-aircraft { --sig: #63B3FF; }
+
+/* ---------- one screen, no scrolling (the service play screen) ----------
+   Desktop: the board fills the space beside a fixed side panel; drawers open over the board.
+   Phone: the board scales to the width; the tray, the result and drawers are bottom sheets. Long content scrolls
+   inside its own panel, never the page. */
+
+.sig-log-x { display: none; float: right; }
+.sig-ticket { gap: .3rem; padding: .5rem .8rem .6rem; }
+.sig-ticket h1 { font-size: 1.35rem; }
+.sig-complaint { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sig-bar { gap: .35rem; }
+.sig-play .sig-verdict { margin: 0; }
+.sig-drawer { position: fixed; z-index: 30; background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 10px 40px var(--shadow);
+  left: 0; right: 0; bottom: 0; max-height: 82dvh; overflow: auto; border-radius: 14px 14px 0 0; padding: .7rem .9rem 1rem; }
+.sig-drawer .tray-head { position: sticky; top: -.7rem; background: var(--sheet); padding: .3rem 0; z-index: 1; }
+.sig-drawer .complaint { font-weight: 600; }
+.sig-more { margin: .5rem 0 0; }
+.sig-more > summary { cursor: pointer; font: 600 .78rem var(--f-data); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); padding: .3rem 0; }
+.sig-billline { margin: .2rem 0; font: 500 .9rem var(--f-data); }
+.sig-result .sig-move { padding: .5rem .7rem; }
+.sig-result .sig-move .sig-kv { display: none; }
+
+@media (max-width: 899px) {
+  .wrap.screen-sigplay { padding-bottom: 6.5rem; }
+  .sig-play .sig-scroll { overflow: hidden; }
+  .sig-play .sig-board { min-width: 0 !important; max-width: 100% !important; width: 100%; max-height: 52dvh; }
+  .sig-play .legend { display: none; }
+  .sig-play .play-side > .tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-height: 46dvh; overflow: auto; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 28px var(--shadow); padding: .7rem .9rem; }
+  .sig-play:not(.has-sel) .play-side > .tray:not(.live) h2, .sig-play:not(.has-sel) .play-side > .tray:not(.live) > p:not(.sig-end) { display: none; }
+  .sig-play .play-side > .sig-result { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; max-height: 62dvh; overflow: auto; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 28px var(--shadow); background: var(--sheet); padding: .7rem .9rem; }
+  .sig-play .sig-log { display: none; }
+  .sig-play.log-open .sig-log { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 82dvh; overflow: auto; background: var(--sheet); border: 2px solid var(--ink); border-radius: 14px 14px 0 0; padding: .7rem .9rem; }
+  .sig-play.log-open .sig-log-x { display: inline-block; }
+}
+@media (min-width: 900px) {
+  .wrap.screen-sigplay { max-width: none; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: .4rem 1rem .6rem; overflow: hidden; gap: .4rem; }
+  .sig-play { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .9rem; }
+  .sig-play .play-main { min-height: 0; display: flex; flex-direction: column; gap: .4rem; }
+  .sig-play .sheetstack { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .sig-play .bench { flex: 1 1 auto; min-height: 0; padding: .3rem; }
+  .sig-play .sig-scroll { height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .sig-play .sig-board { min-width: 0 !important; max-width: 100% !important; width: 100%; height: 100%; }
+  .sig-play .play-side { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .6rem; padding-right: .2rem; }
+  .sig-play .play-side > .tray.live { position: static; }
+  .sig-play .sig-logbtn { display: none; }
+  .sig-play .sig-log { font-size: .88rem; }
+  .sig-drawer { left: 1rem; right: auto; top: 4.2rem; bottom: 1rem; width: min(36rem, 52vw); max-height: none; border-radius: 12px; }
+}
+@media (min-width: 900px) { .sig-drawer { bottom: auto; max-height: calc(100dvh - 5.2rem); } }
+/* The board takes exactly the space left under the ticket: the bench is sized by the layout, and the board is laid
+   into it, so a tall board shrinks to fit instead of running past the bottom of the window. */
+@media (min-width: 900px) {
+  .sig-play { grid-template-rows: minmax(0, 1fr); }
+  .sig-play .play-main { height: 100%; overflow: hidden; }
+  .sig-play .bench { position: relative; }
+  .sig-play .sig-scroll { position: absolute; inset: .3rem; height: auto; }
+  .wrap.screen-sigplay > .tabs, .wrap.screen-treeplay > .tabs { flex: 0 0 auto; }
+  /* The side column is exactly the height left: the panel on top keeps its size (scrolling inside itself if it is
+     long), and the log takes the rest and scrolls by itself, so a long job never pushes anything off screen. */
+  .sig-play { flex: 1 1 0; }
+  .sig-play .play-side { overflow: hidden; height: 100%; }
+  .sig-play .play-side { position: relative; }
+  .sig-play .play-side > .tray, .sig-play .play-side > .sig-result { flex: 0 1 auto; min-height: 0; max-height: 100%; overflow: auto; }
+  /* The log is opened, not always there: the Log button shows it over the side column, newest step in view. */
+  .sig-play .sig-logbtn { display: inline-flex; }
+  .sig-play .play-side > .sig-log { display: none; }
+  .sig-play.log-open .play-side > .sig-log { display: block; position: absolute; inset: 0; z-index: 5; overflow: auto; overscroll-behavior: contain;
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; padding: 0 .8rem .6rem; box-shadow: 0 10px 30px var(--shadow); }
+  .sig-play.log-open .sig-log-x { display: inline-block; }
+  .sig-play .play-side > .sig-log h3 { position: sticky; top: 0; background: var(--paper); z-index: 1; margin: 0; padding: .55rem 0 .4rem; display: flex; align-items: center; justify-content: space-between; }
+}
+.sig-log h3 { display: flex; align-items: center; }
+.sig-log h3 .sig-log-x { float: none; margin-left: auto; }
+@media (max-width: 899px) {
+  /* With nothing picked, the phone's bottom sheet shows only what cannot live in the ticket bar: a signoff or a confirm. */
+  .sig-play:not(.has-sel) .play-side > .tray:not(.live) > .actions, .sig-play:not(.has-sel) .play-side > .tray:not(.live) > .eyebrow { display: none; }
+  .sig-play:not(.has-sel) .play-side > .tray:not(.live):not(:has(.sig-end, .confirm)) { display: none; }
+  .wrap.screen-sigplay { padding-bottom: 1rem; }
+}
+@media (max-width: 899px) {
+  .sig-play .hud.sig-hud, .sig-play .hud.sig-hud.sig-hud3 { grid-template-columns: repeat(4, 1fr); }
+  .sig-play .hud.sig-hud:has(.sig-timehud) { grid-template-columns: repeat(5, 1fr); }
+  .sig-play .hud.sig-hud .sig-hyps { display: none; }
+  .sig-play .hud b { font-size: 1.05rem; }
+  .sig-play .hud > div { padding: .25rem .4rem .3rem; }
+  .sig-ticket { padding: .4rem .6rem .5rem; gap: .2rem; }
+  .sig-ticket h1 { font-size: 1.1rem; }
+  .sig-complaint { -webkit-line-clamp: 1; font-size: .9rem; }
+  .sig-play .sig-verdict { display: none; }
+  .sig-bar .btn.small { padding: .25rem .5rem; font-size: .7rem; }
+  .sig-play .ticket-top { font-size: .66rem; }
+}
+.sig-play .tray-head > .x-close, .sig-drawer .tray-head > .x-close { order: 99; margin-left: auto; }
+
+/* #service on one screen: the sections become a grid of cards on desktop */
+@media (min-width: 900px) {
+  .wrap.screen-service { max-width: 80rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem .9rem; align-items: start; }
+  .wrap.screen-service > .top, .wrap.screen-service > header, .wrap.screen-service > .tabs, .wrap.screen-service > .callout { grid-column: 1 / -1; }
+  .wrap.screen-service > header .lede { margin: .1rem 0; }
+  .wrap.screen-service > .section { margin: 0; padding: .55rem .7rem; border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); border-radius: 8px; }
+  .wrap.screen-service > .section h2 { font-size: 1rem; margin: 0 0 .25rem; }
+  .wrap.screen-service > .section p { font-size: .85rem; margin: .2rem 0; }
+  .wrap.screen-service .sig-callpref { grid-column: 1 / -1; border: 0 !important; padding: 0 !important; }
+}
+@media (min-width: 900px) {
+  .wrap.screen-service .sig-guide-sec { display: none; }
+  .wrap.screen-service .sig-callpref { grid-column: auto; align-self: center; }
+  .wrap.screen-service > header h1 { margin: 0; }
+}
+@media (max-width: 899px) {
+  .wrap.screen-service > header .lede, .wrap.screen-service .sig-guide-sec, .wrap.screen-service > .section > p.muted, .wrap.screen-service .sig-inspect-row > p { display: none; }
+  .wrap.screen-service > .section { margin: .2rem 0; }
+  .wrap.screen-service > .section h2 { font-size: 1rem; margin: 0 0 .2rem; }
+  .wrap.screen-service .actions .btn { padding: .3rem .6rem; }
+}
+@media (max-width: 899px) {
+  .wrap.screen-service { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .5rem; align-items: start; }
+  .wrap.screen-service > .top, .wrap.screen-service > header, .wrap.screen-service > .tabs, .wrap.screen-service > .callout, .wrap.screen-service .sig-callpref, .wrap.screen-service .sig-daily { grid-column: 1 / -1; }
+  .wrap.screen-service > header h1 { font-size: 1.3rem; margin: .1rem 0 0; }
+  .wrap.screen-service .sig-daily .chips { display: none; }
+  .wrap.screen-service .sig-daily .eyebrow { font-size: .62rem; }
+  .wrap.screen-service .sig-callpref { margin: 0; }
+  .wrap.screen-service > .section .actions { gap: .25rem; }
+  .wrap.screen-service > .section .actions .btn { padding: .25rem .45rem; font-size: .68rem; }
+
+}
+/* the work order: questions, and the known-good unit */
+.sig-ask h4 { margin: .6rem 0 .3rem; font-size: .95rem; }
+.sig-ask ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.sig-ask li.asked { line-height: 1.4; }
+.sig-ask li.asked span { display: block; color: var(--ink-2); font-style: italic; }
+.sig-ask .btn { text-align: left; white-space: normal; }
+.sig-compare { margin-top: .6rem; }
+.sig-known { margin: .1rem 0 .4rem; font-weight: 600; color: var(--ok); }
+.skin-phone { --sig: #7A5CE6; } .skin-kitchen { --sig: #D9822B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-phone { --sig: #A68CFF; } :root:not([data-theme="light"]) .skin-kitchen { --sig: #FFA552; } }
+:root[data-theme="dark"] .skin-phone { --sig: #A68CFF; } :root[data-theme="dark"] .skin-kitchen { --sig: #FFA552; }
+.skin-hvac { --sig: #2B8FD9; } .skin-clinic { --sig: #C2416B; } .skin-garden { --sig: #3E9A4A; } .skin-bike { --sig: #8A6A2E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-hvac { --sig: #6BB8F2; } :root:not([data-theme="light"]) .skin-clinic { --sig: #F07CA1; } :root:not([data-theme="light"]) .skin-garden { --sig: #74CC7E; } :root:not([data-theme="light"]) .skin-bike { --sig: #D2AD63; } }
+:root[data-theme="dark"] .skin-hvac { --sig: #6BB8F2; } :root[data-theme="dark"] .skin-clinic { --sig: #F07CA1; } :root[data-theme="dark"] .skin-garden { --sig: #74CC7E; } :root[data-theme="dark"] .skin-bike { --sig: #D2AD63; }
+
+/* senses (a sense rig): chips at the points, buttons in the tray, the call row, the manual's table */
+.sig-chip-sense .sig-chip-bg { fill: var(--tray); stroke: var(--sig); stroke-width: 1.2; }
+.sig-chip-sense.free .sig-chip-bg { stroke-dasharray: 3 2; }
+.sig-sg { fill: var(--tray-ink); }
+.sig-sg-l { fill: none; stroke: var(--tray-ink); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.sig-sg-l.thin { stroke-width: 1; }
+.sig-chip-word.sig-sense-word { font-size: 8.5px; }
+.sig-sense-ico { width: 1.05em; height: 1.05em; vertical-align: -.18em; margin-right: .3em; flex: none; }
+.sig-sense-ico .sig-sg, .sig-legend-senses .sig-sg { fill: currentColor; }
+.sig-sense-ico .sig-sg-l, .sig-legend-senses .sig-sg-l { stroke: currentColor; }
+.legend.sig-legend .sig-legend-senses svg { width: 52px; height: 14px; }
+.sig-sensed { margin: 0 0 .3rem; }
+@media (prefers-reduced-motion: no-preference) { .sig-board .sig-chip-sense.chip-read { animation: sig-drop .22s ease-out; transform-box: fill-box; } }
+
+/* phones: the result first view fits without scrolling, and nothing hides under the tab bar or a toast */
+@media (max-width: 899px) {
+  .sig-play .sig-result .result-top { gap: .3rem .8rem; }
+  .sig-play .sig-result .stamp { font-size: 1.35rem; padding: .22rem .55rem .18rem; }
+  .sig-play .sig-result h2 { font-size: 1.1rem; margin: .35rem 0 .15rem; }
+  .sig-play .sig-result > .actions { gap: .3rem; }
+  .sig-play .sig-result > .actions .btn { padding: .3rem .6rem; font-size: .8rem; min-height: 36px; }
+  /* Once the job is over the tab bar is back (56px): the sheets sit on top of it, not under it. */
+  .wrap.screen-sigplay.has-tabs .sig-play .play-side > .sig-result,
+  .wrap.screen-sigplay.has-tabs .sig-drawer,
+  .wrap.screen-sigplay.has-tabs .sig-play.log-open .sig-log { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 56px - 5rem - env(safe-area-inset-bottom, 0px)); }
+  .wrap.screen-sigplay.has-tabs .sig-play .play-side > .sig-result { max-height: min(62dvh, calc(100dvh - 56px - 5rem - env(safe-area-inset-bottom, 0px))); }
+  /* A toast on the service screen shows at the top, over the ticket, never over a sheet; two lines at most. */
+  body:has(.wrap.screen-sigplay) .toast:not([hidden]) { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; padding: .45rem .75rem; }
+}
+
+/* An open idea or a tab of medals never stretches the page: a long body scrolls inside itself. */
+.screen-achievements .fit-panel { max-height: calc(100dvh - 12.5rem); overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 899px) {
+  .screen-service-guide header .lede { display: none; }
+  .screen-achievements .ach-head .lede { display: none; }
+  .screen-achievements .fit-panel { max-height: calc(100dvh - 15rem); }
+}
+@media (max-width: 899px) {
+  .screen-service-guide > .actions { display: none; }
+  .screen-achievements .fit-panel { max-height: calc(100dvh - 18rem); }
+}
+/* #service: the trades as tiles across the whole width */
+.wrap.screen-service .sig-sets { grid-column: 1 / -1; }
+.sig-sets .fit-tiles { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+@media (max-width: 899px) { .sig-sets .fit-tiles { grid-template-columns: 1fr 1fr; gap: .3rem; } .sig-sets .fit-tile { min-height: 0; padding: .35rem .5rem; } .sig-sets .fit-tile-title { font-size: .85rem; } }
+@media (max-width: 899px) { .wrap.screen-service .sig-daily > p:not(.eyebrow):not(.chips) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin: .1rem 0; } .wrap.screen-service .sig-daily h2 { margin: 0; } }
+/* The text bench (sigTextBoard in src/ext/signal-board.js): the sentence is the board. */
+.skin-text { --sig: #5B6CD9; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-text { --sig: #9AA6FF; } }
+:root[data-theme="dark"] .skin-text { --sig: #9AA6FF; }
+.sig-text-board { padding: 1rem .75rem; display: grid; gap: 1rem; align-content: center; min-height: 100%; }
+.sig-sentence { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.15rem, 2.4vw, 1.6rem); line-height: 2.6; margin: 0; text-align: center; }
+.sig-word { display: inline-flex; flex-direction: column; align-items: center; padding: 0 .3rem; border-radius: 8px; border-bottom: 2px dotted var(--sig); cursor: pointer; line-height: 1.5; vertical-align: top; }
+.sig-word:hover, .sig-word:focus-visible { background: color-mix(in srgb, var(--sig) 14%, transparent); outline: none; }
+.sig-word.sel { background: color-mix(in srgb, var(--sig) 24%, transparent); box-shadow: 0 0 0 2px var(--sig); }
+.sig-word.sig-cleared, .sig-reader.sig-cleared { opacity: .45; }
+.sig-word.sig-culprit { box-shadow: 0 0 0 2px var(--bad, #c33); }
+.sig-word.sig-culprit.fixed { box-shadow: 0 0 0 2px var(--ok, #2a8); }
+.sig-wchip svg { height: 18px; width: auto; display: block; }
+.sig-readers { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.sig-reader { display: inline-flex; gap: .4rem; align-items: center; padding: .35rem .7rem; border-radius: 999px; border: 1px solid var(--line, #8884); cursor: pointer; font-size: .9rem; }
+.sig-reader.sel { box-shadow: 0 0 0 2px var(--sig); }
+.sig-reader.k1 { border-color: var(--warn, #c80); } .sig-reader.k0 { border-color: var(--bad, #c33); }
+/* The manual in pages (sigManualHTML): tabs per section, a chip per part, the table in pages. */
+.man-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin: .2rem 0 .6rem; }
+.man-tab, .man-chip { min-height: 32px; padding: .25rem .65rem; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: 600 .8rem var(--f-body); cursor: pointer; }
+.man-tab.on, .man-chip.on { background: var(--sig); border-color: var(--sig); color: var(--tool-ink, #111); }
+.man-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .5rem; }
+.man-chip { font-weight: 500; font-size: .76rem; min-height: 28px; padding: .15rem .55rem; }
+.man-pager { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; }
+
+/* Phones: a manual drawer (flat or deep) may use nearly the whole height, since it is read, not played beside; the
+   board picker sits on one row with its label, and the text is a touch smaller. */
+@media (max-width: 899px) {
+  .sig-drawer:has(.sig-manual-panel), .sig-drawer.tree-mapdrawer { max-height: calc(100dvh - 1rem); }
+  .wrap.has-tabs .sig-drawer:has(.sig-manual-panel), .wrap.has-tabs .sig-drawer.tree-mapdrawer { max-height: calc(100dvh - 56px - 1rem - env(safe-area-inset-bottom, 0px)); }
+  .sig-manual-panel .tree-man-pick { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem; }
+  .sig-manual-panel .man-page p, .sig-manual-panel .man-page li { font-size: .92rem; line-height: 1.4; }
+  .sig-manual-panel .man-tab { min-height: 28px; padding: .2rem .55rem; font-size: .76rem; }
+  .sig-drawer.tree-mapdrawer { padding-bottom: .5rem; }
+  .tree-mapdrawer .legend { margin-top: .3rem; }
+}
+/* Phones: part and unit chips in one strip that slides sideways, so a long list of parts never pushes the page down. */
+@media (max-width: 899px) {
+  .sig-manual-panel .man-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: .25rem; }
+  .sig-manual-panel .man-chip { flex: 0 0 auto; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .sig-manual-panel .sig-fails, .sig-manual-panel .sig-kv { font-size: .8rem; line-height: 1.3; }
+  .sig-manual-panel .sig-fails li { margin: .1rem 0; }
+  .sig-manual-panel .sig-tp th, .sig-manual-panel .sig-tp td { font-size: .78rem; padding-top: .2rem; padding-bottom: .2rem; }
+  .sig-manual-panel .man-page h3 { margin: .2rem 0; }
+}
+/* Short phones: a part's ways to fail as names only, in one wrapped line; what each one means is on the fix sheet and in
+   How it works, and the full lines show on any taller screen. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .sig-manual-panel .sig-ref .sig-fails { display: flex; flex-wrap: wrap; gap: .25rem .6rem; padding-left: 0; list-style: none; }
+  .sig-manual-panel .sig-ref .sig-fail-line { display: none; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .sig-manual-panel .man-aside { display: none; } }
+/* #service with a job on the bench: the way back is one compact row. */
+.callout.sig-onbench { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .3rem .7rem; margin: 0; }
+.callout.sig-onbench > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.callout.sig-onbench .btn { flex: 0 0 auto; }
+.sig-setdone { margin: .4rem 0 0; padding: .35rem .6rem; border-left: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); font-size: .9rem; }
+/* A proven or repaired system comes back to life: its loads and gauges take their healthy look and pulse once. */
+@media (prefers-reduced-motion: no-preference) {
+  .sig-board.sig-wake .sig-lamp, .sig-board.sig-wake .t-meter .tile, .sig-text-board.sig-wake .sig-reader { animation: sig-wake .9s ease-out 1; transform-box: fill-box; transform-origin: center; }
+}
+@keyframes sig-wake { 0% { opacity: .25; transform: scale(.86); } 45% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }

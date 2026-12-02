@@ -1,0 +1,42 @@
+/* svc-rated: Rated on service jobs. The player's rating, the banner on the service ticket, recent results; the
+   screen stays on one viewport. */
+.rated-banner { margin: .1rem 0 .5rem; font: 500 .78rem/1.4 var(--f-data); color: var(--ink-2); overflow-wrap: anywhere; }
+.rated-banner b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rated-note { font: 500 .9rem/1.45 var(--f-data); color: var(--ink); border-left: 3px solid var(--tool-edge); padding-left: .6rem; }
+.rated-notice { margin: 0 0 .8rem; padding: .55rem .75rem; border: 1px solid var(--hot); color: var(--ink); background: var(--sheet); max-width: 62ch; }
+
+.rated-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .8rem 1.4rem; }
+.rated-big { display: flex; flex-direction: column; min-width: 0; }
+.rated-num { font: 700 3.4rem/1 var(--f-data); font-variant-numeric: tabular-nums; color: var(--ink); letter-spacing: -.02em; }
+.rated-tier { font: 600 1rem/1.3 var(--f-head); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.rated-spark { width: 15rem; max-width: 100%; height: 3rem; display: block; }
+.rated-spark polyline { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.rated-spark circle { fill: var(--tool-edge); }
+
+.rated-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 1px; background: var(--ink); border: 1px solid var(--ink); max-width: 30rem; margin: 0 0 .8rem; }
+.rated-figs > div { background: var(--sheet); padding: .35rem .6rem .4rem; min-width: 0; }
+.rated-figs dt { font: 500 .62rem/1.3 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.rated-figs dd { margin: 0; font: 600 1.15rem/1.3 var(--f-data); font-variant-numeric: tabular-nums; }
+
+.rated-list { list-style: none; padding: 0; margin: 0; max-width: 44rem; border-top: 1px solid var(--rule); }
+.rated-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .1rem .8rem; padding: .45rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.rated-t { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.rated-rr { font: 500 .8rem var(--f-data); color: var(--ink-2); white-space: nowrap; }
+.rated-o { grid-column: 1 / 3; font-size: .88rem; color: var(--ink-2); min-width: 0; }
+.rated-d { grid-column: 3; grid-row: 1 / 3; align-self: center; font: 700 1rem var(--f-data); font-variant-numeric: tabular-nums; text-align: right; }
+.rated-d.up { color: var(--ok); }
+.rated-d.down { color: var(--hot); }
+@media (max-width: 400px) { .rated-num { font-size: 2.8rem; } .rated-spark { width: 100%; } }
+
+.wrap.screen-svc-rated { gap: .55rem; padding-top: .5rem; }
+.sig-ticket .srated-banner { margin: .15rem 0 .2rem; }
+.sig-result .rated-note { margin: .4rem 0 0; }
+.screen-svc-rated .rated-notice { margin: 0; padding: .35rem .6rem; font-size: .88rem; line-height: 1.35; }
+@media (max-width: 520px) {
+  .sig-ticket .srated-banner { font-size: .72rem; line-height: 1.3; margin: 0 0 .1rem; }
+  .screen-svc-rated .rated-figs dd { font-size: .98rem; overflow-wrap: anywhere; }
+  .screen-svc-rated .rated-spark { height: 2.4rem; }
+  .screen-svc-rated .section > p.muted { font-size: .84rem; line-height: 1.3; }
+}
+/* Narrow phones: the figures two to a row, so the panel never runs wider than the screen. */
+@media (max-width: 520px) { .rated-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

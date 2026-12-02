@@ -1,0 +1,342 @@
+/* signal-board: drawing for Service jobs (the signal engine, src/signal.js). Glyphs per part type, the waveform
+   trace, instrument chips, and the board itself. Pure string building; signal.js owns state and actions.
+   Geometry: a cell is SG_W x SG_H user units. The top strip of a cell holds instrument chips, the tile sits below
+   it and the label under the tile. Readings are drawn at the point where they were taken. */
+var KS = window.KaputSignal;
+var SG_W = 96, SG_H = 124, SG_TY = 54, SG_HALF = 25;
+var SIG_GLOW = ['dark', 'dim', 'bright', 'very bright'];
+function sgx(p) { return p.x * SG_W + SG_W / 2; }
+function sgy(p) { return p.y * SG_H + SG_TY; }
+function sgn(v) { return Math.round(v * 10) / 10; }
+function sigIsOut(t) { return t === 'load' || t === 'meter'; }
+
+/* The trace a scope shows for a signal code, as an SVG path in a w x h box. The height follows the level; the
+   shape: flat for steady, crisp square for clock, rounded corners for rounded, jagged for noisy, missing pulses
+   for gappy, a wider and slower square for slow. */
+function sigWave(code, w, h) {
+  var L = code >> 3, s = code & 7, base = h - 1.5, top = base - (h - 3) * L / 3, d, x, k, i;
+  if (!L) return 'M0 ' + sgn(base) + ' H' + w;
+  if (s === 0) return 'M0 ' + sgn(top) + ' H' + w;
+  if (s === 3) {
+    var jit = [1.8, -1.6, 0.9, -2, 1.4, -0.7, 2, -1.2], amp = Math.min(1, (base - top) / 4 + 0.5);
+    d = 'M0 ' + sgn(top);
+    for (x = 2, i = 0; x <= w; x += 2, i++) d += ' L' + x + ' ' + sgn(Math.max(1, Math.min(base, top + jit[i % jit.length] * amp)));
+    return d;
+  }
+  var n = s === 5 ? 2 : s === 4 ? 5 : 4, P = w / n, half = P / 2, r = half * 0.55;
+  d = 'M0 ' + sgn(base);
+  for (k = 0; k < n; k++) {
+    x = k * P;
+    if (s === 4 && (k === 1 || k === 3)) { d += ' H' + sgn(x + P); continue; }      // a pulse that went missing
+    if (s === 2) d += ' Q' + sgn(x) + ' ' + sgn(top) + ' ' + sgn(x + r) + ' ' + sgn(top) + ' H' + sgn(x + half) + ' Q' + sgn(x + half) + ' ' + sgn(base) + ' ' + sgn(Math.min(x + half + r, x + P)) + ' ' + sgn(base) + ' H' + sgn(x + P);
+    else d += ' V' + sgn(top) + ' H' + sgn(x + half) + ' V' + sgn(base) + ' H' + sgn(x + P);
+  }
+  return d;
+}
+/* The words of a job's kind of system (KS.SKIN_WORDS): levels, shapes, fault modes, tools and part types. Every
+   reading, chip, tray, log line, manual and result reads them from here, so a water job never talks about volts. */
+function sigW(skin) { return KS.skinWords(skin); }
+function sigCap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+// The words for a reading of each kind, used in chips' text alternatives, the tray and the log.
+// A reading in words. With a part, a part that reads in its own terms says so (src/ext/signal-tools.js: a fuel line
+// reads fuel pressure, not voltage); the pattern words stay the skin's.
+function sigWords(kind, v, skin, part) {
+  var L = part && kind !== 'free' ? sigLevelWords(skin, part) : null;
+  if (kind === 'meter') return L ? L[v] : KS.sayLevel(skin, v);
+  if (kind === 'free') return KS.sayCoarse(skin, v);
+  if (!L) return KS.sayCode(skin, v);
+  var base = KS.sayCode(skin, v), lv = KS.sayLevel(skin, v >> 3);
+  return base.indexOf(lv) === 0 ? L[v >> 3] + base.slice(lv.length) : base;
+}
+// The instrument's name, for this part when one is given (src/ext/signal-tools.js: you do not taste a burner).
+function sigTool(skin, k, part) { return sigToolFor(skin, k, part); }
+// A part type's name, for this part when one is given (src/ext/signal-tools.js: a fuel tank is not a battery).
+function sigTypeName(skin, t, part) { return sigTypeWords(skin, t, part)[0]; }
+// A fault's name, for this part when one is given (src/ext/signal-tools.js: a fuel line is never an open circuit).
+function sigModeName(skin, m, part) { return sigModeWords(skin, m, part)[0]; }
+/* An instrument chip, 60 x 22, drawn at the origin. kind: 'meter' (v is a level: bars and a short word), 'scope'
+   (v is a code: a trace). cls marks where it came from. */
+function sigChipInner(kind, v, skin) {
+  var g = '<rect class="sig-chip-bg" width="60" height="22" rx="4"/>';
+  if (kind === 'meter') {
+    for (var b = 0; b < 3; b++) g += '<rect class="sig-bar' + (v > b ? ' on' : '') + '" x="' + (4 + b * 5) + '" y="' + (16 - 4 * (b + 1)) + '" width="3.6" height="' + (4 * (b + 1) + 2) + '"/>';
+    return g + '<text class="sig-chip-word" x="21" y="14.5">' + esc(sigW(skin).chip[v] || sigW(skin).chip[0]) + '</text>';
+  }
+  return g + '<path class="sig-trace" transform="translate(4 3)" d="' + sigWave(v, 52, 16) + '"/>';
+}
+function sigChipG(kind, v, x, y, label, cls, skin) {
+  return '<g class="sig-chip ' + cls + ' sig-chip-' + kind + '" transform="translate(' + x + ' ' + y + ')" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</g>';
+}
+// The same chip as a standalone picture for HTML (the manual's test point table, the tray, the legend).
+function sigChipSVG(kind, v, label, cls, skin) {
+  return '<svg class="sig-chipsvg ' + (cls || '') + '" viewBox="0 0 60 22" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</svg>';
+}
+
+/* ---------- glyphs ---------- */
+function sigFlick() { return '<path class="sig-flick" d="M12 -24 l3 4 l-3 3 l3 4"/>'; }
+function sigGlyph(t, on, k) {
+  switch (t) {
+    case 'supply': return '<path class="gl" d="M-16 0 H-4 M4 0 H16"/><path class="gl" d="M-4 -11 V11"/><path class="gl" d="M4 -6 V6"/><path class="gl thin" d="M-13 -11 H-7 M-10 -14 V-8"/>';
+    case 'clock': return '<path class="gl" d="M-15 6 H-10 V-6 H-3 V6 H4 V-6 H11 V6 H15"/>';
+    case 'wire': return '<path class="gl" d="M-17 0 H17"/><circle class="gl-dot" cx="-17" cy="0" r="2.4"/><circle class="gl-dot" cx="17" cy="0" r="2.4"/>';
+    case 'switch': return '<circle class="gl-dot" cx="-11" cy="1" r="2.8"/><circle class="gl-dot" cx="11" cy="1" r="2.8"/>' +
+      '<path class="gl" d="M-11 1 L' + (on ? '11 1' : '7 -13') + '"/><text class="gt sw' + (on ? ' on' : '') + '" y="18">' + (on ? 'on' : 'off') + '</text>';
+    case 'fuse': return '<path class="gl" d="M-18 0 H18"/><rect class="gl" x="-10" y="-5.5" width="20" height="11" rx="2"/>';
+    case 'regulator': return '<rect class="gl thin" x="-16" y="-11" width="32" height="22" rx="2"/><text class="gt sig-gt" y="4.5">REG</text>';
+    case 'buffer': return '<path class="gl" d="M-11 -12 L13 0 L-11 12 Z"/>';
+    case 'filter': return '<path class="gl" d="M-17 0 H-3 M3 0 H17"/><path class="gl" d="M-3 -11 V11 M3 -11 V11"/>';
+    case 'divider': return '<path class="gl thin" d="M-14 0 H14"/><circle class="gl-dot" cx="0" cy="-7" r="2.4"/><circle class="gl-dot" cx="0" cy="7" r="2.4"/>';
+    case 'and': return '<path class="gl thin" d="M-25 -11 H-19 M-25 11 H-19"/><text class="gt gate" y="6.5">AND</text>';
+    case 'or': return '<path class="gl thin" d="M-25 -11 H-19 M-25 11 H-19"/><text class="gt gate" y="6.5">OR</text>';
+    case 'not': return '<text class="gt gate" y="6.5">NOT</text>';
+    case 'meter':
+      // A panel gauge: the needle sits at the level it receives, a zigzag marks a flickering signal.
+      return '<path class="gl thin" d="M-16 7 A17 17 0 0 1 16 7"/><path class="sig-needle" transform="rotate(' + (-60 + 40 * ((k | 0) >> 1)) + ' 0 9)" d="M0 9 V-7"/><circle class="gl-dot" cx="0" cy="9" r="2.6"/>' + ((k & 1) ? sigFlick() : '');
+  }
+  return '';
+}
+
+/* ---------- the board ---------- */
+// How part i shows: 'full' (drawn as itself), 'port' (a test point on a closed module), 'hidden' (inside a closed
+// module). Switches are front-panel controls and loads and gauges are front-panel readouts: they always show.
+// With nesting, a part sits in a chain of modules (innermost first). It is shown as a port only when it is a port of
+// every closed module around it (the engine's probe rule); otherwise it is hidden under the outermost closed one.
+function sigChain(C, i) { var m = C.modOf[i]; return m < 0 ? [] : [m].concat(C.mods[m].anc); }
+function sigOuterClosed(G, chain) { var out = -1; chain.forEach(function (m) { if (!((G.opn >> m) & 1)) out = m; }); return out; }
+function sigVis(g, i, reveal) {
+  var G = g.G, C = G.C, P = g.rig.parts, chain = sigChain(C, i);
+  if (reveal || sigOuterClosed(G, chain) < 0) return 'full';
+  if (P[i].t === 'switch' || sigIsOut(P[i].t)) return 'full';
+  return chain.every(function (m) { return ((G.opn >> m) & 1) || ((C.mods[m].ports >> i) & 1); }) ? 'port' : 'hidden';
+}
+// The first module to open on the way to part i (the outermost closed one around it), or -1.
+function sigNextOpen(g, i) { return sigOuterClosed(g.G, sigChain(g.G.C, i)); }
+// The cells a module covers: its own parts and everything nested in it.
+function sigModCells(rig, k, C) {
+  var P = rig.parts, x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  var inside = C && C.mods[k] ? KS.bits(C.mods[k].mask) : rig.modules[k].parts;
+  inside.forEach(function (i) { var p = P[i]; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  return { x0: x0, x1: x1, y0: y0, y1: y1, rect: (x1 - x0 + 1) * (y1 - y0 + 1) === inside.length, cells: inside.map(function (i) { return P[i]; }) };
+}
+function sigPartAria(g, i, R) {
+  var p = g.rig.parts[i], C = g.G.C, sk = g.rig.skin, s = esc(p.n) + ', ' + sigTypeName(sk, p.t, p).toLowerCase();
+  if (p.t === 'switch') s += ', switched ' + onoff((g.G.cfg >> C.swBit[i]) & 1).toLowerCase();
+  if (R.free[i] !== undefined) s += ', shows ' + sigWords('free', R.free[i], sk);
+  if (R.scope[i] !== undefined) s += ', ' + sigTool(sk, 'scope', p) + ' reads ' + sigWords('scope', R.scope[i], sk, p);
+  else if (R.meter[i] !== undefined) s += ', ' + sigTool(sk, 'meter', p) + ' reads ' + sigWords('meter', R.meter[i], sk, p);
+  (R.sense && R.sense['p' + i] || []).forEach(function (e) { s += ', ' + sigSenseName(sk, e.s).toLowerCase() + ': ' + sigSenseWord(sk, e.s, e.code); });
+  if (p.s) s += ', sealed'; else if (p.b) s += ', buried';
+  return s;
+}
+// What the player can see, keyed by part: free coarse readings, meter levels, scope codes. In a sense rig, sense is
+// keyed 'p3' or 'm1': the sense readings shown there, [{ s, code, free }], free ones first.
+// The system as it reads once it is fixed: every free reading at its healthy value in the current switch setting, and
+// no probe chips (they were readings of the broken system; the bench log keeps them).
+function sigFixedMap(G) {
+  var C = G.C, out = { free: {}, meter: {}, scope: {}, sense: {} }, base = G.cfg * C.n;
+  C.free.forEach(function (p) { out.free[p] = KS.coarse(C.healthy[base + p]); });
+  return out;
+}
+function sigReadMap(G) {
+  var r = KS.readings(G), out = { free: {}, meter: {}, scope: {}, sense: {} };
+  r.free.forEach(function (x) { out.free[x.p] = x.coarse; });
+  r.meter.forEach(function (x) { out.meter[x.p] = x.level; });
+  r.scope.forEach(function (x) { out.scope[x.p] = x.code; });
+  (r.sense || []).forEach(function (x) {
+    // The quick look (smell and look) shows only what stands out: nothing unusual is simply not noticed.
+    if ((x.s === 2 || x.s === 3) && !x.code) return;
+    var k = x.m !== undefined ? 'm' + x.m : 'p' + x.p; (out.sense[k] = out.sense[k] || []).push({ s: x.s, code: x.code, free: !!x.free });
+  });
+  return out;
+}
+
+/* ---------- senses (see SENSES in src/signal.js) ---------- */
+// The words of a sense: its action (Listen), its reading in the skin's words (a click as it pulls in), a short word
+// for a chip (the skin's word when it is short, else the engine's: clicking), and the log's past tense.
+function sigSenseName(skin, s) { return KS.senseName(skin, s) || sigCap(KS.SENSES[s] || ''); }
+function sigSenseWord(skin, s, code) { return KS.senseWord(skin, s, code) || ((KS.SENSE_READS[KS.SENSES[s]] || [])[code] || ''); }
+function sigSenseShort(skin, s, code) {
+  var w = sigSenseWord(skin, s, code).replace(/^(a|an) /, '');
+  return w.length <= 10 ? w : ((KS.SENSE_READS[KS.SENSES[s]] || [])[code] || w);
+}
+var SIG_SENSE_PAST = { Listen: 'Listened', 'Feel for heat': 'Felt for heat', Feel: 'Felt', 'Feel the pipe': 'Felt the pipe', Smell: 'Noticed a smell', Look: 'Noticed',
+  'Watch the activity light': 'Watched the activity light', 'Check the load': 'Checked the load', 'Read the error log': 'Read the error log', 'Inspect the config': 'Inspected the config',
+  'Overhear the floor': 'Overheard the floor', 'Gauge the pressure': 'Gauged the pressure', 'Sense the mood': 'Sensed the mood', 'Read the paperwork': 'Read the paperwork',
+  'Listen with a stethoscope': 'Listened with a stethoscope', 'Feel the skin': 'Felt the skin', 'Notice any odor': 'Noticed an odor', 'Listen to the system': 'Listened',
+  'Feel the soil': 'Felt the soil', 'Smell the soil': 'Smelled the soil', 'Look closely': 'Looked closely', 'Listen while it turns': 'Listened while it turned',
+  'Read it aloud': 'Read it aloud', 'Feel the tone': 'Felt the tone', 'Scan the page': 'Scanned the page', 'Sense something off': 'Noticed' };
+function sigSensePast(skin, s) { var n = sigSenseName(skin, s); return SIG_SENSE_PAST.hasOwnProperty(n) ? SIG_SENSE_PAST[n] : n; }
+// A sense glyph, about 12 x 12 around the origin: a speaker, a heat wave, a nose, an eye.
+function sigSenseGlyph(s) {
+  switch (s) {
+    case 0: return '<path class="sig-sg" d="M-5 -2 H-2.5 L1.5 -5.5 V5.5 L-2.5 2 H-5 Z"/><path class="sig-sg-l" d="M3.5 -3 Q5.5 0 3.5 3"/>';
+    case 1: return '<path class="sig-sg-l" d="M-4 4 Q-6 1 -4 -1 Q-2 -3 -4 -5 M0 4 Q-2 1 0 -1 Q2 -3 0 -5 M4 4 Q2 1 4 -1 Q6 -3 4 -5"/>';
+    case 2: return '<path class="sig-sg-l" d="M-1 -5.5 Q-1.5 -1 -4 2.5 Q-3.5 4.5 -1 4 Q0 5.5 1.5 4.2 Q3 4.6 3.2 3"/><path class="sig-sg-l thin" d="M2 -5 Q4 -3.5 2.5 -1.5"/>';
+    case 3: return '<path class="sig-sg-l" d="M-6 0 Q0 -6 6 0 Q0 6 -6 0 Z"/><circle class="sig-sg" r="1.9"/>';
+  }
+  return '';
+}
+// A sense chip, 46 x 14 at (x, y): the glyph and the short word. It says what was found, never what is normal.
+function sigSenseChipG(skin, e, x, y, where) {
+  var wd = sigSenseShort(skin, e.s, e.code), label = sigSenseName(skin, e.s) + ' at ' + where + ': ' + sigSenseWord(skin, e.s, e.code) + (e.free ? ', free' : '');
+  return '<g class="sig-chip sig-chip-sense' + (e.free ? ' free' : ' chip-read') + '" transform="translate(' + x + ' ' + y + ')" role="img" aria-label="' + esc(label) + '">' +
+    '<rect class="sig-chip-bg" width="46" height="14" rx="7"/><g transform="translate(8 7)">' + sigSenseGlyph(e.s) + '</g>' +
+    '<text class="sig-chip-word sig-sense-word" x="16" y="10"' + (wd.length > 6 ? ' textLength="27" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(wd) + '</text></g>';
+}
+// The sense chips of one point, two to a row, centred on cx, from y down.
+function sigSenseChips(skin, list, cx, y, where) {
+  var out = '';
+  list.forEach(function (e, n) {
+    var row = Math.floor(n / 2), inRow = Math.min(2, list.length - row * 2), col = n % 2;
+    var x = inRow === 1 ? cx - 23 : cx - 47 + col * 48;
+    out += sigSenseChipG(skin, e, x, y + row * 15, where);
+  });
+  return out;
+}
+/* o: sel ('p3' or 'm1'), reveal (draw every module open: the case is over), cleared (parts to dim), culprit (part
+   index to mark), culpritCls. Every selectable thing carries data-act="sig-sel" and data-s. */
+/* The text bench (docs/shops/grammar.md): a rig on the text skin is drawn as the sentence itself. Its word groups, in
+   reading order (by column, then row), are the parts you can pick; readers (loads) and proofreaders (meters) sit
+   under it with what they notice for free. The engine is the same, so par, fairness and every action carry over.
+   Only a rig without modules is drawn this way; anything else falls back to the board. */
+function sigIsText(rig) { return !!rig && rig.skin === 'text' && !(rig.modules || []).length; }
+function sigTextBoard(g, o) {
+  var rig = g.rig, P = rig.parts, G = g.G, R = o.fixed ? sigFixedMap(G) : sigReadMap(G), sk = rig.skin, words = [], outs = [];
+  P.forEach(function (p, i) { if (sigIsOut(p.t)) outs.push(i); else if (p.t !== 'supply') words.push(i); });
+  words.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
+  outs.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
+  function cls(i) { return (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (o.sel === 'p' + i ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : ''); }
+  function attrs(i) { return (o.act ? ' data-act="sig-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + '"'; }
+  function chip(i) {
+    if (R.scope[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('scope', R.scope[i], sigCap(sigTool(sk, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], sk, P[i]), 'chip-read', sk) + '</span>';
+    if (R.meter[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('meter', R.meter[i], sigCap(sigTool(sk, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], sk, P[i]), 'chip-read', sk) + '</span>';
+    return '';
+  }
+  var h = '<div class="sig-text-board' + (o.wake ? ' sig-wake' : '') + '" role="group" aria-label="' + esc(rig.title || 'Sentence') + '"><p class="sig-sentence">';
+  words.forEach(function (i) { h += '<span class="sig-word t-' + P[i].t + cls(i) + '"' + attrs(i) + '><span class="sig-word-t">' + esc(P[i].n) + '</span>' + chip(i) + '</span> '; });
+  h += '</p><div class="sig-readers">';
+  outs.forEach(function (i) {
+    var k = R.free[i], seen = k === undefined ? '' : sigWords('free', k, sk);
+    h += '<span class="sig-reader k' + ((k | 0) >> 1) + cls(i) + '"' + attrs(i) + '><b>' + esc(P[i].n) + '</b>' + (seen ? ' <span class="muted">' + esc(seen) + '</span>' : '') + chip(i) + '</span>';
+  });
+  return h + '</div></div>';
+}
+function sigBoardSVG(g, o) {
+  o = o || {};
+  if (sigIsText(g.rig)) return sigTextBoard(g, o);
+  var rig = g.rig, P = rig.parts, G = g.G, C = G.C, M = rig.modules || [], s = [], i, k, R = o.fixed ? sigFixedMap(G) : sigReadMap(G);
+  var hid = 'sighatch' + (++uidSeq), vis = [];
+  for (i = 0; i < P.length; i++) vis.push(sigVis(g, i, o.reveal));
+  function closed(k2) { return !o.reveal && !((G.opn >> k2) & 1); }
+  // A module is on view when every module around it is open (or the case is over).
+  function shown(k2) { return o.reveal || C.mods[k2].anc.every(function (a) { return (G.opn >> a) & 1; }); }
+  // The outermost closed module holding part q, or -1.
+  function under(q) { return o.reveal ? -1 : sigOuterClosed(G, sigChain(C, q)); }
+  var byDepth = M.map(function (m, k2) { return k2; }).sort(function (a2, b2) { return C.mods[a2].depth - C.mods[b2].depth || a2 - b2; });
+  // The view covers only the columns and rows the parts use, so the board fills the space it has.
+  var bx0 = rig.cols, bx1 = 0, by0 = rig.rows, by1 = 0;
+  P.forEach(function (q) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); });
+  if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
+  var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+  s.push('<svg class="board sig-board' + (o.wake ? ' sig-wake' : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern></defs>');
+  // Open modules: a labelled dashed outline under their parts, outermost first. A nested outline sits inset from its
+  // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
+  byDepth.forEach(function (k2) {
+    if (closed(k2) || !shown(k2)) return;
+    var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5;
+    s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="sig-sel" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
+      '<rect class="sig-mod-open" x="' + (b.x0 * SG_W + ins2) + '" y="' + (b.y0 * SG_H + ins2) + '" width="' + ((b.x1 - b.x0 + 1) * SG_W - 2 * ins2) + '" height="' + ((b.y1 - b.y0 + 1) * SG_H - 2 * ins2) + '" rx="8"/>' +
+      '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H - 3 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
+  });
+  // Wires, except those running entirely inside one closed module.
+  for (i = 0; i < P.length; i++) {
+    var ins = P[i].i || [];
+    for (var j = 0; j < ins.length; j++) {
+      var a = P[ins[j]];
+      if (!a) continue;
+      var ma = under(ins[j]), mb = under(i);
+      if (ma >= 0 && ma === mb) continue;
+      var x1 = sgx(a) + (vis[ins[j]] === 'port' ? 9 : SG_HALF), y1 = sgy(a);
+      var x2 = sgx(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF);
+      var y2 = sgy(P[i]) + (vis[i] === 'full' && KS.INS2[P[i].t] === 2 ? (j === 0 ? -11 : 11) : 0);
+      var d = Math.max(14, (x2 - x1) * 0.5);
+      s.push('<path class="wire" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
+    }
+  }
+  // Closed modules on view: one block over the cells they cover (nested modules included), name along the bottom.
+  for (k = 0; k < M.length; k++) {
+    if (!closed(k) || !shown(k)) continue;
+    var c = sigModCells(rig, k, C), body = '', nPorts = KS.bits(C.mods[k].ports).length;
+    if (c.rect) {
+      var rx = c.x0 * SG_W + 4, ry = c.y0 * SG_H + 4, rw = (c.x1 - c.x0 + 1) * SG_W - 8, rh = (c.y1 - c.y0 + 1) * SG_H - 8;
+      body = '<rect class="hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '"/><rect class="sig-mod-body" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
+        '<rect class="hatch" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9" fill="url(#' + hid + ')"/>';
+    } else {
+      c.cells.forEach(function (p) {
+        var cx = p.x * SG_W + 2, cy = p.y * SG_H + 2;
+        body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6"/><rect class="hatch" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6" fill="url(#' + hid + ')"/>';
+      });
+    }
+    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H - 12 : (c.cells[0].y + 1) * SG_H - 10;
+    s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="sig-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') +
+      ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
+  }
+  // Parts and ports.
+  for (i = 0; i < P.length; i++) {
+    if (vis[i] === 'hidden') continue;
+    var p = P[i], on = p.t === 'switch' ? (G.cfg >> C.swBit[i]) & 1 : 0, sel = o.sel === 'p' + i;
+    var cls = (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (sel ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : '');
+    var attrs = (o.act ? ' data-act="sig-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[C.modOf[i]].name) : '') + '"';
+    var gg = '<g class="' + (vis[i] === 'port' ? 'sig-port-g' : 'sig-part t-' + p.t) + cls + '"' + attrs + ' transform="translate(' + sgx(p) + ' ' + sgy(p) + ')">';
+    gg += '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
+    if (sel) gg += '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
+    if (vis[i] === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
+    else if (p.t === 'load') {
+      var lk = R.free[i] | 0;
+      gg += '<circle class="sig-lamp k' + (lk >> 1) + '" r="21"/>' + sigLoadIcon(rig.skin) + ((lk & 1) ? sigFlick() : '');
+    } else {
+      gg += '<rect class="tile" x="-25" y="-25" width="50" height="50" rx="7"/>';
+      if (p.s) gg += '<rect class="hatch" x="-25" y="-25" width="50" height="50" rx="7" fill="url(#' + hid + ')"/>';
+      gg += sigPartIcon(p.t, on, R.free[i], rig.skin);
+      if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
+    }
+    gg += labelSVG(p.n) + '</g>';
+    s.push(gg);
+  }
+  // Instrument chips at the points where readings were taken.
+  for (i = 0; i < P.length; i++) {
+    if (vis[i] === 'hidden') continue;
+    var cx2 = sgx(P[i]) - 30, cy2 = P[i].y * SG_H + 3;
+    if (R.scope[i] !== undefined) s.push(sigChipG('scope', R.scope[i], cx2, cy2, sigCap(sigTool(rig.skin, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], rig.skin, P[i]), 'chip-read', rig.skin));
+    else if (R.meter[i] !== undefined) s.push(sigChipG('meter', R.meter[i], cx2, cy2, sigCap(sigTool(rig.skin, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], rig.skin, P[i]), 'chip-read', rig.skin));
+  }
+  // Sense chips (a sense rig): under the instrument chip if there is one, else in its place.
+  for (i = 0; i < P.length; i++) {
+    var sl = R.sense['p' + i];
+    if (!sl || vis[i] === 'hidden') continue;
+    s.push(sigSenseChips(rig.skin, sl, sgx(P[i]), P[i].y * SG_H + (R.scope[i] !== undefined || R.meter[i] !== undefined ? 26 : 5), P[i].n));
+  }
+  for (k = 0; k < M.length; k++) {
+    var ml = R.sense['m' + k];
+    if (!ml || !shown(k)) continue;
+    var mc = sigModCells(rig, k, C), mx = mc.rect ? (mc.x0 + mc.x1 + 1) * SG_W / 2 : sgx(mc.cells[0]), my = mc.rect ? mc.y0 * SG_H + 8 : mc.cells[0].y * SG_H + 6;
+    if (!closed(k)) { mx = (mc.x1 + 1) * SG_W - 30; my = (mc.y1 + 1) * SG_H - 22 - (ml.length > 2 ? 15 : 0); }
+    s.push(sigSenseChips(rig.skin, ml, mx, my, M[k].name));
+  }
+  s.push('</svg>');
+  return s.join('');
+}
+function sigLegend(rig) {
+  var sk = rig && rig.skin, mt = rig ? sigToolWords(rig, 'meter') : sigTool(sk, 'meter'), sc = rig ? sigToolWords(rig, 'scope') : sigTool(sk, 'scope');
+  var h = '<div class="legend sig-legend">' +
+    '<span>' + sigChipSVG('meter', 2, 'Example ' + mt + ' chip: ' + sigWords('meter', 2, sk), 'chip-key', sk) + esc(mt) + ': level</span>' +
+    '<span>' + sigChipSVG('scope', 17, 'Example ' + sc + ' chip: ' + sigWords('scope', 17, sk), 'chip-key', sk) + esc(sc) + ': level and pattern</span>' +
+    // The port key only where the bench has a module to close (a rig with none never shows a port).
+    (!rig || (rig.modules || []).length ? '<span><svg viewBox="0 0 26 10" aria-hidden="true"><circle class="sig-port" cx="13" cy="5" r="4.5"/></svg>port: a test point on a closed module</span>' : '');
+  if (rig && KS.sensesOn(rig)) h += '<span class="sig-legend-senses"><svg viewBox="0 0 52 14" aria-hidden="true">' + [0, 1, 2, 3].map(function (s) { return '<g transform="translate(' + (7 + s * 13) + ' 7)">' + sigSenseGlyph(s) + '</g>'; }).join('') + '</svg>' +
+    esc(sigSenseName(sk, 0) + ' and ' + sigSenseName(sk, 1).toLowerCase()) + ' are tests. A smell or a sight that stands out is noticed for free.</span>';
+  if (rig && rig.parts.some(function (p) { return p.b && !p.s; })) h += '<span><svg viewBox="0 0 26 10" aria-hidden="true"><g class="cost-badge" transform="translate(13 5) scale(.62)"><circle r="8"/><text y="4">+1</text></g></svg>buried: each tool costs one more</span>';
+  if (rig && rig.parts.some(function (p) { return p.s; })) h += '<span><svg viewBox="0 0 26 10" aria-hidden="true"><rect class="tile" x="8" y="0" width="10" height="10" rx="2"/><path class="gl thin" d="M9.5 8.5 L16.5 1.5 M9.5 4.5 L12.5 1.5 M13.5 8.5 L16.5 5.5"/></svg>sealed: cannot be measured</span>';
+  return h + '</div>';
+}

@@ -1,0 +1,1604 @@
+{
+ "note": "Service daily rigs by date: level and E.hashStr of the encode2 code (the whole code on a few fixed dates). Days are only ever added, never changed.",
+ "days": {
+  "2026-11-29": {
+   "level": 2,
+   "hash": 1412526140,
+   "code": "KSG1.WzEsIldvcmtzaG9wIGNvbnRyb2xsZXIiLCJTb21ldGhpbmcgaXMgb2ZmOiBjaGVjayBIZWF0ZXIgMSwgR2F1Z2UgMS4iLCJLYXB1dCIsNywxLFtbMCwwLDAsIlN1cHBseSAxIiwwXSxbMSwwLDIsIkNsb2NrIDEiLDBdLFsyLDEsMCwiV2lyZSAxIiwwLDFdLFszLDEsMSwiU3dpdGNoIEEiLDEsMF0sWzMsMiwxLCJTd2l0Y2ggQiIsMCwzXSxbMTAsMiwyLCJPUiBnYXRlIDEiLDAsMiwzXSxbMywzLDAsIlN3aXRjaCBDIiwxLDRdLFs4LDMsMSwiRGl2aWRlciAxIiwwLDVdLFsxMCw0LDAsIk9SIGdhdGUgMiIsMCw2LDddLFsxMCw0LDEsIk9SIGdhdGUgMyIsMCw2LDddLFsxMiw1LDAsIkhlYXRlciAxIiwwLDhdLFsxMyw1LDIsIkdhdWdlIDEiLDAsOV1dLFtbIk0xIiwiVGltaW5nIGJvYXJkIiwiSG9sZHMgMiB4IHN3aXRjaCwgb3IgZ2F0ZSwgZGl2aWRlci4gRmVkIGJ5IFdpcmUgMSwgU3dpdGNoIEEuIEZlZWRzIE9SIGdhdGUgMiwgT1IgZ2F0ZSAzLiIsWzQsNSw2LDddXSxbIk0yIiwiUmVsYXkgYm9hcmQiLCJIb2xkcyB3aXJlLCBzd2l0Y2guIEZlZCBieSBTdXBwbHkgMSwgQ2xvY2sgMS4gRmVlZHMgU3dpdGNoIEIsIE9SIGdhdGUgMS4iLFsyLDNdXSxbIk0zIiwiTG9naWMgY2FyZCIsIkhvbGRzIDIgeCBvciBnYXRlLiBGZWQgYnkgU3dpdGNoIEMsIERpdmlkZXIgMS4gRmVlZHMgSGVhdGVyIDEsIEdhdWdlIDEuIixbOCw5XV1dXQ"
+  },
+  "2026-11-30": {
+   "level": 0,
+   "hash": 1002437947,
+   "code": "KSG1.WzEsIlByaW50IHNob3AgZHJpdmUiLCJTb21ldGhpbmcgaXMgb2ZmOiBjaGVjayBHYXVnZSAxLCBNb3RvciAxLiIsIkthcHV0Iiw0LDIsW1sxLDAsMCwiQ2xvY2sgMSIsMF0sWzIsMSwxLCJXaXJlIDEiLDAsMF0sWzcsMiwwLCJGaWx0ZXIgMSIsMCwxXSxbMywzLDAsIlN3aXRjaCBBIiwwLDJdLFsyLDMsMSwiV2lyZSAyIiwwLDJdLFsxMyw0LDAsIkdhdWdlIDEiLDAsM10sWzEyLDQsMSwiTW90b3IgMSIsMCw0XV0sW1siTTEiLCJGaWx0ZXIgc3RhZ2UiLCJIb2xkcyBmaWx0ZXIsIHN3aXRjaC4gRmVkIGJ5IFdpcmUgMS4gRmVlZHMgV2lyZSAyLCBHYXVnZSAxLiIsWzIsM11dXV0"
+  },
+  "2026-12-01": {
+   "level": 0,
+   "hash": 3799791645
+  },
+  "2026-12-02": {
+   "level": 1,
+   "hash": 3924507676,
+   "code": "KSG1.WzEsIkNsb2NrIHRvd2VyIGRyaXZlIiwiU29tZXRoaW5nIGlzIG9mZjogY2hlY2sgR2F1Z2UgMSwgR2F1Z2UgMiwgR2F1Z2UgMy4iLCJLYXB1dCIsNiwwLFtbMSwwLDAsIkNsb2NrIDEiLDBdLFs3LDEsMCwiRmlsdGVyIDEiLDAsMF0sWzIsMSwxLCJXaXJlIDEiLDAsMF0sWzYsMSwyLCJEcml2ZXIgMSIsMCwwXSxbMTMsMiwwLCJHYXVnZSAxIiwwLDFdLFs5LDIsMiwiQU5EIGdhdGUgMSIsMCwyLDNdLFszLDMsMSwiU3dpdGNoIEEiLDUsNV0sWzMsMywyLCJTd2l0Y2ggQiIsMSw1XSxbMTMsNCwxLCJHYXVnZSAyIiwwLDZdLFsxMyw0LDIsIkdhdWdlIDMiLDAsN11dLFtbIk0xIiwiT3V0cHV0IHN0YWdlIiwiSG9sZHMgMiB4IHN3aXRjaCwgMiB4IGdhdWdlLiBGZWQgYnkgQU5EIGdhdGUgMS4iLFs2LDcsOCw5XV1dXQ"
+  },
+  "2026-12-03": {
+   "level": 1,
+   "hash": 4132651269
+  },
+  "2026-12-04": {
+   "level": 2,
+   "hash": 809806288,
+   "code": "KSG1.WzEsIldvcmtzaG9wIHBhbmVsIiwiU29tZXRoaW5nIGlzIG9mZjogY2hlY2sgRmFuIDEsIExhbXAgMiwgR2F1Z2UgMS4iLCJLYXB1dCIsNSwxLFtbMCwwLDAsIlN1cHBseSAxIiwwXSxbMSwwLDEsIkNsb2NrIDEiLDBdLFsxMCwxLDEsIk9SIGdhdGUgMSIsMCwwLDFdLFsyLDEsMiwiV2lyZSAxIiwwLDFdLFsxMCwyLDAsIk9SIGdhdGUgMiIsMCwyLDNdLFszLDIsMSwiU3dpdGNoIEEiLDEsMl0sWzYsMywwLCJEcml2ZXIgMSIsMCw1XSxbMTAsMywyLCJPUiBnYXRlIDMiLDAsNCw1XSxbMyw0LDAsIlN3aXRjaCBCIiwxLDZdLFs2LDQsMiwiRHJpdmVyIDIiLDAsN10sWzEyLDUsMCwiRmFuIDEiLDAsOF0sWzEyLDUsMSwiTGFtcCAyIiwwLDhdLFsxMyw1LDIsIkdhdWdlIDEiLDAsOV1dLFtbIk0xIiwiTG9naWMgY2FyZCIsIkhvbGRzIG9yIGdhdGUsIHdpcmUsIHN3aXRjaC4gRmVkIGJ5IFN1cHBseSAxLCBDbG9jayAxLiBGZWVkcyBPUiBnYXRlIDIsIERyaXZlciAxLCBPUiBnYXRlIDMuIixbMiwzLDVdXSxbIk0yIiwiTG9naWMgY2FyZCAyIiwiSG9sZHMgb3IgZ2F0ZSwgZHJpdmVyLiBGZWQgYnkgT1IgZ2F0ZSAyLCBTd2l0Y2ggQS4gRmVlZHMgR2F1Z2UgMS4iLFs3LDldXSxbIk0zIiwiT3V0cHV0IHN0YWdlIiwiSG9sZHMgc3dpdGNoLCAyIHggbG9hZC4gRmVkIGJ5IERyaXZlciAxLiIsWzgsMTAsMTFdXV1d"
+  },
+  "2026-12-05": {
+   "level": 2,
+   "hash": 2591001125
+  },
+  "2026-12-06": {
+   "level": 2,
+   "hash": 1953514151,
+   "code": "KSG1.WzEsIkJvaWxlciByb29tIGNhYmluZXQiLCJTb21ldGhpbmcgaXMgb2ZmOiBjaGVjayBGYW4gMSwgR2F1Z2UgMS4iLCJLYXB1dCIsNCw0LFtbMCwwLDAsIlN1cHBseSAxIiwwXSxbMywxLDEsIlN3aXRjaCBBIiwxLDBdLFs2LDEsMywiRHJpdmVyIDEiLDAsMF0sWzUsMiwwLCJSZWd1bGF0b3IgMSIsMCwyXSxbMiwyLDEsIldpcmUgMSIsMCwxXSxbMiwyLDIsIldpcmUgMiIsMCwxXSxbOSwzLDAsIkFORCBnYXRlIDEiLDAsMyw0XSxbOSwzLDIsIkFORCBnYXRlIDIiLDAsNCw1XSxbMyw0LDAsIlN3aXRjaCBCIiwxLDZdLFsyLDQsMiwiV2lyZSAzIiwwLDddLFsxMiw1LDAsIkZhbiAxIiwwLDhdLFsxMyw1LDIsIkdhdWdlIDEiLDAsOV1dLFtbIk0xIiwiUG93ZXIgYm9hcmQiLCJIb2xkcyByZWd1bGF0b3IsIDIgeCB3aXJlLCAyIHggYW5kIGdhdGUuIEZlZCBieSBTd2l0Y2ggQSwgRHJpdmVyIDEuIEZlZWRzIFN3aXRjaCBCLCBXaXJlIDMuIixbMyw0LDUsNiw3XV0sWyJNMiIsIk91dHB1dCBzdGFnZSIsIkhvbGRzIHdpcmUsIGdhdWdlLiBGZWQgYnkgQU5EIGdhdGUgMi4iLFs5LDExXV1dXQ"
+  },
+  "2026-12-07": {
+   "level": 0,
+   "hash": 1543891673
+  },
+  "2026-12-08": {
+   "level": 0,
+   "hash": 3611550277
+  },
+  "2026-12-09": {
+   "level": 1,
+   "hash": 3557888130
+  },
+  "2026-12-10": {
+   "level": 1,
+   "hash": 490100725
+  },
+  "2026-12-11": {
+   "level": 2,
+   "hash": 4101426594
+  },
+  "2026-12-12": {
+   "level": 2,
+   "hash": 2144621381
+  },
+  "2026-12-13": {
+   "level": 2,
+   "hash": 3466998050
+  },
+  "2026-12-14": {
+   "level": 0,
+   "hash": 1778669186
+  },
+  "2026-12-15": {
+   "level": 0,
+   "hash": 249908468
+  },
+  "2026-12-16": {
+   "level": 1,
+   "hash": 1614324798
+  },
+  "2026-12-17": {
+   "level": 1,
+   "hash": 533347949
+  },
+  "2026-12-18": {
+   "level": 2,
+   "hash": 3405603335
+  },
+  "2026-12-19": {
+   "level": 2,
+   "hash": 3206743674
+  },
+  "2026-12-20": {
+   "level": 2,
+   "hash": 3610336047
+  },
+  "2026-12-21": {
+   "level": 0,
+   "hash": 2043194607
+  },
+  "2026-12-22": {
+   "level": 0,
+   "hash": 1703582622
+  },
+  "2026-12-23": {
+   "level": 1,
+   "hash": 3963038525
+  },
+  "2026-12-24": {
+   "level": 1,
+   "hash": 62324744
+  },
+  "2026-12-25": {
+   "level": 2,
+   "hash": 1172452267
+  },
+  "2026-12-26": {
+   "level": 2,
+   "hash": 2771186174
+  },
+  "2026-12-27": {
+   "level": 2,
+   "hash": 2029156751
+  },
+  "2026-12-28": {
+   "level": 0,
+   "hash": 3681606872
+  },
+  "2026-12-29": {
+   "level": 0,
+   "hash": 2869901171
+  },
+  "2026-12-30": {
+   "level": 1,
+   "hash": 968958128
+  },
+  "2026-12-31": {
+   "level": 1,
+   "hash": 719047478
+  },
+  "2027-01-01": {
+   "level": 2,
+   "hash": 512707200
+  },
+  "2027-01-02": {
+   "level": 2,
+   "hash": 3148397357
+  },
+  "2027-01-03": {
+   "level": 2,
+   "hash": 1264065617
+  },
+  "2027-01-04": {
+   "level": 0,
+   "hash": 156715220
+  },
+  "2027-01-05": {
+   "level": 0,
+   "hash": 2582787643
+  },
+  "2027-01-06": {
+   "level": 1,
+   "hash": 256225414
+  },
+  "2027-01-07": {
+   "level": 1,
+   "hash": 559076847
+  },
+  "2027-01-08": {
+   "level": 2,
+   "hash": 3806872928
+  },
+  "2027-01-09": {
+   "level": 2,
+   "hash": 1286621529
+  },
+  "2027-01-10": {
+   "level": 2,
+   "hash": 2772312798
+  },
+  "2027-01-11": {
+   "level": 0,
+   "hash": 2397999954
+  },
+  "2027-01-12": {
+   "level": 0,
+   "hash": 2343979778
+  },
+  "2027-01-13": {
+   "level": 1,
+   "hash": 1900134429
+  },
+  "2027-01-14": {
+   "level": 1,
+   "hash": 1554886195
+  },
+  "2027-01-15": {
+   "level": 2,
+   "hash": 2186512833
+  },
+  "2027-01-16": {
+   "level": 2,
+   "hash": 906101649
+  },
+  "2027-01-17": {
+   "level": 2,
+   "hash": 479878878
+  },
+  "2027-01-18": {
+   "level": 0,
+   "hash": 3768136305
+  },
+  "2027-01-19": {
+   "level": 0,
+   "hash": 3983638191
+  },
+  "2027-01-20": {
+   "level": 1,
+   "hash": 1953926416
+  },
+  "2027-01-21": {
+   "level": 1,
+   "hash": 2570467048
+  },
+  "2027-01-22": {
+   "level": 2,
+   "hash": 4061410444
+  },
+  "2027-01-23": {
+   "level": 2,
+   "hash": 3713307004
+  },
+  "2027-01-24": {
+   "level": 2,
+   "hash": 1413548373
+  },
+  "2027-01-25": {
+   "level": 0,
+   "hash": 1663439524
+  },
+  "2027-01-26": {
+   "level": 0,
+   "hash": 3756017615
+  },
+  "2027-01-27": {
+   "level": 1,
+   "hash": 724638213
+  },
+  "2027-01-28": {
+   "level": 1,
+   "hash": 3483679647
+  },
+  "2027-01-29": {
+   "level": 2,
+   "hash": 1084341957
+  },
+  "2027-01-30": {
+   "level": 2,
+   "hash": 978974007
+  },
+  "2027-01-31": {
+   "level": 2,
+   "hash": 2549786611
+  },
+  "2027-02-01": {
+   "level": 0,
+   "hash": 3788417954
+  },
+  "2027-02-02": {
+   "level": 0,
+   "hash": 3968489017
+  },
+  "2027-02-03": {
+   "level": 1,
+   "hash": 4270955857
+  },
+  "2027-02-04": {
+   "level": 1,
+   "hash": 1751855640
+  },
+  "2027-02-05": {
+   "level": 2,
+   "hash": 3863504259
+  },
+  "2027-02-06": {
+   "level": 2,
+   "hash": 699772866
+  },
+  "2027-02-07": {
+   "level": 2,
+   "hash": 3715132020
+  },
+  "2027-02-08": {
+   "level": 0,
+   "hash": 4035533691
+  },
+  "2027-02-09": {
+   "level": 0,
+   "hash": 2235211764
+  },
+  "2027-02-10": {
+   "level": 1,
+   "hash": 1705389214
+  },
+  "2027-02-11": {
+   "level": 1,
+   "hash": 3225045128
+  },
+  "2027-02-12": {
+   "level": 2,
+   "hash": 3641845381
+  },
+  "2027-02-13": {
+   "level": 2,
+   "hash": 3436397547
+  },
+  "2027-02-14": {
+   "level": 2,
+   "hash": 1610934069
+  },
+  "2027-02-15": {
+   "level": 0,
+   "hash": 760515103
+  },
+  "2027-02-16": {
+   "level": 0,
+   "hash": 3586912691
+  },
+  "2027-02-17": {
+   "level": 1,
+   "hash": 1239801042
+  },
+  "2027-02-18": {
+   "level": 1,
+   "hash": 3467824818
+  },
+  "2027-02-19": {
+   "level": 2,
+   "hash": 4023964350
+  },
+  "2027-02-20": {
+   "level": 2,
+   "hash": 323165824
+  },
+  "2027-02-21": {
+   "level": 2,
+   "hash": 3590093060
+  },
+  "2027-02-22": {
+   "level": 0,
+   "hash": 3346265478
+  },
+  "2027-02-23": {
+   "level": 0,
+   "hash": 655134776
+  },
+  "2027-02-24": {
+   "level": 1,
+   "hash": 72129391
+  },
+  "2027-02-25": {
+   "level": 1,
+   "hash": 2783900602
+  },
+  "2027-02-26": {
+   "level": 2,
+   "hash": 3756948568
+  },
+  "2027-02-27": {
+   "level": 2,
+   "hash": 1514453927
+  },
+  "2027-02-28": {
+   "level": 2,
+   "hash": 1659554966
+  },
+  "2027-03-01": {
+   "level": 0,
+   "hash": 2902080216
+  },
+  "2027-03-02": {
+   "level": 0,
+   "hash": 1058685354
+  },
+  "2027-03-03": {
+   "level": 1,
+   "hash": 2371973773
+  },
+  "2027-03-04": {
+   "level": 1,
+   "hash": 336419424
+  },
+  "2027-03-05": {
+   "level": 2,
+   "hash": 1947548273
+  },
+  "2027-03-06": {
+   "level": 2,
+   "hash": 1002680547
+  },
+  "2027-03-07": {
+   "level": 2,
+   "hash": 83757101
+  },
+  "2027-03-08": {
+   "level": 0,
+   "hash": 487166218
+  },
+  "2027-03-09": {
+   "level": 0,
+   "hash": 3118739971
+  },
+  "2027-03-10": {
+   "level": 1,
+   "hash": 1420321606
+  },
+  "2027-03-11": {
+   "level": 1,
+   "hash": 3750513683
+  },
+  "2027-03-12": {
+   "level": 2,
+   "hash": 1171857831
+  },
+  "2027-03-13": {
+   "level": 2,
+   "hash": 1839767306
+  },
+  "2027-03-14": {
+   "level": 2,
+   "hash": 1271305707,
+   "code": "KSG1.WzEsIkJvaWxlciByb29tIHBhbmVsIiwiU29tZXRoaW5nIGlzIG9mZjogY2hlY2sgR2F1Z2UgMSwgTGFtcCAxLCBMYW1wIDIuIiwiS2FwdXQiLDMsNCxbWzAsMCwwLCJTdXBwbHkgMSIsMF0sWzgsMSwwLCJEaXZpZGVyIDEiLDAsMF0sWzgsMSwzLCJEaXZpZGVyIDIiLDAsMF0sWzMsMiwxLCJTd2l0Y2ggQSIsMSwxXSxbNywyLDIsIkZpbHRlciAxIiwwLDJdLFszLDMsMCwiU3dpdGNoIEIiLDEsM10sWzEwLDMsMiwiT1IgZ2F0ZSAxIiwwLDMsNF0sWzExLDQsMSwiSW52ZXJ0ZXIgMSIsMCw2XSxbMTAsNCwyLCJPUiBnYXRlIDIiLDAsNSw2XSxbMTMsNSwwLCJHYXVnZSAxIiwwLDddLFsxMiw1LDEsIkxhbXAgMSIsMCw3XSxbMTIsNSwyLCJMYW1wIDIiLDAsOF1dLFtbIk0xIiwiRmlsdGVyIHN0YWdlIiwiSG9sZHMgc3dpdGNoLCBmaWx0ZXIuIEZlZCBieSBEaXZpZGVyIDEsIERpdmlkZXIgMi4gRmVlZHMgU3dpdGNoIEIsIE9SIGdhdGUgMS4iLFszLDRdXSxbIk0yIiwiTG9naWMgY2FyZCIsIkhvbGRzIGludmVydGVyLCBnYXVnZSwgbG9hZC4gRmVkIGJ5IE9SIGdhdGUgMS4iLFs3LDksMTBdXV1d"
+  },
+  "2027-03-15": {
+   "level": 0,
+   "hash": 3875285188
+  },
+  "2027-03-16": {
+   "level": 0,
+   "hash": 3567229796
+  },
+  "2027-03-17": {
+   "level": 1,
+   "hash": 4063372632
+  },
+  "2027-03-18": {
+   "level": 1,
+   "hash": 1566926891
+  },
+  "2027-03-19": {
+   "level": 2,
+   "hash": 1511343944
+  },
+  "2027-03-20": {
+   "level": 2,
+   "hash": 404697493
+  },
+  "2027-03-21": {
+   "level": 2,
+   "hash": 3983926847
+  },
+  "2027-03-22": {
+   "level": 0,
+   "hash": 2000633880
+  },
+  "2027-03-23": {
+   "level": 0,
+   "hash": 3078027586
+  },
+  "2027-03-24": {
+   "level": 1,
+   "hash": 2629099177
+  },
+  "2027-03-25": {
+   "level": 1,
+   "hash": 4108199593
+  },
+  "2027-03-26": {
+   "level": 2,
+   "hash": 399466181
+  },
+  "2027-03-27": {
+   "level": 2,
+   "hash": 1038222966
+  },
+  "2027-03-28": {
+   "level": 2,
+   "hash": 1579020358
+  },
+  "2027-03-29": {
+   "level": 0,
+   "hash": 2504198157
+  },
+  "2027-03-30": {
+   "level": 0,
+   "hash": 2762772283
+  },
+  "2027-03-31": {
+   "level": 1,
+   "hash": 2897773711
+  },
+  "2027-04-01": {
+   "level": 1,
+   "hash": 532289527
+  },
+  "2027-04-02": {
+   "level": 2,
+   "hash": 2584016867
+  },
+  "2027-04-03": {
+   "level": 2,
+   "hash": 2312929436
+  },
+  "2027-04-04": {
+   "level": 2,
+   "hash": 629971696
+  },
+  "2027-04-05": {
+   "level": 0,
+   "hash": 3675129
+  },
+  "2027-04-06": {
+   "level": 0,
+   "hash": 2154035178
+  },
+  "2027-04-07": {
+   "level": 1,
+   "hash": 3870676086
+  },
+  "2027-04-08": {
+   "level": 1,
+   "hash": 3420607687
+  },
+  "2027-04-09": {
+   "level": 2,
+   "hash": 2609017427
+  },
+  "2027-04-10": {
+   "level": 2,
+   "hash": 3743968760
+  },
+  "2027-04-11": {
+   "level": 2,
+   "hash": 4288353687
+  },
+  "2027-04-12": {
+   "level": 0,
+   "hash": 6587936
+  },
+  "2027-04-13": {
+   "level": 0,
+   "hash": 26328597
+  },
+  "2027-04-14": {
+   "level": 1,
+   "hash": 2227444930
+  },
+  "2027-04-15": {
+   "level": 1,
+   "hash": 1057770119
+  },
+  "2027-04-16": {
+   "level": 2,
+   "hash": 207035575
+  },
+  "2027-04-17": {
+   "level": 2,
+   "hash": 2901468535
+  },
+  "2027-04-18": {
+   "level": 2,
+   "hash": 1349956480
+  },
+  "2027-04-19": {
+   "level": 0,
+   "hash": 1585491198
+  },
+  "2027-04-20": {
+   "level": 0,
+   "hash": 902591881
+  },
+  "2027-04-21": {
+   "level": 1,
+   "hash": 2186142280
+  },
+  "2027-04-22": {
+   "level": 1,
+   "hash": 3164498957
+  },
+  "2027-04-23": {
+   "level": 2,
+   "hash": 3645497910
+  },
+  "2027-04-24": {
+   "level": 2,
+   "hash": 3795936277
+  },
+  "2027-04-25": {
+   "level": 2,
+   "hash": 1765146566
+  },
+  "2027-04-26": {
+   "level": 0,
+   "hash": 1969253062
+  },
+  "2027-04-27": {
+   "level": 0,
+   "hash": 2057139381
+  },
+  "2027-04-28": {
+   "level": 1,
+   "hash": 1543459902
+  },
+  "2027-04-29": {
+   "level": 1,
+   "hash": 4097541683
+  },
+  "2027-04-30": {
+   "level": 2,
+   "hash": 3704118016
+  },
+  "2027-05-01": {
+   "level": 2,
+   "hash": 3703006520
+  },
+  "2027-05-02": {
+   "level": 2,
+   "hash": 2643725252
+  },
+  "2027-05-03": {
+   "level": 0,
+   "hash": 2471373757
+  },
+  "2027-05-04": {
+   "level": 0,
+   "hash": 29536956
+  },
+  "2027-05-05": {
+   "level": 1,
+   "hash": 3494057475
+  },
+  "2027-05-06": {
+   "level": 1,
+   "hash": 2062856785
+  },
+  "2027-05-07": {
+   "level": 2,
+   "hash": 4174020949
+  },
+  "2027-05-08": {
+   "level": 2,
+   "hash": 1612835385
+  },
+  "2027-05-09": {
+   "level": 2,
+   "hash": 3611817713
+  },
+  "2027-05-10": {
+   "level": 0,
+   "hash": 2550069878
+  },
+  "2027-05-11": {
+   "level": 0,
+   "hash": 4037215360
+  },
+  "2027-05-12": {
+   "level": 1,
+   "hash": 934532307
+  },
+  "2027-05-13": {
+   "level": 1,
+   "hash": 1787654651
+  },
+  "2027-05-14": {
+   "level": 2,
+   "hash": 2800669984
+  },
+  "2027-05-15": {
+   "level": 2,
+   "hash": 1467001078
+  },
+  "2027-05-16": {
+   "level": 2,
+   "hash": 1330376754
+  },
+  "2027-05-17": {
+   "level": 0,
+   "hash": 3314942227
+  },
+  "2027-05-18": {
+   "level": 0,
+   "hash": 3491214748
+  },
+  "2027-05-19": {
+   "level": 1,
+   "hash": 3968037518
+  },
+  "2027-05-20": {
+   "level": 1,
+   "hash": 1819936724
+  },
+  "2027-05-21": {
+   "level": 2,
+   "hash": 2325558653
+  },
+  "2027-05-22": {
+   "level": 2,
+   "hash": 800606342
+  },
+  "2027-05-23": {
+   "level": 2,
+   "hash": 160982317
+  },
+  "2027-05-24": {
+   "level": 0,
+   "hash": 1692968987
+  },
+  "2027-05-25": {
+   "level": 0,
+   "hash": 970854627
+  },
+  "2027-05-26": {
+   "level": 1,
+   "hash": 597828056
+  },
+  "2027-05-27": {
+   "level": 1,
+   "hash": 3078800137
+  },
+  "2027-05-28": {
+   "level": 2,
+   "hash": 3056556241
+  },
+  "2027-05-29": {
+   "level": 2,
+   "hash": 375225850
+  },
+  "2027-05-30": {
+   "level": 2,
+   "hash": 2796686556
+  },
+  "2027-05-31": {
+   "level": 0,
+   "hash": 3375300904
+  },
+  "2027-06-01": {
+   "level": 0,
+   "hash": 3991548352
+  },
+  "2027-06-02": {
+   "level": 1,
+   "hash": 1355646452
+  },
+  "2027-06-03": {
+   "level": 1,
+   "hash": 2545450407
+  },
+  "2027-06-04": {
+   "level": 2,
+   "hash": 620923997
+  },
+  "2027-06-05": {
+   "level": 2,
+   "hash": 1531239611
+  },
+  "2027-06-06": {
+   "level": 2,
+   "hash": 2238580342
+  },
+  "2027-06-07": {
+   "level": 0,
+   "hash": 3409791686
+  },
+  "2027-06-08": {
+   "level": 0,
+   "hash": 1806924785
+  },
+  "2027-06-09": {
+   "level": 1,
+   "hash": 2313916761
+  },
+  "2027-06-10": {
+   "level": 1,
+   "hash": 4007785055
+  },
+  "2027-06-11": {
+   "level": 2,
+   "hash": 1364543310
+  },
+  "2027-06-12": {
+   "level": 2,
+   "hash": 2082453587
+  },
+  "2027-06-13": {
+   "level": 2,
+   "hash": 2462497321
+  },
+  "2027-06-14": {
+   "level": 0,
+   "hash": 3666252509
+  },
+  "2027-06-15": {
+   "level": 0,
+   "hash": 89990687
+  },
+  "2027-06-16": {
+   "level": 1,
+   "hash": 1766115039
+  },
+  "2027-06-17": {
+   "level": 1,
+   "hash": 2232341514
+  },
+  "2027-06-18": {
+   "level": 2,
+   "hash": 894607900
+  },
+  "2027-06-19": {
+   "level": 2,
+   "hash": 473309308
+  },
+  "2027-06-20": {
+   "level": 2,
+   "hash": 2192801410
+  },
+  "2027-06-21": {
+   "level": 0,
+   "hash": 1529841672
+  },
+  "2027-06-22": {
+   "level": 0,
+   "hash": 825529203
+  },
+  "2027-06-23": {
+   "level": 1,
+   "hash": 3768010826
+  },
+  "2027-06-24": {
+   "level": 1,
+   "hash": 1903334846
+  },
+  "2027-06-25": {
+   "level": 2,
+   "hash": 295273088
+  },
+  "2027-06-26": {
+   "level": 2,
+   "hash": 3831371379
+  },
+  "2027-06-27": {
+   "level": 2,
+   "hash": 3282278964
+  },
+  "2027-06-28": {
+   "level": 0,
+   "hash": 3231861489
+  },
+  "2027-06-29": {
+   "level": 0,
+   "hash": 87410639
+  },
+  "2027-06-30": {
+   "level": 1,
+   "hash": 2992759746
+  },
+  "2027-07-01": {
+   "level": 1,
+   "hash": 2953462545,
+   "code": "KSG1.WzEsIlB1bXAgaG91c2UgY29udHJvbGxlciIsIlNvbWV0aGluZyBpcyBvZmY6IGNoZWNrIEdhdWdlIDEsIExhbXAgMSwgSGVhdGVyIDIuIiwiS2FwdXQiLDMsMyxbWzAsMCwxLCJTdXBwbHkgMSIsMF0sWzYsMSwwLCJEcml2ZXIgMSIsMCwwXSxbMiwyLDEsIldpcmUgMSIsMCwxXSxbMiwyLDIsIldpcmUgMiIsMCwxXSxbOSwzLDAsIkFORCBnYXRlIDEiLDAsMiwzXSxbOCwzLDEsIkRpdmlkZXIgMSIsNCwyXSxbMywzLDIsIlN3aXRjaCBBIiw1LDJdLFsxMyw0LDAsIkdhdWdlIDEiLDAsNF0sWzEyLDQsMSwiTGFtcCAxIiwwLDVdLFsxMiw0LDIsIkhlYXRlciAyIiwwLDZdXSxbWyJNMSIsIlRpbWluZyBib2FyZCIsIkhvbGRzIGFuZCBnYXRlLCBkaXZpZGVyLiBGZWQgYnkgV2lyZSAxLCBXaXJlIDIuIEZlZWRzIEdhdWdlIDEsIExhbXAgMS4iLFs0LDVdXSxbIk0yIiwiT3V0cHV0IHN0YWdlIiwiSG9sZHMgc3dpdGNoLCAyIHggbG9hZC4gRmVkIGJ5IFdpcmUgMSwgRGl2aWRlciAxLiIsWzYsOCw5XV0sWyJNMyIsIlJlbGF5IGJvYXJkIiwiSG9sZHMgMiB4IHdpcmUuIEZlZCBieSBEcml2ZXIgMS4gRmVlZHMgQU5EIGdhdGUgMSwgRGl2aWRlciAxLCBTd2l0Y2ggQS4iLFsyLDNdXV1d"
+  },
+  "2027-07-02": {
+   "level": 2,
+   "hash": 8052910
+  },
+  "2027-07-03": {
+   "level": 2,
+   "hash": 261042101
+  },
+  "2027-07-04": {
+   "level": 2,
+   "hash": 1336990673
+  },
+  "2027-07-05": {
+   "level": 0,
+   "hash": 264524190
+  },
+  "2027-07-06": {
+   "level": 0,
+   "hash": 2082144944
+  },
+  "2027-07-07": {
+   "level": 1,
+   "hash": 3589290904
+  },
+  "2027-07-08": {
+   "level": 1,
+   "hash": 3953697358
+  },
+  "2027-07-09": {
+   "level": 2,
+   "hash": 3641612360
+  },
+  "2027-07-10": {
+   "level": 2,
+   "hash": 1130102687
+  },
+  "2027-07-11": {
+   "level": 2,
+   "hash": 1939802997
+  },
+  "2027-07-12": {
+   "level": 0,
+   "hash": 3414112726
+  },
+  "2027-07-13": {
+   "level": 0,
+   "hash": 2100901362
+  },
+  "2027-07-14": {
+   "level": 1,
+   "hash": 1817391911
+  },
+  "2027-07-15": {
+   "level": 1,
+   "hash": 3854398218
+  },
+  "2027-07-16": {
+   "level": 2,
+   "hash": 2153845623
+  },
+  "2027-07-17": {
+   "level": 2,
+   "hash": 833414984
+  },
+  "2027-07-18": {
+   "level": 2,
+   "hash": 1763997528
+  },
+  "2027-07-19": {
+   "level": 0,
+   "hash": 363185943
+  },
+  "2027-07-20": {
+   "level": 0,
+   "hash": 1794547531
+  },
+  "2027-07-21": {
+   "level": 1,
+   "hash": 2010974803
+  },
+  "2027-07-22": {
+   "level": 1,
+   "hash": 2746034512
+  },
+  "2027-07-23": {
+   "level": 2,
+   "hash": 1123256414
+  },
+  "2027-07-24": {
+   "level": 2,
+   "hash": 1064951059
+  },
+  "2027-07-25": {
+   "level": 2,
+   "hash": 2775678295
+  },
+  "2027-07-26": {
+   "level": 0,
+   "hash": 143851194
+  },
+  "2027-07-27": {
+   "level": 0,
+   "hash": 3147111052
+  },
+  "2027-07-28": {
+   "level": 1,
+   "hash": 749221392
+  },
+  "2027-07-29": {
+   "level": 1,
+   "hash": 2811648383
+  },
+  "2027-07-30": {
+   "level": 2,
+   "hash": 3980821148
+  },
+  "2027-07-31": {
+   "level": 2,
+   "hash": 487335332
+  },
+  "2027-08-01": {
+   "level": 2,
+   "hash": 4149048791
+  },
+  "2027-08-02": {
+   "level": 0,
+   "hash": 2871269184
+  },
+  "2027-08-03": {
+   "level": 0,
+   "hash": 666448227
+  },
+  "2027-08-04": {
+   "level": 1,
+   "hash": 1203240035
+  },
+  "2027-08-05": {
+   "level": 1,
+   "hash": 2898941726
+  },
+  "2027-08-06": {
+   "level": 2,
+   "hash": 1554516996
+  },
+  "2027-08-07": {
+   "level": 2,
+   "hash": 859311019
+  },
+  "2027-08-08": {
+   "level": 2,
+   "hash": 2014781926
+  },
+  "2027-08-09": {
+   "level": 0,
+   "hash": 2036614736
+  },
+  "2027-08-10": {
+   "level": 0,
+   "hash": 549286763
+  },
+  "2027-08-11": {
+   "level": 1,
+   "hash": 1503976605
+  },
+  "2027-08-12": {
+   "level": 1,
+   "hash": 2095543096
+  },
+  "2027-08-13": {
+   "level": 2,
+   "hash": 2142696902
+  },
+  "2027-08-14": {
+   "level": 2,
+   "hash": 1804784956
+  },
+  "2027-08-15": {
+   "level": 2,
+   "hash": 1913512097
+  },
+  "2027-08-16": {
+   "level": 0,
+   "hash": 710786415
+  },
+  "2027-08-17": {
+   "level": 0,
+   "hash": 800893281
+  },
+  "2027-08-18": {
+   "level": 1,
+   "hash": 1157690926
+  },
+  "2027-08-19": {
+   "level": 1,
+   "hash": 3790748631
+  },
+  "2027-08-20": {
+   "level": 2,
+   "hash": 2313513710
+  },
+  "2027-08-21": {
+   "level": 2,
+   "hash": 146646240
+  },
+  "2027-08-22": {
+   "level": 2,
+   "hash": 554480958
+  },
+  "2027-08-23": {
+   "level": 0,
+   "hash": 1033073965
+  },
+  "2027-08-24": {
+   "level": 0,
+   "hash": 2114200309
+  },
+  "2027-08-25": {
+   "level": 1,
+   "hash": 3662408525
+  },
+  "2027-08-26": {
+   "level": 1,
+   "hash": 3773812402
+  },
+  "2027-08-27": {
+   "level": 2,
+   "hash": 2319553081
+  },
+  "2027-08-28": {
+   "level": 2,
+   "hash": 1157734095
+  },
+  "2027-08-29": {
+   "level": 2,
+   "hash": 2670851128
+  },
+  "2027-08-30": {
+   "level": 0,
+   "hash": 4264862696
+  },
+  "2027-08-31": {
+   "level": 0,
+   "hash": 1600249100
+  },
+  "2027-09-01": {
+   "level": 1,
+   "hash": 3489562300
+  },
+  "2027-09-02": {
+   "level": 1,
+   "hash": 272707609
+  },
+  "2027-09-03": {
+   "level": 2,
+   "hash": 2200718618
+  },
+  "2027-09-04": {
+   "level": 2,
+   "hash": 3301670945
+  },
+  "2027-09-05": {
+   "level": 2,
+   "hash": 240984400
+  },
+  "2027-09-06": {
+   "level": 0,
+   "hash": 1027281708
+  },
+  "2027-09-07": {
+   "level": 0,
+   "hash": 1832151479
+  },
+  "2027-09-08": {
+   "level": 1,
+   "hash": 536371487
+  },
+  "2027-09-09": {
+   "level": 1,
+   "hash": 3550899464
+  },
+  "2027-09-10": {
+   "level": 2,
+   "hash": 520685543
+  },
+  "2027-09-11": {
+   "level": 2,
+   "hash": 3172560118
+  },
+  "2027-09-12": {
+   "level": 2,
+   "hash": 3855542017
+  },
+  "2027-09-13": {
+   "level": 0,
+   "hash": 3119454406
+  },
+  "2027-09-14": {
+   "level": 0,
+   "hash": 4055310644
+  },
+  "2027-09-15": {
+   "level": 1,
+   "hash": 1076302406
+  },
+  "2027-09-16": {
+   "level": 1,
+   "hash": 3002849527
+  },
+  "2027-09-17": {
+   "level": 2,
+   "hash": 3334268253
+  },
+  "2027-09-18": {
+   "level": 2,
+   "hash": 3405572102
+  },
+  "2027-09-19": {
+   "level": 2,
+   "hash": 3053012933
+  },
+  "2027-09-20": {
+   "level": 0,
+   "hash": 353118390
+  },
+  "2027-09-21": {
+   "level": 0,
+   "hash": 3117099577
+  },
+  "2027-09-22": {
+   "level": 1,
+   "hash": 441027178
+  },
+  "2027-09-23": {
+   "level": 1,
+   "hash": 1988961280
+  },
+  "2027-09-24": {
+   "level": 2,
+   "hash": 901052388
+  },
+  "2027-09-25": {
+   "level": 2,
+   "hash": 3865577902
+  },
+  "2027-09-26": {
+   "level": 2,
+   "hash": 471687111
+  },
+  "2027-09-27": {
+   "level": 0,
+   "hash": 3329569548
+  },
+  "2027-09-28": {
+   "level": 0,
+   "hash": 155246195
+  },
+  "2027-09-29": {
+   "level": 1,
+   "hash": 1961418435
+  },
+  "2027-09-30": {
+   "level": 1,
+   "hash": 543415835
+  },
+  "2027-10-01": {
+   "level": 2,
+   "hash": 2085130760
+  },
+  "2027-10-02": {
+   "level": 2,
+   "hash": 1694699384
+  },
+  "2027-10-03": {
+   "level": 2,
+   "hash": 1199326119
+  },
+  "2027-10-04": {
+   "level": 0,
+   "hash": 3303283379
+  },
+  "2027-10-05": {
+   "level": 0,
+   "hash": 2841559200
+  },
+  "2027-10-06": {
+   "level": 1,
+   "hash": 234486266
+  },
+  "2027-10-07": {
+   "level": 1,
+   "hash": 287728054
+  },
+  "2027-10-08": {
+   "level": 2,
+   "hash": 1021345882
+  },
+  "2027-10-09": {
+   "level": 2,
+   "hash": 309736383
+  },
+  "2027-10-10": {
+   "level": 2,
+   "hash": 3058165958
+  },
+  "2027-10-11": {
+   "level": 0,
+   "hash": 1570032676
+  },
+  "2027-10-12": {
+   "level": 0,
+   "hash": 2966714443
+  },
+  "2027-10-13": {
+   "level": 1,
+   "hash": 2673846711
+  },
+  "2027-10-14": {
+   "level": 1,
+   "hash": 837904021
+  },
+  "2027-10-15": {
+   "level": 2,
+   "hash": 267769308
+  },
+  "2027-10-16": {
+   "level": 2,
+   "hash": 868267097
+  },
+  "2027-10-17": {
+   "level": 2,
+   "hash": 1597419347
+  },
+  "2027-10-18": {
+   "level": 0,
+   "hash": 2459566355
+  },
+  "2027-10-19": {
+   "level": 0,
+   "hash": 2745244011
+  },
+  "2027-10-20": {
+   "level": 1,
+   "hash": 3519325930
+  },
+  "2027-10-21": {
+   "level": 1,
+   "hash": 1562421197
+  },
+  "2027-10-22": {
+   "level": 2,
+   "hash": 3852994123
+  },
+  "2027-10-23": {
+   "level": 2,
+   "hash": 2576679945
+  },
+  "2027-10-24": {
+   "level": 2,
+   "hash": 1880424659
+  },
+  "2027-10-25": {
+   "level": 0,
+   "hash": 332216588
+  },
+  "2027-10-26": {
+   "level": 0,
+   "hash": 3247626601
+  },
+  "2027-10-27": {
+   "level": 1,
+   "hash": 3632030392
+  },
+  "2027-10-28": {
+   "level": 1,
+   "hash": 3825859210
+  },
+  "2027-10-29": {
+   "level": 2,
+   "hash": 1389687274
+  },
+  "2027-10-30": {
+   "level": 2,
+   "hash": 357980507
+  },
+  "2027-10-31": {
+   "level": 2,
+   "hash": 2233789194
+  },
+  "2027-11-01": {
+   "level": 0,
+   "hash": 1967222131
+  },
+  "2027-11-02": {
+   "level": 0,
+   "hash": 3191285303
+  },
+  "2027-11-03": {
+   "level": 1,
+   "hash": 466026499
+  },
+  "2027-11-04": {
+   "level": 1,
+   "hash": 2649971423
+  },
+  "2027-11-05": {
+   "level": 2,
+   "hash": 2616622971
+  },
+  "2027-11-06": {
+   "level": 2,
+   "hash": 3659390120
+  },
+  "2027-11-07": {
+   "level": 2,
+   "hash": 3992000252
+  },
+  "2027-11-08": {
+   "level": 0,
+   "hash": 517215136
+  },
+  "2027-11-09": {
+   "level": 0,
+   "hash": 785504976
+  },
+  "2027-11-10": {
+   "level": 1,
+   "hash": 3800742646
+  },
+  "2027-11-11": {
+   "level": 1,
+   "hash": 769693237
+  },
+  "2027-11-12": {
+   "level": 2,
+   "hash": 4163516370
+  },
+  "2027-11-13": {
+   "level": 2,
+   "hash": 107644390
+  },
+  "2027-11-14": {
+   "level": 2,
+   "hash": 1954120217
+  },
+  "2027-11-15": {
+   "level": 0,
+   "hash": 2916191455
+  },
+  "2027-11-16": {
+   "level": 0,
+   "hash": 4140876810
+  },
+  "2027-11-17": {
+   "level": 1,
+   "hash": 15034286
+  },
+  "2027-11-18": {
+   "level": 1,
+   "hash": 1855298133
+  },
+  "2027-11-19": {
+   "level": 2,
+   "hash": 915770802
+  },
+  "2027-11-20": {
+   "level": 2,
+   "hash": 3983863441
+  },
+  "2027-11-21": {
+   "level": 2,
+   "hash": 1313685259
+  },
+  "2027-11-22": {
+   "level": 0,
+   "hash": 3153762839
+  },
+  "2027-11-23": {
+   "level": 0,
+   "hash": 2961139228
+  },
+  "2027-11-24": {
+   "level": 1,
+   "hash": 459858474
+  },
+  "2027-11-25": {
+   "level": 1,
+   "hash": 164102865
+  },
+  "2027-11-26": {
+   "level": 2,
+   "hash": 1067098651
+  },
+  "2027-11-27": {
+   "level": 2,
+   "hash": 1229484826
+  },
+  "2027-11-28": {
+   "level": 2,
+   "hash": 3833843767
+  },
+  "2027-11-29": {
+   "level": 0,
+   "hash": 3002922075
+  },
+  "2027-11-30": {
+   "level": 0,
+   "hash": 2233947538
+  },
+  "2027-12-01": {
+   "level": 1,
+   "hash": 150078388
+  },
+  "2027-12-02": {
+   "level": 1,
+   "hash": 449001976
+  },
+  "2027-12-03": {
+   "level": 2,
+   "hash": 4051387963
+  },
+  "2027-12-04": {
+   "level": 2,
+   "hash": 2483169375
+  },
+  "2027-12-05": {
+   "level": 2,
+   "hash": 2965230096
+  },
+  "2027-12-06": {
+   "level": 0,
+   "hash": 4069038362
+  },
+  "2027-12-07": {
+   "level": 0,
+   "hash": 4042861608
+  },
+  "2027-12-08": {
+   "level": 1,
+   "hash": 293629469
+  },
+  "2027-12-09": {
+   "level": 1,
+   "hash": 1577844485
+  },
+  "2027-12-10": {
+   "level": 2,
+   "hash": 3651757281
+  },
+  "2027-12-11": {
+   "level": 2,
+   "hash": 2589596868
+  },
+  "2027-12-12": {
+   "level": 2,
+   "hash": 2205615410
+  },
+  "2027-12-13": {
+   "level": 0,
+   "hash": 1135440249
+  },
+  "2027-12-14": {
+   "level": 0,
+   "hash": 159235000
+  },
+  "2027-12-15": {
+   "level": 1,
+   "hash": 1922305817
+  },
+  "2027-12-16": {
+   "level": 1,
+   "hash": 3503230997
+  },
+  "2027-12-17": {
+   "level": 2,
+   "hash": 48862850
+  },
+  "2027-12-18": {
+   "level": 2,
+   "hash": 1026712456
+  },
+  "2027-12-19": {
+   "level": 2,
+   "hash": 3514354389
+  },
+  "2027-12-20": {
+   "level": 0,
+   "hash": 2103855857
+  },
+  "2027-12-21": {
+   "level": 0,
+   "hash": 2187750943
+  },
+  "2027-12-22": {
+   "level": 1,
+   "hash": 2154438210
+  },
+  "2027-12-23": {
+   "level": 1,
+   "hash": 2019161335
+  },
+  "2027-12-24": {
+   "level": 2,
+   "hash": 219122738
+  },
+  "2027-12-25": {
+   "level": 2,
+   "hash": 2821081060
+  },
+  "2027-12-26": {
+   "level": 2,
+   "hash": 3591103845
+  },
+  "2027-12-27": {
+   "level": 0,
+   "hash": 3275403997
+  },
+  "2027-12-28": {
+   "level": 0,
+   "hash": 711294631
+  },
+  "2027-12-29": {
+   "level": 1,
+   "hash": 930240581
+  },
+  "2027-12-30": {
+   "level": 1,
+   "hash": 3542525296
+  },
+  "2027-12-31": {
+   "level": 2,
+   "hash": 352869397
+  }
+ }
+}

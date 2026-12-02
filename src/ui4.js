@@ -1,0 +1,205 @@
+/* ui4: the app's glue. Copying, the core actions, rendering, routing, and the DOM event dispatch. */
+
+/* Copying. copyText copies quietly and says so; where the browser blocks the clipboard (often inside an embedded
+   page) it opens the copy box: a popup with the text selected, to copy by hand. shareText always opens the box first,
+   so the player sees what will be shared before copying it (a daily result, a job code). The box closes by its x,
+   Done, a click outside it and Escape, and never commits anything. */
+function copyBox(text, title, hint) {
+  var box = document.getElementById('copybox'), ta = document.getElementById('copybox-text');
+  if (!box || !ta) return;
+  ta.value = text;
+  document.getElementById('copybox-h').textContent = title;
+  document.getElementById('copybox-hint').textContent = hint;
+  box.hidden = false;
+  try { ta.focus(); ta.select(); } catch (e) { /* nothing to select in an old browser */ }
+}
+function copyText(text, okMsg) {
+  function fail() { copyBox(text, 'Copy this by hand', 'This page is not allowed to copy for you. The text is selected: copy it, then paste it where you like.'); }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fail);
+    else fail();
+  } catch (e) { fail(); }
+}
+function shareText(text, title) {
+  copyBox(text, title || 'Share your result', 'Copy it and paste it in a message or a post. It shows how you did, never the answer.');
+}
+function copyBoxOpen() { var box = document.getElementById('copybox'); return !!box && !box.hidden; }
+function copyBoxClose() { var box = document.getElementById('copybox'); if (box) box.hidden = true; }
+ACT['copybox-copy'] = function () {
+  var ta = document.getElementById('copybox-text'), text = ta ? ta.value : '';
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { copyBoxClose(); toast('Copied. Paste it anywhere.'); }, function () { if (ta) { ta.focus(); ta.select(); } toast('Copying is blocked here. The text is selected: copy it by hand.'); });
+    else { if (ta) { ta.focus(); ta.select(); } toast('Copying is blocked here. The text is selected: copy it by hand.'); }
+  } catch (e) { toast('Copying is blocked here. The text is selected: copy it by hand.'); }
+};
+// Escape and a click on the dimmed backdrop close the box. It sits outside #app, so the app's own close helper
+// does not see it; these run first and stop the event there.
+document.addEventListener('keydown', function (ev) {
+  if (ev && ev.key === 'Escape' && copyBoxOpen()) { copyBoxClose(); if (ev.preventDefault) ev.preventDefault(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }
+}, true);
+document.addEventListener('click', function (ev) {
+  if (copyBoxOpen() && ev && ev.target && ev.target.id === 'copybox') { copyBoxClose(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); }
+}, true);
+/* ---------- core actions ---------- */
+ACT.go = function (el) { go(el.getAttribute('data-to')); };
+ACT.sound = function () { save.sound = !save.sound; persist(); render(); sfx.probe(); };
+ACT['copybox-close'] = function () { copyBoxClose(); };
+
+/* ---------- rendering and routing ---------- */
+// AFTER_RENDER: functions called with no arguments each time a screen has been drawn. A feature in src/ext/ can
+// use it to decorate what is on screen (it must not call render() itself).
+var AFTER_RENDER = [];
+// Keyboard focus survives a redraw: render() notes how to find the focused element again (its id, or its data-act
+// and other data-* attributes) and focuses its match once the screen and every AFTER_RENDER hook are done.
+function focusKey() {
+  try {
+    var a = document.activeElement;
+    if (!a || a === document.body || !$app.contains || !$app.contains(a)) return null;
+    var k = { id: a.id || '', attrs: [], sel: null };
+    if (typeof a.selectionStart === 'number') k.sel = [a.selectionStart, a.selectionEnd];
+    if (!k.id) {
+      if (!a.getAttribute || !a.getAttribute('data-act') || !a.attributes) return null;
+      for (var i = 0; i < a.attributes.length; i++) {
+        var at = a.attributes[i];
+        if (at.name.indexOf('data-') === 0) k.attrs.push([at.name, at.value]);
+      }
+    }
+    return k;
+  } catch (e) { return null; }
+}
+function focusRestore(k) {
+  if (!k) return;
+  try {
+    var el = null, i, j;
+    if (k.id) {
+      el = document.getElementById(k.id);
+      if (el && (!$app.contains || !$app.contains(el))) el = null;
+    } else if ($app.querySelectorAll) {
+      var list = $app.querySelectorAll('[data-act]');
+      for (i = 0; i < list.length && !el; i++) {
+        var ok = true;
+        for (j = 0; j < k.attrs.length && ok; j++) ok = list[i].getAttribute(k.attrs[j][0]) === k.attrs[j][1];
+        if (ok) el = list[i];
+      }
+    }
+    if (!el || typeof el.focus !== 'function' || el === document.activeElement) return;
+    el.focus({ preventScroll: true });
+    if (k.sel && typeof el.setSelectionRange === 'function') el.setSelectionRange(k.sel[0], k.sel[1]);
+  } catch (e) { /* focus is a courtesy */ }
+}
+function render() {
+  var fk = focusKey();
+  app.screen = shellBeforeRender(app.screen);      // the first visit opens on #start; keeps the lit tab (src/ext/shell.js)
+  $app.className = 'wrap screen-' + app.screen;
+  $app.innerHTML = (SCREENS[app.screen] || SCREENS.home)();
+  for (var i = 0; i < AFTER_RENDER.length; i++) {
+    try { AFTER_RENDER[i](); } catch (e) { /* a decoration must never break the screen */ }
+  }
+  fitFill();                                      // last: the hooks above may change what is on screen
+  focusRestore(fk);
+}
+/* Fill, don't overflow. A region marked .fit-fill (a long list, a tab's text) gets at most the height left in the
+   window and scrolls inside itself; .fit-fill-exact (a reading panel) gets exactly that height, so switching what it
+   shows never moves anything else. Measured after every draw and on resize, so it holds at any window size. */
+function fitFill() {
+  try {
+    var de = document.documentElement;
+    if (!de || !$app.querySelectorAll || typeof window.innerHeight !== 'number') return;
+    var els = Array.prototype.slice.call($app.querySelectorAll('.fit-fill, .fit-fill-exact')).filter(function (el) { return el.offsetParent !== null; });
+    els.forEach(function (el) { el.style.maxHeight = ''; el.style.height = ''; });
+    els.forEach(function (el) {
+      var spare = window.innerHeight - de.scrollHeight, h = el.getBoundingClientRect().height;
+      if (el.classList.contains('fit-fill-exact')) el.style.height = Math.max(120, Math.floor(h + spare)) + 'px';
+      else if (spare < 0) el.style.maxHeight = Math.max(100, Math.floor(h + spare)) + 'px';   // a list keeps two rows at least
+      el.style.overflowY = 'auto';
+    });
+  } catch (e) { /* a layout helper must never break the screen */ }
+}
+window.addEventListener('resize', function () { fitFill(); });
+function go(screen) {
+  if (!SCREENS[screen]) screen = 'home';
+  app.screen = screen;
+  app.armed = '';
+  try { if (location.hash.replace('#', '') !== screen && !(screen === 'home' && !location.hash)) location.hash = screen; } catch (e) { /* hash is optional */ }
+  render();
+  try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+}
+window.addEventListener('hashchange', function () {
+  var s = location.hash.replace('#', '') || 'home';
+  if (s === app.screen) return;
+  if (!SCREENS[s]) s = 'home';
+  app.screen = s;
+  app.armed = '';
+  render();
+});
+/* ---------- panels that close: one rule for every screen ----------
+   A panel that opens over or beside the screen (a part's tray, a fix confirm, a sheet, a drawer, a popover) marks
+   itself data-dismissible="<act>" and holds closeX('<act>') in its top corner. It then closes three ways, each by
+   calling ACT[<act>](null): its x (aria-label Close), a click or tap outside it, and Escape. The act must only
+   close: it never commits anything (a pending fix is cancelled, not made).
+     outside  a click that lands on nothing with a data-act (and on no form control or link) and in no panel closes
+              every open panel, innermost first; a click inside a panel closes only a panel nested in it, if any
+     Escape   closes the innermost open panel (the last one in the markup)
+   The list of open panels is read from the markup, so the harness can test it like the page. */
+function closeX(act) { return '<button type="button" class="x-close" data-act="' + act + '" aria-label="Close"><span aria-hidden="true">×</span></button>'; }
+/* fitSheet: the one sheet every screen uses for details, a confirm or a tool. A bottom sheet on phones, a centred
+   card from 900px, over a dimmed backdrop (a click on the backdrop is a click outside). title is HTML the caller
+   has escaped; act is the close act, which must only close. */
+function fitSheet(act, title, body, cls) {
+  return '<div class="fit-sheet-back"><section class="fit-sheet' + (cls ? ' ' + cls : '') + '" data-dismissible="' + act + '" role="dialog" aria-modal="true" aria-labelledby="sh-' + act + '">' +
+    '<div class="fit-sheet-head"><h2 id="sh-' + act + '">' + title + '</h2>' + closeX(act) + '</div><div class="fit-sheet-body">' + body + '</div></section></div>';
+}
+function dismissList() {
+  var out = [], re = /data-dismissible="([a-z0-9-]+)"/g, m, h = String($app.innerHTML || '');
+  while ((m = re.exec(h))) if (ACT[m[1]]) out.push(m[1]);
+  return out;
+}
+function dismissRun(act) { if (!ACT[act]) return false; app.armed = ''; ACT[act](null); return true; }
+function dismissOutside(t) {
+  var list = dismissList();
+  if (!list.length) return false;
+  try {
+    if (t && t.closest && t.closest('input, select, textarea, label, summary, a, button, [role="button"]')) return false;
+    if (t && $app.contains && t !== document.body && t !== document.documentElement && !$app.contains(t)) return false;   // a toast
+  } catch (e) { return false; }
+  var inner = t && t.closest ? t.closest('[data-dismissible]') : null;
+  if (!inner) { for (var i = list.length - 1; i >= 0; i--) dismissRun(list[i]); return true; }
+  var nested = inner.querySelector ? inner.querySelector('[data-dismissible]') : null;
+  if (nested && !(nested.contains && nested.contains(t))) return dismissRun(nested.getAttribute('data-dismissible'));
+  return false;
+}
+function dismissTop() {
+  var list = dismissList(), act = list[list.length - 1];
+  return act ? dismissRun(act) : false;
+}
+document.addEventListener('keydown', function (ev) {
+  if (!ev || ev.key !== 'Escape' || ev.defaultPrevented) return;
+  if (dismissTop() && ev.preventDefault) ev.preventDefault();
+});
+document.addEventListener('click', function (ev) {
+  var el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if (!el) { dismissOutside(ev.target); return; }
+  if (el.disabled) return;
+  var name = el.getAttribute('data-act'), fn = ACT[name];
+  if (!fn) return;
+  if (app.armed && !KEEP_ARMED[name]) app.armed = '';      // a two-step button disarms when anything else is pressed
+  fn(el, ev);
+});
+document.addEventListener('keydown', function (ev) {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('g[data-act]')) {
+    ev.preventDefault();
+    ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+});
+// A change or a submitted form disarms a two-step button too, like any click that is not part of it. A change
+// handler may read app.armed itself, so a change disarms after its handler has run; a form disarms before, since
+// its handler usually redraws the screen.
+document.addEventListener('change', function (ev) {
+  var t = ev.target, fn = t && t.id ? ON_CHANGE[t.id] : null;
+  if (fn) { fn(t, ev); app.armed = ''; }
+});
+document.addEventListener('input', function (ev) { var t = ev.target, fn = t && t.id ? ON_INPUT[t.id] : null; if (fn) fn(t, ev); });
+document.addEventListener('submit', function (ev) {
+  var t = ev.target, fn = t && t.id ? ON_SUBMIT[t.id] : null;
+  if (fn) { ev.preventDefault(); app.armed = ''; fn(t, ev); }
+});

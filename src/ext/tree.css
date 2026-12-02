@@ -1,0 +1,91 @@
+/* tree: the level screen (src/ext/tree.js). It is the service play screen (.sig-play in src/ext/signal.css) with a
+   breadcrumb, units you can look inside, carried readings, a map, and one manual page per board. The first block
+   repeats for #treeplay what signal.css says for the page around #sigplay. */
+@media (min-width: 900px) {
+  .wrap.screen-treeplay { max-width: none; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: .4rem 1rem .6rem; overflow: hidden; gap: .4rem; }
+}
+@media (max-width: 899px) {
+  .wrap.screen-treeplay { padding-bottom: 1rem; }
+  .wrap.screen-treeplay.has-tabs .sig-play .play-side > .sig-result,
+  .wrap.screen-treeplay.has-tabs .sig-drawer,
+  .wrap.screen-treeplay.has-tabs .sig-play.log-open .sig-log { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 56px - 5rem - env(safe-area-inset-bottom, 0px)); }
+  .wrap.screen-treeplay.has-tabs .sig-play .play-side > .sig-result { max-height: min(62dvh, calc(100dvh - 56px - 5rem - env(safe-area-inset-bottom, 0px))); }
+  body:has(.wrap.screen-treeplay) .toast:not([hidden]) { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; padding: .45rem .75rem; }
+}
+
+/* where you are: Up, the path, the level */
+.tree-crumbs { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .3rem .1rem; }
+.tree-crumbs ol { display: flex; align-items: center; gap: .35rem; list-style: none; margin: 0; padding: 0; min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; font: 600 .86rem var(--f-data); }
+.tree-crumbs li { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
+.tree-crumbs li + li::before { content: '\203A'; color: var(--ink-2); font-weight: 400; }
+.tree-crumbs li:last-child { overflow: hidden; }
+.tree-crumbs li:last-child b { overflow: hidden; text-overflow: ellipsis; }
+.tree-crumbs .link { font: inherit; white-space: nowrap; }
+.tree-crumbs .tree-up, .tree-crumbs .tree-level { flex: none; }
+.tree-crumbs .tree-up[disabled] { opacity: .4; }
+
+/* a unit: a heavier tile with a small board in it; dashed inside once it has been opened */
+.tree-box-tile { stroke-width: 3.2; }
+.tree-box-inner { fill: none; stroke: var(--ink-2); stroke-width: 1.3; }
+.tree-box.entered .tree-box-inner { stroke-dasharray: 4 3; }
+.tree-box.entered .tree-box-tile { fill: color-mix(in srgb, var(--sig) 14%, var(--tile)); }
+.board [data-act]:focus-visible .tree-box-tile { stroke-width: 5; }
+.tree-arrow { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tree-portwire { stroke-dasharray: 2 5; }
+.sig-culprit .tree-box-tile { stroke-dasharray: 9 5; }
+/* a reading taken at the other end of the same point */
+.chip-carried .sig-chip-bg { stroke-dasharray: 3 2; }
+.legend.sig-legend svg.sig-chipsvg.chip-carried { width: 45px; height: 16.5px; }
+
+/* the map, and the manual's pages */
+.tree-map { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .45rem; }
+.tree-map li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .45rem; border-left: 3px solid var(--rule); padding-left: .6rem; }
+.tree-map li.here { border-left-color: var(--sig); }
+.tree-map li.d2 { margin-left: 1.1rem; }
+.tree-map li.d3 { margin-left: 2.2rem; }
+.tree-map li.d4 { margin-left: 3.3rem; }
+.tree-map li .muted { flex-basis: 100%; font-size: .86rem; }
+.tree-map .link { font-weight: 700; }
+.tree-pages { display: flex; flex-wrap: wrap; gap: .3rem; margin: .2rem 0 .3rem; }
+.tree-pages .btn[aria-current] { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.tree-pages .tree-page.d2::before { content: '\203A\00a0'; }
+.tree-pages .tree-page.d3::before { content: '\203A\203A\00a0'; }
+.tree-pages .tree-page.d4::before { content: '\203A\203A\203A\00a0'; }
+.tree-man-head .lede { margin: .1rem 0; }
+.sig-tp.tree-tp { min-width: 22rem; }
+
+@media (max-width: 899px) {
+  .tree-crumbs { padding: .15rem 0; gap: .35rem; }
+  .tree-crumbs ol { font-size: .74rem; gap: .25rem; }
+  .tree-crumbs li { gap: .25rem; }
+  .tree-crumbs .tree-up { padding: .2rem .45rem; font-size: .68rem; }
+  .tree-crumbs .tree-level { font-size: .6rem; }
+  /* A big board keeps a readable size (62px a column at least) and pans inside its own frame; a small one fits the
+     width as before. The page itself never scrolls. */
+  .tree-play .sig-scroll { overflow: auto; max-height: calc(100dvh - 20.75rem); overscroll-behavior: contain; }   /* the ticket, crumbs and score above it: 640px phones fit */
+  .tree-play .sig-scroll .tree-board { min-width: max(100%, var(--tmin)) !important; width: max(100%, var(--tmin)); max-width: none !important; max-height: none; height: auto; }
+}
+/* Desktop: a deep system's top board is big (a whole car), so everything above it is one tight band: the ticket is
+   its title, one line of the complaint and the buttons; the breadcrumb and the score share a row; the symbol key
+   lives in the Map panel. The board gets the rest of the height. */
+@media (min-width: 900px) {
+  .tree-play .sheetstack { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); column-gap: .5rem; }
+  .tree-play .sig-ticket { grid-column: 1 / -1; padding: .35rem .7rem .45rem; gap: .15rem; }
+  .tree-play .sig-ticket h1 { font-size: 1.15rem; }
+  .tree-play .sig-complaint { -webkit-line-clamp: 1; font-size: .9rem; }
+  .tree-play .sig-verdict { display: none; }
+  .tree-play .tree-crumbs { grid-column: 1; align-self: center; }
+  .tree-play .hud.sig-hud { grid-column: 2; margin: 0; }
+  .tree-play .hud.sig-hud > div { padding: .15rem .55rem .2rem; }
+  .tree-play .hud.sig-hud b { font-size: 1rem; }
+  .tree-play .bench { grid-column: 1 / -1; min-height: 0; }
+  .tree-play > .play-main > .legend { display: none; }
+}
+.tree-mapdrawer .legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: .6rem; font-size: .8rem; }
+/* Short phones: the part sheet stays low enough that the board above it is still worth looking at. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .sig-play .play-side > .tray { max-height: 38dvh; }
+  .sig-play .play-side > .tray .sig-about, .sig-play .play-side > .tray > p.muted { font-size: .82rem; }
+}
+/* The map: each board's description on one line, so the whole tree fits the drawer; the full line is in the manual. */
+.tree-map li > .muted { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

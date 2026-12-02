@@ -1,0 +1,4 @@
+/* alpha notes (src/ext/alpha.js) */
+.start .start-foot { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.al-changes { padding-left: 1.1em; }
+.al-changes li { margin: 0 0 6px; }

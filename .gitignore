@@ -1,0 +1,5 @@
+dist/
+.worktrees/
+.claude/*
+!.claude/skills/
+archive/

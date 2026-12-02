@@ -1,0 +1,75 @@
+/* looks: each kind of system gets its own bench surface, drawn with CSS only and tinted with its signal color, so it
+   follows light and dark themes. The play screen and job lists carry .skin-<name>; the default (electric) keeps the
+   engineering grid from style.css. Subtle on purpose: the board and the sentence must stay easy to read. */
+.skin-car .bench, .skin-car.bench {
+  --tint: color-mix(in srgb, var(--sig) 12%, transparent);
+  background-image: repeating-linear-gradient(45deg, var(--tint) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, var(--tint) 0 2px, transparent 2px 16px);
+  background-size: auto;
+}
+.skin-aircraft .bench {
+  --tint: color-mix(in srgb, var(--sig) 16%, transparent); --tint2: color-mix(in srgb, var(--sig) 7%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 6%, var(--sheet));
+  background-image: linear-gradient(var(--tint) 1px, transparent 1px), linear-gradient(90deg, var(--tint) 1px, transparent 1px),
+    linear-gradient(var(--tint2) 1px, transparent 1px), linear-gradient(90deg, var(--tint2) 1px, transparent 1px);
+  background-size: 70px 70px, 70px 70px, 14px 14px, 14px 14px;
+}
+.skin-plumbing .bench {
+  --tint: color-mix(in srgb, var(--sig) 18%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 5%, var(--sheet));
+  background-image: linear-gradient(var(--tint) 2px, transparent 2px), linear-gradient(90deg, var(--tint) 2px, transparent 2px);
+  background-size: 34px 34px;
+}
+.skin-network .bench, .skin-phone .bench {
+  --tint: color-mix(in srgb, var(--sig) 22%, transparent);
+  background-image: radial-gradient(var(--tint) 1.4px, transparent 1.6px);
+  background-size: 16px 16px;
+}
+.skin-phone .bench { background-size: 10px 10px; }
+.skin-process .bench {
+  --tint: color-mix(in srgb, var(--sig) 14%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 3%, var(--sheet));
+  background-image: linear-gradient(90deg, transparent 38px, color-mix(in srgb, var(--hot) 35%, transparent) 38px 40px, transparent 40px), linear-gradient(var(--tint) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 24px;
+}
+.skin-kitchen .bench {
+  --tint: color-mix(in srgb, var(--sig) 5%, transparent);
+  background-image: linear-gradient(90deg, var(--tint) 50%, transparent 50%), linear-gradient(var(--tint) 50%, transparent 50%);
+  background-size: 28px 28px;
+}
+.skin-hvac .bench {
+  --tint: color-mix(in srgb, var(--sig) 12%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 4%, var(--sheet));
+  background-image: repeating-linear-gradient(180deg, var(--tint) 0 6px, transparent 6px 18px);
+}
+.skin-clinic .bench {
+  --tint: color-mix(in srgb, var(--sig) 22%, transparent); --tint2: color-mix(in srgb, var(--sig) 9%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 4%, var(--sheet));
+  background-image: linear-gradient(var(--tint) 1px, transparent 1px), linear-gradient(90deg, var(--tint) 1px, transparent 1px),
+    linear-gradient(var(--tint2) 1px, transparent 1px), linear-gradient(90deg, var(--tint2) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+.skin-garden .bench {
+  --tint: color-mix(in srgb, var(--sig) 20%, transparent); --tint2: color-mix(in srgb, var(--sig) 11%, transparent);
+  background-color: color-mix(in srgb, var(--sig) 5%, var(--sheet));
+  background-image: radial-gradient(var(--tint) 1.5px, transparent 2px), radial-gradient(var(--tint2) 2.5px, transparent 3px);
+  background-size: 22px 22px, 31px 31px; background-position: 0 0, 11px 7px;
+}
+.skin-bike .bench {
+  --tint: color-mix(in srgb, var(--sig) 14%, transparent);
+  background-image: repeating-linear-gradient(60deg, var(--tint) 0 3px, transparent 3px 14px), repeating-linear-gradient(-60deg, var(--tint) 0 3px, transparent 3px 14px);
+}
+.skin-text .bench {
+  --tint: color-mix(in srgb, var(--sig) 18%, transparent);
+  background-color: color-mix(in srgb, #fff6d8 35%, var(--sheet));
+  background-image: linear-gradient(90deg, transparent 30px, color-mix(in srgb, var(--hot) 40%, transparent) 30px 31px, transparent 31px), linear-gradient(transparent 31px, var(--tint) 31px 32px);
+  background-size: 100% 100%, 100% 32px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .skin-text .bench { background-color: var(--sheet); } }
+:root[data-theme="dark"] .skin-text .bench { background-color: var(--sheet); }
+
+/* Shop icons (SHELL_ICONS in src/ext/shell.js): line icons in the shop's own color. */
+.shop-ic { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+.shop-tile { position: relative; }
+.shop-tile .shop-ic { position: absolute; right: .5rem; top: .45rem; opacity: .75; }
+.shop-tile .shop-tile-n { padding-right: 1.4rem; }
+.shop-line .shop-ic, .shell-head .shop-ic { margin-right: .3rem; }

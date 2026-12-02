@@ -1,0 +1,7 @@
+/* settings screen */
+.set-list { border-top: 2px solid var(--ink); }
+.set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: center; padding: .8rem .1rem; border-bottom: 1px solid var(--rule); }
+.set-row b { font: 700 1.15rem/1.15 var(--f-head); text-transform: uppercase; letter-spacing: .03em; }
+.set-row .btn { min-width: 4.2rem; min-height: 44px; }
+.set-confirm { border: 2px solid var(--ink); background: var(--sheet); padding: .8rem .9rem; display: grid; gap: .6rem; }
+.set-msg { min-height: 1.5rem; font-weight: 500; }

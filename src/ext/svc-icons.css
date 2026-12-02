@@ -1,0 +1,52 @@
+/* svc-icons: icon buttons on the play screen, their tips, and the docked Suspects board (src/ext/svc-icons.js). */
+.ic-g { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic-g .ic-dot { fill: currentColor; stroke: none; }
+.ic-on .btn.ic { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: .3rem .55rem;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.ic-on .sig-bar .btn.ic.small { min-height: 40px; min-width: 42px; padding: .25rem .5rem; }
+.ic-on .btn.ic .sig-sense-ico { width: 20px; height: 20px; flex: none; }
+.ic-cost { display: inline-flex; align-items: center; gap: .25rem; font: 600 .8rem/1 var(--f-data); letter-spacing: 0; }
+.ic-pips { display: inline-flex; gap: 3px; }
+.ic-pips i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ic-on .btn.ic[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+/* Call your shot and Coach as toggles: the checkbox stays, out of sight, and the label shows its state. */
+.ic-on .coach.ic-tog { position: relative; display: inline-grid; place-items: center; width: 36px; height: 32px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink-2);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ic-on .coach.ic-tog input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.ic-on .coach.ic-tog .ic-g { width: 19px; height: 19px; }
+.ic-on .coach.ic-tog:has(input:checked) { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.ic-on .coach.ic-tog:has(input:disabled) { opacity: .45; }
+.ic-on .coach.ic-tog:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* With icons, the standing words go: the legend under the board, the line that says the verdict is open, and the
+   empty tray's instructions and its copies of Hint and Manual. All of it is in How it works and in the tips. */
+.ic-on .legend.sig-legend, .ic-on .sig-verdict { display: none; }
+.ic-on .tray:not(.live) > p:not(.tip):not(.sig-end), .ic-on .tray:not(.live) > .actions { display: none; }
+/* The counters on one line each: the number, then its name. */
+.ic-on .hud.sig-hud > div { display: flex; align-items: baseline; gap: .35rem; padding: .2rem .55rem .25rem; }
+.ic-on .hud.sig-hud b { font-size: 1.05rem; }
+.ic-on .hud.sig-hud span { font-size: .58rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.ic-tip { position: fixed; z-index: 80; left: 0; top: 0; max-width: min(19rem, calc(100vw - 12px)); padding: .45rem .65rem; border-radius: 6px; pointer-events: none;
+  background: var(--ink); color: var(--paper); font: 500 .86rem/1.35 var(--f-body); box-shadow: 0 6px 22px var(--shadow); }
+
+.ic-set { display: inline-flex; gap: .25rem; flex: none; }
+
+/* The docked Suspects board: only from 1040px (the script adds it only there), under the tray, never over the bench. */
+.ic-dock { display: grid; gap: .4rem; align-content: start; flex: 1 1 0; min-height: 0; overflow: auto; padding: .8rem 1rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.ic-dock .tray-head h3 { font-size: 1.1rem; }
+.ic-dock .fr-sus { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+.ic-dock > p.muted { font-size: .85rem; line-height: 1.3; }
+.has-dock .play-side > .tray:not(.live) { flex: 0 0 auto; }
+@media (max-width: 1039.98px) { .ic-dock { display: none; } }
+.ic-on .ticket-top { flex-wrap: nowrap; }
+.ic-on .ticket-top > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic-on .ticket-top > .link, .ic-on .ticket-top > .coach { flex: none; }
+.ic-dock .fr-sus .btn.small { white-space: nowrap; min-height: 32px; padding: .2rem .5rem; font-size: .76rem; }
+/* Narrow phones: four counters do not fit beside their names, so the name goes back under the number. */
+@media (max-width: 480px) {
+  .ic-on .hud.sig-hud > div { display: block; padding: .15rem .45rem .2rem; }
+  .ic-on .hud.sig-hud span { display: block; }
+}
+/* Settings: three choices do not fit beside the text on a phone, so they go under it. */
+.set-row .ic-set .btn { min-width: 3.6rem; }
+@media (max-width: 560px) { .set-row:has(.ic-set) { grid-template-columns: minmax(0, 1fr); } }

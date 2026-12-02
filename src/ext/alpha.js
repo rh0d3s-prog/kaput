@@ -1,0 +1,55 @@
+/* alpha: notes for the people testing an early build (#alpha). What Kaput is, what to try, how to send the playtest
+   report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
+   page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
+var AL_CHANGES = [
+  ['v47', 'Icon buttons on the bench after your first five jobs: hover or hold one to read what it does. Suspects sits beside the bench on wide screens. Settings switches between words and icons.'],
+  ['v46', 'Remix a job, under Make: take a job you solved, in any shop, and break the same system another way. A fixed system comes back to life on the board. The first three lessons ask only which part to replace.'],
+  ['v45', 'Motorcycles are their own shop now, apart from Bicycles, with seven new jobs: a brake light that flattens the battery, a slow crank, an engine that dies in gear, a bike that only runs on reserve, a regulator that cooks batteries, lights that flicker as the bars turn and a stall blamed on the fuel pump. Bicycles gain a dragging brake and a creak that is not the bottom bracket.'],
+  ['v44', 'Every field read through by its own trade: bakers proof yeast and check peaks, electricians find blown fuses and tripped breakers, HVAC techs find welded contactors, plumbers check drains with a camera, and bookkeepers find duplicate payments and expired cards.'],
+  ['v43', 'Tools, faults and readings fit the part: a thermometer on a burner (not a taste), a fuel pressure gauge on a fuel line that reads fuel pressure (not voltage) and is fixed as restricted (not an open circuit), a pressure gauge on a garden pipe, a hearing test on an ear canal.'],
+  ['v42', 'Each kind of job draws its parts in its own pictures: taps, pipes and valves for plumbing and gardens, paper and hand-offs for money and offices, flames and pots in the kitchen, a heart and vessels in the clinic, chains and wheels for bikes, cables and screens for networks. Circuit symbols stay with electrical jobs.'],
+  ['v41', 'Next job on every result (or press N), and a set marks the job you are up to. Three hard comeback jobs, Record by shop, every screen fitting a small phone, and closed panels that no longer show over the result.'],
+  ['v40', 'Ten new shops, among them Heating and cooling, Clinical diagnosis and Grammar on a new text bench. Manuals and briefings in pages, All shops as a directory, Share result shows what you share, clearer words throughout.'],
+  ['v39', 'Each kind of job has its own bench: tile for plumbing, ledger paper for money, gingham for the kitchen, a blueprint for aircraft. Shops have icons, and the shop picker fits every phone.'],
+  ['v38', 'Shops instead of trades: Automotive, Home plumbing, Home electrical, Cooking and more, each picked on its own.'],
+  ['v37', 'Pick your shop: Work, Today’s next job and the list of jobs follow the shop you choose, instead of opening on cars.'],
+  ['v36','Home cooking (12 jobs) and Quick jobs in the garage (7). A grade on every written job. Suspects on deep systems: cross off parts and whole units on the board you are on. These notes.'],
+  ['v35', 'Skills, the field manual (a card for each job you solve), Home plumbing and Home electrical, the playtest report.'],
+  ['v34', '“So what was it?” after a fix: explain the chain of cause and effect for the third star.'],
+  ['v33', 'Guides and details open as popups instead of text that pushes the page down.'],
+  ['v32', 'Made by players: browse, rate and play jobs other people built.'],
+  ['v30', 'Smell and look became a free quick look. Listen and feel still cost a test.'],
+  ['v29', 'Everything is service jobs now.']
+];
+function alTopics() {
+  var changes = '<ul class="al-changes">' + AL_CHANGES.slice(0, 2).map(function (c) { return '<li><b>' + esc(c[0]) + '</b> ' + esc(c[1]) + '</li>'; }).join('') + '</ul>';
+  return [
+    ['what', 'What Kaput is',
+      '<p>Every job is something broken: a car, a house, a phone, a kitchen, an office. You read what you can see for free, then spend tests to rule causes out.</p>' +
+      '<p>Fix a part when the evidence leaves one explanation. Proof at or under par, no wrong fix and a right explanation give three stars.</p>'],
+    ['try', 'What to try',
+      '<ol><li>The Academy: fourteen short lessons, one idea each.</li><li>Today’s job, the same for everyone.</li>' +
+      '<li>Pick your shop under Work, then its jobs. They climb from grade 1 to grade 4. Automotive adds the Garage daily.</li><li>After a fix, answer the customer: “So what was it?”</li>' +
+      '<li>On a hard job, open Suspects and cross parts off as your readings clear them.</li><li>On a result, Next job (or N) goes straight on through the set.</li></ol>'],
+    ['send', 'Send your report',
+      '<p>Go to You, then Playtest report, and press Send report. It opens an issue on GitHub with your report filled in: add your own words and submit it. No GitHub account? Press Copy report and send it any way you like.</p>' +
+      '<p>Add a line or two of your own: what confused you, what felt unfair, and what you would play next.</p>' +
+      '<p>The report holds job names, tests, times and answers. Nothing else, and nothing leaves this device until you send it. An issue on GitHub is public.</p>'],
+    ['new', 'What is new', changes],
+    ['gaps', 'Known gaps',
+      '<ul><li>Hard jobs (grades 4 and 5) are few so far.</li><li>Grades and ratings are first guesses. Your reports set them.</li>' +
+      '<li>No accounts: Settings has a progress code to move your progress to another browser.</li>' +
+      '<li>A few facts still wait for a tradesperson to check them.</li><li>On a small phone the panel for a picked part can scroll a little.</li></ul>']
+  ];
+}
+function viewAlpha() {
+  var h = topBar() + '<header class="section"><h1>Alpha notes</h1><p class="lede">Thank you for testing an early build. Here is what to try and how to tell us how it went.</p></header>';
+  h += '<section class="section">' + fitTopics('alpha', alTopics(), 'Alpha notes') + '</section>';
+  h += '<section class="section"><div class="actions"><button class="btn" data-act="go" data-to="academy">Academy</button>' +
+    '<button class="btn" data-act="go" data-to="playtest">Playtest report</button><button class="btn quiet" data-act="go" data-to="you">Back</button></div></section>';
+  return h;
+}
+SCREENS.alpha = viewAlpha;
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 5, html: function () {
+  return rowButton('alpha', 'Alpha notes', 'What to try, how to send your report, and what changed.', AL_CHANGES[0][0]);
+} });

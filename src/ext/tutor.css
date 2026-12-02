@@ -1,0 +1,23 @@
+/* the Academy's guide on the service play screen, and the lesson's field note on its result (src/ext/tutor.js) */
+.acad-guide { border: 2px dashed var(--tool); border-radius: 4px; padding: .5rem .6rem .55rem; display: grid; gap: .25rem; margin-bottom: .5rem; }
+.acad-guide.acad-float { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0;
+  background: var(--tray, var(--sheet)); color: var(--tray-ink, var(--ink)); border-style: solid; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.acad-guide-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.acad-guide-head .eyebrow { color: var(--tool); margin: 0; }
+.acad-guide-head .x-close { position: static; }
+.acad-guide-text { margin: 0; font-weight: 500; color: var(--tray-ink, inherit); }
+.acad-target .tile, .acad-target .sig-lamp, .acad-target .sig-port { stroke: var(--tool-edge); stroke-width: 4; animation: tourpulse 1.1s ease-in-out infinite; }
+.acad-target .hit { fill: var(--tool); opacity: .28; }
+.acad-note { border-left: 3px solid var(--tool); padding: .3rem .6rem; margin: .4rem 0; }
+.acad-note h3 { margin: .1rem 0; font-size: 1rem; }
+.acad-note p { margin: .1rem 0; }
+.acad-verdicts { margin: .3rem 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
+.acad-foot { margin: .4rem 0 0; }
+.fit-tile[aria-current="step"] { outline: 2px solid var(--tool); outline-offset: 2px; }
+/* the button the guide points at pulses */
+[data-tour] { animation: tourbtn 1.1s ease-in-out infinite; }
+@keyframes tourpulse { 50% { stroke-width: 7; } }
+@keyframes tourbtn { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--tool) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .acad-target .tile, .acad-target .sig-lamp, .acad-target .sig-port, [data-tour] { animation: none; }
+}

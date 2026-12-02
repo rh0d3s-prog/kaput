@@ -1,0 +1,112 @@
+/* the app shell (src/ext/shell.js): top bar, section tabs, Today, the start screen */
+.top { min-height: 44px; }
+.top .logo { font-size: 1.5rem; }
+.top-tools { font: 500 .78rem var(--f-data); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Tabs: fixed to the bottom on phones, in the top bar from 900px. */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around;
+  background: var(--sheet); border-top: 2px solid var(--ink);
+  padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px));
+}
+.tabs.live { display: none; }
+.tab {
+  flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; min-width: 0;
+  border: 0; background: none; color: var(--ink-2); cursor: pointer; font: 600 .7rem/1 var(--f-data); letter-spacing: .06em; text-transform: uppercase;
+}
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: var(--ink); box-shadow: inset 0 3px 0 var(--tool-edge); }
+.tab[aria-current="page"] svg { stroke-width: 2.4; }
+.tab:hover { color: var(--ink); }
+.tab:focus-visible { outline-offset: -3px; }
+.wrap.has-tabs { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 900px) {
+  .tabs, .tabs.live { position: static; display: flex; flex: 1 1 auto; justify-content: center; gap: .25rem; background: none; border: 0; padding: 0; }
+  .tab { flex: 0 0 auto; flex-direction: row; gap: .4rem; min-height: 40px; padding: 0 .8rem; font-size: .78rem; border-radius: 4px; }
+  .tab svg { width: 18px; height: 18px; }
+  .tab[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--tool-edge); }
+  .wrap.has-tabs { padding-bottom: 1.5rem; }
+  /* a screen drawn without a top bar (the play screens) gets the tabs as a slim row of its own */
+  .wrap > .tabs:first-child { justify-content: flex-start; border-bottom: 1px solid var(--rule); padding-bottom: .25rem; }
+}
+
+/* Sections */
+.wrap.screen-home, .wrap.screen-learn, .wrap.screen-work, .wrap.screen-make, .wrap.screen-you { max-width: 74rem; gap: .7rem; padding-top: .5rem; }
+.wrap[class*="screen-jobs-"] { max-width: 74rem; gap: .7rem; padding-top: .5rem; }
+.shell-sec { display: grid; gap: .7rem; align-content: start; }
+.shell-title { font-size: 1.5rem; }
+/* Your shop, under Work's title, and its picker (src/ext/shell.js) */
+.shop-line { margin: -.3rem 0 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.shop-tiles { display: grid; gap: .35rem; grid-template-columns: 1fr 1fr; }
+.shop-sheet .fit-sheet-body { max-height: none; }
+.shop-tile { display: grid; gap: .1rem; text-align: left; padding: .45rem .6rem; border: 1px solid var(--line, #8884); border-radius: 10px; background: var(--card, transparent); color: inherit; font: inherit; cursor: pointer; min-height: 2.9rem; }
+.shop-tile:hover, .shop-tile:focus-visible { border-color: var(--accent, currentColor); outline: none; }
+.shop-tile.on { outline: 2px solid var(--accent, currentColor); }
+.shop-tile-n { font-weight: 600; font-size: .9rem; line-height: 1.2; }
+.shop-tile-m { font-size: .75rem; color: var(--ink-2); }
+@media (min-width: 700px) { .shop-tiles { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .shop-tiles { grid-template-columns: repeat(4, 1fr); } }
+/* Phones: three columns of names only, so seventeen shops fit with room to spare; the outline marks your shop. */
+@media (max-width: 520px) { .shop-tiles { grid-template-columns: repeat(3, 1fr); gap: .3rem; } .shop-tile { min-height: 2.6rem; padding: .3rem .4rem; align-content: center; } .shop-tile .shop-tile-n { font-size: .76rem; padding-right: 0; } .shop-tile-m, .shop-tile .shop-ic { display: none; } }
+.shell-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.shell-blurb { font-size: .9rem; }
+
+/* Today */
+.today { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.tcard { border: 2px solid var(--rule); border-radius: 4px; background: var(--sheet); padding: .6rem .75rem; display: grid; gap: .3rem; align-content: start; min-width: 0; }
+.tcard h2 { font-size: 1.2rem; }
+.tcard .eyebrow { font-size: .64rem; }
+.tcard .chip { font-size: .6rem; }
+.tcard-line { font-size: .9rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard .muted { font-size: .78rem; line-height: 1.25; }
+.tcard .actions { gap: .35rem; }
+.tcard-job { grid-column: 1 / -1; border-color: var(--ink); }
+.tcard-job h2 { font-size: 1.4rem; }
+.tcard-rig { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+.tcard-body { display: grid; gap: .3rem; min-width: 0; }
+.tcard-big { font: 700 1.3rem/1 var(--f-head); text-transform: uppercase; }
+.tcard-title { font: 700 1rem/1.1 var(--f-head); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tcard-cont { border-color: var(--tool-edge); }
+.tcard-cont + .tcard-next { grid-column: 1 / -1; }
+/* With the Garage daily on Today, the Garage daily and the whole car share a row on phones so Today still fits. */
+.today.has-gd .gd-card, .today.has-gd .tcard-rig { grid-column: span 1; }
+.today.has-gd .tcard-rig .chips, .today.has-gd .gd-card .chips { display: none; }
+.today.has-gd .gd-card .tcard-line, .today.has-gd .tcard-rig .tcard-line { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-height: 680px) and (max-width: 520px) {
+  .tcard-rig .chips, .tcard-streak .muted { display: none; }
+  .today.has-gd .gd-card .tcard-line, .today.has-gd .tcard-rig .tcard-line { -webkit-line-clamp: 1; }
+}
+@media (min-width: 900px) {
+  .today { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; }
+  .tcard { padding: .9rem 1rem; gap: .45rem; }
+  .tcard-job { grid-column: span 3; }
+  .tcard-rig { grid-column: span 3; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem; }
+  .tcard-small, .tcard-cont + .tcard-next { grid-column: span 2; }
+  .tcard-streak + .tcard-next, .tcard-streak:has(+ .tcard-next) { grid-column: span 3; }
+  .tcard-job h2, .tcard-rig h2 { font-size: 1.6rem; }
+  /* Three cards across: the service job, the Garage daily and the whole car, two columns each. */
+  .today.has-gd .tcard-job, .today.has-gd .gd-card, .today.has-gd .tcard-rig { grid-column: span 2; }
+  .today.has-gd .tcard-rig { grid-template-columns: minmax(0, 1fr); }
+  .today.has-gd .gd-card .chips, .today.has-gd .tcard-rig .chips { display: flex; }
+  .tcard-line { white-space: normal; }
+}
+
+/* Start */
+.wrap.screen-start { min-height: 100vh; min-height: 100dvh; justify-content: center; max-width: 34rem; }
+.start { display: grid; gap: 1rem; justify-items: stretch; text-align: center; }
+.start-mark { font-size: clamp(3.4rem, 18vw, 5.6rem); justify-self: center; }
+.start-promise { font-size: 1.1rem; font-weight: 500; }
+.start-choices { display: grid; gap: .6rem; }
+.start-choice {
+  display: grid; gap: .15rem; text-align: left; padding: .8rem 1rem; min-height: 64px; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 4px; background: var(--sheet); color: var(--ink); font: inherit;
+}
+.start-choice:first-child { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.start-choice b { font: 700 1.3rem/1.05 var(--f-head); text-transform: uppercase; letter-spacing: .03em; }
+.start-choice span { font-size: .88rem; }
+.start-choice:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.start-skip { justify-self: center; font: 500 .8rem var(--f-data); letter-spacing: .08em; text-transform: uppercase; padding: .6rem 1rem; }
+
+/* The next job to play in a set (shellTradeView). */
+.row.row-next { border-color: var(--tool-edge); box-shadow: inset 3px 0 0 var(--tool); }
+.chip.chip-next { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }

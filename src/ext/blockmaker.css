@@ -1,0 +1,102 @@
+/* blockmaker: make a service job from blocks (src/ext/blockmaker.js)
+   One screen. Phones: header with the open buttons, the board taking what is left, a
+   status line and the actions; Blocks, Fault and Check are bottom sheets. From 1040px: blocks left, board in the
+   middle, fault, complaint and checker right, each column as tall as the window. A block's settings are a fitSheet. */
+.wrap.screen-blockmaker { padding-top: .5rem; gap: .5rem; }
+.bm-shop { display: flex; flex-direction: column; gap: .5rem; min-height: 0; }
+.bm-shop.bm-live { flex: 1 1 auto; gap: .45rem; }
+.bm-head .fit-head-row { justify-content: space-between; align-items: center; }
+.bm-opens { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.bm-open, .bm-reset { min-height: 36px; padding: .3rem .6rem; font-size: .82rem; }
+.bm-open[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.bm-dot { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .2rem; border-radius: 1rem; background: var(--hot); color: var(--hot-ink); font: 700 .7rem/1 var(--f-data); }
+.bm-dot.ok { background: var(--ok); color: var(--paper); }
+
+/* the start: templates and drafts */
+.bm-start { gap: .5rem; }
+.bm-start h2 { font-size: 1.15rem; }
+.bm-start h3 { font-size: 1rem; margin-top: .3rem; }
+.bm-cards { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.bm-card { min-height: 3.2rem; text-align: left; }
+
+/* the bench column: board, status, actions */
+.bm-main { display: flex; flex-direction: column; gap: .45rem; flex: 1 1 auto; min-height: 0; }
+.bm-benchcol { display: flex; flex-direction: column; gap: .4rem; flex: 1 1 auto; min-height: 0; }
+.bm-board { flex: 1 1 0; min-height: 110px; position: relative; border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); border-radius: 10px; }
+.bm-board > svg.board { position: absolute; inset: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem); min-width: 0 !important; max-width: none !important; margin: auto; }
+.bm-board-err { padding: .6rem .8rem; overflow-y: auto; }
+.bm-board-err h2 { font-size: 1rem; margin-bottom: .3rem; }
+.bm-status { font-size: .85rem; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bm-actions { gap: .35rem; flex-wrap: nowrap; }
+.bm-actions .btn { min-height: 40px; padding: .4rem .6rem; font-size: .88rem; flex: 1 1 auto; }
+
+/* the panels: sheets on phones, columns on desktop */
+.bm-side { display: contents; }
+.bm-panel { display: none; }
+.bm-panel-head { display: flex; align-items: center; gap: .5rem; }
+.bm-panel-head h2 { font-size: 1.2rem; }
+.bm-panel h3 { font-size: .95rem; margin-top: .3rem; }
+.bm-panel .x-close { margin-left: auto; }
+.bm-panel-head .bm-reset { margin-left: auto; }
+.bm-panel-head .bm-reset + .x-close { margin-left: 0; }
+.bm-back { position: fixed; inset: 0; z-index: 34; background: rgba(0, 0, 0, .38); }
+.bm-panel.open {
+  display: grid; gap: .5rem; align-content: start; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; margin: 0 auto;
+  width: 100%; max-width: 40rem; max-height: 86vh; max-height: 86dvh; overflow-y: auto;
+  background: var(--paper); color: var(--ink); border-top: 2px solid var(--ink); border-radius: 6px 6px 0 0;
+  padding: .55rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 28px var(--shadow);
+}
+.bm-blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+.bm-block { display: flex; align-items: center; gap: .4rem; min-height: 32px; }
+.bm-block .link { text-align: left; }
+.bm-block.sel button { font-weight: 700; }
+.bm-block .chip { margin-left: auto; }
+.bm-block.open .chip { border-color: var(--hot); color: var(--hot); }
+.bm-panel .field { gap: .2rem; }
+.bm-add select, .bm-faults select { max-width: 100%; min-width: 0; }
+.bm-faults { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.bm-faults select { flex: 1 1 12rem; }
+.bm-panel textarea {
+  width: 100%; min-width: 0; resize: vertical; font: 500 .95rem/1.35 var(--f-body); color: var(--ink); background: var(--tile);
+  border: 2px solid var(--ink); border-radius: 4px; padding: .4rem .6rem;
+}
+.bm-panel input[type="text"], .bm-block-sheet input[type="text"], .bm-panel select { min-height: 40px; padding: .35rem .55rem; }
+.bm-errors { padding-left: 1.1rem; }
+.bm-errors li, .bm-notes li { margin: .2rem 0; }
+.bm-notes { padding-left: 1.1rem; font-size: .9rem; line-height: 1.35; }
+.bm-notes .warn b { color: var(--hot); }
+.bm-ok { font-weight: 700; color: var(--ok); }
+.bm-check { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; }
+.bm-check > div:first-child { grid-column: 1 / -1; }
+
+/* a block's settings (fitSheet) */
+.bm-block-sheet .fit-sheet-body { gap: .45rem; }
+.bm-rename-row { display: flex; gap: .3rem; align-items: center; }
+.bm-rename-row input { flex: 1 1 auto; min-width: 0; }
+.bm-port { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 1039.98px) {
+  .wrap.screen-blockmaker:has(.bm-live) { height: 100vh; height: 100dvh; }
+  .bm-lede { display: none; }
+}
+@media (max-width: 520px) {
+  .bm-head h1 { font-size: 1.45rem; }
+  .bm-open, .bm-reset { padding: .3rem .45rem; font-size: .76rem; }
+  .bm-cards { grid-template-columns: 1fr 1fr; gap: .35rem; }
+  .bm-card { min-height: 2.9rem; padding: .35rem .55rem; font-size: .88rem; line-height: 1.2; }
+  .bm-actions .btn { padding: .35rem .4rem; font-size: .8rem; }
+}
+@media (min-width: 1040px) {
+  .wrap.screen-blockmaker { max-width: 90rem; }
+  .wrap.screen-blockmaker:has(.bm-live), .wrap.screen-blockmaker.has-tabs:has(.bm-live) { height: 100vh; height: 100dvh; padding-bottom: .6rem; }
+  .bm-open { display: none; }
+  .bm-main { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 23rem; gap: 1.2rem; align-items: stretch; }
+  .bm-side { display: flex; flex-direction: column; gap: .9rem; min-height: 0; overflow-y: auto; padding-right: .2rem; }
+  .bm-side .bm-panel { display: grid; gap: .45rem; align-content: start; }
+  .bm-side .bm-panel.open { position: static; max-height: none; box-shadow: none; border: 0; padding: 0; background: none; overflow: visible; }
+  .bm-side .bm-panel .x-close, .bm-side > .bm-back { display: none; }
+  .bm-panel-head h2 { font-size: 1.1rem; }
+  .bm-board { min-height: 0; }
+  .bm-actions .btn { flex: 0 1 auto; }
+}

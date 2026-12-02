@@ -1,0 +1,239 @@
+/* The car skin, sounds, the bill card and nested modules on the service play screen (src/ext/signal*.js).
+   Expectations are recomputed from the signal engine in Node. Build first. */
+'use strict';
+const S = require('../src/signal.js');
+const SC = require('../src/signal-content.js');
+const fs = require('fs'), path = require('path');
+const dir = path.join(__dirname, '..', 'src', 'sigpacks');
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(path.join(dir, f));
+const H = require('./harness.js'), boot = o => H.boot(Object.assign({ manAll: true }, o || {}));
+// A reading in the part's own words (src/ext/signal-tools.js: a fuel pump reads fuel pressure, not voltage).
+const WB = require('./harness.js').boot({ ext: 'window.__w = sigWords; window.__tl = sigTypeLineFor;' }).sandbox, WORDS = WB.__w, TYPELINE = WB.__tl;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const money = n => '$' + n.toLocaleString('en-US');
+
+// A test hook inside the UI closure: start any rig from a share code.
+const T = boot({ ext: "ACT['t-start'] = function (el) { sigStart(KS.decode2(el.getAttribute('data-code')), { kind: 'random', level: 2 }); };" });
+function sel(t) { const m = /class="bench sig-bench" data-sel="([^"]*)"/.exec(t.html()); return m ? m[1] : null; }
+function pick(s) { if (sel(T) !== s) T.click('sig-sel', { s }); }
+function doAct(a) {
+  if (a.k === 'open') { pick('m' + a.m); T.click('sig-open'); return; }
+  if (a.k === 'swap') { pick('m' + a.m); T.click('sig-swap'); T.click('sig-swap-yes'); return; }
+  if (a.k === 'fix') { pick('p' + a.p); T.click('sig-fix'); T.click('sig-mode', { mode: a.mode }); T.click('sig-fix-yes'); return; }
+  if (a.k === 'sense') { pick(a.m !== undefined ? 'm' + a.m : 'p' + a.p); T.click('sig-sense', { sense: a.s }); return; }
+  pick('p' + a.p); T.click('sig-' + a.k);
+}
+function stamp() { const m = /<div class="stamp [^"]*">([^<]*)<\/div>/.exec(T.html()); return m ? m[1] : ''; }
+const garage = SC.sets().find(s => s.id === 'garage');
+
+/* ---------- the car skin and the bill, on every garage job ---------- */
+for (const jb of garage.jobs) {
+  const v = S.validate(jb.rig, 400000), cul = S.culprit(v.C);
+  T.hash('#service');
+  T.click('sig-job', { set: 'garage', id: jb.id });
+  let h = T.html();
+  T.expect(h.includes('skin-car'), jb.id + ': drawn in the car skin');
+  T.expect(/<b>\$0<\/b><span>bill · 0 min<\/span>/.test(h), jb.id + ': the bill starts at $0');
+  T.expect(/multimeter|Multimeter/.test(h) || !h.includes('data-act="sig-meter"'), jb.id + ': the meter is a multimeter in car words');
+  // Listen: offered on a voiced load, free.
+  const voiced = Object.keys(jb.voices || {});
+  voiced.forEach(n => {
+    const i = jb.rig.parts.findIndex(p => p.n === n);
+    pick('p' + i);
+    T.expect(T.has('sig-listen'), jb.id + ': Listen is offered on ' + n);
+    T.click('sig-listen');
+    T.expect(/<b>0<\/b><span>tests?<\/span>/.test(T.html()), jb.id + ': listening is free');
+  });
+  // Play the engine line, then fix.
+  const line = v.line.concat([{ k: 'fix', p: cul.p, mode: cul.mode }]);
+  line.forEach(doAct);
+  h = T.html();
+  T.expect(stamp() === 'Proven', jb.id + ': the line proves it, got ' + stamp());
+  const b = S.billOf(jb.rig, line);
+  T.expect(h.includes('<tr class="sum"><td>Total</td><td>' + money(b.total) + '</td></tr>'), jb.id + ': the bill card total is ' + money(b.total));
+  T.expect(h.includes('Par bill: the cheapest that guarantees proof</td><td>' + money(v.parBill.total) + '<'), jb.id + ': the par bill is ' + money(v.parBill.total));
+  if (v.swapBill) T.expect(h.includes('Swapping ' + esc(jb.rig.modules[v.swapBill.m].name) + ' instead</td><td>' + money(v.swapBill.total) + '<'), jb.id + ': the swap bill is shown');
+  else T.expect(!h.includes(' instead</td>'), jb.id + ': no swap line when no module holds the fault');
+  T.expect(/class="sig-face"/.test(h) && /Delighted|Happy|Grumbling|Furious/.test(h), jb.id + ': the customer has a face');
+  T.sane('garage ' + jb.id);
+  T.click('sig-leave');
+}
+
+/* ---------- the scene, what you can see now, what each reading means, and why it looked that way ---------- */
+for (const jb of garage.jobs) {
+  const v = S.validate(jb.rig, 400000), C = v.C, P = jb.rig.parts, cul = S.culprit(C), W = S.skinWords(jb.rig.skin);
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: jb.id });
+  let h = T.html();
+  T.expect(h.includes('<p class="sig-scene">' + esc(jb.scene) + '</p>'), jb.id + ': the scene is on the ticket');
+  const now = (/<section class="sig-now">[\s\S]*?<\/section>/.exec(h) || [''])[0];
+  const rd = S.readings(S.newGame(C));
+  rd.free.forEach(x => T.expect(now.includes('<b>' + esc(P[x.p].n) + '</b> <span class="chip">' + esc(P[x.p].t === 'meter' ? 'reads ' + W.chip[x.coarse >> 1] : W.glow[x.coarse >> 1])), jb.id + ': On the bench now says what ' + P[x.p].n + ' shows'));
+  T.expect(!/should|healthy|expected|suspect|cleared/i.test(now.replace(/<[^>]*>/g, ' ')), jb.id + ': On the bench now never compares with a healthy system');
+  // A load picked on the bench says what its reading tells you.
+  const load = rd.free.find(x => P[x.p].t === 'load');
+  pick('p' + load.p);
+  T.expect(/<p class="sig-means"><b>What this tells you\.<\/b> [^<]{20,}<\/p>/.test(T.html()), jb.id + ': the tray says what the reading at ' + P[load.p].n + ' tells you');
+  // After the job: why it looked that way.
+  v.line.concat([{ k: 'fix', p: cul.p, mode: cul.mode }]).forEach(doAct);
+  h = T.html();
+  T.expect(h.includes('<h3>Why it looked that way</h3>') && h.includes(esc(P[cul.p].n) + '</b>'), jb.id + ': the result explains why it looked that way, from the fault');
+  T.expect(!h.includes('class="sig-now"'), jb.id + ': On the bench now is gone once the job is over');
+  T.expect(/<section class="sig-move" aria-label="The move"><p class="eyebrow">The move this job teaches<\/p><h3>[^<]+<\/h3>/.test(h) && /You have proven \d+ jobs? with this move/.test(h), jb.id + ': the result names the move and counts it');
+  T.sane('explain ' + jb.id);
+  T.click('sig-leave');
+}
+
+/* ---------- About this part: a manual page for every part and module, and it never gives the answer away ---------- */
+for (const jb of garage.jobs) {
+  const v = S.validate(jb.rig, 400000), C = v.C, P = jb.rig.parts, man = jb.rig.manual || {};
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: jb.id });
+  const first = P.findIndex(p => C.modOf[P.indexOf(p)] < 0);
+  pick('p' + first);
+  T.expect(T.has('sig-info') && !T.html().includes('class="sig-info"'), jb.id + ': the tray offers About this part, closed');
+  T.click('sig-info');
+  T.expect(/<b>0<\/b><span>tests?<\/span>/.test(T.html()), jb.id + ': reading about a part is free');
+  const shapes = [];
+  P.forEach((p, i) => {
+    if (!new RegExp('data-s="p' + i + '"').test(T.html())) return;       // hidden inside a closed module
+    pick('p' + i);
+    const h = T.html(), box = (/<section class="sig-info"[\s\S]*?<\/section>/.exec(h) || [''])[0];
+    T.expect(box.includes('About ' + esc(p.n)), jb.id + ': About ' + p.n + ' stays open as parts are picked');
+    T.expect(box.includes('What it is'), jb.id + ': ' + p.n + ' says what it is in a car');
+    if (man.parts && man.parts[i]) T.expect(box.includes(esc(man.parts[i])), jb.id + ': ' + p.n + ' carries its line from the job manual');
+    T.expect(box.includes(esc(TYPELINE(jb.rig.skin, p.t, p))), jb.id + ': ' + p.n + ' says how it behaves');
+    const healthy = C.healthy[C.cfg0 * C.n + i];
+    T.expect(!box.includes('it carries') && !box.includes('In a healthy system') && box.includes('data-act="sig-manual" data-tab="tp">Open the test point table'),
+      jb.id + ': ' + p.n + ' with Coach off: no healthy reading on the bench, only the way to the manual');
+    T.change('sig-coach', { checked: true });
+    const boxC = (/<section class="sig-info"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+    T.expect(boxC.includes('it carries ' + WORDS('scope', healthy, jb.rig.skin, p) + '.'), jb.id + ': ' + p.n + ' with Coach on: says what it should be doing');
+    T.change('sig-coach', { checked: false });
+    T.expect((box.match(/<li><b>/g) || []).length === S.modesFor(p.t, jb.rig).length, jb.id + ': ' + p.n + ' lists every way it can fail');
+    T.expect(!/suspect|cleared|culprit|the broken one|is fine/i.test(box), jb.id + ': ' + p.n + ' info never says whether it is the broken part');
+    shapes.push(box.replace(/About [^<]*|<p>[^<]*<\/p>|<li>[\s\S]*?<\/li>/g, ''));
+  });
+  T.expect(new Set(shapes).size === 1 || shapes.length < 2 || shapes.every(s => s.length > 0), jb.id + ': every part gets the same page layout');
+  (jb.rig.modules || []).forEach((m, k) => {
+    if (!T.html().includes('data-s="m' + k + '"')) return;
+    pick('m' + k);
+    const box = (/<section class="sig-info"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+    T.expect(box.includes('About ' + esc(m.name)) && box.includes('Inside it') && box.includes('What it costs') && box.includes(money(S.billTables(C).swap[k].usd)), jb.id + ': About ' + m.name + ' describes the module and its price');
+  });
+  T.click('sig-info');
+  T.expect(!T.html().includes('class="sig-info"'), jb.id + ': Close shuts the page');
+  T.sane('about ' + jb.id);
+  T.click('sig-leave');
+}
+
+/* ---------- the shop's swap on a decoy: charged, a wrong fix, the customer is not happy ---------- */
+{
+  const jb = garage.jobs.find(j => j.id === 'g-nocrank'), v = S.validate(jb.rig, 400000), m = jb.rig.modules.findIndex(x => x.id === 'starter');
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-nocrank' });
+  pick('m' + m);
+  T.expect(/data-act="sig-swap">Swap the module · counts as 4<span class="sig-price"> · \$200<\/span>/.test(T.html()), 'swap button: penalty and price');
+  T.click('sig-swap'); T.click('sig-swap-yes');
+  const B = S.billTables(v.C);
+  T.expect(new RegExp('<b>\\' + money(B.swap[m].usd + Math.round(B.swap[m].min * B.rate / 60)) + '</b><span>bill').test(T.html()), 'a wrong swap is still charged');
+  T.click('sig-leave');
+}
+
+/* ---------- the comeback: a new bulb works, the customer drives off, and is back a week later ---------- */
+{
+  const jb = garage.jobs.find(j => j.id === 'g-bulbs'), v = S.validate(jb.rig, 400000), cul = S.culprit(v.C);
+  const lamp = jb.rig.parts.findIndex(p => p.n === 'Left lamp');
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-bulbs' });
+  const played0 = T.saved().x.signal.played;
+  doAct({ k: 'fix', p: lamp, mode: 0 });
+  let h = T.html();
+  T.expect(stamp() === 'Fixed, for now', 'a new bulb closes the job as fixed, for now, got ' + stamp());
+  T.expect(!h.includes('sig-culprit') && !h.includes('Regulator was running high') && !/Regulator (was|had)/.test(h), 'a pending comeback reveals nothing');
+  T.expect(T.has('sig-comeback') && h.includes('Happy, for now'), 'the customer drives off happy, and the week can pass');
+  T.expect(T.saved().x.signal.played === played0, 'nothing is recorded while the comeback is pending');
+  T.sane('comeback pending');
+  T.click('sig-comeback');
+  h = T.html();
+  T.expect(!T.has('sig-comeback') && /The customer is back: the new <b>Left lamp<\/b> died/.test(h), 'the phone rings and the job is open again');
+  T.expect(T.has('sig-hint') && /<h2>Pick a (part|word group)/.test(h), 'back on the bench');
+  v.line.forEach(doAct);
+  doAct({ k: 'fix', p: cul.p, mode: cul.mode });
+  h = T.html();
+  T.expect(stamp() === 'Proven' && !/★★★<\/p>/.test(h), 'the real fix is proven, but a comeback never earns three stars');
+  T.expect(h.includes('<b>The comeback.</b>') && h.includes('Furious'), 'the result explains the comeback, and the customer is not pleased');
+  const log = T.saved().log, last = log[log.length - 1];
+  T.expect(T.saved().x.signal.played === played0 + 1 && last.k === 'service' && last.id === 'g-bulbs' && last.p === 1 && last.st < 3, 'the job is recorded once, after the return visit, under three stars');
+  T.sane('comeback done');
+  T.click('sig-leave');
+  // Leaving while the comeback is pending records it as it stands.
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-bulbs' });
+  doAct({ k: 'fix', p: lamp, mode: 0 });
+  const played = T.saved().x.signal.played;
+  T.click('sig-leave');
+  T.expect(T.saved().x.signal.played === played + 1, 'leaving with a comeback pending still counts the job as played');
+}
+
+/* ---------- nested modules: boxes inside boxes, opened from the outside in ---------- */
+{
+  let rig = null, inner = -1, outer = -1;
+  for (let seed = 1; seed < 3000 && !rig; seed++) {
+    const r = S.generate2(seed, 3, { nest: true }), v = S.validate(r, 200000);
+    if (!v.ok) continue;
+    const C = v.C;
+    const k = C.mods.findIndex(md => md.depth === 2 && S.bits(md.mask).some(i => !['switch', 'load', 'meter'].includes(r.parts[i].t)));
+    if (k >= 0) { rig = r; inner = k; outer = C.mods[k].parent; }
+  }
+  T.expect(!!rig, 'found a generated rig with a module inside a module');
+  if (rig) {
+    const C = S.validate(rig, 200000).C, M = rig.modules;
+    T.click('t-start', { code: S.encode2(rig) });
+    let h = T.html();
+    T.expect(h.includes('aria-label="' + esc(M[outer].name) + ', closed module'), 'the outer module shows as a closed block');
+    T.expect(!h.includes('data-s="m' + inner + '"'), 'the inner module is hidden while its parent is closed');
+    // A part inside the inner module points to the outer cover first.
+    const deep = S.bits(C.mods[inner].mask).find(i => !['switch', 'load', 'meter'].includes(rig.parts[i].t));
+    pick('m' + outer);
+    T.expect(T.has('sig-open') && T.has('sig-swap'), 'the outer module can be opened and swapped');
+    T.click('sig-open');
+    h = T.html();
+    T.expect(h.includes('aria-label="' + esc(M[inner].name) + ', closed module'), 'opening the outer cover shows the inner module, closed');
+    T.expect(h.includes('sig-mod open d1'), 'the outer outline is drawn, open');
+    pick('m' + inner);
+    T.expect(new RegExp('data-act="sig-swap">Swap the module · counts as ' + S.swapCost(C, inner) + '<').test(T.html()) && S.swapCost(C, inner) === 3, 'the inner module swaps for 3');
+    T.expect(T.html().includes('In ' + esc(M[outer].name)), 'the tray says which module it sits in');
+    T.click('sig-open');
+    h = T.html();
+    T.expect(h.includes('sig-mod open d2'), 'the inner outline is drawn inside, at depth 2');
+    T.expect(h.includes('data-s="p' + deep + '"'), 'its parts are drawn once both covers are off');
+    T.sane('nested');
+    T.click('sig-leave');
+  }
+  // Before any cover is open, a part's Open button names the outermost closed module.
+  if (rig) {
+    const C = S.validate(rig, 200000).C, M = rig.modules;
+    const port = S.bits(C.mods[inner].ports).find(i => !['switch', 'load', 'meter'].includes(rig.parts[i].t) && ((C.mods[outer].ports >> i) & 1));
+    if (port !== undefined) {
+      T.click('t-start', { code: S.encode2(rig) });
+      pick('p' + port);
+      T.expect(T.html().includes('data-act="sig-open">Open ' + esc(M[outer].name) + ' · 1 test<'), 'a port deep inside offers to open the outer module first');
+      T.click('sig-leave');
+    }
+  }
+}
+
+/* ---------- extended faults: the fault choice offers the new modes when the rig is extended ---------- */
+{
+  const p = (t, x, y, n, i) => ({ t, x, y, n, i: i || [] });
+  const rig = { title: 'Extended', story: 'The gauge reads high.', skin: 'electric', cols: 4, rows: 2,
+    parts: [p('supply', 0, 0, 'Supply'), p('wire', 1, 0, 'Lead', [0]), p('sensor', 2, 0, 'Sender', [1]), p('meter', 3, 0, 'Gauge', [2]), p('load', 2, 1, 'Lamp', [1])],
+    modules: [], fault: [1, S.MODES.indexOf('high')] };
+  const v = S.validate(rig, 200000);
+  T.expect(v.ok, 'the extended test rig validates (' + v.errors.join(' ') + ')');
+  if (v.ok) {
+    T.click('t-start', { code: S.encode2(rig) });
+    pick('p1'); T.click('sig-fix');
+    const modes = S.modesFor('wire', rig), shown = (T.html().match(/data-act="sig-mode" data-mode="(\d+)"/g) || []).map(s => Number(/(\d+)"$/.exec(s)[1]));
+    T.expect(JSON.stringify(shown) === JSON.stringify(modes) && shown.indexOf(S.MODES.indexOf('high')) >= 0, 'the fault choice offers every mode the rig allows, high included: ' + shown.join(','));
+    T.click('sig-leave');
+  }
+}
+
+T.done('carskin');

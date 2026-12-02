@@ -1,0 +1,22 @@
+/* remix: a new job from one you solved (src/ext/svc-remix.js). It shares the block maker's layout (bm- classes): the
+   board with the actions under it, Fault and Check as bottom sheets on phones and a right column from 1040px. */
+.wrap.screen-remix { padding-top: .5rem; gap: .5rem; }
+.rx-set select { max-width: 100%; min-width: 0; min-height: 40px; padding: .35rem .55rem; }
+.rx-pager { align-items: center; }
+.rx-now { font-size: .92rem; line-height: 1.35; }
+.rx-board .sig-part, .rx-board .sig-word, .rx-board .sig-reader { cursor: pointer; }
+.rx-board > .sig-text-board { position: absolute; inset: .3rem; overflow: hidden; }
+.rx-faults { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.rx-fault { display: grid; gap: .1rem; text-align: left; min-height: 44px; padding: .35rem .6rem; line-height: 1.2; }
+.rx-fault span { font: 500 .78rem/1.2 var(--f-data); opacity: .8; }
+.rx-fault.on { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.rx-fault[aria-disabled="true"] { opacity: .5; }
+@media (max-width: 1039.98px) {
+  .wrap.screen-remix:has(.bm-live) { height: 100vh; height: 100dvh; }
+}
+@media (min-width: 1040px) {
+  .wrap.screen-remix { max-width: 90rem; }
+  .wrap.screen-remix:has(.bm-live), .wrap.screen-remix.has-tabs:has(.bm-live) { height: 100vh; height: 100dvh; padding-bottom: .6rem; }
+  .rx-main { grid-template-columns: minmax(0, 1fr) 23rem; }
+  .rx-faults { grid-template-columns: 1fr 1fr 1fr; }
+}

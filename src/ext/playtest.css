@@ -1,0 +1,7 @@
+/* playtest: the report (src/ext/playtest.js) */
+.sig-figs.pt-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+@media (min-width: 700px) { .sig-figs.pt-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pt-jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.pt-jobs li { display: grid; gap: .1rem; padding: .3rem 0; border-bottom: 1px solid var(--rule); }
+.pt-id { font-family: var(--f-data); font-size: .85rem; }
+.pt-jobs .muted { font-size: .8rem; }
