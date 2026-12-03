@@ -28,8 +28,12 @@
   };
   // Planned grade (docs/plan-shops.md section 3).
   var GRADES = { 'k-loaf': 1, 'k-pizza': 2, 'k-custard': 2, 'k-cookies': 2, 'k-hob': 2, 'k-sauce': 3, 'k-rice': 3, 'k-dough': 4 };
+  // Portions (rig.portions in src/signal.js): how many tastes and close looks the dish allows. One more than a full
+  // proof needs up to grade 3, exactly what it needs at grade 4.
+  var PORTIONS = { 'k-loaf': 3, 'k-pizza': 4, 'k-custard': 3, 'k-cookies': 3, 'k-hob': 4, 'k-sauce': 3, 'k-rice': 6, 'k-dough': 5 };
   function job(id, says, rig, more) {
     rig.skin = 'kitchen';
+    if (PORTIONS[id]) rig.portions = PORTIONS[id];
     var j = { id: id, skin: 'kitchen', says: says, rig: rig, scene: SCENES[id], move: more.move, grade: GRADES[id] };
     if (more.herring) j.herring = more.herring;
     if (QUESTIONS[id]) { j.questions = QUESTIONS[id].map(function (x) { return { q: x[0], a: x[1] }; }); rig.questions = j.questions.length; }

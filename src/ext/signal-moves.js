@@ -28,7 +28,9 @@ var SIG_MOVES = {
   every: { name: 'Test every function before you sign', line: 'An inspection is not done until each thing has been switched on and seen to work. A fault in something switched off shows nothing at all.',
     works: 'Pre-purchase checks, preflights, handovers, sign-offs.', trap: 'Signing off because nothing looks wrong. Nothing looks wrong when it is switched off.' },
   guess: { name: 'The customer\'s guess is a lead, not a fact', line: 'Listen to what the customer thinks, then test it like any other idea.',
-    works: 'Every job where someone already has a theory.', trap: 'A confident guess, or another shop\'s quote, is not evidence.' }
+    works: 'Every job where someone already has a theory.', trap: 'A confident guess, or another shop\'s quote, is not evidence.' },
+  inputs: { name: 'Set the inputs up to make it show', line: 'A part that combines several inputs can hide a fault while they sit one way. Change one input at a time and see whether the output notices.',
+    works: 'Interlocks, two-way lights, backups and anything where several signals decide one result.', trap: 'A machine that runs with every condition set has proven nothing about any one of them.' }
 };
 function sigMoveOf(src) {
   var f = src && src.kind === 'job' ? sigFindJob(src.set, src.id) : null, m = f && f.job && f.job.move;

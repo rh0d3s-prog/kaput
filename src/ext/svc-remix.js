@@ -37,7 +37,7 @@ function rxBase(job) {
     var src = rxCopy(job.rig);
     if (src.fault && typeof src.fault[1] === 'string') src.fault[1] = KS.MODES.indexOf(src.fault[1]);
     var orig = src.fault ? [Number(src.fault[0]), Number(src.fault[1])] : null;
-    delete src.kills; delete src.inspect; delete src.limit; delete src.questions;
+    delete src.kills; delete src.inspect; delete src.limit; delete src.questions; delete src.portions;
     var rig = KS.sanitize2(KS.decode2(KS.encode2(src)));
     if (!rig) return null;
     var skin = job.rig.skin || job.skin;
@@ -64,7 +64,7 @@ function rxCheck(st) {
 function rxFaults(st, i) {
   if (rxOwn(st.fc, i)) return st.fc[i];
   var p = st.rig.parts[i], out = [];
-  KS.modesFor(p.t, st.rig).forEach(function (m) {
+  KS.modesFor(p.t, st.rig, (p.i || []).length).forEach(function (m) {
     var e = { m: m, orig: !!(st.orig && st.orig[0] === i && st.orig[1] === m), ok: false, par: 0 };
     if (!e.orig) {
       try { var r = rxCopy(st.rig); r.fault = [i, m]; r.title = 'x'; var v = KS.validate(r, RX_BUDGET); e.ok = !!(v && v.ok); e.par = e.ok ? v.par : 0; } catch (err) { e.ok = false; }

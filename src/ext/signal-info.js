@@ -274,7 +274,7 @@ function sigPartInfoHTML(g, i) {
   h += '<p class="sig-info-k">What it should be doing</p>' + (g.coach ? '<p>' + sigShouldRead(g, i) + (mi >= 0 ? ' It sits in ' + esc(rig.modules[mi].name) + '.' : '') + '</p>'
     : '<p>' + (mi >= 0 ? 'It sits in ' + esc(rig.modules[mi].name) + '. ' : '') + 'The healthy reading at every test point is in the manual. Comparing is your job.</p>' +
       (g.manual ? '' : '<p><button class="btn small" data-act="sig-manual" data-tab="tp">Open the test point table</button></p>'));
-  var modes = KS.modesFor(p.t, rig);
+  var modes = KS.modesFor(p.t, rig, (p.i || []).length);
   h += '<p class="sig-info-k">How it can fail</p><ul class="sig-fails">' + modes.map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, g.rig.parts[i])) + '.</b> ' + esc(sigModeLineFor(sk, m, g.rig.parts[i])) + '</li>'; }).join('') + '</ul>';
   if (p.s) h += '<p class="muted">Sealed: it cannot be measured, so test the points around it.</p>';
   else if (p.b) h += '<p class="muted">Buried: hard to reach, so each tool costs one more test here.</p>';

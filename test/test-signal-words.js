@@ -50,15 +50,15 @@ for (const sk of SKINS) {
   const P = S.SKIN_WORDS.phone, K = S.SKIN_WORDS.kitchen;
   ok(P.meter === 'multimeter' && P.scope === 'scope' && P.outs === 'screens, lights and speakers' && P.flicker === 'flickering', 'phone: tools and outs');
   ok(eq(P.levels, ['no power', 'low power', 'normal power', 'too much power']) && eq(P.glow, ['off', 'dim', 'working', 'too hot']) && eq(P.shapes, S.SKIN_WORDS.electric.shapes), 'phone: levels, glow, shapes as electric');
-  ok(eq(S.MODES.map(m => P.modes[m][0]), ['Open', 'Stuck on', 'Weak', 'Noisy', 'Intermittent', 'Soft edges', 'Slow', 'Shorted', 'Overvoltage', 'Cuts out early', 'Reads low']), 'phone: mode names');
-  ok(eq(S.TYPES2.map(t => P.types[t]), ['Charger', 'Clock crystal', 'Trace', 'Button', 'Fuse', 'Power chip', 'Driver chip', 'Filter', 'Divider', 'Logic gate', 'Either-source', 'Inverter', 'Screen, speaker or radio', 'Indicator', 'Thermal cutoff', 'Sensor']), 'phone: type names');
+  ok(eq(S.MODES.slice(0, 11).map(m => P.modes[m][0]), ['Open', 'Stuck on', 'Weak', 'Noisy', 'Intermittent', 'Soft edges', 'Slow', 'Shorted', 'Overvoltage', 'Cuts out early', 'Reads low']), 'phone: mode names');
+  ok(eq(S.TYPES2.slice(0, 16).map(t => P.types[t]), ['Charger', 'Clock crystal', 'Trace', 'Button', 'Fuse', 'Power chip', 'Driver chip', 'Filter', 'Divider', 'Logic gate', 'Either-source', 'Inverter', 'Screen, speaker or radio', 'Indicator', 'Thermal cutoff', 'Sensor']), 'phone: type names');
   ok(P.signoff === 'Hand it back working' && eq(['cleared', 'cleared-hunch', 'missed', 'false-alarm'].map(v => P.verdicts[v][0]), ['Passed the check', 'Passed on a hunch', 'Missed fault', 'Replaced a good part']), 'phone: signoff and verdicts');
   ok(/whine/.test(P.senses.sound[1].join()) && /click/.test(P.senses.sound[1].join()) && /burnt/.test(P.senses.smell[1][1]) && /water/.test(P.senses.look[1][1]) && /pin/.test(P.senses.look[1][2]) && /fuse/.test(P.senses.look[1][3]), 'phone: a repair tech\'s senses');
   ok(K.meter === 'taste' && K.scope === 'close look' && K.outs === 'dishes and timers' && K.steady === 'even' && K.flicker === 'uneven', 'kitchen: tools and outs');
   ok(eq(K.levels, ['nothing', 'underdone', 'just right', 'overdone']) && eq(K.shapes, ['even', 'in batches', 'late', 'lumpy', 'patchy', 'slow to set']) && eq(K.glow, ['raw', 'pale', 'just right', 'burnt']), 'kitchen: levels, shapes, glow');
-  ok(eq(S.MODES.map(m => K.modes[m][0]), ['Missing', 'Always on', 'Under-done', 'Lumpy', 'Patchy', 'Slow to set', 'Slow', 'Boiled over', 'Over-done', 'Cuts out early', 'Reads low']), 'kitchen: mode names');
+  ok(eq(S.MODES.slice(0, 11).map(m => K.modes[m][0]), ['Missing', 'Always on', 'Under-done', 'Lumpy', 'Patchy', 'Slow to set', 'Slow', 'Boiled over', 'Over-done', 'Cuts out early', 'Reads low']), 'kitchen: mode names');
   ok(/burner it shares/.test(K.modes.short[1]), 'kitchen: a pot that boils over starves the burner it shares');
-  ok(eq(S.TYPES2.map(t => K.types[t]), ['Pantry', 'Timer', 'Step', 'Burner', 'Food safety check', 'Thermostat', 'Extra heat', 'Sieve', 'Portioning', 'Combine', 'Either pan', 'Resting step', 'Dish', 'Thermometer', 'Overflow', 'Probe']), 'kitchen: type names');
+  ok(eq(S.TYPES2.slice(0, 16).map(t => K.types[t]), ['Pantry', 'Timer', 'Step', 'Burner', 'Food safety check', 'Thermostat', 'Extra heat', 'Sieve', 'Portioning', 'Combine', 'Either pan', 'Resting step', 'Dish', 'Thermometer', 'Overflow', 'Probe']), 'kitchen: type names');
   ok(K.signoff === 'Send it out' && eq(['cleared', 'cleared-hunch', 'missed', 'false-alarm'].map(v => K.verdicts[v][0]), ['Sent out right', 'Sent out on a hunch', 'Sent out wrong', 'Remade a good dish']), 'kitchen: signoff and verdicts');
   ok(/sizzle/.test(K.senses.sound[1].join()) && /boil/.test(K.senses.sound[1].join()) && K.senses.sound[1][0] === 'silence' && K.senses.smell[1][1] === 'burnt', 'kitchen: a cook\'s senses');
   ok(S.askWord('car') === 'Ask the owner' && S.compareWord('car') === 'Bring in a known-good car' && S.askWord('kitchen') === 'Ask the cook' && S.compareWord('kitchen') === 'Taste a dish made right', 'ask and compare labels: car and kitchen');
@@ -107,7 +107,20 @@ const CLAIMS = {
   limit: [[['At or below the setting it passes its input on unchanged'], [], (a, b, on, mx, o) => L(a) > mx || o === a],
     [['trips and resets', '{gappy} at the same level'], ['gappy'], (a, b, on, mx, o) => L(a) <= mx || o === SIG(L(a), 4)]],
   sensor: [[['as a {steady} reading, so the pattern never gets through'], ['steady'], (a, b, on, mx, o) => H(o) === 0 && L(o) === L(a)],
-    [['{none} in gives {none}'], ['none'], (a, b, on, mx, o) => a || o === 0]]
+    [['{none} in gives {none}'], ['none'], (a, b, on, mx, o) => a || o === 0]],
+  // The gate family (see LOGIC). The selector and the voter take three inputs: their claims are checked over every third input.
+  nand: [[['Gives {none} only while every one of its inputs has something'], ['none'], (a, b, on, mx, o) => (o === 0) === (a !== 0 && b !== 0)],
+    [['If any input has {none}, it gives {normal}, {steady}'], ['none', 'normal', 'steady'], (a, b, on, mx, o) => (a && b) || o === 16]],
+  nor: [[['Gives {normal}, {steady} only while every one of its inputs has {none}'], ['none', 'normal', 'steady'], (a, b, on, mx, o) => (o === 16) === (!a && !b)],
+    [['If any input has something, it gives {none}'], ['none'], (a, b, on, mx, o) => (!a && !b) || o === 0]],
+  xor: [[['Gives {normal}, {steady} while exactly one of its two inputs has something'], ['normal', 'steady'], (a, b, on, mx, o) => ((a !== 0) === (b !== 0)) || o === 16],
+    [['When both do, or neither does, it gives {none}'], ['none'], (a, b, on, mx, o) => ((a !== 0) !== (b !== 0)) || o === 0]],
+  sel: [[['While its third input, the select line, has {none}, it passes its first input on unchanged'], ['none'], (a, b) => S.xferN('sel', [a, b, 0]) === a],
+    [['with anything on the select line it passes its second input instead'], [], (a, b) => S.CODES.every(c => !c || S.xferN('sel', [a, b, c]) === b)]],
+  vote: [[['gives the middle level of the three'], [], (a, b) => S.CODES.every(c => L(S.xferN('vote', [a, b, c])) === [L(a), L(b), L(c)].sort((x, y) => x - y)[1])],
+    [['Where inputs tie at that level it takes the worst pattern among them'], [], (a, b) => S.CODES.every(c => { const o = S.xferN('vote', [a, b, c]); return !o || H(o) === [a, b, c].filter(x => L(x) === L(o)).map(H).reduce((p, q) => worse(p, q), 0); })]],
+  cmp: [[['It gives {normal}, {steady} while its first input is at a higher level than its second'], ['normal', 'steady'], (a, b, on, mx, o) => L(a) <= L(b) || o === 16],
+    [['and {none} otherwise'], ['none'], (a, b, on, mx, o) => L(a) > L(b) || o === 0]]
 };
 CLAIMS.meter = CLAIMS.load;
 let truthChecks = 0;

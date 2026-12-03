@@ -126,7 +126,7 @@ function viewToday() {
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
     '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
   if (srec) {
-    h += '<p class="tcard-line"><b>' + SIG_VERDICT[srec.verdict] + '</b> in ' + plural(srec.total, 'test', 'tests') + ' against par ' + srec.par + '. <span class="stars">' + starStr(srec.stars) + '</span></p>' +
+    h += '<p class="tcard-line"><b>' + SIG_VERDICT[srec.verdict] + '</b> ' + sigRecLine(srec) + '. <span class="stars">' + starStr(srec.stars) + '</span></p>' +
       '<div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button><button class="btn small" data-act="sig-daily">Practice run</button></div>';
   } else {
     h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
@@ -183,8 +183,8 @@ function shellShopView(id) {
     shellGroups('trades').forEach(function (gr) { if (gr.name === p.name) rows = gr.rows.map(shellCard).join(''); });
     var mine = shellShop() === id, nx = shellShopNext(id);
     return topBar() + '<div class="shell-sec" data-sec="work"><p class="eyebrow"><button class="link" data-act="go" data-to="trades">All shops</button></p>' +
-      '<header class="shell-head"><h1 class="shell-title">' + shellIcon(id) + esc(p.name) + '</h1>' + (mine ? '<span class="chip">Your shop</span>' : '') + shellShopDone(id) + '</header>' +
-      '<p class="muted shell-blurb">' + esc(p.blurb) + '</p><div class="cards fit-fill">' + rows + '</div>' +
+      '<div class="th-hero">' + thArt(id) + '<header class="shell-head"><h1 class="shell-title">' + shellIcon(id) + esc(p.name) + '</h1>' + (mine ? '<span class="chip">Your shop</span>' : '') + shellShopDone(id) + '</header>' +
+      '<p class="muted shell-blurb">' + esc(p.blurb) + '</p></div><div class="cards fit-fill">' + rows + '</div>' +
       '<div class="actions">' + (nx ? '<button class="btn' + (mine ? ' tool' : '') + '" data-act="sig-job" data-set="' + esc(nx.set) + '" data-id="' + esc(nx.id) + '">' + (nx.first ? 'Start: ' : 'Next: ') + esc(nx.title) + '</button>' : '') +
       (mine ? '' : '<button class="btn tool" data-act="shop-set" data-shop="' + esc(id) + '">Make it my shop</button>') + '</div></div>';
   };
@@ -216,7 +216,7 @@ function shellShopTiles(act) {
     var p = shellShopOf(id), n = 0, dn = 0, d = sigData();
     shellShopSets(id).forEach(function (s) { (s.jobs || []).forEach(function (j) { n++; if (shellJobDone(sigGet(d.jobs, j.id))) dn++; }); });
     var does = act === 'go' ? 'data-act="go" data-to="shop-' + esc(id) + '"' : 'data-act="shop-set" data-shop="' + esc(id) + '" aria-pressed="' + (id === cur ? 'true' : 'false') + '"';
-    return '<button class="shop-tile' + (id === cur ? ' on' : '') + '" ' + does + ' title="' + esc(p.blurb) + '" aria-label="' + esc(p.name + '. ' + p.blurb) + '">' +
+    return '<button class="shop-tile th-' + esc(id) + (id === cur ? ' on' : '') + '" ' + does + ' title="' + esc(p.blurb) + '" aria-label="' + esc(p.name + '. ' + p.blurb) + '">' +
       shellIcon(id) + '<span class="shop-tile-n">' + esc(p.name) + '</span><span class="shop-tile-m">' + (id === cur ? 'Your shop' : dn ? dn + '/' + n + ' done' : plural(n, 'job', 'jobs')) + '</span></button>';
   }).join('') + '</div>';
 }
@@ -231,8 +231,9 @@ function shellTradeView(setId) {
     if (!set) return SCREENS.service();
     var done = 0;
     (set.jobs || []).forEach(function (j) { if (shellJobDone(sigGet(d.jobs, j.id))) done++; });
-    var h = topBar() + '<div class="shell-sec" data-sec="work"><header class="shell-head"><h1 class="shell-title">' + shellIcon(shellSetShops(set)[0]) + esc(set.title) + '</h1>' +
-      '<span class="chip">' + done + '/' + (set.jobs || []).length + ' done</span>' + shellGradeRange(set) + '</header>' + (set.blurb ? '<p class="muted shell-blurb">' + esc(set.blurb) + '</p>' : '') + '<div class="cards jobs fit-fill">';
+    var hero = thShopOfSet(set.id) || shellSetShops(set)[0];
+    var h = topBar() + '<div class="shell-sec" data-sec="work"><div class="th-hero th-hero-set">' + thArt(hero) + '<header class="shell-head"><h1 class="shell-title">' + shellIcon(hero) + esc(set.title) + '</h1>' +
+      '<span class="chip">' + done + '/' + (set.jobs || []).length + ' done</span>' + shellGradeRange(set) + '</header>' + (set.blurb ? '<p class="muted shell-blurb">' + esc(set.blurb) + '</p>' : '') + '</div><div class="cards jobs fit-fill">';
     // The first job not yet solved is marked Next, so a returning player sees where they left off.
     var next = '';
     (set.jobs || []).forEach(function (j) { if (!next && !shellJobDone(sigGet(d.jobs, j.id))) next = j.id; });
@@ -292,9 +293,25 @@ var SHELL_SHOPS = [
   { id: 'bikes', name: 'Bicycles', blurb: 'Shifting, brakes, chains, hubs and creaks.', sets: ['bikes'] },
   { id: 'motorcycles', name: 'Motorcycles', blurb: 'Charging, starting, wiring, fuel and the clutch.', sets: ['motos'] },
   { id: 'electronics', name: 'Phones and electronics', blurb: 'The repair counter: phones, chargers, screens.', sets: ['phone'] },
+  { id: 'logic', name: 'Logic and controls', blurb: 'Permits, alarms, changeovers and voters: how inputs decide an output.', sets: ['logic'] },
   { id: 'aviation', name: 'Aviation', blurb: 'Inspections on the flight line.', sets: ['flight'] },
   { id: 'field', name: 'Field calls', blurb: 'A bit of everything, out on call.', sets: ['field'] }
 ];
+/* Categories: a level above shops, for the day there are too many shops for one page (the owner, 2026-12-03: plan it
+   in, even if it is not shown yet). Nothing on screen uses them today. Every shop has exactly one; a new shop must be
+   added to SHELL_SHOP_CAT (test/smoke-logic.js checks it). shellShopCat(id) gives { id, name }. */
+var SHELL_CATS = [
+  { id: 'vehicles', name: 'Vehicles' }, { id: 'home', name: 'Home' }, { id: 'food', name: 'Food' }, { id: 'tech', name: 'Technology' },
+  { id: 'science', name: 'Science and health' }, { id: 'office', name: 'Money and words' }, { id: 'mixed', name: 'Mixed' }
+];
+var SHELL_SHOP_CAT = { auto: 'vehicles', engines: 'vehicles', bikes: 'vehicles', motorcycles: 'vehicles', aviation: 'vehicles',
+  plumbing: 'home', electrical: 'home', hvac: 'home', appliance: 'home', garden: 'home', cooking: 'food', baking: 'food',
+  computers: 'tech', electronics: 'tech', logic: 'tech', clinical: 'science', money: 'office', grammar: 'office', field: 'mixed' };
+function shellShopCat(id) {
+  var c = Object.prototype.hasOwnProperty.call(SHELL_SHOP_CAT, id) ? SHELL_SHOP_CAT[id] : 'mixed';
+  for (var i = 0; i < SHELL_CATS.length; i++) if (SHELL_CATS[i].id === c) return SHELL_CATS[i];
+  return SHELL_CATS[SHELL_CATS.length - 1];
+}
 // A line icon per shop, 24 x 24 paths drawn in the current color (styles in src/ext/looks.css).
 var SHELL_ICONS = {
   auto: 'M3 15l2-5h14l2 5v3h-2.2M7.2 18H3v-3M6.5 10l1.8-4h7.4l1.8 4M7 18a2 2 0 1 0 0 .01M17 18a2 2 0 1 0 0 .01',
@@ -313,6 +330,7 @@ var SHELL_ICONS = {
   bikes: 'M6 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M18 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M6 17l4-8h6l2 8M10 9l2 8M14 6h3',
   motorcycles: 'M5 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M19 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17l3-5h5l2 2h4M8 12l1-3h5l2 3M14 6h2l1 3M10 17h5',
   electronics: 'M8 3h8v18H8zM11 18h2',
+  logic: 'M6 5h6a7 7 0 0 1 0 14H6zM2 9h4M2 15h4M19 12h3',
   aviation: 'M2 13l8-2 4-8h2l-2 8 6-1 2 2-8 3 2 6h-2l-4-5-6 1z',
   field: 'M3 9h18v10H3zM9 9V6h6v3M3 13h18'
 };

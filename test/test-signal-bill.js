@@ -22,7 +22,8 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* ---------- the brief's costs, written again ---------- */
 const RATE = 90, TIME = { meter: 2, scope: 5, flip: 1, reach: 5 }, OPEN = 10;
 const FIX = { supply: [15, 40], clock: [15, 40], wire: [10, 5], switch: [10, 15], fuse: [2, 2], regulator: [15, 40], buffer: [15, 40],
-  filter: [15, 30], divider: [15, 30], and: [10, 20], or: [10, 20], not: [10, 15], load: [20, 60], meter: [10, 35], limit: [10, 25], sensor: [10, 30] };
+  filter: [15, 30], divider: [15, 30], and: [10, 20], or: [10, 20], not: [10, 15], load: [20, 60], meter: [10, 35], limit: [10, 25], sensor: [10, 30],
+  nand: [10, 20], nor: [10, 20], xor: [10, 20], sel: [15, 30], vote: [15, 45], cmp: [10, 30] };
 const SWAP = [[30, 200], [23, 150], [15, 100]];              // 30 min and $200 scaled by 4 : 3 : 2, rounded
 const whole = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
 function costsOf(rig, W) {

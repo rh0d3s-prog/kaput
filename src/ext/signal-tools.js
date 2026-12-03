@@ -416,18 +416,30 @@ function sigKindList(skin) {
 // The first kind of this skin that matches the part (its name, and its type where the kind names types) and gives
 // words for `what` (and for `key`, the mode or type asked about), or null. So a narrow kind that only names one fault
 // can sit before a broad one that gives the instrument: each word comes from the first kind that has it.
+/* A lead, cord or harness named after what it feeds is still a wire: "Pump lead" must not take a pump's words, nor
+   "Battery cable" a battery's. So when the name ends in a wiring word, a kind counts only if its pattern reaches that
+   last word ("Plug lead" is listed whole among the ignition leads, and still matches). */
+var SIG_WIRE_END = /\b(lead|cord|cable|harness|loom|feed|wire|wiring|plug|contact)( [a-z0-9]{1,2})?$/i;
+function sigWireNamed(name, re) {
+  if (!SIG_WIRE_END.test(name)) return false;
+  var m = re.exec(name), core = name.replace(/ [a-z0-9]{1,2}$/i, '');
+  if (!m || m[0].length < 3) return false;                 // a catch-all pattern (/./) is a default, not a kind
+  return m.index + m[0].length < core.length;
+}
 function sigKindFor(skin, part, what, key) {
   var name = sigPartName(part), t = part && typeof part === 'object' ? part.t : '', list = name ? sigKindList(skin) : [];
   for (var i = 0; i < list.length; i++) {
     var e = list[i], spec = e[1];
     if (!e[0].test(name) || (e[2] && t && e[2].indexOf(t) < 0) || (e[2] && !t) || !spec[what]) continue;
+    if (sigWireNamed(name, e[0])) continue;
     if (key !== undefined && !Object.prototype.hasOwnProperty.call(spec[what], key)) continue;
     return spec;
   }
   return null;
 }
 function sigToolFor(skin, k, part) {
-  var kd = sigKindFor(skin, part, 'tool');
+  var kd = sigKindFor(skin, part, 'tool'), it = kd ? null : sigItemTool(skin, part);
+  if (it) return it[k === 'scope' ? 1 : 0];
   return kd ? kd.tool[k === 'scope' ? 1 : 0] : sigW(skin)[k === 'scope' ? 'scope' : 'meter'];
 }
 // The words for one instrument across a bench's parts, as a phrase: "thermometer or taste".
@@ -437,8 +449,31 @@ function sigToolWords(rig, k) {
   if (!seen.length) seen.push(sigToolFor(rig && rig.skin, k, null));
   return seen.length === 1 ? seen[0] : seen.slice(0, -1).join(', ') + ' or ' + seen[seen.length - 1];
 }
+// The board a part object belongs to: the job on the bench, or a board of the deep system on screen. null when the
+// part is given as a name or comes from somewhere else.
+// A part given as a name (the manual, the result's story) is found by that name on the same boards.
+function sigOwnerParts(part) {
+  if (!part) return null;
+  var lists = [], i, k, nm = typeof part === 'string' ? part : '';
+  if (app.sig && app.sig.rig && Array.isArray(app.sig.rig.parts)) lists.push(app.sig.rig.parts);
+  if (app.tree && app.tree.T && Array.isArray(app.tree.T.B)) for (i = 0; i < app.tree.T.B.length; i++) lists.push(app.tree.T.B[i].parts);
+  if (!nm) for (i = 0; i < lists.length; i++) if (lists[i].indexOf(part) >= 0) return { parts: lists[i], part: part };
+  nm = nm || sigPartName(part);
+  for (i = 0; i < lists.length; i++) for (k = 0; k < lists[i].length; k++) if (lists[i][k] && lists[i][k].n === nm && Array.isArray(lists[i][k].i) && (lists[i][k].i.length > 1 || KS.nSup(lists[i][k]))) return { parts: lists[i], part: lists[i][k] };
+  return null;
+}
+// An input fault (LOGIC in src/signal.js) names the feed it concerns, so the player never has to count wires.
+function sigInputFaultWords(key, part, parts) {
+  var o = parts ? { parts: parts, part: part } : sigOwnerParts(part), own = o ? o.parts : null, ins = o && Array.isArray(o.part.i) ? o.part.i : [], d = /^deaf([1-4])$/.exec(key);
+  function nm(k) { return own && own[ins[k]] ? sigPartName(own[ins[k]]) : ''; }
+  if (d && nm(+d[1] - 1)) return ['Ignores ' + nm(+d[1] - 1), 'Acts as if ' + nm(+d[1] - 1) + ' were not connected to it, and works from its other inputs.', 'was ignoring ' + nm(+d[1] - 1)];
+  if (key === 'bridge' && nm(0) && nm(1)) return ['Bridged inputs', 'Its inputs from ' + nm(0) + ' and ' + nm(1) + ' touch, so each one sees the stronger of the two.', 'had bridged inputs'];
+  return null;
+}
 function sigModeWords(skin, m, part) {
   var key = typeof m === 'number' ? KS.MODES[m] : m, kd = sigKindFor(skin, part, 'modes', key);
+  var inw = KS.MODES.indexOf(key) >= KS.LOGIC_MODES ? sigInputFaultWords(key, part) : null;
+  if (inw) return inw;
   if (kd) return kd.modes[key];
   return [KS.modeName(skin, key), KS.modeLine(skin, key), KS.modePast(skin, key)];
 }
@@ -450,9 +485,27 @@ function sigModePastFor(skin, m, part) {
   return past;
 }
 function sigTypeWords(skin, t, part) {
-  var kd = sigKindFor(skin, part, 'types', t);
-  if (kd) return kd.types[t];
+  var w = sigTypeWords0(skin, t, part), it = sigItemFor(skin, typeof part === 'string' ? { n: part, t: t } : part);
+  // The item's own name where the words came from the skin (a kind's explicit words win), and plain words for a
+  // part that combines inputs outside the shops that teach gates (src/ext/signal-items.js).
+  if (it && it.nm && w[2] !== 'kind') w = [it.nm, w[1]];
+  if (SIG_GATE_NAME.test(w[0]) && !sigFormal() && sigPlainType(t, part)) w = [sigPlainType(t, part), w[1]];
+  if (Object.prototype.hasOwnProperty.call(SIG_PLAIN_OUT, skin) && Object.prototype.hasOwnProperty.call(SIG_PLAIN_OUT[skin], w[0])) w = [SIG_PLAIN_OUT[skin][w[0]], w[1]];
+  return [w[0], w[1]];
+}
+function sigTypeWords0(skin, t, part) {
+  var kd = sigKindFor(skin, part, 'types', t), wide = part && Array.isArray(part.i) && part.i.length > 2 && Object.prototype.hasOwnProperty.call(KS.TYPE_LINES_WIDE, t);
+  if (wide) return [kd ? kd.types[t][0] : KS.typeName(skin, t), KS.typeLine(skin, t, part.i.length), kd ? 'kind' : ''];
+  if (kd) return [kd.types[t][0], kd.types[t][1], 'kind'];
   return [KS.typeName(skin, t), KS.typeLine(skin, t)];
 }
-function sigTypeLineFor(skin, t, part) { return sigTypeWords(skin, t, part)[1]; }
+// What a part needs besides its inputs (SUPPORTS in src/signal.js), named from the board: '' without supports.
+function sigNeedsText(part) {
+  var o = sigOwnerParts(part);
+  if (!o || !KS.nSup(o.part)) return '';
+  var p = o.part, nm = KS.mainIns(p), W = ['power', 'an enable', 'a clock'];
+  var list = p.u.map(function (k, x) { var f = o.parts[p.i[nm + x]]; return (W[k] || 'a feed') + (f ? ' from ' + sigPartName(f) : ''); });
+  return 'It also needs ' + (list.length === 1 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]) + ' to work' + (p.u.indexOf(0) >= 0 ? ', and it can give no more than its power.' : '.');
+}
+function sigTypeLineFor(skin, t, part) { var line = sigTypeWords(skin, t, part)[1], needs = sigNeedsText(part); return needs ? line + ' ' + needs : line; }
 function sigLevelWords(skin, part) { var kd = sigKindFor(skin, part, 'levels'); return kd ? kd.levels : null; }

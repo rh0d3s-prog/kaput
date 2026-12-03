@@ -1,0 +1,201 @@
+/* Shop themes (src/ext/svc-themes.js). The app's root carries `th th-<shop>` on a shop's screens; a shop tile carries
+   `th-<shop>` alone.
+   COLOUR (reworked 2026-12-03: the owner found two bright colours a shop "a bunch of pastels, just crazy"). The rules:
+   - A shop is told apart by its PATTERN, its icon and its drawing. Colour is a quiet accent, never the identity.
+   - One hue per shop, from its category's family (SHELL_SHOP_CAT in shell.js): vehicles warm reds, home blues (the
+     garden green), food ambers, technology violets, science teal, office olives, mixed a khaki. Shops of a family
+     sit a few degrees apart, so a page of shops shows seven related hues, not nineteen.
+   - Every hue has the same lightness and strength (mid-tones, neither neon nor pastel), so none shouts.
+   - `--th2` is the same hue greyed down: it shades, it is not a second colour. Patterns are drawn in neutral ink.
+   - Colour appears as thin rules and the icon. Surfaces stay the sheet colour.
+   The lines below are generated (hue, saturation scale) and must keep this exact form: test/smoke-themes.js reads them. */
+:root { --th-l: #EE9F00; --th-d: #FFC02E; --th2-l: #1487D4; --th2-d: #49B6FF; --th: var(--th-l); --th2: var(--th2-l); --th-pat: none; --th-pat-size: auto; }
+.th-auto { --th-l: #8D412A; --th-d: #D0836C; --th2-l: #5D4C46; --th2-d: #D2C9C6; }
+.th-plumbing { --th-l: #2A648D; --th-d: #6CA6D0; --th2-l: #46545D; --th2-d: #C6CDD2; }
+.th-electrical { --th-l: #2A418D; --th-d: #6C83D0; --th2-l: #464C5D; --th2-d: #C6C9D2; }
+.th-cooking { --th-l: #8D662A; --th-d: #D0A86C; --th2-l: #5D5446; --th2-d: #D2CDC6; }
+.th-hvac { --th-l: #2A808D; --th-d: #6CC3D0; --th2-l: #465A5D; --th2-d: #C6D0D2; }
+.th-appliance { --th-l: #455A72; --th-d: #879DB5; --th2-l: #4C5157; --th2-d: #C9CCCF; }
+.th-baking { --th-l: #887A2F; --th-d: #CBBC71; --th2-l: #5C5847; --th2-d: #D2D0C6; }
+.th-computers { --th-l: #4F2A8D; --th-d: #916CD0; --th2-l: #4F465D; --th2-d: #CAC6D2; }
+.th-clinical { --th-l: #2A8D80; --th-d: #6CD0C3; --th2-l: #465D5A; --th2-d: #C6D2D0; }
+.th-money { --th-l: #6E882F; --th-d: #B0CB71; --th2-l: #565C47; --th2-d: #CED2C6; }
+.th-grammar { --th-l: #518334; --th-d: #93C676; --th2-l: #4F5B48; --th2-d: #CBD1C7; }
+.th-garden { --th-l: #2F883B; --th-d: #71CB7D; --th2-l: #475C4A; --th2-d: #C6D2C8; }
+.th-engines { --th-l: #865C32; --th-d: #C99E73; --th2-l: #5B5248; --th2-d: #D1CCC7; }
+.th-bikes { --th-l: #882F47; --th-d: #CB7189; --th2-l: #5C474D; --th2-d: #D2C6C9; }
+.th-motorcycles { --th-l: #8D2A2E; --th-d: #D06C6F; --th2-l: #5D4647; --th2-d: #D2C6C6; }
+.th-electronics { --th-l: #742F88; --th-d: #B671CB; --th2-l: #57475C; --th2-d: #CFC6D2; }
+.th-logic { --th-l: #312A8D; --th-d: #726CD0; --th2-l: #48465D; --th2-d: #C7C6D2; }
+.th-aviation { --th-l: #833461; --th-d: #C676A3; --th2-l: #5B4853; --th2-d: #D1C7CD; }
+.th-field { --th-l: #6D634A; --th-d: #B0A58C; --th2-l: #56534E; --th2-d: #CECDCA; }
+/* --pa and --pb are the two inks a shop's pattern is drawn in: its second colour and its first. */
+[class*=" th-"], [class^="th-"] { --th: var(--th-l); --th2: var(--th2-l); --pa: color-mix(in srgb, var(--ink) 17%, transparent); --pb: color-mix(in srgb, var(--th) 34%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [class*=" th-"], :root:not([data-theme="light"]) [class^="th-"] { --th: var(--th-d); --th2: var(--th2-d); } }
+:root[data-theme="dark"] [class*=" th-"], :root[data-theme="dark"] [class^="th-"] { --th: var(--th-d); --th2: var(--th2-d); }
+/* Each shop's pattern, shown on its banner and its tile. Appliance repair stays plain on purpose. */
+.th-auto { --th-pat: repeating-linear-gradient(-45deg, var(--pa) 0 10px, transparent 10px 20px); }                       /* hazard stripes */
+.th-plumbing { --th-pat: linear-gradient(var(--pa) 2px, transparent 2px), linear-gradient(90deg, var(--pa) 2px, transparent 2px); --th-pat-size: 22px 22px; }   /* wall tiles */
+.th-electrical { --th-pat: repeating-linear-gradient(90deg, var(--pa) 0 7px, transparent 7px 12px), linear-gradient(transparent 46%, var(--pb) 46% 54%, transparent 54%); }   /* a row of breakers */
+.th-cooking { --th-pat: linear-gradient(90deg, var(--pb) 50%, transparent 50%), linear-gradient(var(--pa) 50%, transparent 50%); --th-pat-size: 18px 18px; }   /* gingham */
+.th-hvac { --th-pat: repeating-linear-gradient(180deg, var(--pa) 0 4px, transparent 4px 11px); }                          /* louvres */
+.th-baking { --th-pat: radial-gradient(var(--pa) 3px, transparent 3.5px), radial-gradient(var(--pb) 2.5px, transparent 3px); --th-pat-size: 22px 22px, 34px 34px; }   /* sprinkles */
+.th-computers { --th-pat: repeating-linear-gradient(0deg, var(--pa) 0 1.5px, transparent 1.5px 5px); }                   /* scan lines */
+.th-clinical { --th-pat: linear-gradient(var(--pa) 1px, transparent 1px), linear-gradient(90deg, var(--pa) 1px, transparent 1px); --th-pat-size: 10px 10px; }   /* chart paper */
+.th-money { --th-pat: repeating-radial-gradient(circle at 100% 50%, var(--pa) 0 1.5px, transparent 1.5px 8px); }        /* banknote rings */
+.th-grammar { --th-pat: linear-gradient(90deg, transparent 22px, var(--pa) 22px 24px, transparent 24px), linear-gradient(transparent 15px, var(--pb) 15px 16px); --th-pat-size: 100% 100%, 100% 16px; }   /* ruled paper, red margin */
+.th-garden { --th-pat: radial-gradient(var(--pa) 2.2px, transparent 2.7px), radial-gradient(var(--pb) 1.6px, transparent 2px); --th-pat-size: 16px 16px, 23px 23px; }   /* seeds */
+.th-engines { --th-pat: repeating-linear-gradient(60deg, var(--pa) 0 5px, transparent 5px 26px); }                       /* tread */
+.th-bikes { --th-pat: repeating-conic-gradient(from 0deg at 82% 50%, var(--pa) 0 2deg, transparent 2deg 15deg); }        /* spokes */
+.th-motorcycles { --th-pat: conic-gradient(var(--pa) 25%, transparent 0 50%, var(--pa) 0 75%, transparent 0); --th-pat-size: 20px 20px; }   /* chequered flag */
+.th-electronics { --th-pat: radial-gradient(var(--pa) 2px, transparent 2.5px), linear-gradient(90deg, transparent 9px, var(--pb) 9px 10px, transparent 10px); --th-pat-size: 20px 20px, 20px 20px; }   /* a circuit board */
+.th-logic { --th-pat: linear-gradient(90deg, var(--pa) 2px, transparent 2px), linear-gradient(0deg, var(--pb) 1px, transparent 1px), radial-gradient(var(--pa) 2.5px, transparent 3px); --th-pat-size: 28px 14px, 28px 14px, 28px 14px; }   /* a truth table */
+.th-aviation { --th-pat: linear-gradient(transparent 66%, var(--pa) 66% 76%, transparent 76% 84%, var(--pa) 84% 88%, transparent 88%); }   /* a livery band */
+.th-field { --th-pat: linear-gradient(transparent 60%, var(--pa) 60% 72%, transparent 72% 80%, var(--pb) 80% 90%, transparent 90%); }       /* hi-vis bands */
+/* The page: a wash of the shop's colour from the top corner, behind everything. */
+.wrap.th::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 55% at 100% 0%, color-mix(in srgb, var(--th) 9%, transparent), transparent 62%);
+}
+.wrap.th .tab[aria-current="page"] { box-shadow: inset 0 3px 0 var(--th); }
+@media (min-width: 900px) { .wrap.th .tab[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--th); } }
+.wrap.th .shell-title .shop-ic, .wrap.th .shop-line .shop-ic { color: var(--th); }
+
+/* The banner on a shop's page and on each of its sets: the name over the shop's drawing. */
+.th-hero {
+  position: relative; overflow: hidden; display: grid; gap: .3rem; align-content: center; min-height: 5.6rem;
+  padding: .7rem .9rem .7rem 1.15rem; border: 2px solid var(--ink); border-radius: 6px;
+  background: color-mix(in srgb, var(--th) 6%, var(--sheet));
+}
+.th-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--th); z-index: 1; }
+.th-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: var(--th-pat); background-size: var(--th-pat-size); -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 88%); mask-image: linear-gradient(to left, #000 10%, transparent 88%); }
+.th-hero > :not(.th-art) { position: relative; z-index: 1; }
+.th-hero .shell-title { font-size: 1.7rem; }
+.th-hero .shell-title .shop-ic { width: 24px; height: 24px; }
+.th-hero .shell-blurb { color: var(--ink); max-width: 34rem; }
+.th-hero .chip { background: color-mix(in srgb, var(--sheet) 70%, transparent); border-color: color-mix(in srgb, var(--th) 60%, var(--rule)); color: var(--ink); }
+.th-art {
+  position: absolute; z-index: 1; right: .5rem; bottom: 0; height: 100%; width: 58%; opacity: .34; pointer-events: none;
+  fill: none; stroke: color-mix(in srgb, var(--th) 78%, var(--ink)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.th-art .f { fill: color-mix(in srgb, var(--th) 16%, var(--sheet)); }
+@media (max-width: 699px) {
+  /* Phones: a shop's short line sits beside the drawing; a set's longer text runs over a fainter one. */
+  .th-hero:not(.th-hero-set) .th-art { width: 40%; opacity: .7; }
+  .th-hero:not(.th-hero-set) .shell-blurb { max-width: 60%; font-size: .84rem; line-height: 1.3; }
+  .th-hero-set .th-art { opacity: .2; }
+  .th-hero-set { min-height: 0; padding-block: .45rem .5rem; gap: .2rem; }
+  .th-hero-set .shell-blurb { font-size: .8rem; line-height: 1.3; }
+}
+@media (min-width: 700px) {
+  .th-hero { min-height: 7rem; padding: .9rem 1.2rem .9rem 1.5rem; }
+  .th-hero .shell-title { font-size: 2.2rem; }
+  .th-hero > :not(.th-art) { max-width: 60%; }
+  .th-art { opacity: .95; width: 38%; right: 1.2rem; top: .5rem; height: calc(100% - .5rem); }
+}
+@media (max-height: 680px) and (max-width: 520px) { .th-hero { min-height: 4.2rem; padding-block: .45rem; } .th-hero .shell-title { font-size: 1.4rem; } }
+
+/* Cards and job rows on a shop's screens pick up its colour. */
+.wrap.th .cards .row { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--th) 60%, transparent); padding-left: .9rem; }
+.wrap.th .cards button.row:hover { border-color: var(--th); background: color-mix(in srgb, var(--th) 6%, var(--sheet)); }
+.wrap.th .cards .row.row-next { border-color: var(--tool-edge); box-shadow: inset 4px 0 0 var(--tool); }
+
+/* Shop tiles: a plain sheet with the shop's pattern across it, its icon in its hue, and a thin rule of the hue on top. */
+.shop-tile { border-radius: 6px; background: var(--sheet); box-shadow: inset 0 3px 0 color-mix(in srgb, var(--th) 75%, transparent); padding-left: .8rem; overflow: hidden; }
+.shop-tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: var(--th-pat); background-size: var(--th-pat-size); -webkit-mask-image: linear-gradient(to left, #000, transparent 80%); mask-image: linear-gradient(to left, #000, transparent 80%); }
+.shop-tile > * { position: relative; z-index: 1; }
+.shop-tile .shop-ic { z-index: 1; border-radius: 4px; background: color-mix(in srgb, var(--sheet) 82%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sheet) 82%, transparent); }
+.shop-tile .shop-ic { color: var(--th); opacity: 1; }
+.shop-tile:hover, .shop-tile:focus-visible { border-color: var(--th); }
+.shop-tile.on { outline: 2px solid var(--th); outline-offset: 1px; }
+@media (max-width: 520px) {
+  .shop-tile { padding-left: .55rem; grid-template-columns: 16px minmax(0, 1fr); column-gap: .35rem; align-items: center; }
+  .shop-tile .shop-ic { display: block; position: static; width: 16px; height: 16px; }
+  .shop-tile .shop-tile-n { font-size: .72rem; overflow-wrap: anywhere; }
+}
+
+/* On the bench: the signal takes the shop's colour, and the ticket gets a strip of it. */
+.wrap.th .sig-play.sig-play.sig-play { --sig: var(--th); }
+.wrap.th .sig-play .ticket { background-image: linear-gradient(90deg, var(--th), var(--th)); background-size: 100% 4px; background-repeat: no-repeat; }   /* no extra padding: the play screen has no height to spare on small phones */
+.wrap.th .sig-play .hud b { color: color-mix(in srgb, var(--th) 35%, var(--ink)); }
+
+/* Bench surfaces for shops whose kind of system would otherwise share one. */
+.wrap.th-electrical .sig-play .bench {
+  --tint: color-mix(in srgb, var(--th) 18%, transparent); --tint2: color-mix(in srgb, var(--th) 8%, transparent);
+  background-color: color-mix(in srgb, var(--th) 4%, var(--sheet));
+  background-image: linear-gradient(var(--tint) 1px, transparent 1px), linear-gradient(90deg, var(--tint) 1px, transparent 1px), linear-gradient(var(--tint2) 1px, transparent 1px), linear-gradient(90deg, var(--tint2) 1px, transparent 1px);
+  background-size: 56px 56px, 56px 56px, 14px 14px, 14px 14px;
+}
+.wrap.th-cooking .sig-play .bench {   /* gingham */
+  --tint: color-mix(in srgb, var(--th) 9%, transparent);
+  background-color: color-mix(in srgb, var(--th) 3%, var(--sheet));
+  background-image: linear-gradient(90deg, var(--tint) 50%, transparent 50%), linear-gradient(var(--tint) 50%, transparent 50%);
+  background-size: 28px 28px;
+}
+.wrap.th-baking .sig-play .bench {    /* a floured board: planks and specks */
+  --tint: color-mix(in srgb, var(--th) 26%, transparent); --tint2: color-mix(in srgb, var(--th) 8%, transparent);
+  background-color: color-mix(in srgb, var(--th) 9%, var(--sheet));
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.4px), linear-gradient(90deg, var(--tint) 1.5px, transparent 1.5px), repeating-linear-gradient(90deg, var(--tint2) 0 1px, transparent 1px 7px);
+  background-size: 37px 29px, 64px 100%, auto;
+}
+.wrap.th-appliance .sig-play .bench { /* brushed steel */
+  --tint: color-mix(in srgb, var(--th) 14%, transparent);
+  background-color: color-mix(in srgb, var(--th) 8%, var(--sheet));
+  background-image: repeating-linear-gradient(0deg, var(--tint) 0 1px, transparent 1px 4px), linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--sheet) 55%, transparent) 46%, transparent 62%);
+  background-size: auto;
+}
+.wrap.th-money .sig-play .bench {     /* a ledger: ruled lines and two column rules */
+  --tint: color-mix(in srgb, var(--th) 22%, transparent);
+  background-color: color-mix(in srgb, var(--th) 4%, var(--sheet));
+  background-image: linear-gradient(90deg, transparent 34px, color-mix(in srgb, var(--hot) 32%, transparent) 34px 35px, transparent 35px 38px, color-mix(in srgb, var(--hot) 32%, transparent) 38px 39px, transparent 39px), linear-gradient(transparent 25px, var(--tint) 25px 26px);
+  background-size: 100% 100%, 100% 26px;
+}
+.wrap.th-engines .sig-play .bench {   /* a workbench top */
+  --tint: color-mix(in srgb, var(--th) 16%, transparent); --tint2: color-mix(in srgb, var(--th) 7%, transparent);
+  background-color: color-mix(in srgb, var(--th) 7%, var(--sheet));
+  background-image: linear-gradient(var(--tint) 2px, transparent 2px), repeating-linear-gradient(0deg, var(--tint2) 0 1px, transparent 1px 6px);
+  background-size: 100% 72px, auto;
+}
+.wrap.th-motorcycles .sig-play .bench { /* pegboard */
+  --tint: color-mix(in srgb, var(--th) 30%, transparent);
+  background-color: color-mix(in srgb, var(--th) 4%, var(--sheet));
+  background-image: radial-gradient(var(--tint) 2.2px, transparent 2.6px);
+  background-size: 24px 24px;
+}
+.wrap.th-field .sig-play .bench {     /* canvas */
+  --tint: color-mix(in srgb, var(--th) 14%, transparent);
+  background-color: color-mix(in srgb, var(--th) 7%, var(--sheet));
+  background-image: repeating-linear-gradient(0deg, var(--tint) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, var(--tint) 0 1px, transparent 1px 5px);
+  background-size: auto;
+}
+
+/* ---------- feel: depth and motion, the same in every shop ---------- */
+.board .part .tile { filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--ink) 22%, transparent)); }
+.btn, .row, .shop-tile, .tab, .subtab, .start-choice, .tcard { transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease, color .14s ease, transform .12s ease; }
+.tcard { box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 14%, transparent); }
+.wrap.th .tcard-job, .wrap.th .tcard-next { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--th) 70%, transparent); }
+@media (hover: hover) {
+  .cards button.row:hover, .shop-tile:hover, .start-choice:hover { transform: translateY(-2px); box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 16%, transparent); }
+  .wrap.th .cards button.row:hover { box-shadow: inset 3px 0 0 var(--th), 0 4px 0 color-mix(in srgb, var(--ink) 16%, transparent); }
+  .shop-tile:hover { box-shadow: inset 0 3px 0 var(--th), 0 4px 0 color-mix(in srgb, var(--ink) 16%, transparent); }
+}
+.btn:not([disabled]):active, .cards button.row:active, .shop-tile:active, .start-choice:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Only when the screen changed (th-enter) or a panel opened (th-pop): a redraw after a click replays nothing.
+     Opacity only on whole regions, because a transform would re-anchor the fixed tray and sheets inside them. */
+  .wrap.th-enter > :not(.tabs) { animation: th-fade .2s ease-out both; }
+  .wrap.th-enter .cards > *, .wrap.th-enter .today > *, .wrap.th-enter .shop-tiles > *, .wrap.th-enter .th-hero { animation: th-rise .26s cubic-bezier(.2, .8, .3, 1) both; }
+  .wrap.th-enter .cards > :nth-child(2), .wrap.th-enter .today > :nth-child(2), .wrap.th-enter .shop-tiles > :nth-child(3n+2) { animation-delay: .03s; }
+  .wrap.th-enter .cards > :nth-child(3), .wrap.th-enter .today > :nth-child(3), .wrap.th-enter .shop-tiles > :nth-child(3n) { animation-delay: .06s; }
+  .wrap.th-enter .cards > :nth-child(n+4), .wrap.th-enter .today > :nth-child(n+4) { animation-delay: .09s; }
+  .wrap.th-enter .cards > :nth-child(n+7) { animation-delay: .12s; }
+  .wrap.th-enter .th-art { animation: th-draw .5s ease-out both; }
+  .wrap.th-pop .fit-sheet-back:not([hidden]) { animation: th-fade .16s ease-out both; }
+  .wrap.th-pop .fit-sheet-back:not([hidden]) > .fit-sheet, .wrap.th-pop .sig-drawer, .wrap.th-pop .sig-play.has-sel .play-side > .tray { animation: th-sheet .22s cubic-bezier(.2, .8, .3, 1) both; transform-origin: 50% 100%; }
+}
+@keyframes th-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Cards grow into place; they never start lower down, which would lengthen the page for a moment and make the
+   fit helper (fitFill) cut the list short. */
+@keyframes th-rise { from { opacity: 0; transform: scale(.955); } to { opacity: 1; transform: none; } }
+@keyframes th-sheet { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes th-draw { from { opacity: 0; transform: translateX(14px); } }

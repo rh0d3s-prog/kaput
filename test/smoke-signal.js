@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const S = require('../src/signal.js'), { hashStr } = require('../src/blocks.js');
 const H = require('./harness.js'), boot = o => H.boot(Object.assign({ manAll: true }, o || {}));
-const TOOLBOOT = boot({ ext: 'window.__tf = sigToolFor; window.__mw = sigModeWords; window.__tw = sigTypeWords;' }), TOOLFOR = TOOLBOOT.sandbox.__tf, MODEWORDS = TOOLBOOT.sandbox.__mw, TYPEWORDS = TOOLBOOT.sandbox.__tw;
+const TOOLBOOT = boot({ ext: 'window.__tf = sigToolFor; window.__mw = sigModeWords; window.__tw = sigTypeWords; window.__iw = sigInputFaultWords;' }), TOOLFOR = TOOLBOOT.sandbox.__tf, MODEWORDS = TOOLBOOT.sandbox.__mw, TYPEWORDS = TOOLBOOT.sandbox.__tw;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const FIX = path.join(__dirname, 'fixtures', 'service-daily.json');
 const DAY_LEVEL = [2, 0, 0, 1, 1, 2, 2];
@@ -307,7 +307,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
     T.click('sig-job', { set: s.id, id: jb.id });
     // A deep system opens on the level screen (test/smoke-tree.js plays it there); here its par line proves it.
     if (SC.isTreeJob(jb)) {
-      T.expect(T.els.app.className === 'wrap screen-treeplay', jb.id + ': a deep system opens on the level screen');
+      T.expect(/^wrap screen-treeplay( |$)/.test(T.els.app.className), jb.id + ': a deep system opens on the level screen');
       T.sane('deep system ' + jb.id);
       const L = require('../src/levels.js'), v = L.validate(jb.tree, 200000), cu = v.ok ? L.culprit(v.T) : null;
       const G = cu ? L.replay(v.T, v.line.concat([{ k: 'fix', b: cu.b, p: cu.p, mode: cu.mode }])) : null;
@@ -533,10 +533,13 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
     T.expect(W.levels.some(l => all.includes(l)), jb.id + ': readings in ' + sk + ' levels');
     if (j.cul) {
       // Fault names are the part's own where the skin has them (src/ext/signal-tools.js: a burner runs cool, it is not under-done).
-      const MW = MODEWORDS(sk, j.cul.mode, rig.parts[j.cul.p]);
+      // An input fault (LOGIC in src/signal.js) names the feed it concerns, from the board.
+      const MW = j.cul.mode >= S.LOGIC_MODES ? TOOLBOOT.sandbox.__iw(S.MODES[j.cul.mode], rig.parts[j.cul.p], rig.parts) : MODEWORDS(sk, j.cul.mode, rig.parts[j.cul.p]);
       T.expect(all.includes(MW[0]), jb.id + ': the fault is named in ' + sk + ' words for its part (' + MW[0] + ')');
       T.expect(screens[screens.length - 1][1].includes(esc(MW[1])), jb.id + ': the result explains the fault in ' + sk + ' words for its part');
-      T.expect(all.includes(TYPEWORDS(sk, rig.parts[j.cul.p].t, rig.parts[j.cul.p])[0]), jb.id + ': part types in ' + sk + ' words for the part');
+      // In a shop that teaches gates (Logic) a gate keeps its formal name; everywhere else it reads in plain words.
+      const tw = TYPEWORDS(sk, rig.parts[j.cul.p].t, rig.parts[j.cul.p])[0], formal = /^lg-/.test(jb.id) ? S.typeName(sk, rig.parts[j.cul.p].t) : tw;
+      T.expect(all.includes(tw) || all.includes(formal), jb.id + ': part types in ' + sk + ' words for the part');
     } else T.expect(screens[screens.length - 1][1].includes(esc(S.verdictLine(sk, 'cleared'))) || screens[screens.length - 1][1].includes(esc(S.verdictLine(sk, 'cleared-hunch'))), jb.id + ': the result explains the signoff in ' + sk + ' words');
     // The manual: the customer's story apart from theory, authored module text once, no nested parentheses.
     const man = screens.find(x => x[0] === 'manual page')[1];

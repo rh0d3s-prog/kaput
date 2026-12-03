@@ -51,6 +51,43 @@
      A high fault feeding a node raises every sibling on that node too, so a limit fed from it trips (there is no
      upward drag: a node is only raised by a fault on the node's own part).
 
+   LOGIC (opt-in: the gate family). Six part types after sensor, and wider AND and OR gates:
+       and, or     two to four inputs (INS2 is the fewest, INSMAX the most): the two-input rule folded over the inputs.
+                   AND gives the lowest level and the worst shape; OR the highest level, and of the inputs at that
+                   level the worst shape. The order of the inputs does not matter.
+       nand, nor   two to four inputs: none where AND (OR) would give a signal, else normal steady.
+       xor         two inputs: normal steady while exactly one has a signal.
+       sel         three inputs [a, b, select]: passes a while select is none, b otherwise (a changeover).
+       vote        three inputs: the middle level, with the worst shape among the inputs at that level (2 of 3).
+       cmp         two inputs [a, b]: normal steady while a's level is above b's, else none.
+     INPUT FAULTS. Modes after drift: deaf1 to deaf4 (the part ignores that input: AND, OR, NAND and NOR work from
+     the others, every other part reads it as none) and bridge (its first two inputs each see the stronger of the
+     two). They are computed on the part's inputs, inside the simulation (xferN), not on its healthy output. deafK
+     needs the part to have a K-th input: modeOk(t, m, rig, nIns) and modesFor(t, rig, nIns) take the part's input
+     count (without it, the type's fewest). The selector can only lose its select line (deaf3); compare only its
+     second input (deaf2; losing the first is dead).
+     IN PLAY. On the six new types always. On AND and OR only in a LOGIC rig: one with rig.modes3 = 1, a part of a
+     new type, or a gate with more than two inputs (logic(rig)). A rig from before has none of these, so it has
+     exactly the hypotheses it had. rig.modes3 rides in the share code's ninth element as 2 (3 with modes2).
+     These faults often show only under some switch settings, so they suit inspections (rig.inspect).
+     xferN(t, codes, on, max, fm) is the transfer from a list of input codes; for a part with at most two inputs and
+     no input fault it is xfer() exactly. A hypothesis is keyed part * HKEY + mode in C.hi (HKEY is 64), so MODES may grow to 64 entries.
+
+   SUPPORTS (opt-in, per part: field u). A part may need more than its inputs: power, an enable, a clock. Its
+     supports are the LAST entries of its input list i, and u lists their kinds in the same order, as indexes into
+     SUPPORT_KINDS = power, enable, clock (append only); at most MAX_SUPPORTS. mainIns(p) is the number of ordinary
+     inputs (i.length minus u.length): the type's input count, the input faults and a wide gate are all judged on
+     those. Any part that takes an input may have supports; a supply or a clock may not.
+     RULE. The part works out its output from its ordinary inputs, its own fault is applied, and then the supports
+     gate it (gate()): with any support at none the output is none; otherwise a power support holds the output's
+     level down to its own (a weak supply gives a weak output), and the output keeps its shape. An enable or a
+     clock only has to be present. So a part with no power gives nothing whatever its fault, and a stuck part needs
+     power to be stuck on. A short still drags the node feeding the part's FIRST input.
+     A support is an ordinary wire from an ordinary part: it is probed, it can be the faulty part, and everything
+     that walks inputs (ports of a module, what a fault stresses, wiring rules) sees it. Nothing new for par or
+     fairness. The kinds only say how the wire is drawn and described. In the share code they ride in a fifteenth
+     element, { u: { part: [kinds] } }, written only when a part has supports. A rig without u is as before.
+
    TOOLS. Free: every load and meter shows its coarse reading. { k: 'meter', p } costs 1 and reads the level.
      { k: 'scope', p } costs 2 and reads level and shape; a scoped point needs no meter (and cannot be metered after).
      Buried parts cost one more for either tool; sealed parts cannot be probed. Loads and meters can be probed.
@@ -100,6 +137,12 @@
        faulty inspection rig passes every other rule for its fault (kills included; a healthy rig takes no kills).
      PAR. The same searches with no-fault among the opening hypotheses: the cost of a full check to one hypothesis.
        parBill's leaf for no-fault is the signoff (free).
+   PORTIONS (opt-in, any rig). rig.portions = 1 to PORTIONS_MAX: how many probes (meter or scope) the job allows in
+     all, as a dish has only so many portions to taste. A probe with none left is refused (act returns null,
+     canAfford false); portionsLeft(G) gives what is left (null without the rule). Flips, opens, senses, asks, fixes
+     and swaps use none. validate refuses a count below the probes of any line of the par-bill strategy
+     (res.needPortions, in parBill too), so the fair bill can always be reached. A hint never points at a probe that
+     cannot be taken. The count rides in the share code's twelfth element as p. Without the field nothing changes.
    TIME LIMIT (opt-in, any rig). rig.limit = { min }, 1 to LIMIT_MAX bill minutes. An action that would take G.bill.min
      past it is refused (act returns null); canAfford(G, action) tells that refusal apart and timeLeft(G) gives the
      minutes left (null without a limit). validate refuses a limit below the minutes of any line of the par-bill
@@ -179,8 +222,9 @@
 
   /* ---------- parts ---------- */
   var TYPES2 = ['supply', 'clock', 'wire', 'switch', 'fuse', 'regulator', 'buffer', 'filter', 'divider', 'and', 'or', 'not', 'load', 'meter',
-    'limit', 'sensor'];
+    'limit', 'sensor', 'nand', 'nor', 'xor', 'sel', 'vote', 'cmp'];
   var OLD_TYPES = 14, OLD_MODES = 8;           // the types and modes of the first version (see EXTENDED FAULTS)
+  var LOGIC_TYPES = 16, LOGIC_MODES = 11;      // the first type and the first mode of the gate family (see LOGIC)
   var PARTS2 = {
     supply: { name: 'Supply', ins: 0, line: 'Puts out a normal, steady signal.' },
     clock: { name: 'Clock', ins: 0, line: 'Puts out a normal clock: clean square pulses.' },
@@ -191,16 +235,22 @@
     buffer: { name: 'Driver', ins: 1, line: 'Restores the level: weak or high comes out normal, with the same shape. None stays none.' },
     filter: { name: 'Filter', ins: 1, line: 'Noisy comes out steady at the same level, a clock comes out rounded; anything else passes.' },
     divider: { name: 'Divider', ins: 1, line: 'A clock or a rounded clock comes out slow; anything else passes. The level passes.' },
-    and: { name: 'AND gate', ins: 2, line: 'None if either input is none. Otherwise the lower level; a steady input gates the other one\'s shape, two steady give steady, else the worse shape.' },
-    or: { name: 'OR gate', ins: 2, line: 'None if both inputs are none. Otherwise the input with the higher level; on a tie, the worse shape.' },
+    and: { name: 'AND gate', ins: 2, max: 4, line: 'None if either input is none. Otherwise the lower level; a steady input gates the other one\'s shape, two steady give steady, else the worse shape.' },
+    or: { name: 'OR gate', ins: 2, max: 4, line: 'None if both inputs are none. Otherwise the input with the higher level; on a tie, the worse shape.' },
     not: { name: 'Inverter', ins: 1, line: 'None in gives normal steady out; anything else in gives none.' },
     load: { name: 'Load', ins: 1, line: 'A motor, heater or lamp. Shows what it receives, coarsely: level, and steady or flickering.' },
     meter: { name: 'Gauge', ins: 1, line: 'A panel gauge. Shows what it receives, coarsely: level, and steady or flickering.' },
     limit: { name: 'Limit switch', ins: 1, line: 'Passes its input on while the level is at or below its setting (max, weak to high, normal by default). Above the setting it trips and resets: the output cycles on and off, gappy at the input level.' },
-    sensor: { name: 'Sensor', ins: 1, line: 'Reports the level it senses as a steady signal; the shape does not pass. None stays none.' }
+    sensor: { name: 'Sensor', ins: 1, line: 'Reports the level it senses as a steady signal; the shape does not pass. None stays none.' },
+    nand: { name: 'NAND gate', ins: 2, max: 4, line: 'None while every input has a signal. If any input is none, it gives normal steady.' },
+    nor: { name: 'NOR gate', ins: 2, max: 4, line: 'Normal steady while every input is none. If any input has a signal, it gives none.' },
+    xor: { name: 'XOR gate', ins: 2, line: 'Normal steady while exactly one input has a signal. None when both do, or neither.' },
+    sel: { name: 'Selector', ins: 3, line: 'Passes its first input while its third input, the select line, is none. With a signal on the select line it passes its second input.' },
+    vote: { name: 'Voter', ins: 3, line: 'Gives the middle level of its three inputs, so one input that disagrees is outvoted. Of the inputs at that level, the worst shape.' },
+    cmp: { name: 'Compare', ins: 2, line: 'Normal steady while its first input is at a higher level than its second. Otherwise none.' }
   };
-  var INS2 = {};
-  (function () { for (var i = 0; i < TYPES2.length; i++) INS2[TYPES2[i]] = PARTS2[TYPES2[i]].ins; })();
+  var INS2 = {}, INSMAX = {};                  // the fewest and the most input wires of each type
+  (function () { for (var i = 0; i < TYPES2.length; i++) { INS2[TYPES2[i]] = PARTS2[TYPES2[i]].ins; INSMAX[TYPES2[i]] = PARTS2[TYPES2[i]].max || PARTS2[TYPES2[i]].ins; } })();
   function isOut(t) { return t === 'load' || t === 'meter'; }
 
   // The one transfer function: input codes a, b, the switch position on and a limit's setting max (default 2) give
@@ -238,16 +288,78 @@
         if (lvl(b) > lvl(a)) return b;
         return SIG(lvl(a), worse(shp(a), shp(b)));
       case 'not': return a ? 0 : NORMAL;
+      case 'nand': return xfer('and', a, b) ? 0 : NORMAL;
+      case 'nor': return xfer('or', a, b) ? 0 : NORMAL;
+      case 'xor': return (a ? 1 : 0) !== (b ? 1 : 0) ? NORMAL : 0;
+      case 'cmp': return lvl(a) > lvl(b) ? NORMAL : 0;
     }
     return 0;
   }
+  // LOGIC: the transfer of a part from the list of its input codes c, for gates with more than two inputs, the
+  // three-input parts (sel, vote) and the input faults. fm is the part's own fault mode when it is one of the input
+  // faults (LOGIC_MODES and up), else anything; every other mode is applied to the result by hurt(), as always.
+  // For a part with at most two inputs and no input fault this is xfer(t, c[0], c[1], on, max) exactly.
+  function foldIns(t, c) {
+    if (!c.length) return 0;
+    var o = c[0];
+    for (var i = 1; i < c.length; i++) o = xfer(t, o, c[i]);
+    return o;
+  }
+  function xferN(t, c, on, max, fm) {
+    var k, x;
+    if (fm >= DEAF1 && fm <= DEAF4) {
+      k = fm - DEAF1;
+      if (k < c.length) {
+        if (t === 'and' || t === 'nand' || t === 'or' || t === 'nor') { x = c.slice(); x.splice(k, 1); c = x; }   // works from the others
+        else { c = c.slice(); c[k] = 0; }                                                                         // reads it as none
+      }
+    } else if (fm === BRIDGE && c.length >= 2) {
+      c = c.slice(); c[0] = c[1] = xfer('or', c[0], c[1]);
+    }
+    switch (t) {
+      case 'and': case 'or': return foldIns(t, c);
+      case 'nand': return foldIns('and', c) ? 0 : NORMAL;
+      case 'nor': return foldIns('or', c) ? 0 : NORMAL;
+      case 'sel': return c[2] ? (c[1] | 0) : (c[0] | 0);
+      case 'vote':
+        var ls = [lvl(c[0] | 0), lvl(c[1] | 0), lvl(c[2] | 0)].sort(function (p, q) { return p - q; }), L = ls[1], s = 0;
+        if (!L) return 0;
+        for (k = 0; k < 3; k++) if (lvl(c[k] | 0) === L) s = worse(s, shp(c[k]));
+        return SIG(L, s);
+    }
+    return xfer(t, c.length > 0 ? c[0] : 0, c.length > 1 ? c[1] : 0, on, max);
+  }
+  /* ---------- supports (see SUPPORTS) ---------- */
+  var SUPPORT_KINDS = ['power', 'enable', 'clock'], MAX_SUPPORTS = 3;   // append only
+  function nSup(p) { return p && Array.isArray(p.u) ? p.u.length : 0; }
+  function mainIns(p) { return p && Array.isArray(p.i) ? Math.max(0, p.i.length - nSup(p)) : 0; }
+  // The output o of a part after its supports: codes s (in the order of u), kinds u.
+  function gate(o, s, u) {
+    if (!o) return 0;
+    var L = lvl(o), k;
+    for (k = 0; k < s.length; k++) {
+      if (!s[k]) return 0;
+      if (u[k] === 0 && lvl(s[k]) < L) L = lvl(s[k]);
+    }
+    return SIG(L, shp(o));
+  }
+  // Does this part need xferN (see LOGIC)? Never true for a part of a rig from before the gate family.
+  function needsN(p, isFault, fm) { return mainIns(p) > 2 || (isFault && fm >= LOGIC_MODES); }
 
   /* ---------- faults ---------- */
-  var MODES = ['dead', 'stuck', 'weak', 'noisy', 'gappy', 'rounded', 'slow', 'short', 'high', 'trips', 'drift'];   // append only
-  var SHORT = 7, HIGH = 8, TRIPS = 9, DRIFT = 10;
+  var MODES = ['dead', 'stuck', 'weak', 'noisy', 'gappy', 'rounded', 'slow', 'short', 'high', 'trips', 'drift',
+    'deaf1', 'deaf2', 'deaf3', 'deaf4', 'bridge'];   // append only, at most HKEY entries (see C.hi)
+  var SHORT = 7, HIGH = 8, TRIPS = 9, DRIFT = 10, DEAF1 = 11, DEAF4 = 14, BRIDGE = 15;
+  var HKEY = 64;                               // C.hi[part * HKEY + mode] is the hypothesis of that part and mode
+  var GATES_N = ['and', 'or', 'nand', 'nor'];
   var MODE_TYPES = {
     dead: TYPES2.slice(),
-    stuck: ['switch', 'buffer', 'regulator', 'and', 'or', 'not', 'divider'],
+    stuck: ['switch', 'buffer', 'regulator', 'and', 'or', 'not', 'divider', 'nand', 'nor', 'xor', 'cmp'],
+    deaf1: GATES_N.concat(['xor', 'vote']),
+    deaf2: GATES_N.concat(['xor', 'vote', 'cmp']),
+    deaf3: GATES_N.concat(['vote', 'sel']),
+    deaf4: GATES_N.slice(),
+    bridge: ['and', 'nand', 'sel', 'vote'],
     weak: ['supply', 'clock', 'wire', 'regulator', 'buffer'],
     noisy: ['supply', 'regulator', 'filter', 'wire'],
     gappy: ['wire', 'switch', 'fuse'],
@@ -269,8 +381,21 @@
     short: 'Gives none, and drags down the node feeding it: everything else on that node sees one level less.',
     high: 'Its output rises one level (high stays high), shape kept.',
     trips: 'Trips early, as if its setting were one level lower: the output cycles on and off at a lower level.',
-    drift: 'Reads one level low: high reads normal, normal reads weak, weak reads none.'
+    drift: 'Reads one level low: high reads normal, normal reads weak, weak reads none.',
+    deaf1: 'Ignores its first input: it acts as if that wire were not there.',
+    deaf2: 'Ignores its second input: it acts as if that wire were not there.',
+    deaf3: 'Ignores its third input: it acts as if that wire were not there.',
+    deaf4: 'Ignores its fourth input: it acts as if that wire were not there.',
+    bridge: 'Its first two inputs are bridged: each one sees the stronger of the two.'
   };
+  // Is the rig a LOGIC rig (see LOGIC)? Only then are the input faults in play on AND and OR gates.
+  function logic(rig) {
+    if (!rig) return false;
+    if (rig.modes3) return true;
+    var P = rig.parts || [];
+    for (var i = 0; i < P.length; i++) if (P[i] && (TYPES2.indexOf(P[i].t) >= LOGIC_TYPES || mainIns(P[i]) > 2)) return true;
+    return false;
+  }
   // Is the rig extended (see EXTENDED FAULTS)?
   function extended(rig) {
     if (!rig) return false;
@@ -279,11 +404,17 @@
     for (var i = 0; i < P.length; i++) if (P[i] && (P[i].t === 'limit' || P[i].t === 'sensor')) return true;
     return false;
   }
-  function modeOk(t, m, rig) {
+  // nIns: how many inputs the part has (an input fault needs its input to exist); without it, the type's fewest.
+  function modeOk(t, m, rig, nIns) {
     if (!(m >= 0 && m < MODES.length && MODE_TYPES[MODES[m]].indexOf(t) >= 0)) return false;
+    if (m >= LOGIC_MODES) {
+      if (TYPES2.indexOf(t) < LOGIC_TYPES && !logic(rig)) return false;
+      if (m <= DEAF4 && m - DEAF1 >= (nIns === undefined || nIns === null ? INS2[t] : nIns)) return false;
+      return true;
+    }
     return m < OLD_MODES || TYPES2.indexOf(t) >= OLD_TYPES || extended(rig);
   }
-  function modesFor(t, rig) { var out = []; for (var m = 0; m < MODES.length; m++) if (modeOk(t, m, rig)) out.push(m); return out; }
+  function modesFor(t, rig, nIns) { var out = []; for (var m = 0; m < MODES.length; m++) if (modeOk(t, m, rig, nIns)) out.push(m); return out; }
   function hurt(m, o) {
     switch (m) {
       case 0: return 0;
@@ -349,6 +480,8 @@
   var MAX_KILLS = 8, COMEBACK_COST = WRONG_COST;  // see COMEBACKS
   var MISS_COST = 10, LIMIT_MAX = 10000;          // see INSPECTIONS and TIME LIMIT
   // The time limit of a rig in minutes, or null (none, or not a whole number in range).
+  var PORTIONS_MAX = 12;
+  function portionsOf(rig) { return rig && inRange(rig.portions, 1, PORTIONS_MAX) ? rig.portions : null; }
   function limitOf(rig) { var L = obj(rig && rig.limit); return L && inRange(L.min, 1, LIMIT_MAX) ? L.min : null; }
   var QUESTIONS_MAX = 12, ASK_TIME = 1, COMPARE_TIME = 10, COMPARE_COST = 1;   // see ASK and COMPARE
   // How many questions the customer can be asked (0: the rig has no ask).
@@ -390,7 +523,9 @@
     supply: { min: 15, usd: 40 }, clock: { min: 15, usd: 40 }, wire: { min: 10, usd: 5 }, 'switch': { min: 10, usd: 15 },
     fuse: { min: 2, usd: 2 }, regulator: { min: 15, usd: 40 }, buffer: { min: 15, usd: 40 }, filter: { min: 15, usd: 30 },
     divider: { min: 15, usd: 30 }, and: { min: 10, usd: 20 }, or: { min: 10, usd: 20 }, not: { min: 10, usd: 15 },
-    load: { min: 20, usd: 60 }, meter: { min: 10, usd: 35 }, limit: { min: 10, usd: 25 }, sensor: { min: 10, usd: 30 }
+    load: { min: 20, usd: 60 }, meter: { min: 10, usd: 35 }, limit: { min: 10, usd: 25 }, sensor: { min: 10, usd: 30 },
+    nand: { min: 10, usd: 20 }, nor: { min: 10, usd: 20 }, xor: { min: 10, usd: 20 }, sel: { min: 15, usd: 30 },
+    vote: { min: 15, usd: 45 }, cmp: { min: 10, usd: 30 }
   };
   var OPEN_DEFAULT = 10, SWAP_DEFAULT = { min: 30, usd: 200 };
   var BILL_LIMITS = { rate: 1000, act: 120, min: 600, usd: 100000 };
@@ -489,11 +624,14 @@
       var v = new Uint8Array(n), dragged = (fm === SHORT && fp >= 0 && P[fp].i && P[fp].i.length) ? P[fp].i[0] : -1;
       for (var q = 0; q < n; q++) {
         var idx = order[q], p = P[idx], ins = p.i || [];
-        var a = ins.length > 0 ? v[ins[0]] : 0, b = ins.length > 1 ? v[ins[1]] : 0;
+        var ns = nSup(p), nm2 = ins.length - ns, a = nm2 > 0 ? v[ins[0]] : 0, b = nm2 > 1 ? v[ins[1]] : 0;
         var on = p.t === 'switch' ? (swBit[idx] === undefined ? (p.on ? 1 : 0) : ((cfg >> swBit[idx]) & 1)) : 0;
         var mx = p.t === 'limit' ? (p.max || 2) - (idx === fp && fm === TRIPS ? 1 : 0) : undefined;
-        var out = xfer(p.t, a, b, on, mx);
+        var out;
+        if (needsN(p, idx === fp, fm)) { var cs = []; for (var z = 0; z < nm2; z++) cs.push(v[ins[z]]); out = xferN(p.t, cs, on, mx, idx === fp ? fm : -1); }
+        else out = xfer(p.t, a, b, on, mx);
         if (idx === fp) out = hurt(fm, out);
+        if (ns) { var ss = []; for (var z2 = nm2; z2 < ins.length; z2++) ss.push(v[ins[z2]]); out = gate(out, ss, p.u); }
         if (idx === dragged) out = drag(out);
         v[idx] = out;
       }
@@ -540,18 +678,18 @@
     }
     var healthy = table(-1, 0), hyps = [], hi = {}, senHealthy = senses ? senTable(healthy, -1, -1) : null;
     for (var p = 0; p < n; p++) {
-      var ms = modesFor(P[p].t, rig);
+      var ms = modesFor(P[p].t, rig, mainIns(P[p]));
       for (k = 0; k < ms.length; k++) {
         var sig = table(p, ms[k]), differs = false, sen = null;
         for (i = 0; i < sig.length && !differs; i++) if (sig[i] !== healthy[i]) differs = true;
         if (senses) { sen = senTable(sig, p, ms[k]); for (i = 0; i < sen.length && !differs; i++) if (sen[i] !== senHealthy[i]) differs = true; }
         if (!differs) continue;                    // a fault that changes nothing anywhere is no fault
-        hi[p * 16 + ms[k]] = hyps.length;
+        hi[p * HKEY + ms[k]] = hyps.length;
         hyps.push(senses ? { p: p, m: ms[k], sig: sig, sen: sen } : { p: p, m: ms[k], sig: sig });
       }
     }
     var trueH = -1, none = -1;
-    if (rig.fault) { var t = hi[rig.fault[0] * 16 + rig.fault[1]]; if (t !== undefined) trueH = t; }
+    if (rig.fault) { var t = hi[rig.fault[0] * HKEY + rig.fault[1]]; if (t !== undefined) trueH = t; }
     // An inspection: the no-fault hypothesis, last (see INSPECTIONS). A healthy rig's truth.
     if (rig.inspect) {
       none = hyps.length;
@@ -568,7 +706,7 @@
     return { rig: rig, n: n, sw: sw, swBit: swBit, nCfg: nCfg, cfg0: cfg0, free: free, freeMask: freeMask, probeBase: probeBase,
       pextra: pextra, mods: mods, modOf: MI.modOf, nM: nM, interior: interior, hidden: hidden, healthy: healthy,
       hyps: hyps, hi: hi, trueH: trueH, sim: sim, bill: billTables(rig, mods), killP: killP, killM: killM,
-      inspect: !!rig.inspect, none: none, limit: limitOf(rig), questions: questionsOf(rig), compare: !!rig.compare,
+      inspect: !!rig.inspect, none: none, limit: limitOf(rig), portions: portionsOf(rig), questions: questionsOf(rig), compare: !!rig.compare,
       senses: senses, spts: spts, spIdx: spIdx, smIdx: smIdx, freeS: freeS, nSP: nSP, senHealthy: senHealthy };
   }
   function isNone(C, h) { return h >= 0 && h === C.none; }
@@ -905,16 +1043,20 @@
       for (var i = 0; i < line.length; i++) { var c = billCost(C, line[i]); min += c.min; usd += c.usd; }
       return { min: min, usd: usd, u: 60 * usd + B.rate * min };
     }
-    var worst = null, maxMin = 0;
+    // diag: the dearest line of the same strategy with its last action (the fix or the signoff) left out, the most
+    // that proving the fault can cost whichever fault it is.
+    var worst = null, maxMin = 0, diag = null;
     for (var q = 0; q < H0.length; q++) {
       var ln = walk(H0[q]), pr = ln ? price(ln) : null;
-      if (!pr) { worst = null; break; }
+      if (!pr) { worst = null; diag = null; break; }
       if (!worst || pr.u > worst.u) worst = pr;
       if (pr.min > maxMin) maxMin = pr.min;
+      var dg = price(ln.slice(0, -1));
+      if (!diag || dg.u > diag.u) diag = dg;
     }
-    return { value: value, exact: exact && !!worst && worst.u === value, nodes: nodes, worst: worst, walk: walk, price: price, maxMin: maxMin };
+    return { value: value, exact: exact && !!worst && worst.u === value, nodes: nodes, worst: worst, walk: walk, price: price, maxMin: maxMin, diag: diag };
   }
-  // parBill for a compiled rig: { min, usd, total, exact, line, nodes }; min and usd are those of the dearest case
+  // parBill for a compiled rig: { min, usd, total, exact, line, nodes, diag, fair }; min and usd are those of the dearest case
   // (the hypothesis whose line costs most), so total = usd + round(min * rate / 60). line is the cheapest path for
   // the true fault, its fix included as the last action. null when no strategy reaches a fix.
   function parBillOf(C, budget) {
@@ -935,8 +1077,26 @@
       }
     }
     var out = { min: b.worst.min, usd: b.worst.usd, total: billTotal(b.worst.min, b.worst.usd, C.bill.rate), exact: b.exact, line: line || [], nodes: b.nodes };
+    // The proof budget (diag) and the fair bill (fair). diag is what proving can cost at most, the repair left out,
+    // so it is the same for every fault that fits what is seen at the start and says nothing more about it. fair adds the repair of the fault that
+    // is really there (nothing for a healthy rig): a bill no dearer than fair can always be reached by the strategy.
+    if (b.diag) {
+      var fx = C.trueH >= 0 && C.hyps[C.trueH].p >= 0 ? billCost(C, { k: 'fix', p: C.hyps[C.trueH].p, mode: C.hyps[C.trueH].m }) : { min: 0, usd: 0 };
+      out.diag = { min: b.diag.min, usd: b.diag.usd, total: billTotal(b.diag.min, b.diag.usd, C.bill.rate) };
+      out.fair = { min: b.diag.min + fx.min, usd: b.diag.usd + fx.usd, total: billTotal(b.diag.min + fx.min, b.diag.usd + fx.usd, C.bill.rate) };
+    }
     // An inspection or a timed job: the minutes of the strategy's longest line, what a time limit must cover.
     if (C.inspect || C.limit !== null) out.needMin = Math.max(b.maxMin, b.worst.min);
+    // Portions: the most probes any line of the strategy takes, what the count must cover.
+    if (C.portions !== null) {
+      var need = 0;
+      for (var q = 0; q < G.H.length; q++) {
+        var wl = b.walk(G.H[q]) || [], np = 0;
+        for (var w = 0; w < wl.length; w++) if (wl[w].k === 'meter' || wl[w].k === 'scope') np++;
+        if (np > need) need = np;
+      }
+      out.needPortions = need;
+    }
     return out;
   }
   // swapBill: open the modules around the culprit's own (innermost) module, outermost first, and swap that module:
@@ -1088,7 +1248,7 @@
   function doFix(G, a) {
     if (G.solved || G.failed || !a) return null;
     var C = G.C, p = a.p, m = modeIndex(a.mode);
-    if (!isInt(p, 0, C.n) || m < 0 || !modeOk(C.rig.parts[p].t, m, C.rig) ||!fixable(C, stOf(G), p) || C.trueH < 0) return null;
+    if (!isInt(p, 0, C.n) || m < 0 || !modeOk(C.rig.parts[p].t, m, C.rig, mainIns(C.rig.parts[p])) ||!fixable(C, stOf(G), p) || C.trueH < 0) return null;
     if (!canAfford(G, { k: 'fix', p: p })) return null;
     var t = C.hyps[C.trueH], n = G.steps.length + 1, hb = G.H.length, step;
     G.actions.push({ k: 'fix', p: p, mode: m });
@@ -1182,8 +1342,15 @@
     return step;
   }
   // TIME LIMIT: can action a be paid for in the minutes left? (Always, without a limit.)
+  function portionsLeft(G) {
+    if (!G || !G.C || G.C.portions === null || G.C.portions === undefined) return null;
+    var used = 0;
+    for (var i = 0; i < G.steps.length; i++) if (G.steps[i].k === 'meter' || G.steps[i].k === 'scope') used++;
+    return Math.max(0, G.C.portions - used);
+  }
   function canAfford(G, a) {
     if (!G || !G.C) return false;
+    if (a && (a.k === 'meter' || a.k === 'scope') && portionsLeft(G) === 0) return false;
     if (G.C.limit === null || G.C.limit === undefined) return true;
     return G.bill.min + billCost(G.C, a).min <= G.C.limit;
   }
@@ -1223,6 +1390,7 @@
   function doHint(G) {
     if (G.solved || G.failed) return null;
     var a = suggest(G);
+    if (a && (a.k === 'meter' || a.k === 'scope') && portionsLeft(G) === 0) a = null;   // PORTIONS: nothing left to probe with
     if (a) G.tests += 1;
     G.hints++;
     var step = { n: G.steps.length + 1, k: 'hint', a: a, c: a ? 1 : 0, before: G.H.length, after: G.H.length, cost: { min: 0, usd: 0 } };
@@ -1868,24 +2036,54 @@
     or: 'Runs from whichever input is stronger: it gives {none} only when both inputs have {none}. Otherwise it passes the input with the higher level, and on a tie it takes the worse pattern of the two.',
     not: 'A standby that takes over when its input goes away. {none} in gives {normal}, {steady} out, and anything else in gives {none}.',
     limit: 'A cutoff with a setting. At or below the setting it passes its input on unchanged; above it, it trips and resets over and over, so what comes out is {gappy} at the same level.',
-    sensor: 'Reports how much it picks up as a {steady} reading, so the pattern never gets through. {none} in gives {none}.'
+    sensor: 'Reports how much it picks up as a {steady} reading, so the pattern never gets through. {none} in gives {none}.',
+    nand: 'Gives {none} only while every one of its inputs has something. If any input has {none}, it gives {normal}, {steady}.',
+    nor: 'Gives {normal}, {steady} only while every one of its inputs has {none}. If any input has something, it gives {none}.',
+    xor: 'Gives {normal}, {steady} while exactly one of its two inputs has something. When both do, or neither does, it gives {none}.',
+    sel: 'Chooses between two feeds. While its third input, the select line, has {none}, it passes its first input on unchanged; with anything on the select line it passes its second input instead.',
+    vote: 'Takes three inputs and gives the middle level of the three, so one input that disagrees with the other two is outvoted. Where inputs tie at that level it takes the worst pattern among them.',
+    cmp: 'Compares two levels. It gives {normal}, {steady} while its first input is at a higher level than its second, and {none} otherwise.'
   };
   function skinWords(skin) { return SKIN_WORDS[Object.prototype.hasOwnProperty.call(SKIN_WORDS, skin) ? skin : 'electric']; }
   function sayLevel(skin, l) { return skinWords(skin).levels[l] || skinWords(skin).levels[0]; }
   function sayCode(skin, c) { var W = skinWords(skin); return lvl(c) === 0 ? W.levels[0] : W.levels[lvl(c)] + ', ' + W.shapes[shp(c)]; }
   function sayCoarse(skin, k) { var W = skinWords(skin); return k === 0 ? W.levels[0] : W.levels[k >> 1] + ', ' + (k & 1 ? W.flicker : W.steady); }
-  function typeName(skin, t) { return skinWords(skin).types[t] || ''; }
-  function typeLine(skin, t) {
-    var W = skinWords(skin), tpl = W.lines[t] || TYPE_LINES[t] || '', i;
+  // LOGIC: the gate family's words are the same in every skin (plain words, no unit), unless a skin gives its own.
+  var LOGIC_WORDS = {
+    types: { nand: 'NAND gate', nor: 'NOR gate', xor: 'XOR gate', sel: 'Selector', vote: 'Voter', cmp: 'Compare' },
+    modes: {
+      deaf1: ['Ignores input 1', 'Acts as if its first input were not there, and works from the rest.', 'was ignoring its first input'],
+      deaf2: ['Ignores input 2', 'Acts as if its second input were not there, and works from the rest.', 'was ignoring its second input'],
+      deaf3: ['Ignores input 3', 'Acts as if its third input were not there, and works from the rest.', 'was ignoring its third input'],
+      deaf4: ['Ignores input 4', 'Acts as if its fourth input were not there, and works from the rest.', 'was ignoring its fourth input'],
+      bridge: ['Bridged inputs', 'Its first two inputs touch, so each one sees the stronger of the two.', 'had bridged inputs']
+    }
+  };
+  (function () {
+    for (var sk in SKIN_WORDS) if (Object.prototype.hasOwnProperty.call(SKIN_WORDS, sk)) {
+      var W = SKIN_WORDS[sk], k;
+      for (k in LOGIC_WORDS.modes) if (!Object.prototype.hasOwnProperty.call(W.modes, k)) W.modes[k] = LOGIC_WORDS.modes[k];
+      for (k in LOGIC_WORDS.types) if (!Object.prototype.hasOwnProperty.call(W.types, k)) W.types[k] = LOGIC_WORDS.types[k];
+    }
+  })();
+  function modeWords(skin, m) { var k = typeof m === 'number' ? MODES[m] : m, W = skinWords(skin).modes; return (Object.prototype.hasOwnProperty.call(W, k) && W[k]) || (Object.prototype.hasOwnProperty.call(LOGIC_WORDS.modes, k) && LOGIC_WORDS.modes[k]) || null; }
+  function typeName(skin, t) { return skinWords(skin).types[t] || (Object.prototype.hasOwnProperty.call(LOGIC_WORDS.types, t) ? LOGIC_WORDS.types[t] : ''); }
+  // A gate with more than two inputs (see LOGIC) is described for any number of them, in every skin.
+  var TYPE_LINES_WIDE = {
+    and: 'Needs every one of its inputs: if any has {none}, it gives {none}. Otherwise it gives the lowest level among them, and the worst pattern.',
+    or: 'Runs from whichever input is strongest: it gives {none} only when every input has {none}. Otherwise it gives the highest level among them, and of the inputs at that level the worst pattern.'
+  };
+  function typeLine(skin, t, nIns) {
+    var W = skinWords(skin), tpl = (nIns > 2 && Object.prototype.hasOwnProperty.call(TYPE_LINES_WIDE, t) ? TYPE_LINES_WIDE[t] : W.lines[t] || TYPE_LINES[t]) || '', i;
     var fill = {};
     for (i = 0; i < 4; i++) fill[LEVELS[i]] = W.levels[i];
     for (i = 0; i < 6; i++) fill[SHAPES[i]] = W.shapes[i];
     var s = tpl.replace(/\{(\w+)\}/g, function (m, k) { return fill[k] || m; });
     return s.replace(/(^|[.] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
-  function modeName(skin, m) { var w = skinWords(skin).modes[typeof m === 'number' ? MODES[m] : m]; return w ? w[0] : ''; }
-  function modeLine(skin, m) { var w = skinWords(skin).modes[typeof m === 'number' ? MODES[m] : m]; return w ? w[1] : ''; }
-  function modePast(skin, m) { var w = skinWords(skin).modes[typeof m === 'number' ? MODES[m] : m]; return w ? w[2] : ''; }
+  function modeName(skin, m) { var w = modeWords(skin, m); return w ? w[0] : ''; }
+  function modeLine(skin, m) { var w = modeWords(skin, m); return w ? w[1] : ''; }
+  function modePast(skin, m) { var w = modeWords(skin, m); return w ? w[2] : ''; }
 
   /* ---------- the manual ---------- */
   function asC(x) { return x && x.hyps ? x : compile(x); }
@@ -1928,7 +2126,7 @@
     for (i = 0; i < C.n; i++) {
       var P = R.parts[i], code = C.healthy[C.cfg0 * C.n + i], mo = C.modOf[i];
       var e = { i: i, name: P.n, type: P.t, typeName: PARTS2[P.t].name, typeLine: PARTS2[P.t].line, module: mo,
-        expected: code, expectedName: sigName(code), modes: modesFor(P.t, R).map(function (m) { return MODES[m]; }),
+        expected: code, expectedName: sigName(code), modes: modesFor(P.t, R, mainIns(P)).map(function (m) { return MODES[m]; }),
         depth: mo < 0 ? 0 : C.mods[mo].depth };
       if (P.t === 'limit') e.max = P.max || 2;
       e.fix = { min: C.bill.fix[i].min, usd: C.bill.fix[i].usd };
@@ -1937,6 +2135,7 @@
     out.bill = { rate: C.bill.rate, time: { meter: C.bill.time.meter, scope: C.bill.time.scope, flip: C.bill.time.flip, reach: C.bill.time.reach } };
     if (C.inspect) out.inspect = true;              // only when set: other manuals are unchanged
     if (C.limit !== null) out.limit = C.limit;
+    if (C.portions !== null) out.portions = C.portions;
     if (C.questions) { out.questions = C.questions; out.bill.time.ask = C.bill.time.ask; }   // only when set (see ASK)
     if (C.compare) { out.compare = true; out.bill.time.compare = C.bill.time.compare; }
     // A sense rig: each part's and module's healthy sense readings at the start, [{ s, code, free }].
@@ -1959,15 +2158,24 @@
     var P = rig.parts, i, j, used = {}, src = 0, outs = 0, sw = 0;
     if (P.length > LIMITS2.parts) return ['Too many parts. The limit is ' + LIMITS2.parts + '.'];
     for (i = 0; i < P.length; i++) {
-      var p = P[i], ins = p.i || [];
+      var p = P[i], all = p.i || [], nsu = nSup(p), ins = all.slice(0, Math.max(0, all.length - nsu));
       if (TYPES2.indexOf(p.t) < 0) { errs.push(nm(rig, i) + ' is not a known kind of part.'); continue; }
+      if (nsu) {
+        if (nsu > MAX_SUPPORTS || nsu > all.length || INS2[p.t] === 0) errs.push(nm(rig, i) + ' cannot take those supports.');
+        else for (j = all.length - nsu; j < all.length; j++) if (all.indexOf(all[j]) !== j) { errs.push(nm(rig, i) + ' has a support wired to a part that already feeds it.'); break; }
+      }
       if (p.t === 'supply' || p.t === 'clock') src++;
       if (isOut(p.t)) outs++;
       if (p.t === 'switch') sw++;
-      if (ins.length !== INS2[p.t]) errs.push(nm(rig, i) + (INS2[p.t] === 2 ? ' needs two input wires.' : INS2[p.t] ? ' needs one input wire.' : ' takes no input.'));
-      if (ins.length === 2 && ins[0] === ins[1]) errs.push(nm(rig, i) + ' has both inputs wired to the same part.');
-      for (j = 0; j < ins.length; j++) {
-        var s = ins[j];
+      if (INSMAX[p.t] > 2) {
+        if (ins.length < INS2[p.t] || ins.length > INSMAX[p.t]) errs.push(nm(rig, i) + (INS2[p.t] === INSMAX[p.t] ? ' needs three input wires.' : ' needs two to four input wires.'));
+        else for (j = 0; j < ins.length; j++) if (ins.indexOf(ins[j]) !== j) { errs.push(nm(rig, i) + (ins.length === 2 ? ' has both inputs wired to the same part.' : ' has two inputs wired to the same part.')); break; }
+      } else {
+        if (ins.length !== INS2[p.t]) errs.push(nm(rig, i) + (INS2[p.t] === 2 ? ' needs two input wires.' : INS2[p.t] ? ' needs one input wire.' : ' takes no input.'));
+        if (ins.length === 2 && ins[0] === ins[1]) errs.push(nm(rig, i) + ' has both inputs wired to the same part.');
+      }
+      for (j = 0; j < all.length; j++) {
+        var s = all[j];
         if (!isInt(s, 0, P.length) || isOut(P[s].t) || !(P[s].x < p.x)) errs.push(nm(rig, i) + ' is wired to something it cannot take a feed from.');
         else used[s] = 1;
       }
@@ -2055,9 +2263,10 @@
     var res = { ok: false, errors: structure(rig), par: null, exact: true, suspects0: 0, hyps0: 0, C: null, line: [], nodes: 0 };
     if (res.errors.length) return res;
     var insp = !!rig.inspect, i;
+    if (rig.portions !== undefined && rig.portions !== null && portionsOf(rig) === null) { res.errors.push('The portions must be a whole number, from 1 to ' + PORTIONS_MAX + '.'); return res; }
     if (rig.limit !== undefined && rig.limit !== null && limitOf(rig) === null) { res.errors.push('The time limit must be whole minutes, from 1 to ' + LIMIT_MAX + '.'); return res; }
     if (!rig.fault && !insp) { res.errors.push('Choose which part is broken, and how.'); return res; }
-    if (rig.fault && (!isInt(rig.fault[0], 0, rig.parts.length) || !modeOk(rig.parts[rig.fault[0]].t, rig.fault[1], rig))) { res.errors.push('That part cannot fail that way.'); return res; }
+    if (rig.fault && (!isInt(rig.fault[0], 0, rig.parts.length) || !modeOk(rig.parts[rig.fault[0]].t, rig.fault[1], rig, mainIns(rig.parts[rig.fault[0]])))) { res.errors.push('That part cannot fail that way.'); return res; }
     if (!rig.fault && rig.kills !== undefined && rig.kills !== null) { res.errors.push('Nothing is broken here, so nothing can kill a replacement. Remove the comeback links.'); return res; }
     var kErr = rig.fault ? killErrors(rig) : null;
     if (kErr) { res.errors.push(kErr); return res; }
@@ -2094,6 +2303,12 @@
     res.ok = res.par < 90;
     if (!res.ok) res.errors.push('This rig is too tangled to solve. Simplify it.');
     if (res.ok && withBill) { res.parBill = parBillOf(C, budget); res.swapBill = swapBillOf(C, budget); }
+    // Portions must cover every line of the par-bill strategy (see PORTIONS).
+    if (res.ok && withBill && C.portions !== null) {
+      res.needPortions = res.parBill ? res.parBill.needPortions : null;
+      if (res.needPortions === null || res.needPortions === undefined) { res.ok = false; res.errors.push('This rig is too tangled to count portions for. Simplify it, or remove the portions.'); }
+      else if (C.portions < res.needPortions) { res.ok = false; res.errors.push('There are too few portions (' + C.portions + '). Proving the fault can take ' + res.needPortions + '. Give it at least ' + res.needPortions + '.'); }
+    }
     // A time limit must leave room for every line of the par-bill strategy (see TIME LIMIT).
     if (res.ok && withBill && C.limit !== null) {
       res.needMin = res.parBill ? res.parBill.needMin : null;
@@ -2165,8 +2380,16 @@
         seen[x + ',' + y] = 1;
         if (p.i !== undefined && !Array.isArray(p.i)) return null;
         var ins = Array.isArray(p.i) ? p.i.map(Number) : [];
-        if (ins.length > INS2[p.t]) return null;
+        var su = null;
+        if (p.u !== undefined && p.u !== null) {
+          if (!Array.isArray(p.u) || p.u.length > MAX_SUPPORTS || p.u.length > ins.length) return null;
+          su = p.u.map(function (k) { return typeof k === 'string' ? SUPPORT_KINDS.indexOf(k) : Number(k); });
+          for (j = 0; j < su.length; j++) if (!isInt(su[j], 0, SUPPORT_KINDS.length)) return null;
+          if (!su.length) su = null;
+        }
+        if (ins.length - (su ? su.length : 0) > INSMAX[p.t]) return null;
         var q = { t: p.t, x: x, y: y, n: str(p.n, LIMITS2.label) || PARTS2[p.t].name, i: ins };
+        if (su) q.u = su;
         if (p.t === 'switch') q.on = p.on ? 1 : 0;
         if (p.t === 'limit') {
           if (p.max === undefined || p.max === null) q.max = 2;
@@ -2220,12 +2443,13 @@
       var out = { v: 2, title: str(r.title, LIMITS2.title) || 'Untitled system', story: str(r.story, LIMITS2.story), author: str(r.author, LIMITS2.author),
         cols: maxX + 1, rows: maxY + 1, parts: parts, modules: mods, fault: null };
       if (r.modes2) out.modes2 = 1;
+      if (r.modes3) out.modes3 = 1;
       var shop = costFields(r.shop, { rate: [1, BILL_LIMITS.rate] }), time = costFields(r.time, TIME_RANGES);
       if (shop) out.shop = shop;
       if (time) out.time = time;
       if (Array.isArray(r.fault) && r.fault.length === 2) {
         var fp = Number(r.fault[0]), fm = modeIndex(typeof r.fault[1] === 'string' ? r.fault[1] : Number(r.fault[1]));
-        if (isInt(fp, 0, n) && fm >= 0 && modeOk(parts[fp].t, fm, out)) out.fault = [fp, fm];
+        if (isInt(fp, 0, n) && fm >= 0 && modeOk(parts[fp].t, fm, out, mainIns(parts[fp]))) out.fault = [fp, fm];
       }
       // Comeback links: a malformed list, or a link to nothing, refuses the rig; repeats are dropped. Whether each
       // target is downstream of the fault is validate's question.
@@ -2250,6 +2474,7 @@
       if (r.inspect) out.inspect = 1;
       var lim = costFields(r.limit, { min: [1, LIMIT_MAX] });
       if (lim) out.limit = lim;
+      if (inRange(r.portions, 1, PORTIONS_MAX)) out.portions = r.portions;       // PORTIONS: an invalid count is dropped
       // Senses (see SENSES): the flag, and the free list (a malformed list or entry refuses the rig, repeats are
       // dropped, a sense is kept as its index; whether it applies to the part is validate's question).
       if (r.senses) out.senses = 1;
@@ -2304,7 +2529,8 @@
     if (Array.isArray(rig.kills) && rig.kills.length) kills = rig.kills.map(function (k) { return k.m !== undefined && k.m !== null ? -(k.m + 1) : k.p; });
     // The twelfth element: { i: 1 } for an inspection, { l: minutes } for a time limit. Absent without either.
     var insp = null, lim = limitOf(rig);
-    if (rig.inspect || lim !== null) { insp = {}; if (rig.inspect) insp.i = 1; if (lim !== null) insp.l = lim; }
+    var por = portionsOf(rig);
+    if (rig.inspect || lim !== null || por !== null) { insp = {}; if (rig.inspect) insp.i = 1; if (lim !== null) insp.l = lim; if (por !== null) insp.p = por; }
     // The thirteenth element: senses, { s: 1 } for rig.senses and f: [[part, sense], ...] for a free list (the twelfth
     // is then {} without an inspection or a limit). Absent in a rig without senses.
     var se = null;
@@ -2317,12 +2543,18 @@
     // Absent in a rig without either.
     var ex = null, nq = questionsOf(rig);
     if (nq || rig.compare) { ex = {}; if (nq) ex.q = nq; if (rig.compare) ex.c = 1; }
-    if (rig.modes2 || bill || kills || insp || se || ex) arr.push(rig.modes2 ? 1 : 0);
-    if (bill || kills || insp || se || ex) arr.push(bill || 0);
-    if (kills || insp || se || ex) arr.push(kills || []);
-    if (insp || se || ex) arr.push(insp || {});
-    if (se || ex) arr.push(se || {});
-    if (ex) arr.push(ex);
+    // The ninth element: 1 for an extended rig, plus 2 for rig.modes3 (see LOGIC): 0, 1, 2 or 3.
+    // The fifteenth element: { u: { part: [support kinds] } } (see SUPPORTS; the fourteenth is then {} without ask or
+    // compare). Absent in a rig where no part has supports.
+    var sp = null;
+    rig.parts.forEach(function (p, pi) { if (nSup(p)) { sp = sp || { u: {} }; sp.u[pi] = p.u.slice(); } });
+    if (rig.modes2 || rig.modes3 || bill || kills || insp || se || ex || sp) arr.push((rig.modes2 ? 1 : 0) + (rig.modes3 ? 2 : 0));
+    if (bill || kills || insp || se || ex || sp) arr.push(bill || 0);
+    if (kills || insp || se || ex || sp) arr.push(kills || []);
+    if (insp || se || ex || sp) arr.push(insp || {});
+    if (se || ex || sp) arr.push(se || {});
+    if (ex || sp) arr.push(ex || {});
+    if (sp) arr.push(sp);
     return 'KSG1.' + b64u(JSON.stringify(arr));
   }
   // The bill's fields of a rig, for a share code (the tenth element; absent when the rig sets none, so codes of
@@ -2359,7 +2591,10 @@
         if (m.length > 4) md.sub = m[4];
         mods.push(md);
       }
-      var raw = { title: arr[1], story: arr[2], author: arr[3], fault: arr[4] >= 0 ? [arr[4], arr[5]] : null, parts: parts, modules: mods, modes2: arr[8] === 1 ? 1 : 0 };
+      var raw = { title: arr[1], story: arr[2], author: arr[3], fault: arr[4] >= 0 ? [arr[4], arr[5]] : null, parts: parts, modules: mods, modes2: arr[8] === 1 || arr[8] === 3 ? 1 : 0 };
+      if (arr[8] === 2 || arr[8] === 3) raw.modes3 = 1;
+      var spu = obj(arr[14]) && obj(arr[14].u);
+      if (spu) for (var sk2 in spu) if (Object.prototype.hasOwnProperty.call(spu, sk2) && /^\d+$/.test(sk2) && parts[+sk2]) parts[+sk2].u = spu[sk2];
       var bf = obj(arr[9]);
       if (bf) {
         // Only own keys that are part or module indices: anything else in an untrusted code is ignored.
@@ -2379,6 +2614,7 @@
         if (!ie) return null;
         if (ie.i === 1) raw.inspect = 1;
         if (ie.l !== undefined) raw.limit = { min: ie.l };
+        if (ie.p !== undefined) raw.portions = ie.p;
       }
       if (arr[12] !== undefined) {
         var se = obj(arr[12]);
@@ -2784,6 +3020,7 @@
   }
 
   var api = { LEVELS: LEVELS, SHAPES: SHAPES, CODES: CODES, SIG: SIG, lvl: lvl, shp: shp, sigName: sigName, coarse: coarse, coarseName: coarseName,
+    SUPPORT_KINDS: SUPPORT_KINDS, MAX_SUPPORTS: MAX_SUPPORTS, nSup: nSup, mainIns: mainIns, gate: gate, HKEY: HKEY, TYPE_LINES_WIDE: TYPE_LINES_WIDE, INSMAX: INSMAX, xferN: xferN, needsN: needsN, logic: logic, LOGIC_TYPES: LOGIC_TYPES, LOGIC_MODES: LOGIC_MODES, LOGIC_WORDS: LOGIC_WORDS,
     TYPES2: TYPES2, PARTS2: PARTS2, INS2: INS2, MODES: MODES, MODE_TYPES: MODE_TYPES, MODE_LINES: MODE_LINES, LIMITS2: LIMITS2,
     WRONG_COST: WRONG_COST, MAX_WRONG: MAX_WRONG, SWAP_PENALTY: SWAP_PENALTY, METER_COST: METER_COST, SCOPE_COST: SCOPE_COST, BURY_EXTRA: BURY_EXTRA,
     OLD_TYPES: OLD_TYPES, OLD_MODES: OLD_MODES, SWAP_COSTS: SWAP_COSTS, MAX_DEPTH: MAX_DEPTH, extended: extended,
@@ -2801,7 +3038,7 @@
     billTables: function (rigOrC) { return asC(rigOrC).bill; }, billPar: billPar, swapBill: function (rigOrC, budget) { return swapBillOf(asC(rigOrC), budget); },
     billOf: billOf,
     MAX_KILLS: MAX_KILLS, COMEBACK_COST: COMEBACK_COST, reopen: reopen,
-    MISS_COST: MISS_COST, LIMIT_MAX: LIMIT_MAX, INSPECT_MARGIN: INSPECT_MARGIN, doSignoff: doSignoff, canAfford: canAfford, timeLeft: timeLeft,
+    MISS_COST: MISS_COST, LIMIT_MAX: LIMIT_MAX, INSPECT_MARGIN: INSPECT_MARGIN, doSignoff: doSignoff, canAfford: canAfford, timeLeft: timeLeft, portionsLeft: portionsLeft, PORTIONS_MAX: PORTIONS_MAX,
     healthy: healthyRig, limitOf: limitOf, signoffWord: signoffWord, verdictWord: verdictWord, verdictLine: verdictLine,
     stressed: function (rig, f, m) { return bits(stressed(rig, f, modeIndex(m))); },
     SENSES: SENSES, SENSE_READS: SENSE_READS, SENSE_TABLE: SENSE_TABLE, SENSE_TIME: SENSE_TIME, MODULE_SENSES: MODULE_SENSES,

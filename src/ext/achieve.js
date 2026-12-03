@@ -74,7 +74,7 @@ var ACH = [
 // Every other written set gets its career medal too, placed with the others, named from ACH_SET_TITLES (or after the
 // set). Ids are 'set-' + the set id, so a medal stays earned when a set is renamed.
 var ACH_SET_TITLES = { garage2: 'Quick hands', electrical: 'Live wire', plumbing: 'Pipe dream', cooking: 'Home cook', car: 'Under the hood',
-  pc: 'Power on', appliance: 'Appliance whisperer', baking: 'Proof positive', bikes: 'Stand-up mechanic', motos: 'Kickstand up', clinic: 'Good history',
+  pc: 'Power on', appliance: 'Appliance whisperer', baking: 'Proof positive', bikes: 'Stand-up mechanic', motos: 'Kickstand up', logic: 'Truth table', clinic: 'Good history',
   homenet: 'Network fixer', engines: 'Small engine, big fix', budget: 'Every cent', garden: 'Green thumb', hvac: 'Comfort zone',
   grammar: 'Red pen' };
 (function () {
@@ -126,7 +126,7 @@ function sigAchHook(kind, g, x) {
     if (proven) {
       if (G.tests === g.par) achBump(A, 'onPar');
       if (G.tests < g.par) A.n.underPar = 1;
-      if (g.parBill && b.total <= g.parBill.total) achBump(A, 'fairBill');
+      if (g.parBill && b.total <= (g.parBill.fair ? g.parBill.fair.total : g.parBill.total)) achBump(A, 'fairBill');
       if (g.swapBill && !g.swapBill.comeback && b.total * 4 <= g.swapBill.total) achBump(A, 'spring');
       if (g.achListened) achBump(A, 'ear');
       if (g.achManual) achBump(A, 'manualJobs');

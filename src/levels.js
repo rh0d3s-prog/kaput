@@ -88,7 +88,7 @@
   function nm(bd, i) { return (bd.parts[i] && bd.parts[i].n) || ('Part ' + (i + 1)); }
 
   /* ---------- one level ---------- */
-  var RIG_KEYS = ['title', 'story', 'author', 'skin', 'shop', 'time', 'modes2'];
+  var RIG_KEYS = ['title', 'story', 'author', 'skin', 'shop', 'time', 'modes2', 'modes3'];
   function fromRig(rig) {
     if (!rig || !Array.isArray(rig.parts)) return null;
     var t = { v: 3, boards: [rig], fault: rig.fault ? [0, rig.fault[0], rig.fault[1]] : null, flat: rig };
@@ -104,6 +104,12 @@
     r.fault = t.fault ? [t.fault[1], t.fault[2]] : null;
     return r;
   }
+  function logicTree(t) {
+    if (t.modes3) return true;
+    for (var b = 0; b < t.boards.length; b++) for (var i = 0; i < t.boards[b].parts.length; i++) { var p = t.boards[b].parts[i]; if (isLevelPart(p.t)) continue; if (S.TYPES2.indexOf(p.t) >= S.LOGIC_TYPES || S.mainIns(p) > 2) return true; }
+    return false;
+  }
+  function modeRigOf(ext, lg) { return { modes2: ext ? 1 : 0, modes3: lg ? 1 : 0, parts: [] }; }
   function extendedTree(t) {
     if (t.modes2) return true;
     for (var b = 0; b < t.boards.length; b++) for (var i = 0; i < t.boards[b].parts.length; i++) { var x = t.boards[b].parts[i].t; if (x === 'limit' || x === 'sensor') return true; }
@@ -174,8 +180,21 @@
           if (!(P[ins[0]].x < p.x)) errs.push(nm(bd, q) + ' must sit right of its box.');
           used[ins[0]] = 1;
           continue;
-        } else if (ins.length !== S.INS2[t2]) errs.push(nm(bd, q) + (S.INS2[t2] === 2 ? ' needs two input wires.' : S.INS2[t2] ? ' needs one input wire.' : ' takes no input.'));
-        if (ins.length === 2 && ins[0] === ins[1]) errs.push(nm(bd, q) + ' has both inputs wired to the same part.');
+        } else {
+          // Supports (SUPPORTS in src/signal.js) are the last entries of the input list; the type's count is judged on the rest.
+          var nsu = S.nSup(p), mi = ins.slice(0, Math.max(0, ins.length - nsu));
+          if (nsu) {
+            if (nsu > S.MAX_SUPPORTS || nsu > ins.length || S.INS2[t2] === 0) errs.push(nm(bd, q) + ' cannot take those supports.');
+            else for (j = ins.length - nsu; j < ins.length; j++) if (ins.indexOf(ins[j]) !== j) { errs.push(nm(bd, q) + ' has a support wired to a part that already feeds it.'); break; }
+          }
+          if (S.INSMAX[t2] > 2) {
+            if (mi.length < S.INS2[t2] || mi.length > S.INSMAX[t2]) errs.push(nm(bd, q) + (S.INS2[t2] === S.INSMAX[t2] ? ' needs three input wires.' : ' needs two to four input wires.'));
+            else for (j = 0; j < mi.length; j++) if (mi.indexOf(mi[j]) !== j) { errs.push(nm(bd, q) + (mi.length === 2 ? ' has both inputs wired to the same part.' : ' has two inputs wired to the same part.')); break; }
+          } else {
+            if (mi.length !== S.INS2[t2]) errs.push(nm(bd, q) + (S.INS2[t2] === 2 ? ' needs two input wires.' : S.INS2[t2] ? ' needs one input wire.' : ' takes no input.'));
+            if (mi.length === 2 && mi[0] === mi[1]) errs.push(nm(bd, q) + ' has both inputs wired to the same part.');
+          }
+        }
         for (j = 0; j < ins.length; j++) {
           var s = ins[j];
           if (!isInt(s, 0, P.length) || isOut(P[s].t) || P[s].t === 'box' || !(P[s].x < p.x)) errs.push(nm(bd, q) + ' is wired to something it cannot take a feed from.');
@@ -272,7 +291,7 @@
       }
       modOf.push(mo); mports.push(pm); mmask.push(mm);
     }
-    var ext = extendedTree(tree), modeRig = { modes2: ext ? 1 : 0, parts: [] };
+    var ext = extendedTree(tree), lg = logicTree(tree), modeRig = modeRigOf(ext, lg);
     function sim(cfg, fn, fm) {
       var v = new Uint8Array(nN), dragged = (fm === SHORT && fn >= 0 && nodes[fn].ins.length) ? nodes[fn].ins[0] : -1;
       function run(bb, inCodes) {
@@ -283,11 +302,13 @@
           else if (t === 'box') { var xs = []; for (var y = 0; y < p.i.length; y++) xs.push(val[p.i[y]] | 0); bo[qq] = run(p.b, xs); out = 0; }
           else if (t === 'port') out = (bo[p.i[0]] || [])[p.k] | 0;
           else {
-            var n = nodeOf[bb][qq], ins = p.i || [], a = ins.length ? val[ins[0]] | 0 : 0, c = ins.length > 1 ? val[ins[1]] | 0 : 0;
+            var n = nodeOf[bb][qq], ins = p.i || [], ns = S.nSup(p), nm2 = ins.length - ns, a = nm2 > 0 ? val[ins[0]] | 0 : 0, c = nm2 > 1 ? val[ins[1]] | 0 : 0;
             var on = t === 'switch' ? (swBit[n] === undefined ? (p.on ? 1 : 0) : ((cfg >> swBit[n]) & 1)) : 0;
             var mx = t === 'limit' ? (p.max || 2) - (n === fn && fm === 9 ? 1 : 0) : undefined;
-            out = S.xfer(t, a, c, on, mx);
+            if (S.needsN(p, n === fn, fm)) { var cs = []; for (var w = 0; w < nm2; w++) cs.push(val[ins[w]] | 0); out = S.xferN(t, cs, on, mx, n === fn ? fm : -1); }
+            else out = S.xfer(t, a, c, on, mx);
             if (n === fn) out = S.hurt(fm, out);
+            if (ns) { var sv = []; for (var w2 = nm2; w2 < ins.length; w2++) sv.push(val[ins[w2]] | 0); out = S.gate(out, sv, p.u); }
             if (n === dragged) out = S.drag(out);
             v[n] = out;
           }
@@ -301,23 +322,23 @@
     function table(fn, fm) { var s = new Uint8Array(nCfg * nN); for (var c = 0; c < nCfg; c++) s.set(sim(c, fn, fm), c * nN); return s; }
     var healthy = table(-1, 0), hyps = [], hi = {};
     for (j = 0; j < nN; j++) {
-      var ms = S.modesFor(nodes[j].t, modeRig);
+      var ms = S.modesFor(nodes[j].t, modeRig, S.mainIns(nodes[j].part));
       for (k = 0; k < ms.length; k++) {
         var sg = table(j, ms[k]), differs = false;
         for (var x = 0; x < sg.length && !differs; x++) if (sg[x] !== healthy[x]) differs = true;
         if (!differs) continue;
-        hi[j * 16 + ms[k]] = hyps.length;
+        hi[j * S.HKEY + ms[k]] = hyps.length;
         hyps.push({ n: j, b: nodes[j].b, p: nodes[j].p, m: ms[k], sig: sg });
       }
     }
     var trueH = -1, F = tree.fault;
     if (F && isInt(F[0], 0, nB) && isInt(F[1], 0, B[F[0]].parts.length) && nodeOf[F[0]][F[1]] >= 0 && B[F[0]].parts[F[1]] === nodes[nodeOf[F[0]][F[1]]].part) {
-      var th = hi[nodeOf[F[0]][F[1]] * 16 + modeIdx(F[2])];
+      var th = hi[nodeOf[F[0]][F[1]] * S.HKEY + modeIdx(F[2])];
       if (th !== undefined) trueH = th;
     }
     var T = { tree: tree, levels: true, nB: nB, B: B, parent: sh.parent, boxAt: sh.boxAt, depth: sh.depth, kids: sh.kids, subtree: subtree,
       nodes: nodes, nodeOf: nodeOf, nN: nN, sw: sw, swBit: swBit, nCfg: nCfg, cfg0: cfg0, freeOf: freeOf, modOf: modOf, mports: mports, mmask: mmask,
-      healthy: healthy, hyps: hyps, hi: hi, trueH: trueH, sim: sim, ext: ext };
+      healthy: healthy, hyps: hyps, hi: hi, trueH: trueH, sim: sim, ext: ext, lg: lg };
     T.bill = billTables(T);
     return T;
   }
@@ -738,7 +759,7 @@
     var T = G.T, m = modeIdx(a.mode), P = T.B[b].parts;
     if (!isInt(a.p, 0, P.length) || T.nodeOf[b][a.p] < 0 || T.nodes[T.nodeOf[b][a.p]].b !== b || T.trueH < 0) return null;
     var n = T.nodeOf[b][a.p];
-    if (m < 0 || !S.modeOk(T.nodes[n].t, m, { modes2: T.ext ? 1 : 0, parts: [] }) || !fixableNode(T, stOf(G), n)) return null;
+    if (m < 0 || !S.modeOk(T.nodes[n].t, m, modeRigOf(T.ext, T.lg), S.mainIns(T.nodes[n].part)) || !fixableNode(T, stOf(G), n)) return null;
     var t = T.hyps[T.trueH], no = G.steps.length + 1, hb = G.H.length, step;
     G.cur = b;
     G.actions.push({ k: 'fix', b: b, p: a.p, mode: m });
@@ -871,7 +892,7 @@
     var F = tree.fault, B = tree.boards;
     if (!F) { res.errors.push('Choose which part is broken, and how.'); return res; }
     if (!Array.isArray(F) || !isInt(F[0], 0, B.length) || !isInt(F[1], 0, B[F[0]].parts.length) || isLevelPart(B[F[0]].parts[F[1]].t) ||
-      !S.modeOk(B[F[0]].parts[F[1]].t, modeIdx(F[2]), { modes2: extendedTree(tree) ? 1 : 0, parts: [] })) { res.errors.push('That part cannot fail that way.'); return res; }
+      !S.modeOk(B[F[0]].parts[F[1]].t, modeIdx(F[2]), modeRigOf(extendedTree(tree), logicTree(tree)), S.mainIns(B[F[0]].parts[F[1]]))) { res.errors.push('That part cannot fail that way.'); return res; }
     var T = compile(tree, { engine: 'tree' });
     res.T = T;
     if (T.trueH < 0) { res.errors.push('That fault could never change anything here. Break a different part, or break it another way.'); return res; }
@@ -950,7 +971,7 @@
       if (n >= 0) {
         e.expected = T.healthy[T.cfg0 * T.nN + n]; e.expectedName = S.sigName(e.expected);
         if (T.nodes[n].b !== b) e.node = { b: T.nodes[n].b, p: T.nodes[n].p };
-        else { e.modes = S.modesFor(p.t, { modes2: T.ext ? 1 : 0, parts: [] }).map(function (m) { return S.MODES[m]; }); e.fix = T.bill.fix[n]; }
+        else { e.modes = S.modesFor(p.t, modeRigOf(T.ext, T.lg), S.mainIns(p)).map(function (m) { return S.MODES[m]; }); e.fix = T.bill.fix[n]; }
       }
       out.parts.push(e);
     }
@@ -991,7 +1012,14 @@
           else if (p.t === 'box') { q.b = Number(p.b); if (!isInt(q.b, 1, nB) || ins.length > MAX_INS) return null; }
           else if (p.t === 'port') { q.k = Number(p.k); if (!isInt(q.k, 0, MAX_OUTS) || ins.length !== 1) return null; }
           else {
-            if (ins.length > S.INS2[p.t]) return null;
+            var su = null;
+            if (p.u !== undefined && p.u !== null) {
+              if (!Array.isArray(p.u) || p.u.length > S.MAX_SUPPORTS || p.u.length > ins.length) return null;
+              su = p.u.map(function (k) { return typeof k === 'string' ? S.SUPPORT_KINDS.indexOf(k) : Number(k); });
+              for (var ui = 0; ui < su.length; ui++) if (!isInt(su[ui], 0, S.SUPPORT_KINDS.length)) return null;
+              if (su.length) q.u = su;
+            }
+            if (ins.length - (q.u ? q.u.length : 0) > S.INSMAX[p.t]) return null;
             if (p.t === 'switch') q.on = p.on ? 1 : 0;
             if (p.t === 'limit') { if (p.max === undefined || p.max === null) q.max = 2; else { q.max = Number(p.max); if (!isInt(q.max, 1, 4)) return null; } }
             if (p.s && !isOut(p.t)) q.s = 1;
@@ -1045,6 +1073,7 @@
       var out = { v: 3, title: str(t.title, LIMITS.title) || 'Untitled system', story: str(t.story, LIMITS.story), author: str(t.author, LIMITS.author), boards: boards, fault: null };
       if (typeof t.skin === 'string' && /^[a-z]{1,16}$/.test(t.skin)) out.skin = t.skin;
       if (t.modes2) out.modes2 = 1;
+      if (t.modes3) out.modes3 = 1;
       var shop = costFields(t.shop, { rate: [1, S.BILL_LIMITS.rate] }), time = costFields(t.time, TIME_RANGES);
       if (shop) out.shop = shop;
       if (time) out.time = time;
@@ -1054,7 +1083,7 @@
       if (Array.isArray(F) && F.length === 3) {
         var fb = Number(F[0]), fp = Number(F[1]), fm = modeIdx(typeof F[2] === 'string' ? F[2] : Number(F[2]));
         if (isInt(fb, 0, nB) && isInt(fp, 0, boards[fb].parts.length) && !isLevelPart(boards[fb].parts[fp].t) && fm >= 0 &&
-          S.modeOk(boards[fb].parts[fp].t, fm, { modes2: extendedTree(out) ? 1 : 0, parts: [] })) out.fault = [fb, fp, fm];
+          S.modeOk(boards[fb].parts[fp].t, fm, modeRigOf(extendedTree(out), logicTree(out)), S.mainIns(boards[fb].parts[fp]))) out.fault = [fb, fp, fm];
       }
       return out;
     } catch (e) { return null; }
@@ -1100,7 +1129,7 @@
       if (y >= LIMITS.rows) return null;
       rowsAt[depth[n]] = y + 1;
       var src = T.nodes[n].part, p = { t: src.t, x: depth[n], y: y, n: src.n, i: T.nodes[n].ins.slice() };
-      ['on', 'max', 's', 'b', 'fix'].forEach(function (k) { if (src[k] !== undefined) p[k] = src[k]; });
+      ['on', 'max', 's', 'b', 'fix', 'u'].forEach(function (k) { if (src[k] !== undefined) p[k] = src[k]; });
       if (src.t !== 'switch') delete p.on;
       parts.push(p);
       if (depth[n] + 1 > cols) cols = depth[n] + 1;
@@ -1126,6 +1155,7 @@
     var rig = { v: 2, title: tree.title || '', story: tree.story || '', author: tree.author || '', cols: cols, rows: 1, parts: parts, modules: mods, fault: null };
     for (q in rowsAt) if (rowsAt[q] > rig.rows) rig.rows = rowsAt[q];
     if (tree.modes2 || T.ext) rig.modes2 = 1;
+    if (tree.modes3) rig.modes3 = 1;
     if (tree.shop) rig.shop = tree.shop;
     if (tree.time) rig.time = tree.time;
     if (tree.fault) { var fnode = T.nodeOf[tree.fault[0]][tree.fault[1]]; if (fnode >= 0) rig.fault = [fnode, modeIdx(tree.fault[2])]; }
@@ -1250,7 +1280,7 @@
     }
   }
 
-  var api = { MAX_LEVELS: MAX_LEVELS, MAX_BOARDS: MAX_BOARDS, MAX_INS: MAX_INS, MAX_OUTS: MAX_OUTS, MAX_SWITCHES: MAX_SWITCHES, LEVEL_SWAP: LEVEL_SWAP, LEVEL_PARTS: LEVEL_PARTS,
+  var api = { modeRigOf: modeRigOf, MAX_LEVELS: MAX_LEVELS, MAX_BOARDS: MAX_BOARDS, MAX_INS: MAX_INS, MAX_OUTS: MAX_OUTS, MAX_SWITCHES: MAX_SWITCHES, LEVEL_SWAP: LEVEL_SWAP, LEVEL_PARTS: LEVEL_PARTS,
     isTree: isTree, oneLevel: oneLevel, fromRig: fromRig, toRig: toRig, structure: structureTree, compile: compile, validate: validate,
     newGame: newGame, act: act, replay: replay, readings: readings, hypsLeft: hypsLeft, sure: sure, suggest: suggest, culprit: culprit,
     score: function (G) { return S.score(G); }, stars: function (G, p) { return S.stars(G, p); },

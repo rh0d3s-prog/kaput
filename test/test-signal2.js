@@ -13,7 +13,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 /* ---------- lists are append-only ---------- */
 ok(S.TYPES2.slice(0, 14).join() === 'supply,clock,wire,switch,fuse,regulator,buffer,filter,divider,and,or,not,load,meter', 'the first fourteen types keep their places');
 ok(S.TYPES2[14] === 'limit' && S.TYPES2[15] === 'sensor' && S.OLD_TYPES === 14, 'limit and sensor are appended');
-ok(S.MODES.slice(0, 8).join() === 'dead,stuck,weak,noisy,gappy,rounded,slow,short' && S.MODES.slice(8).join() === 'high,trips,drift' && S.OLD_MODES === 8, 'high, trips and drift are appended');
+ok(S.MODES.slice(0, 8).join() === 'dead,stuck,weak,noisy,gappy,rounded,slow,short' && S.MODES.slice(8, 11).join() === 'high,trips,drift' && S.OLD_MODES === 8, 'high, trips and drift are appended');
 ok(S.INS2.limit === 1 && S.INS2.sensor === 1, 'limit and sensor take one input');
 
 /* ---------- transfer tables ---------- */
@@ -37,12 +37,13 @@ for (const c of S.CODES) {
 
 /* ---------- validity, opt-in ---------- */
 const NEWV = { high: ['supply', 'regulator', 'buffer', 'wire', 'sensor'], trips: ['limit'], drift: ['sensor'] };
-const OLDV = { dead: S.TYPES2, stuck: ['switch', 'buffer', 'regulator', 'and', 'or', 'not', 'divider'], weak: ['supply', 'clock', 'wire', 'regulator', 'buffer'],
+const OLDV = { dead: S.TYPES2, stuck: ['switch', 'buffer', 'regulator', 'and', 'or', 'not', 'divider', 'nand', 'nor', 'xor', 'cmp'], weak: ['supply', 'clock', 'wire', 'regulator', 'buffer'],
   noisy: ['supply', 'regulator', 'filter', 'wire'], gappy: ['wire', 'switch', 'fuse'], rounded: ['buffer', 'wire', 'filter'], slow: ['clock'],
   short: ['load', 'buffer', 'regulator', 'filter', 'wire'] };
 const extRig = { modes2: 1, parts: [] }, plainRig = { parts: [{ t: 'supply' }, { t: 'load' }] }, limRig = { parts: [{ t: 'supply' }, { t: 'limit' }] };
 ok(S.extended(extRig) && S.extended(limRig) && S.extended({ parts: [{ t: 'sensor' }] }) && !S.extended(plainRig) && !S.extended(null), 'extended: modes2, or any limit or sensor');
-for (let m = 0; m < S.MODES.length; m++) for (const t of S.TYPES2) {
+// The gate family's own modes (11 and up) are pinned in test-signal-logic.js.
+for (let m = 0; m < 11; m++) for (const t of S.TYPES2) {
   const name = S.MODES[m], isNewT = S.TYPES2.indexOf(t) >= 14;
   const typeOk = (OLDV[name] || NEWV[name]).includes(t);
   ok(S.modeOk(t, m, extRig) === typeOk, name + ' on ' + t + ' in an extended rig');
@@ -83,7 +84,7 @@ for (const t of ['supply', 'regulator', 'buffer', 'wire', 'sensor', 'limit']) fo
     const C = S.compile(rig), row = Array.from(C.sim(0, 1, m)), healthyX = C.healthy[1];
     const want = m === 9 ? S.xfer('limit', inp, 0, 0, max - 1) : S.hurt(m, healthyX);
     ok(row[1] === want && row[2] === want, S.MODES[m] + ' on ' + t + ' in a rig, fed ' + fname + ': ' + S.sigName(row[1]));
-    ok((C.hi[1 * 16 + m] !== undefined) === (want !== healthyX), S.MODES[m] + ' on ' + t + ' is a hypothesis exactly when it changes something');
+    ok((C.hi[1 * S.HKEY + m] !== undefined) === (want !== healthyX), S.MODES[m] + ' on ' + t + ' is a hypothesis exactly when it changes something');
     modeRigs++;
   }
 }
@@ -93,7 +94,7 @@ ok(modeRigs >= 40, 'new modes tried on each allowed type and feed (' + modeRigs 
   const r = { parts: [{ t: 'supply', x: 0, y: 0, n: 'S', i: [] }, { t: 'limit', x: 1, y: 0, n: 'Lim', i: [0], max: 1 }, { t: 'load', x: 2, y: 0, n: 'L', i: [1] }] };
   const C = S.compile(r);
   ok(C.healthy[1] === mk(2, 4), 'a limit set to weak trips on a normal feed: gappy at normal');
-  ok(C.sim(0, 1, 9)[1] === mk(2, 4) && C.hi[1 * 16 + 9] === undefined, 'trips on a limit already tripping changes nothing, so it is no hypothesis');
+  ok(C.sim(0, 1, 9)[1] === mk(2, 4) && C.hi[1 * S.HKEY + 9] === undefined, 'trips on a limit already tripping changes nothing, so it is no hypothesis');
 }
 
 /* ---------- nesting: a three-deep rig ---------- */
@@ -277,7 +278,7 @@ const charge = {
   const v = S.validate(charge), C = v.C, b = C.cfg0 * C.n, T = C.hyps[C.trueH].sig;
   ok(v.ok && v.exact, 'the overcharge rig is fair: ' + v.errors.join(' '));
   ok(S.coarse(T[b + 5]) === 6 && S.coarse(T[b + 6]) === 7 && S.coarse(T[b + 7]) === 6, 'battery high, warning lamp high and cycling: the relay fed from the same node trips');
-  ok(C.hi[0 * 16 + 8] !== undefined && S.newGame(C).H.indexOf(C.hi[0 * 16 + 8]) < 0, 'an alternator running high is hidden by the regulator: the free readings rule it out');
+  ok(C.hi[0 * S.HKEY + 8] !== undefined && S.newGame(C).H.indexOf(C.hi[0 * S.HKEY + 8]) < 0, 'an alternator running high is hidden by the regulator: the free readings rule it out');
   const G = S.newGame(C);
   ok(G.H.length === 1 && v.par === 0, 'only the regulator fits what shows: par 0');
   ok(S.doFix(G, { p: 1, mode: 'high' }).verdict === 'proven', 'proven');

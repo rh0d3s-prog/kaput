@@ -93,8 +93,12 @@
       'The bacon on the left burner was even, so the power to the stove was fine. A quick taste said each step was cooked through, but a close look over time showed the heat reaching the pancakes in patches, starting at the pan, not at the burner or in the batter. The new box of mix was not the trouble.\n\n' +
       'Let a hot pan cool before you wash it. A pan that rocks on the counter is warped.']
   };
+  // Portions (rig.portions in src/signal.js): how many tastes and close looks the dish allows, one more than a full
+  // proof needs.
+  var PORTIONS = { 'ck-pasta': 2, 'ck-soup': 4, 'ck-stock': 3, 'ck-stirfry': 3, 'ck-onion': 4, 'ck-chili': 4, 'ck-roast': 4, 'ck-butter': 4,
+    'ck-braise': 5, 'ck-cheese': 3, 'ck-steak': 5, 'ck-pancake': 5 };
   function job(id, says, rig, more) {
-    rig.skin = 'kitchen'; var j = { id: id, skin: 'kitchen', says: says, rig: rig, scene: SCENES[id], move: MOVES[id], grade: GRADES[id] };
+    rig.skin = 'kitchen'; if (PORTIONS[id]) rig.portions = PORTIONS[id]; var j = { id: id, skin: 'kitchen', says: says, rig: rig, scene: SCENES[id], move: MOVES[id], grade: GRADES[id] };
     if (more) for (var k in more) j[k] = more[k];
     if (QUESTIONS[id]) { j.questions = QUESTIONS[id].map(function (x) { return { q: x[0], a: x[1] }; }); rig.questions = j.questions.length; }
     if (HOW[id]) j.how = { h: HOW[id][0], b: HOW[id][1] };

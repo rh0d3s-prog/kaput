@@ -138,21 +138,30 @@ var SIG_ICONS_SCHEMATIC = {
 // The picture inside an output's lamp circle. A schematic output is a lamp (the X), except where the skin's outputs
 // are not lights: an HVAC output is moving air.
 var SIG_LOAD_SCHEMATIC = { hvac: '<circle class="sig-lamp-x" r="2.5"/><path class="sig-lamp-x" d="M0 -3 C-3 -11 6 -13 6 -6 Z M2.6 1.5 C10 3 9 12 3 8.5 Z M-2.6 1.5 C-9 6 -12 -2 -5.5 -3 Z"/>' };
-function sigLoadIcon(skin) {
-  var f = sigIconFamily(skin), set = SIG_ICONS[f];
+function sigLoadIcon(skin, part) {
+  var f = sigIconFamily(skin), set = SIG_ICONS[f], it = part ? sigItemFor(skin, part) : null;
+  if (it && it.ic && Object.prototype.hasOwnProperty.call(SIG_ITEM_PICS, it.ic)) return sigItemLamp(SIG_ITEM_PICS[it.ic]);
   if (set && set.load && Object.prototype.hasOwnProperty.call(set.load, skin)) return set.load[skin];
   if (Object.prototype.hasOwnProperty.call(SIG_LOAD_SCHEMATIC, skin)) return SIG_LOAD_SCHEMATIC[skin];
   return '<path class="sig-lamp-x" d="M-8 -8 L8 8 M8 -8 L-8 8"/>';
 }
+// The gate family (LOGIC in src/signal.js) outside a schematic: lines joining into one, with a word that says the rule.
+var SIG_LOGIC_ICON_WORDS = { nand: 'not both', nor: 'neither', xor: 'one only', sel: 'pick', vote: '2 of 3', cmp: 'more' };
 // A part's picture for its skin: the family's own, or the schematic symbol, or for a family without one, the box.
-function sigPartIcon(t, on, k, skin) {
+// part (optional) lets the part's own item decide first (src/ext/signal-items.js): a battery is drawn as a battery.
+function sigPartIcon(t, on, k, skin, part) {
   var f = sigIconFamily(skin);
   if (t === 'meter') return sigGlyph(t, on, k);                       // a gauge reads the same everywhere
+  var item = part ? sigItemIcon(part, on, skin) : '';
+  if (item) return item;
+  // Outside the shops that teach gates, a part that combines inputs says so in a plain word, never AND or NOT.
+  if (part && Object.prototype.hasOwnProperty.call(SIG_ITEM_TAG, t) && !sigFormal()) return t === 'not' ? sigIcArrow() + '<text class="gt sw" y="-14">backup</text>' : sigIcMerge(KS.mainIns(part) > 2 && t === 'and' ? 'all' : SIG_ITEM_TAG[t]);
   if (f === 'schematic') {
     if (Object.prototype.hasOwnProperty.call(SIG_ICONS_SCHEMATIC, t)) return SIG_ICONS_SCHEMATIC[t](on, k);
     return sigGlyph(t, on, k) || sigIcFallback();
   }
   var set = SIG_ICONS[f];
   if (set && Object.prototype.hasOwnProperty.call(set, t) && typeof set[t] === 'function') return set[t](on, k);
+  if (Object.prototype.hasOwnProperty.call(SIG_LOGIC_ICON_WORDS, t)) return sigIcMerge(SIG_LOGIC_ICON_WORDS[t]);
   return t === 'switch' ? sigIcToggle(on) : sigIcFallback();
 }

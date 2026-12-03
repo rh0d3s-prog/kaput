@@ -51,7 +51,7 @@ for (const jb of garage.jobs) {
   T.expect(stamp() === 'Proven', jb.id + ': the line proves it, got ' + stamp());
   const b = S.billOf(jb.rig, line);
   T.expect(h.includes('<tr class="sum"><td>Total</td><td>' + money(b.total) + '</td></tr>'), jb.id + ': the bill card total is ' + money(b.total));
-  T.expect(h.includes('Par bill: the cheapest that guarantees proof</td><td>' + money(v.parBill.total) + '<'), jb.id + ': the par bill is ' + money(v.parBill.total));
+  T.expect(h.includes('Fair bill: the proof budget and this repair</td><td>' + money(v.parBill.fair.total) + '<') && h.includes('Proof budget: the most that proving it can cost</td><td>' + money(v.parBill.diag.total) + '<'), jb.id + ': the fair bill is ' + money(v.parBill.fair.total));
   if (v.swapBill) T.expect(h.includes('Swapping ' + esc(jb.rig.modules[v.swapBill.m].name) + ' instead</td><td>' + money(v.swapBill.total) + '<'), jb.id + ': the swap bill is shown');
   else T.expect(!h.includes(' instead</td>'), jb.id + ': no swap line when no module holds the fault');
   T.expect(/class="sig-face"/.test(h) && /Delighted|Happy|Grumbling|Furious/.test(h), jb.id + ': the customer has a face');

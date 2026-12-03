@@ -73,6 +73,27 @@ function sigChipSVG(kind, v, label, cls, skin) {
 }
 
 /* ---------- glyphs ---------- */
+// Where input wire j of a part meets its tile, as an offset from the tile's middle: two inputs sit 11 above and below
+// (as the AND and OR symbols draw them), three or four spread over the same height. One input meets the middle.
+function sigInY(p, j) {
+  var n = KS.mainIns(p);
+  if (n < 2 || !(KS.INSMAX[p.t] >= 2)) return 0;
+  return Math.round((j - (n - 1) / 2) * (22 / (n - 1)) * 10) / 10;
+}
+/* A support wire (SUPPORTS in src/signal.js): input j of part p when it is one of the part's supports, else ''. Power
+   comes in from below, an enable and a clock from above, each dashed its own way, so the signal path reads on its
+   own. (x1, y1) is where the feed leaves its part, (cx, cy) the middle of p's tile. */
+var SIG_LAYERS = ['', 'signal', 'support'], SIG_LAYER_WORDS = { '': 'all', signal: 'signal', support: 'supports' };
+function sigSupWire(p, j, x1, y1, cx, cy, full) {
+  var nm = KS.mainIns(p), k = j - nm;
+  if (k < 0 || !p.u) return '';
+  var kind = KS.SUPPORT_KINDS[p.u[k]] || 'power', below = kind === 'power';
+  var x2 = cx + (full ? (k - (p.u.length - 1) / 2) * 12 : 0), y2 = cy + (full ? (below ? 25 : -25) : 0), d = Math.max(14, (x2 - x1) * 0.5), pull = full ? (below ? 34 : -34) : 0;
+  return '<path class="wire sup sup-' + kind + '" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + x2 + ' ' + (y2 + pull) + ' ' + x2 + ' ' + y2 + '"/>';
+}
+function sigHasSupports(rig) { return !!(rig && rig.parts && rig.parts.some(function (p) { return KS.nSup(p) > 0; })); }
+// A gate of the wider family, drawn as its short name (see LOGIC in src/signal.js).
+function sigGateWord(w) { return '<text class="gt gate' + (w.length > 3 ? ' gate-s' : '') + '" y="' + (w.length > 3 ? 5 : 6.5) + '">' + w + '</text>'; }
 function sigFlick() { return '<path class="sig-flick" d="M12 -24 l3 4 l-3 3 l3 4"/>'; }
 function sigGlyph(t, on, k) {
   switch (t) {
@@ -89,6 +110,12 @@ function sigGlyph(t, on, k) {
     case 'and': return '<path class="gl thin" d="M-25 -11 H-19 M-25 11 H-19"/><text class="gt gate" y="6.5">AND</text>';
     case 'or': return '<path class="gl thin" d="M-25 -11 H-19 M-25 11 H-19"/><text class="gt gate" y="6.5">OR</text>';
     case 'not': return '<text class="gt gate" y="6.5">NOT</text>';
+    case 'nand': return sigGateWord('NAND');
+    case 'nor': return sigGateWord('NOR');
+    case 'xor': return sigGateWord('XOR');
+    case 'sel': return sigGateWord('SEL');
+    case 'vote': return sigGateWord('2 of 3');
+    case 'cmp': return sigGateWord('A &gt; B');
     case 'meter':
       // A panel gauge: the needle sits at the level it receives, a zigzag marks a flickering signal.
       return '<path class="gl thin" d="M-16 7 A17 17 0 0 1 16 7"/><path class="sig-needle" transform="rotate(' + (-60 + 40 * ((k | 0) >> 1)) + ' 0 9)" d="M0 9 V-7"/><circle class="gl-dot" cx="0" cy="9" r="2.6"/>' + ((k & 1) ? sigFlick() : '');
@@ -238,7 +265,7 @@ function sigBoardSVG(g, o) {
   P.forEach(function (q) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); });
   if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
   var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
-  s.push('<svg class="board sig-board' + (o.wake ? ' sig-wake' : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  s.push('<svg class="board sig-board' + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern></defs>');
   // Open modules: a labelled dashed outline under their parts, outermost first. A nested outline sits inset from its
   // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
@@ -259,9 +286,9 @@ function sigBoardSVG(g, o) {
       if (ma >= 0 && ma === mb) continue;
       var x1 = sgx(a) + (vis[ins[j]] === 'port' ? 9 : SG_HALF), y1 = sgy(a);
       var x2 = sgx(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF);
-      var y2 = sgy(P[i]) + (vis[i] === 'full' && KS.INS2[P[i].t] === 2 ? (j === 0 ? -11 : 11) : 0);
-      var d = Math.max(14, (x2 - x1) * 0.5);
-      s.push('<path class="wire" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
+      var y2 = sgy(P[i]) + (vis[i] === 'full' ? sigInY(P[i], j) : 0);
+      var d = Math.max(14, (x2 - x1) * 0.5), sup = sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
+      s.push(sup || '<path class="wire" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
     }
   }
   // Closed modules on view: one block over the cells they cover (nested modules included), name along the bottom.
@@ -294,11 +321,11 @@ function sigBoardSVG(g, o) {
     if (vis[i] === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
     else if (p.t === 'load') {
       var lk = R.free[i] | 0;
-      gg += '<circle class="sig-lamp k' + (lk >> 1) + '" r="21"/>' + sigLoadIcon(rig.skin) + ((lk & 1) ? sigFlick() : '');
+      gg += '<circle class="sig-lamp k' + (lk >> 1) + '" r="21"/>' + sigLoadIcon(rig.skin, p) + ((lk & 1) ? sigFlick() : '');
     } else {
       gg += '<rect class="tile" x="-25" y="-25" width="50" height="50" rx="7"/>';
       if (p.s) gg += '<rect class="hatch" x="-25" y="-25" width="50" height="50" rx="7" fill="url(#' + hid + ')"/>';
-      gg += sigPartIcon(p.t, on, R.free[i], rig.skin);
+      gg += sigPartIcon(p.t, on, R.free[i], rig.skin, p);
       if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
     gg += labelSVG(p.n) + '</g>';

@@ -247,6 +247,16 @@ button.row:hover .row-title, a.row:hover .row-title { text-decoration: underline
 .board [data-act]:focus { outline: none; }
 .board [data-act]:focus-visible .tile { stroke-width: 4; }
 .wire { fill: none; stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
+.sig-bench { position: relative; }
+.sig-layerbtn { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.sig-pip { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+.sig-pip.on { fill: var(--ok); stroke: var(--ok); }
+.wire.sup { stroke-width: 2; stroke-dasharray: 6 5; }
+.wire.sup-power { stroke: color-mix(in srgb, #E0A800 60%, var(--rule)); }
+.wire.sup-enable { stroke-dasharray: 2 5; }
+.wire.sup-clock { stroke-dasharray: 9 3 2 3; }
+.sig-board.ly-signal .wire.sup { opacity: .1; }
+.sig-board.ly-support .wire:not(.sup) { opacity: .12; }
 .wire.flow { stroke: var(--sig); stroke-dasharray: 1.5 9.5; animation: flow 1.2s linear infinite; }
 .wire.on { stroke: var(--sig); stroke-width: 4.5; filter: drop-shadow(0 0 3px var(--sig)); }
 .wire.off { stroke: var(--ink); stroke-width: 3.5; }
@@ -259,6 +269,7 @@ button.row:hover .row-title, a.row:hover .row-title { text-decoration: underline
 .gl-dot { fill: var(--ink); stroke: none; }
 .gt { font-family: var(--f-head); font-weight: 700; text-anchor: middle; fill: var(--ink); }
 .gt.gate { font-size: 18px; letter-spacing: .6px; }
+.gt.gate.gate-s { font-size: 12.5px; letter-spacing: .2px; }
 .gt.sw { font-size: 10px; letter-spacing: .5px; fill: var(--ink-2); }
 .gt.sw.on { fill: var(--ok); }
 .lbl { font-family: var(--f-head); font-weight: 600; font-size: 16px; text-anchor: middle; fill: var(--ink); }

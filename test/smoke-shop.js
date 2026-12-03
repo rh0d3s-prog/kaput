@@ -36,7 +36,7 @@ ids.forEach(id => {
   T.expect((w.match(/class="row[ "]/g) || []).length <= 6, id + ': Work keeps to six cards');
   T.sane('work for ' + id);
   T.click('go', { to: 'trades' });
-  T.expect(new RegExp('class="shop-tile on" data-act="go" data-to="shop-' + id + '"').test(T.html()), id + ': All shops marks your shop');
+  T.expect(new RegExp('class="shop-tile th-' + id + ' on" data-act="go" data-to="shop-' + id + '"').test(T.html()), id + ': All shops marks your shop');
   T.click('go', { to: 'shop-' + id });
   T.expect(lead.every(s => T.html().includes('data-to="jobs-' + s + '"')) && T.html().includes('Your shop</span>') && !T.html().includes('Make it my shop'), id + ': its page lists its sets and says it is your shop');
   T.sane('all shops for ' + id);

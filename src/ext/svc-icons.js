@@ -21,6 +21,7 @@ var IC_G = {
   sus: '<circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 19c.6-3.4 3-5 6-5s5.400 1.600 6 5M16.500 6.500l4 4M20.500 6.500l-4 4"/>',
   manual: '<path d="M5 5.500C7.500 4.500 10 4.800 12 6c2-1.200 4.500-1.500 7-.5V19c-2.500-1-5-.7-7 .5-2-1.200-4.500-1.500-7-.5zM12 6v13.500"/>',
   log: '<path d="M8.500 7H19M8.500 12H19M8.500 17H19"/><circle class="ic-dot" cx="5" cy="7" r="1"/><circle class="ic-dot" cx="5" cy="12" r="1"/><circle class="ic-dot" cx="5" cy="17" r="1"/>',
+  layers: '<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
   hint: '<path d="M9.500 17h5M10.500 20h3M8.200 13.500a5.500 5.500 0 1 1 7.600 0c-.7.7-.8 1.500-.8 2.500H9c0-1-.1-1.800-.8-2.500z"/>',
   meter: '<path d="M4 16.500a8 8 0 0 1 16 0"/><path d="M12 16.500l4.200-5.500"/><circle class="ic-dot" cx="12" cy="16.500" r="1.100"/>',
   scope: '<rect x="3.500" y="5" width="17" height="14" rx="2"/><path d="M6 12h2l1.500-3.500 3 7 1.500-3.500h4"/>',
@@ -41,6 +42,7 @@ var IC_MAP = {
   'sig-drawer:sus': ['sus', 'Cross a suspect off by naming the step that clears it.'],
   'sig-drawer:log': ['log', 'Every step you have taken, in order.'],
   'sig-manual': ['manual', 'How it works, and what each point reads when it is healthy.'],
+  'sig-layer': ['layers', 'Shows every wire, only the signal path, or only what parts need to work.'],
   'sig-hint': ['hint', 'Points at the sharpest test right now.'],
   'sig-meter': ['meter', 'Reads the level at this point.'],
   'sig-scope': ['scope', 'Reads the level and the pattern at this point.'],
@@ -68,13 +70,14 @@ function icMode(g) {
 }
 function icText(html) { return String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
 // The cost in a button's words ("Meter · 1 test", "Fix this part · $5", "Swap the module · counts as 4 · $200"):
-// tests as pips, money as it reads. Minutes and "free" stay in the tip.
+// tests as pips, money as it reads, and minutes as they read on a job scored by its bill (where they are the only
+// cost quoted). "free" stays in the tip.
 function icCost(parts) {
   var h = '';
   parts.forEach(function (c) {
     var m = /^(?:counts as )?(\d+)(?: tests?)?$/.exec(c);
     if (m) { var n = Number(m[1]); h += n >= 1 && n <= 4 ? '<span class="ic-pips">' + new Array(n + 1).join('<i></i>') + '</span>' : '<span class="ic-n">' + n + '</span>'; }
-    else if (/^\$/.test(c)) h += '<span class="ic-n">' + c + '</span>';
+    else if (/^\$/.test(c) || /^\d+ min$/.test(c)) h += '<span class="ic-n">' + c + '</span>';
   });
   return h ? '<span class="ic-cost" aria-hidden="true">' + h + '</span>' : '';
 }
@@ -94,7 +97,7 @@ function icDecorate(h) {
   });
   // The counters: shorter names, and each cell's explanation as its tip.
   h = h.replace(/<div class="hud sig-hud[\s\S]*?<\/div><\/div>/, function (hud) {
-    return hud.replace('<span>wrong fixes</span>', '<span>wrong</span>').replace('<span>bill · ', '<span>').replace(/<div( class="[a-z -]+")? title="([^"]*)">/g, function (m, c, t) { return '<div' + (c || '') + ' data-tip="' + t + '.">'; });
+    return hud.replace('<span>wrong fixes</span>', '<span>wrong</span>').replace('<span>bill · ', '<span>').replace('<span>proof budget</span>', '<span>budget</span>').replace('<span>fair bill</span>', '<span>fair</span>').replace(/<span>(portions?|samples?) left<\/span>/, '<span>$1</span>').replace(/<div( class="[a-z -]+")? title="([^"]*)">/g, function (m, c, t) { return '<div' + (c || '') + ' data-tip="' + t + '.">'; });
   });
   // Call your shot and Coach: the same checkboxes, drawn as toggles.
   h = h.replace(/<label class="coach" for="(sig-call|sig-coach)" title="([^"]*)">(<input[^>]*>) ([^<]*)<\/label>/g, function (all, id, title, input, name) {

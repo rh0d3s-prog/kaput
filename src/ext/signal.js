@@ -31,8 +31,10 @@ function sigRec(r) {
   if (!sigObj(r)) return null;
   function n(v) { v = Number(v); return v >= 0 && v < 1e6 ? Math.floor(v) : 0; }
   var cm = Math.min(n(r.cm), 1000);
-  return { stars: Math.max(0, Math.min(3, n(r.stars))), total: n(r.total), par: n(r.par), verdict: SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed',
+  var o = { stars: Math.max(0, Math.min(3, n(r.stars))), total: n(r.total), par: n(r.par), verdict: SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed',
     share: typeof r.share === 'string' ? r.share.slice(0, 2000) : '', cm: cm, cr: Math.min(n(r.cr), cm), mark: r.mark === 1 || r.mark === true ? 1 : 0 };
+  if (n(r.fair) > 0) { o.bill = n(r.bill); o.fair = n(r.fair); }      // a result scored by its bill (sigBillScored)
+  return o;
 }
 function sigData() {
   var d = save.x.signal, out = { jobs: {}, daily: {}, played: 0, solved: 0, proven: 0, call: 0 };
@@ -215,7 +217,7 @@ function sigShare(g) {
   });
   var head = g.src.kind === 'daily' ? 'Kaput service daily ' + g.src.key : 'Kaput service: ' + g.rig.title, cs = sigCallStats(g);
   return head + '\n' + sigVerdictName(g, G.verdict || 'failed').toUpperCase() + ' ' + '★★★'.slice(0, st) + '☆☆☆'.slice(0, 3 - st) + (cs.mark ? ' 🎯' : '') + '  ' + KS.score(G) + ' vs par ' + g.par +
-    (g.coached ? '' : '  (no coach)') + (cs.made ? '  called ' + cs.right + ' of ' + cs.made : '') + '\n' + sq;
+    (sigBillScored(g) ? '  bill ' + sigMoney(G.bill.total) + ' vs fair ' + sigMoney(g.parBill.fair.total) : '') + (g.coached ? '' : '  (no coach)') + (cs.made ? '  called ' + cs.right + ' of ' + cs.made : '') + '\n' + sq;
 }
 // A pending comeback is recorded only if the player leaves before the customer returns (force).
 function sigFinish(g, force) {
@@ -223,7 +225,8 @@ function sigFinish(g, force) {
   if (g.G.verdict === 'comeback' && !force) return;
   g.recorded = true;
   var G = g.G, s = g.src, d = sigData(), cs = sigCallStats(g);
-  var res = { stars: KS.stars(G, g.par), total: KS.score(G), par: g.par, verdict: G.verdict || 'failed', share: '', cm: cs.made, cr: cs.right, mark: cs.mark ? 1 : 0 };
+  var res = { stars: sigStarsOf(g), total: KS.score(G), par: g.par, verdict: G.verdict || 'failed', share: '', cm: cs.made, cr: cs.right, mark: cs.mark ? 1 : 0 };
+  if (sigBillScored(g) && g.parBill.fair.total > 0) { res.bill = G.bill.total; res.fair = g.parBill.fair.total; }
   // The customer's question, the skills and the field manual (src/ext/framing.js): the third star may wait.
   if (typeof frOnFinish === 'function') { try { frOnFinish(g, res); } catch (e) { /* framing must never block a result */ } }
   g.recRes = JSON.parse(JSON.stringify(res));
@@ -232,7 +235,7 @@ function sigFinish(g, force) {
   if (G.verdict === 'proven') d.proven++;
   if (s.kind === 'job' && !badKey(String(s.id))) {
     var prev = sigGet(d.jobs, s.id);
-    if (better(prev, res)) { if (prev && prev.mark) res.mark = 1; d.jobs[s.id] = res; }
+    if (sigBetter(prev, res)) { if (prev && prev.mark) res.mark = 1; d.jobs[s.id] = res; }
     else if (res.mark) prev.mark = 1;                     // the mark, once earned, stays with the best result
   }
   if (s.kind === 'daily' && !s.practice && !sigGet(d.daily, s.key)) { res.share = sigShare(g); d.daily[s.key] = res; }
@@ -271,11 +274,70 @@ function sigActText(g, a) {
 function sigCost(g, k, p) { return KS.actCost(g.G.C, { k: k, p: p }); }
 function sigMoney(usd) { return '$' + (Number(usd) || 0).toLocaleString('en-US'); }
 function sigMins(min) { min = Number(min) || 0; return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h ' + (min % 60 ? (min % 60) + ' min' : '').trim(); }
+/* The bill as the score. On a shop's own jobs (not the Academy, not a deep system) the stars follow the bill, not
+   the count of tests: one number to watch. The engine gives two figures (parBill in src/signal.js):
+     diag  the proof budget: the most that proving the fault can cost, the repair left out. It is the same for every
+           fault that fits what is seen at the start, so it can be shown during play without giving anything away.
+     fair  the fair bill: the proof budget plus the repair of the fault that was really there. Shown only at the end.
+   Three stars: proven (or cleared), no wrong fix, no hint, no comeback, and a bill at or under the fair bill.
+   Two: not a blind swap, and a bill within half as much again. Every other kind of job keeps the engine's stars. */
+var SIG_BILL_FORCE = null;      // 'tests' turns the bill score off (the test harness sets it unless a test boots with bill: true)
+function sigBillScored(g) {
+  var s = g && g.src, pb = g && g.parBill;
+  return SIG_BILL_FORCE !== 'tests' && !!s && s.kind === 'job' && !(typeof ACAD_SET === 'string' && s.set === ACAD_SET) && !g.T && !!pb && !!pb.fair && !!pb.diag;
+}
+function sigBillStars(g) {
+  var G = g.G, b = G.bill ? G.bill.total : 0, f = g.parBill.fair.total;
+  if (!G.solved) return 0;
+  if (G.verdict === 'comeback' || G.verdict === 'false-alarm') return 1;
+  if ((G.verdict === 'proven' || G.verdict === 'cleared') && G.wrong === 0 && !G.comebackCost && !G.hints && b <= f) return 3;
+  if (G.verdict !== 'repaired' && b <= Math.ceil(f * 1.5)) return 2;
+  return 1;
+}
+function sigStarsOf(g) { return sigBillScored(g) ? sigBillStars(g) : KS.stars(g.G, g.par); }
+// The better of two saved results: more stars, then (both scored by the bill) the lower bill, else fewer tests.
+function sigBetter(prev, r) {
+  if (prev && r && prev.fair > 0 && r.fair > 0 && r.stars === prev.stars) return r.bill < prev.bill;
+  return better(prev, r);
+}
+// A saved result in a sentence: by its bill where it was scored that way, else by its tests.
+function sigRecLine(rec) {
+  return rec.fair > 0 ? 'for ' + sigMoney(rec.bill) + ' against a fair bill of ' + sigMoney(rec.fair) : 'in ' + plural(rec.total, 'test', 'tests') + ' against par ' + rec.par;
+}
+// The fair figure a bill is judged against: the fair bill where the engine gives one, else the old par bill.
+function sigFairTotal(g) { var pb = g && g.parBill; return !pb ? 0 : pb.fair ? pb.fair.total : pb.total; }
+// On a job scored by its bill the buttons quote minutes, never tests.
+function sigBillWords(g, h) {
+  var C = g.G.C, sel = sigSel(g), p = sel && sel.k === 'p' ? sel.i : -1;
+  h = h.replace(/ · \d+ tests?(<span class="sig-price"> · \d+ min<\/span>)/g, '$1').replace(/ · 1 test( · \d+ min<\/button>)/g, '$1');
+  h = h.replace(/(data-act="sig-(meter|scope|flip)"[^>]*>[^<]*?) · \d+ tests?<\/button>/g, function (m, head, k) {
+    return p < 0 ? m : head + '<span class="sig-price"> · ' + KS.billCost(C, { k: k, p: p }).min + ' min</span></button>';
+  });
+  return h.replace(/(Swap the module) · counts as \d+/g, '$1').replace('>Hint · 1 test<', '>Hint · no third star<');
+}
+/* Portions (rig.portions in src/signal.js), the kitchen's own rule: each taste or close look uses one up. */
+function sigPortionWord(skin) { return skin === 'kitchen' ? 'portions' : 'samples'; }
+function sigPortionHud(g) {
+  var left = KS.portionsLeft ? KS.portionsLeft(g.G) : null, sk = g.rig.skin;
+  if (left === null) return '';
+  return '<div class="sig-porthud' + (left === 0 ? ' low' : '') + '" title="Each ' + esc(sigW(sk).meter) + ' or ' + esc(sigW(sk).scope) + ' uses one up. With none left, decide with what you know"><b>' + left + '</b><span>' +
+    (left === 1 ? sigPortionWord(sk).replace(/s$/, '') : sigPortionWord(sk)) + ' left</span></div>';
+}
+function sigHudBillHTML(g) {
+  var G = g.G, done = G.solved || G.failed, show = g.coach || done, b = G.bill || { min: 0, usd: 0, total: 0 }, pb = g.parBill;
+  return '<div class="hud sig-hud sig-hud-bill' + (show ? '' : ' sig-hud3') + '"><div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
+    (done && G.solved ? '<div title="The fair bill: the proof budget and this repair"><b>' + sigMoney(pb.fair.total) + '</b><span>fair bill</span></div>'
+      : '<div title="The proof budget: the most that proving the fault can cost, whatever it turns out to be. The repair comes on top"><b>' + sigMoney(pb.diag.total) + '</b><span>proof budget</span></div>') +
+    '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' + (done ? '' : sigPortionHud(g)) +
+    (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
+    (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
+}
 function sigHudHTML(g) {
+  if (sigBillScored(g)) return sigHudBillHTML(g);
   var G = g.G, done = G.solved || G.failed, show = g.coach || done, b = G.bill || { min: 0, usd: 0, total: 0 };
   return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
-    '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
+    '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
     (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
 }
@@ -292,8 +354,9 @@ function sigFace(g) {
   if (G.verdict === 'comeback') return { face: '🙂', word: 'Happy, for now', line: 'It works, and they paid. Whether it stays fixed is another matter.' };
   if (G.reopened && G.solved) return { face: '😠', word: 'Furious', line: 'They had to come back, and paid twice. Fixed now, but the trust is gone.' };
   if (!G.solved) return { face: '😠', word: 'Furious', line: 'They paid for the time and the parts, and the problem is still there.' };
-  if (!pb || !(pb.total > 0)) return SIG_FACES[0];
-  var r = b.total / pb.total;
+  var fair = sigFairTotal(g);
+  if (!pb || !(fair > 0)) return SIG_FACES[0];
+  var r = b.total / fair;
   for (var i = 0; i < SIG_FACES.length; i++) if (r <= SIG_FACES[i].at) return SIG_FACES[i];
   return SIG_FACES[SIG_FACES.length - 1];
 }
@@ -304,7 +367,9 @@ function sigBillHTML(g) {
     '<tr><td>Labor · ' + sigMins(b.min) + ' at ' + sigMoney(rate) + ' an hour</td><td>' + sigMoney(labor) + '</td></tr>' +
     '<tr><td>Parts</td><td>' + sigMoney(b.usd) + '</td></tr>' +
     '<tr class="sum"><td>Total</td><td>' + sigMoney(b.total) + '</td></tr>';
-  if (pb) h += '<tr class="par"><td>Par bill: the cheapest that guarantees proof</td><td>' + sigMoney(pb.total) + '</td></tr>';
+  if (pb && pb.fair) h += '<tr class="par"><td>Proof budget: the most that proving it can cost</td><td>' + sigMoney(pb.diag.total) + '</td></tr>' +
+    '<tr class="par"><td>Fair bill: the proof budget and this repair</td><td>' + sigMoney(pb.fair.total) + '</td></tr>';
+  else if (pb) h += '<tr class="par"><td>Par bill: the cheapest that guarantees proof</td><td>' + sigMoney(pb.total) + '</td></tr>';
   if (sw && sw.comeback && sw.both) h += '<tr class="par"><td>Swapping ' + esc(g.rig.modules[sw.m].name) + ', then the return visit</td><td>' + sigMoney(sw.both.total) + '</td></tr>';
   else if (sw && !sw.comeback) h += '<tr class="par"><td>Swapping ' + esc(g.rig.modules[sw.m].name) + ' instead</td><td>' + sigMoney(sw.total) + '</td></tr>';
   return h + '</tbody></table></section>';
@@ -432,7 +497,7 @@ function sigTrayHTML(g) {
   if (R.free[i] !== undefined && Object.prototype.hasOwnProperty.call(g.voices || {}, p.n)) h += '<button class="btn quiet" data-act="sig-listen">Listen · free</button>';
   var nx = sigNextOpen(g, i);
   if (fixable) h += '<button class="btn" data-act="sig-fix">Fix this part<span class="sig-price"> · ' + sigMoney(C.bill.fix[i].usd) + '</span></button>';
-  else if (nx >= 0) h += '<button class="btn" data-act="sig-open">Open ' + esc(M[nx].name) + ' · 1 test</button>';
+  else if (nx >= 0) h += '<button class="btn" data-act="sig-open">Open ' + esc(M[nx].name) + ' · 1 test<span class="sig-price"> · ' + C.bill.open[nx] + ' min</span></button>';
   h += '</div>';
   if (triedFix) h += '<p class="muted">You already replaced this part, and it was not the fault. It is healthy.</p>';
   else if (!fixable && nx >= 0) h += '<p class="muted">It sits inside ' + esc(M[nx].name) + ', which is closed. Open the cover' + (nx !== mi ? 's on the way in' : '') + ' to fix a part in it, or swap the whole module.</p>';
@@ -452,7 +517,7 @@ function sigFixSheetHTML(g) {
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
-  KS.modesFor(p.t, g.rig).forEach(function (m) {
+  KS.modesFor(p.t, g.rig, (p.i || []).length).forEach(function (m) {
     h += '<button class="btn sig-mode' + (g.mode === m ? ' on' : '') + '" data-act="sig-mode" data-mode="' + m + '" aria-pressed="' + (g.mode === m ? 'true' : 'false') + '"><b>' + esc(sigModeName(sk, m, p)) + '</b><span>' + esc(sigModeLineFor(sk, m, p)) + '</span></button>';
   });
   h += '</div>';
@@ -652,7 +717,8 @@ function sigResultHTML(g) {
   else say = '<p>Three wrong fixes and the spares are gone. The review below shows what each reading was telling you.</p>';
   lead = say + lead;
   var fc = sigFace(g);
-  h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? ' · par bill ' + sigMoney(g.parBill.total) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
+  h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? (g.parBill.fair ? ' · fair bill ' : ' · par bill ') + sigMoney(sigFairTotal(g)) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
+  if (sigBillScored(g)) more += '<p class="muted sig-billrule">Stars here follow the bill. Three: proven, no wrong fix, no hint, and a bill at or under the fair bill. Two: a bill within half as much again.</p>';
   if (G.reopened) lead += '<p class="sig-comeback-note"><b>The comeback.</b> The first repair replaced the part where the problem showed, not the part causing it, so the new one died too. When a replacement fails again, look upstream for what is killing it.</p>';
   more += '<dl class="score"><div><dt>Tests</dt><dd>' + G.tests + '</dd></div><div><dt>Wrong fixes</dt><dd>' + G.wrong + '</dd></div><div><dt>Total</dt><dd>' + KS.score(G) + '</dd></div><div><dt>Par</dt><dd>' + g.par + '</dd></div></dl>' + sigBillHTML(g);
   var fix = g.cul ? sigActText(g, { k: 'fix', p: g.cul.p, mode: g.cul.mode }) : esc((KS.signoffWord(g.rig.skin) || 'Sign it off').toLowerCase());
@@ -683,7 +749,7 @@ function viewSigPlay() {
   // Solved: the system is drawn working again (healthy free readings), and it wakes up once, the first time it is drawn.
   var wake = !!G.solved && !g.woke;
   if (G.solved) g.woke = true;
-  var board = sigBoardSVG(g, { sel: done ? '' : g.sel, act: !done, reveal: done && !hide, cleared: cleared, culprit: done && !hide && g.cul ? g.cul.p : -1, fixed: !!G.solved, wake: wake, culpritCls: G.solved ? 'fixed' : 'bust' });
+  var board = sigBoardSVG(g, { layer: g.layer || '', sel: done ? '' : g.sel, act: !done, reveal: done && !hide, cleared: cleared, culprit: done && !hide && g.cul ? g.cul.p : -1, fixed: !!G.solved, wake: wake, culpritCls: G.solved ? 'fixed' : 'bust' });
   var skin = SKIN_LABEL.hasOwnProperty(rig.skin) && /^[a-z]+$/.test(rig.skin) ? rig.skin : 'electric';
   var cls = (g.sel && !done ? ' has-sel' : '') + (done ? ' is-done' : '') + (g.drawer === 'log' ? ' log-open' : ''), K = sigKind(g.src);
   var h = '<div class="play sig-play skin-' + skin + cls + '"><div class="play-main"><div class="sheetstack"><div class="ticket sig-ticket"><div class="ticket-top">' +
@@ -696,11 +762,15 @@ function viewSigPlay() {
     '<button class="btn small" data-act="sig-manual" aria-expanded="' + (g.manual ? 'true' : 'false') + '">Manual</button>' +
     '<button class="btn small sig-logbtn" data-act="sig-drawer" data-d="log" aria-expanded="' + (g.drawer === 'log' ? 'true' : 'false') + '">Bench log</button>' +
     (done || K.hints === false ? '' : '<button class="btn small quiet" data-act="sig-hint">Hint · 1 test</button>') + '</div></div>';
-  h += sigHudHTML(g) + '<div class="bench sig-bench" data-sel="' + esc(done ? '' : g.sel) + '"><div class="sig-scroll">' + board + '</div></div></div>' + sigLegend(rig) + '</div><div class="play-side">';
+  h += sigHudHTML(g) + '<div class="bench sig-bench" data-sel="' + esc(done ? '' : g.sel) + '"><div class="sig-scroll">' + board + '</div>' +
+    // The wires button sits on the bench, not in the ticket's row: a sixth button there wraps the row on a 360 px phone.
+    (sigHasSupports(rig) ? '<button class="btn small sig-layerbtn" data-act="sig-layer" aria-label="Wires shown: ' + SIG_LAYER_WORDS[g.layer || ''] + '">Wires: ' + SIG_LAYER_WORDS[g.layer || ''] + '</button>' : '') + '</div></div>' + sigLegend(rig) + '</div><div class="play-side">';
   // The tray, with a close button whenever something is picked: closing deselects and cancels a pending choice.
   var tray = pend ? sigPendingHTML(g) : done ? sigResultHTML(g) : sigTrayHTML(g);
   if (!done && (g.sel || g.endArm)) tray = tray.replace('<section class="tray live">', '<section class="tray live" data-dismissible="sig-unsel">').replace('<section class="tray">', '<section class="tray" data-dismissible="sig-unsel">').replace('<div class="tray-head">', '<div class="tray-head">' + closeX('sig-unsel'));
   h += tray;
+  if (!done && sigBillScored(g)) h = sigBillWords(g, h);
+  if (!done && KS.portionsLeft && KS.portionsLeft(G) === 0) h = h.replace(/data-act="sig-(meter|scope)"/g, '$& disabled');
   h += '<section class="log sig-log"' + (g.drawer === 'log' ? ' data-dismissible="sig-drawer-close"' : '') + '><h3>' + (done && !pend ? 'Job review' : 'Bench log') + (g.drawer === 'log' ? '<span class="sig-log-x">' + closeX('sig-drawer-close') + '</span>' : '') + '</h3>' + sigLogHTML(g, done && !pend) + '</section>';
   h += '</div>';
   // Drawers: the briefing (the job's story, its scene, what can be seen) and the manual. Each closes with its X,
@@ -732,7 +802,7 @@ function viewService() {
   h += '<section class="section sig-daily"><p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span><span class="chip">' + day.rig.parts.length + ' parts</span><span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
   if (rec) {
-    h += '<p><b>' + SIG_VERDICT[rec.verdict] + '</b> in ' + plural(rec.total, 'test', 'tests') + ' against par ' + rec.par + '. <span class="stars">' + starStr(rec.stars) + '</span>' + (rec.mark ? ' ' + sigMarkHTML(true) : '') + '</p>' +
+    h += '<p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. <span class="stars">' + starStr(rec.stars) + '</span>' + (rec.mark ? ' ' + sigMarkHTML(true) : '') + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="sig-share-daily">Share result</button><button class="btn" data-act="sig-daily">Practice run</button></div>';
   } else h += '<p>' + esc(day.say || day.rig.story) + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
   h += '</section><section class="section"><h2>Random job</h2><p class="muted">A generated system at the level you pick.</p><div class="actions">' +
@@ -775,7 +845,7 @@ function sigDo(a, sound) {
   var K = sigKind(g.src), cap = K.budget ? K.budget(g) : null;
   if (cap !== null && cap !== undefined && sigTestsFor(g, a) > cap - g.G.tests) { toast('No tests left on this job.'); return null; }
   var st = KS.act(g.G, a);
-  if (!st) { if (KS.canAfford && !KS.canAfford(g.G, a)) toast('Not enough time left for that.'); return null; }
+  if (!st) { if (KS.canAfford && !KS.canAfford(g.G, a)) toast(KS.portionsLeft && KS.portionsLeft(g.G) === 0 && (a.k === 'meter' || a.k === 'scope') ? 'No ' + sigPortionWord(g.rig.skin) + ' left. Decide with what you know.' : 'Not enough time left for that.'); return null; }
   if (K.wrongEnds && (st.k === 'fix' || st.k === 'swap') && !st.ok && !g.G.solved && !g.G.failed) { g.G.failed = true; g.G.verdict = 'failed'; }
   g.hint = null;
   g.fixing = false;
@@ -900,13 +970,13 @@ ACT['sig-swap-yes'] = function () {
    wrong either way), and the result says what it was. The verdict still comes from the evidence, as everywhere. */
 function sigFixAuto(g) { return typeof acadNoNaming === 'function' && acadNoNaming(g); }
 function sigAutoMode(g, i) {
-  var C = g.G.C, t = C.trueH >= 0 ? C.hyps[C.trueH] : null, ms = KS.modesFor(g.rig.parts[i].t, g.rig);
+  var C = g.G.C, t = C.trueH >= 0 ? C.hyps[C.trueH] : null, ms = KS.modesFor(g.rig.parts[i].t, g.rig, (g.rig.parts[i].i || []).length);
   return t && t.p === i ? t.m : ms.length ? ms[0] : -1;
 }
 ACT['sig-fix'] = function () { var g = sigLive(), sel = g && sigSel(g); if (sel && sel.k === 'p' && KS.canFix(g.G, sel.i)) { g.fixing = true; g.mode = sigFixAuto(g) ? sigAutoMode(g, sel.i) : -1; render(); } };
 ACT['sig-mode'] = function (el) {
   var g = sigLive(), sel = g && sigSel(g), m = Number(el.getAttribute('data-mode'));
-  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.rig.parts[sel.i].t, g.rig).indexOf(m) < 0) return;
+  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.rig.parts[sel.i].t, g.rig, (g.rig.parts[sel.i].i || []).length).indexOf(m) < 0) return;
   g.mode = m;
   render();
 };
@@ -930,6 +1000,8 @@ ACT['sig-hint'] = function () {
   sigReveal();
 };
 // data-tab opens the manual on that page (the part panel's Open the test point table).
+// Which wires the board shows: all, the signal path, or the supports (only offered on a board that has supports).
+ACT['sig-layer'] = function () { var g = app.sig; if (!g) return; g.layer = SIG_LAYERS[(SIG_LAYERS.indexOf(g.layer || '') + 1) % SIG_LAYERS.length]; render(); };
 ACT['sig-manual'] = function (el) { var g = app.sig, t = el && el.getAttribute ? el.getAttribute('data-tab') : null; if (g) { g.manual = !g.manual; if (g.manual && sigManTab(t)) sigManState(g).tab = t; if (g.manual && sigLive()) sigAchHook('manual', g); render(); } };
 ACT['sig-back'] = function () { go(app.sig ? 'sigplay' : 'service'); };
 // Leave returns to the list the job came from: its trade's job list when it has one, else all service jobs.

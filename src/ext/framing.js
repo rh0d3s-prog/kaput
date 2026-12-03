@@ -150,7 +150,7 @@ function frGates(g) { return !!FR_GATED[g.src && g.src.kind] && !(g.src.kind ===
 function frAsking(g) { return !!(g && g.ex && g.ex.pick < 0 && !g.ex.skip); }
 // The stars a play has now: the engine's, less the third while it waits for the explanation or after a wrong one.
 function frStars(g) {
-  var st = g.T ? KL.stars(g.G, g.par) : KS.stars(g.G, g.par);
+  var st = g.T ? KL.stars(g.G, g.par) : sigStarsOf(g);
   return g.ex && g.ex.gate && !g.ex.ok ? Math.min(st, 2) : st;
 }
 // Called from sigFinish, before the result is stored: sets up the question and holds the third star.

@@ -25,7 +25,7 @@ function treeBName(g, b) { return String(g.T.B[b].name || ('Board ' + (b + 1)));
 function treePath(g, b) { var out = [], a = b, n = 0; while (a >= 0 && n++ < 8) { out.unshift(a); a = g.T.parent[a]; } return out; }
 function treePathText(g, b) { return treePath(g, b).map(function (x) { return treeBName(g, x); }).join(' › '); }
 function treeVisited(g, b) { return !!((g.G.vis >> b) & 1); }
-function treeModeRig(g) { return { modes2: g.T.ext ? 1 : 0, parts: [] }; }
+function treeModeRig(g) { return KL.modeRigOf(g.T.ext, g.T.lg); }
 function treeSel(g) { var m = /^([pm])(\d+)$/.exec(g.sel || ''); return m ? { k: m[1], i: Number(m[2]) } : null; }
 function treeIsLevelPart(t) { return t === 'box' || t === 'port' || t === 'in'; }
 function treeOnOff(v) { return v ? 'on' : 'off'; }
@@ -162,8 +162,10 @@ function treeBoardSVG(g, b, o) {
       if (ma >= 0 && ma === mb) continue;
       var wx1 = sgx(a) + edgeOut(ins[j]), wy1 = sgy(a), wx2 = sgx(P[i]) - edgeIn(i), wy2 = sgy(P[i]);
       if (vis[i] === 'full' && P[i].t === 'box') wy2 += (j - (ins.length - 1) / 2) * 13;
-      else if (vis[i] === 'full' && KS.INS2[P[i].t] === 2) wy2 += j === 0 ? -11 : 11;
+      else if (vis[i] === 'full' && !KL.LEVEL_PARTS[P[i].t]) wy2 += sigInY(P[i], j);
       var d = Math.max(14, (wx2 - wx1) * 0.5);
+      var supw = !KL.LEVEL_PARTS[P[i].t] ? sigSupWire(P[i], j, wx1, wy1, sgx(P[i]), sgy(P[i]), vis[i] === 'full') : '';
+      if (supw) { s.push(supw); continue; }
       s.push('<path class="wire' + (P[i].t === 'port' ? ' tree-portwire' : '') + '" d="M' + wx1 + ' ' + wy1 + ' C' + (wx1 + d) + ' ' + wy1 + ' ' + (wx2 - d) + ' ' + wy2 + ' ' + wx2 + ' ' + wy2 + '"/>');
     }
   }
@@ -206,11 +208,11 @@ function treeBoardSVG(g, b, o) {
         '<path class="gl thin" d="M-7 0 H0 M0 -9 V9 M0 -9 H7 M0 9 H7"/>';
     } else if (p.t === 'load') {
       var lk = R.free[i] | 0;
-      gg += '<circle class="sig-lamp k' + (lk >> 1) + '" r="21"/>' + sigLoadIcon(sk) + ((lk & 1) ? sigFlick() : '');
+      gg += '<circle class="sig-lamp k' + (lk >> 1) + '" r="21"/>' + sigLoadIcon(sk, p) + ((lk & 1) ? sigFlick() : '');
     } else {
       gg += '<rect class="tile" x="-25" y="-25" width="50" height="50" rx="7"/>';
       if (p.s) gg += '<rect class="hatch" x="-25" y="-25" width="50" height="50" rx="7" fill="url(#' + hid + ')"/>';
-      gg += sigPartIcon(p.t, on, R.free[i], sk);
+      gg += sigPartIcon(p.t, on, R.free[i], sk, p);
       if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
     // A part whose output leaves this board, up to a port of its unit: an arrow off its top right corner.
@@ -324,7 +326,7 @@ function treeAboutHTML(g, b, i) {
   h += '<p class="sig-info-k">How it behaves</p><p>' + esc(sigTypeLineFor(sk, p.t, p)) + '</p>' +
     '<p class="sig-info-k">Healthy reading</p><p>The healthy reading at every test point is in the manual. Comparing is your job.</p>' +
     (g.manual ? '' : '<p><button class="btn small" data-act="tree-manual">Open the manual page</button></p>');
-  h += '<p class="sig-info-k">How it can fail</p><ul class="sig-fails">' + KS.modesFor(p.t, treeModeRig(g)).map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, p)) + '.</b> ' + esc(sigModeLineFor(sk, m, p)) + '</li>'; }).join('') + '</ul>';
+  h += '<p class="sig-info-k">How it can fail</p><ul class="sig-fails">' + KS.modesFor(p.t, treeModeRig(g), (p.i || []).length).map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, p)) + '.</b> ' + esc(sigModeLineFor(sk, m, p)) + '</li>'; }).join('') + '</ul>';
   if (p.s) h += '<p class="muted">Sealed: it cannot be measured, so test the points around it.</p>';
   else if (p.b) h += '<p class="muted">Buried: hard to reach, so each tool costs one more test here.</p>';
   return h + '</section>';
@@ -385,7 +387,7 @@ function treeTrayHTML(g) {
   }
   // A part already fixed in vain is known healthy: fixing it again would only spend another spare.
   var triedFix = G.steps.some(function (s) { return s.k === 'fix' && !s.ok && s.b === b && s.p === i; });
-  var fixable = KL.canFix(G, i, b) && !triedFix, isSw = p.t === 'switch' && n >= 0, modes = KS.modesFor(p.t, treeModeRig(g));
+  var fixable = KL.canFix(G, i, b) && !triedFix, isSw = p.t === 'switch' && n >= 0, modes = KS.modesFor(p.t, treeModeRig(g), (p.i || []).length);
   h = '<section class="tray live"><div class="tray-head"><h2>' + esc(p.n) + '</h2><span class="chip">' + esc(sigTypeName(sk, p.t, p)) + '</span>' +
     (p.s ? '<span class="chip">Sealed</span>' : p.b ? '<span class="chip">Buried</span>' : '') + (mi >= 0 ? '<span class="chip">' + esc(M[mi].name) + '</span>' : '') + '</div>' + treeHintTip(g, sel) +
     '<p>' + esc(sigTypeLineFor(sk, p.t, p)) + '</p>' + treeReadingHTML(g, b, i, R) + treeKnownGood(g, b, i, R) + treeMeansHTML(g, b, i, R) + about;
@@ -410,7 +412,7 @@ function treeFixSheetHTML(g) {
   if (!p || !KL.canFix(G, i, b) || triedFix) return '';
   // Once a fault is picked, the choices shrink to their names so the confirm fits under them on a small phone.
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
-  KS.modesFor(p.t, treeModeRig(g)).forEach(function (m2) {
+  KS.modesFor(p.t, treeModeRig(g), (p.i || []).length).forEach(function (m2) {
     h += '<button class="btn sig-mode' + (g.mode === m2 ? ' on' : '') + '" data-act="tree-mode" data-mode="' + m2 + '" aria-pressed="' + (g.mode === m2 ? 'true' : 'false') + '"><b>' + esc(sigModeName(sk, m2, p)) + '</b><span>' + esc(sigModeLineFor(sk, m2, p)) + '</span></button>';
   });
   h += '</div>';
@@ -904,7 +906,7 @@ ACT['tree-swap-yes'] = function () {
 ACT['tree-fix'] = function () { var g = treeLive(), sel = g && treeSel(g); if (sel && sel.k === 'p' && KL.canFix(g.G, sel.i, g.G.cur)) { g.fixing = true; g.mode = -1; g.swapArm = false; render(); } };
 ACT['tree-mode'] = function (el) {
   var g = treeLive(), sel = g && treeSel(g), m = Number(el && el.getAttribute('data-mode'));
-  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.T.B[g.G.cur].parts[sel.i].t, treeModeRig(g)).indexOf(m) < 0) return;
+  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.T.B[g.G.cur].parts[sel.i].t, treeModeRig(g), (g.T.B[g.G.cur].parts[sel.i].i || []).length).indexOf(m) < 0) return;
   g.mode = m;
   render();
 };

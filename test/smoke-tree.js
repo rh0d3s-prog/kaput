@@ -40,7 +40,7 @@ function fix(T, b, p, mode) {
   const T = boot({ hash: '#jobs-pc' });
   T.expect((T.html().match(/data-act="sig-job"/g) || []).length === 4 && /3 levels/.test(T.html()), 'the PC list shows four systems, each three levels deep');
   T.click('sig-job', { set: 'pc', id: 'pc-restart' });
-  T.expect(T.els.app.className === 'wrap screen-treeplay' && /class="play sig-play tree-play/.test(T.html()), 'a deep system opens on the level screen');
+  T.expect(/^wrap screen-treeplay( |$)/.test(T.els.app.className) && /class="play sig-play tree-play/.test(T.html()), 'a deep system opens on the level screen');
   T.sane('start');
   T.expect(here(T) === 'PC' && /Level 1 of 3/.test(crumbs(T)) && /data-act="tree-up" disabled/.test(T.html()), 'it starts on the top board: PC, level 1 of 3, nowhere to go up');
   T.expect(/role="dialog" aria-label="Briefing" data-dismissible="tree-drawer-close"/.test(T.html()) && /3 boards, 3 levels deep/.test(T.html()), 'the briefing is open and says how deep the system is');
@@ -51,7 +51,7 @@ function fix(T, b, p, mode) {
     if (!/aria-label="Briefing"/.test(T.html())) T.click('tree-drawer', { d: 'brief' });
     T.expect(/aria-label="Briefing"/.test(T.html()), 'the briefing opens (' + how + ')');
     if (how === 'x') T.click('tree-drawer-close'); else if (how === 'outside') outside(T); else T.key('Escape');
-    T.expect(!/aria-label="Briefing"/.test(T.html()) && T.els.app.className === 'wrap screen-treeplay', 'the briefing closes by ' + how + ', and the job stays');
+    T.expect(!/aria-label="Briefing"/.test(T.html()) && /^wrap screen-treeplay( |$)/.test(T.els.app.className), 'the briefing closes by ' + how + ', and the job stays');
   }
   // Nothing spent yet.
   T.expect(hud(T).tests === 0 && bill(T) === 0, 'opening and closing panels spends nothing');
@@ -265,7 +265,7 @@ function fix(T, b, p, mode) {
   T.sane('the trade page with a tree-only job');
   T.expect(/data-set="zz" data-id="zz-1"><span class="row-title">Slow and hot<\/span>/.test(T.html()) && /3 levels/.test(T.html()), 'a system with no flat rig is listed from its tree: title and levels');
   T.click('sig-job', { set: 'zz', id: 'zz-1' });
-  T.expect(T.els.app.className === 'wrap screen-treeplay' && here(T) === 'PC', 'and it opens on the level screen');
+  T.expect(/^wrap screen-treeplay( |$)/.test(T.els.app.className) && here(T) === 'PC', 'and it opens on the level screen');
   T.key('Escape');
   const v = L.validate(JSON.parse(tree), 200000), c = L.culprit(v.T);
   v.line.forEach(a => play(T, a));

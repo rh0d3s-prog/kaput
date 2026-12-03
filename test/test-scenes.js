@@ -14,7 +14,7 @@ function has(text, name) { return new RegExp('\\b' + name.replace(/[.*+?^${}()|[
 function sentences(t) { return String(t).split(/(?<=[.?])\s+/).filter(Boolean); }
 
 // The moves in src/ext/signal-moves.js (the UI file is not loaded in Node, so the list is kept here and checked against it).
-const MOVES = ['free', 'walk', 'split', 'compare', 'shape', 'ports', 'hidden', 'neighbor', 'flip', 'upstream', 'twoneeds', 'every', 'guess'];
+const MOVES = ['free', 'walk', 'split', 'compare', 'shape', 'ports', 'hidden', 'neighbor', 'flip', 'upstream', 'twoneeds', 'every', 'guess', 'inputs'];
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'signal-moves.js'), 'utf8');
   MOVES.forEach(m => ok(new RegExp('\\b' + m + ': \\{ name: ').test(src), 'move ' + m + ' is defined in signal-moves.js'));

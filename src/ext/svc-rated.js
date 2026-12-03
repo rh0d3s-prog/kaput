@@ -98,7 +98,7 @@ function svcRatedFeatures(rig, v) {
   }
   return { par: v.par, h0: v.hyps0 - 1, s0: v.suspects0 - 1, parts: rig.parts.length - 8, mods: C.mods.length, depth: Math.max(0, depth - 1),
     reach: C.modOf[cul.p] >= 0 ? C.mods[C.modOf[cul.p]].depth : 0, sw: C.sw.length, scope: scope, sealed: sealed, buried: buried,
-    modes: Math.max(0, KS.modesFor(rig.parts[cul.p].t, rig).length - 1), ex: G.tests - v.par };
+    modes: Math.max(0, KS.modesFor(rig.parts[cul.p].t, rig, (rig.parts[cul.p].i || []).length).length - 1), ex: G.tests - v.par };
 }
 function svcRatedRaw(rig, v) {
   var f = svcRatedFeatures(rig, v), d = 0;

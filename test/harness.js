@@ -26,8 +26,10 @@ function boot(opts) {
   const mark = '/* ui-boot: runs last';
   if (code.indexOf(mark) < 0) throw new Error('harness: could not find where ui-boot starts');
   // opts.manAll: the service manual draws every page at once, for tests that read it whole (SIG_MAN_PAGED).
+  // opts.bill: true lets a shop's jobs be scored by their bill (sigBillScored in src/ext/signal.js); otherwise every job
+  // keeps the count of tests, as the tests written before the bill was the score expect.
   // opts.icons: 'icons' or 'auto' lets the play screen draw icon buttons (src/ext/svc-icons.js); otherwise it stays in words.
-  code = code.replace(mark, () => '\nIC_FORCE = ' + (opts.icons === 'icons' ? "'icons'" : opts.icons === 'auto' ? 'null' : "'words'") + ';\n' + (opts.ext || '') + (opts.manAll || process.env.KAPUT_MAN_ALL ? '\nSIG_MAN_PAGED = false;' : '') + '\n' + peek + '\n' + mark);
+  code = code.replace(mark, () => (opts.bill ? '' : '\nSIG_BILL_FORCE = \'tests\';') + '\nIC_FORCE = ' + (opts.icons === 'icons' ? "'icons'" : opts.icons === 'auto' ? 'null' : "'words'") + ';\n' + (opts.ext || '') + (opts.manAll || process.env.KAPUT_MAN_ALL ? '\nSIG_MAN_PAGED = false;' : '') + '\n' + peek + '\n' + mark);
   const handlers = {}, listeners = {}, els = {}, store = opts.store || {}, timers = [];
   // Several files may listen for the same event. handlers.click(ev) and friends call every listener, in order.
   function on(key, fn) {
