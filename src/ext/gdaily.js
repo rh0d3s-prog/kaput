@@ -70,7 +70,7 @@ function viewGarageDaily() {
   var keys = [today];
   for (var i = 1; i <= GD_SHOW_PAST; i++) { var k = gdShift(today, -i); if (k >= GD_FIRST) keys.push(k); }
   var waiting = gdPrepare(keys), day = gdCache[today], rec = D.days[today];
-  h += '<section class="tcard tcard-job gd-today"><p class="eyebrow">Today · ' + esc(today) + ' · the same for everyone</p>';
+  h += '<section class="tcard tcard-job gd-today"><p class="eyebrow">Today · the same car for everyone</p>';
   if (!day) h += '<h2>Preparing today’s car…</h2><p class="muted">A moment while it comes into the bay.</p>';
   else if (day.none) h += '<h2>No car today</h2><p class="muted">Today’s job could not be built. Try a random one.</p><div class="actions"><button class="btn" data-act="gd-random">A random garage job</button></div>';
   else {
@@ -86,7 +86,7 @@ function viewGarageDaily() {
     h += '<section class="gd-past"><h2>This week</h2><div class="cards">';
     keys.slice(1).forEach(function (k) {
       var r = D.days[k], dd = gdCache[k];
-      h += '<button class="row" data-act="gd-play" data-key="' + k + '"' + (dd && !dd.none ? '' : ' disabled') + '><span class="row-title">' + esc(k) + '</span><span class="row-desc">' + esc(dd && !dd.none ? dd.rig.title : waiting ? 'Preparing…' : '') + '</span>' +
+      h += '<button class="row" data-act="gd-play" data-key="' + k + '"' + (dd && !dd.none ? '' : ' disabled') + '><span class="row-title" title="' + esc(k) + '">' + gdDayName(k, today) + '</span><span class="row-desc">' + esc(dd && !dd.none ? dd.rig.title : waiting ? 'Preparing…' : '') + '</span>' +
         '<span class="row-meta">' + (r ? '<span class="stars">' + starStr(r.stars) + '</span>' : 'Practice') + '</span></button>';
     });
     h += '</div></section>';
@@ -94,6 +94,12 @@ function viewGarageDaily() {
   return h + '</div>';
 }
 SCREENS['garage-daily'] = viewGarageDaily;
+// A past day by name: Yesterday, then the weekday.
+function gdDayName(k, today) {
+  if (k === gdShift(today, -1)) return 'Yesterday';
+  var p = keyParts(k), d = new Date(p[0], p[1], p[2]);
+  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] || esc(k);
+}
 // For Today (src/ext/shell.js): a compact card with the day's car: title, level, a one-line complaint, and Play, or
 // the result and Copy result. Before GD_FIRST it says when the daily opens. Builds the day off the click path.
 function gdCardHTML() {

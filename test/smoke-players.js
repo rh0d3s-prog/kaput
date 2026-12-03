@@ -1,7 +1,7 @@
 /* Made by players (src/ext/svc-players.js): the shared list on a fake runtime database. A fake `claude` global
    implements the parts of claude.use('db') and claude.use('user') the page calls, modeled on the capability's d.ts:
    one in-memory store keyed by path, collection listeners fed after each write, and several viewers on one store.
-   Covers: no database (Play a code still works), sharing from the block maker, browsing, search, filters, every sort,
+   Covers: no database (Play a code still works), sharing a scenario from Make, browsing, search, filters, every sort,
    paging, the details sheet, playing to Proven and the play record, votes, Your jobs and Unpublish, moderation, a
    hostile shelf, bad codes, the 12-job cap, a slow store, a refused write and a deep system. Build first. */
 'use strict';
@@ -113,19 +113,17 @@ function allTiles(U) {
   return out;
 }
 const browse = U => { U.hash('#players'); U.click('fit-tab', { view: 'players', tab: 'browse' }); };
-// A real fair job from the block maker: par 2 to 10, with a drafted complaint.
+// A real fair job from Write a scenario (src/ext/svc-write.js): a car's headlights, par 2 to 10.
 function makeFair(U, title) {
-  U.hash('#blockmaker');
-  for (const id of ['lights', 'nostart', 'cooling', 'charging']) {
-    for (let k = 0; k < 25; k++) {
-      if (U.has('bm-reset')) U.click('bm-reset');
-      U.click('bm-template', { id });
-      U.click('bm-break');
-      const par = Number((/<dt>Par<\/dt><dd>(\d+) tests/.exec(U.html()) || [])[1]);
-      if (par >= 2 && par <= 10) { U.click('bm-draft'); U.input('bm-title', title); return par; }
-    }
-  }
-  return 0;
+  const text = ['KAPUT SCENARIO', 'title: ' + title, 'shop: Automotive', 'story: Both headlights are out. The dash lights work.', 'parts:', '  Battery = power source',
+    '  Dash lights = light, fed by Battery', '  Main fuse = fuse, fed by Battery', '  Light switch = switch (on), fed by Main fuse', '  Feed wire = wire, fed by Light switch',
+    '  Left lamp = light, fed by Feed wire', '  Right lamp = light, fed by Feed wire', 'fault: Feed wire, broken', ''].join('\n');
+  U.hash('#write');
+  U.click('fit-tab', { view: 'write', tab: 'text' });
+  U.input('ws-text', text);
+  U.click('ws-check');
+  const par = Number((/<dt>Par<\/dt><dd>(\d+) tests/.exec(U.html()) || [])[1]);
+  return par >= 2 && par <= 10 ? par : 0;
 }
 // What the page should compute, worked out again here from the store.
 function aggregates(cloud) {
@@ -232,21 +230,21 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     V.expect(/Nothing is shared yet/.test(V.html()), 'and the refused job is not shown as shared');
   }
 
-  /* ---------- sharing from the block maker ---------- */
+  /* ---------- sharing a scenario written in Make ---------- */
   const cloud = makeCloud();
   const A = await viewer(cloud, 'u_alice');
   A.expect(/data-to="players"[\s\S]*?row-meta">0 jobs shared</.test(A.index()), 'the Work card counts the shared jobs');
   browse(A);
-  A.expect(/Nothing is shared yet\./.test(A.html()) && /data-act="go" data-to="blockmaker">Make a job</.test(A.html()), 'an empty list points to Make a job');
+  A.expect(/Nothing is shared yet\./.test(A.html()) && /data-act="go" data-to="write">Write a scenario</.test(A.html()), 'an empty list points to Write a scenario');
   A.sane('browse, nothing shared');
   A.click('fit-tab', { view: 'players', tab: 'mine' });
-  A.expect(/You have not shared a job yet/.test(A.html()) && /data-to="blockmaker"/.test(A.html()), 'Your jobs, empty, points to Make a job');
-  A.hash('#blockmaker');
-  A.click('bm-template', { id: 'lights' });
-  A.expect(/data-act="ply-share" aria-disabled="true" title="Break it and check it first/.test(A.html()), 'Share with players is off until the checker passes');
+  A.expect(/You have not shared a job yet/.test(A.html()) && /data-to="write"/.test(A.html()), 'Your jobs, empty, points to Write a scenario');
+  A.hash('#write');
+  A.click('fit-tab', { view: 'write', tab: 'check' });
+  A.expect(!/data-act="ply-share"/.test(A.html()), 'there is no Share with players until a scenario passes the check');
   const par = makeFair(A, 'Dim headlights <b>now</b>');
-  A.expect(par >= 2, 'a fair job from the block maker (par ' + par + ')');
-  A.expect(/data-act="bm-code">Copy its code<\/button><button class="btn" data-act="ply-share">Share with players</.test(A.html()), 'Share with players sits next to Copy its code, on');
+  A.expect(par >= 2, 'a fair job from a scenario (par ' + par + ')');
+  A.expect(/data-act="ws-json">Copy as JSON<\/button><button class="btn" data-act="ply-share">Share with players</.test(A.html()), 'Share with players sits with the other actions, on');
   A.click('ply-share');
   let h = A.html();
   A.expect(/data-dismissible="ply-share-no"/.test(h) && /<dt>Title<\/dt><dd>Dim headlights &lt;b&gt;now&lt;\/b&gt;<\/dd>/.test(h) && /<dt>Kind<\/dt><dd>Car<\/dd>/.test(h) &&
@@ -545,6 +543,25 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.sane('deep system result');
   B.click('tree-leave');
   B.expect(app(B).screen === 'players', 'leaving it comes back to Made by players');
+
+  // A whole machine written as a scenario is shared as its own code, and plays for someone else.
+  const W = await viewer(cloud, 'u_wendy');
+  W.hash('#write');
+  W.click('fit-tab', { view: 'write', tab: 'text' });
+  W.input('ws-text', require('../src/sheet.js').EXAMPLE);
+  W.click('ws-check');
+  W.expect(/A whole machine: 2 boards/.test(W.html()) && /data-act="ply-share">Share with players</.test(W.html()), 'a whole machine can be shared with players');
+  W.click('ply-share');
+  W.expect(/<dt>What<\/dt><dd>A whole machine, 2 boards<\/dd>/.test(W.html()), 'the share sheet says it is a whole machine');
+  W.sane('share sheet, machine');
+  W.click('ply-share-yes');
+  await flush();
+  const wj = (cloud.get('shelf/u_wendy') || { jobs: [] }).jobs;
+  W.expect(wj.length === 1 && /^KSL1\./.test(wj[0].code) && wj[0].title === 'Pump will not run' && wj[0].rating === null, 'it goes on the shelf as a deep-system code');
+  browse(B);
+  B.click('ply-play', { key: 'u_wendy/' + (wj[0] || {}).id });
+  B.expect(app(B).screen === 'treeplay', 'and another player can open it');
+  B.click('tree-leave');
 
   B.expect(Object.keys(cloud.get('plays/u_bob').r).length <= 300, 'a play record keeps at most 300 entries');
   B.done('players');

@@ -55,7 +55,7 @@ function fairFault(U) {
   const st = rx(U);
   for (let i = 0; i < st.rig.parts.length; i++) {
     U.click('rx-sel', { s: 'p' + i });
-    const m = /data-act="rx-fault" data-m="(\d+)" aria-pressed="false"><b>[^<]+<\/b><span>par (\d+)<\/span>/.exec(U.html());
+    const m = /data-act="rx-fault" data-m="(\d+)" aria-pressed="false"><b>[^<]+<\/b><span>(?:too easy: )?par (\d+)<\/span>/.exec(U.html());
     if (m) return { i, m: Number(m[1]), par: Number(m[2]) };
     U.click('rx-unpick');
   }
@@ -238,5 +238,33 @@ SAMPLE.forEach(id => {
   U.click('rx-open', { i: 99 }); U.click('rx-open', { i: '__proto__' });
   U.expect(!rx(U).rig, 'damaged drafts ' + i + ': a draft that is not there opens nothing');
 });
+
+/* ---------- Edit as text: the remix opens in Write a scenario and is still a fair job there ---------- */
+SAMPLE.concat(['lg-start']).filter(id => flat.some(f => f.id === id)).forEach(id => {
+  const U = boot({ store: store([id]) });
+  open(U, id);
+  U.expect(/data-act="rx-text">Edit as text</.test(U.html()), id + ': Edit as text is offered');
+  const ff = fairFault(U);
+  if (!ff) return;
+  U.click('rx-fault', { m: ff.m });
+  const par = ff.par, name = rx(U).rig.parts[ff.i].n;
+  U.click('rx-text');
+  const app = U.sandbox.__app();
+  if (id === 'gr-their') {
+    U.expect(app.screen === 'remix' && /cannot be written as text yet/.test((U.els.toast && U.els.toast.textContent) || ''), id + ': the grammar bench has no text form yet, and says so');
+    return;
+  }
+  U.expect(app.screen === 'write' && /^KAPUT SCENARIO\n/.test(app.ws.text) && app.ws.text.indexOf('fault: ' + name + ',') > 0, id + ': the remix is put in the text box of Write a scenario, with its fault');
+  U.sane('remix as text ' + id);
+  U.click('ws-check');
+  U.expect(new RegExp('is a fair job\\.[\\s\\S]*<dt>Par</dt><dd>' + par + ' tests?</dd>').test(U.html()), id + ': and it checks as the same fair job (par ' + par + ')');
+});
+{
+  const U = boot({ store: store(['lg-start']) });
+  open(U, 'lg-start');
+  U.click('rx-text');
+  const app = U.sandbox.__app();
+  U.expect(app.screen === 'write' && /\nshop: Logic and controls\n/.test(app.ws.text) && /\nfault: /.test(app.ws.text), 'with no fault picked the text carries the fault that was solved, and the job\'s own shop');
+}
 
 T.done('remix');

@@ -20,7 +20,7 @@ var SHELL_OWNER = {
   home: 'today', learn: 'learn', academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn',
   'jobs-academy': 'learn', 'jobs-basics': 'learn',
   work: 'work', trades: 'work', service: 'work',
-  make: 'make', blockmaker: 'make', remix: 'make',
+  make: 'make', write: 'make', remix: 'make',
   you: 'you', record: 'you', achievements: 'you', settings: 'you'
 };
 var shellHash0 = '';
@@ -136,10 +136,21 @@ function viewToday() {
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">Work and Today lead with its jobs.</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
-  else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p></section>';
+  else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p>' + shellWeek(sd, key) + '</section>';
   if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
   h += '<section class="tcard tcard-small tcard-next"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
   return h + '</div>';
+}
+// The last seven days as dots, oldest first: filled when that day's job was played, ringed for today.
+function shellWeek(sd, key) {
+  var p = keyParts(key), h = '', n = 0;
+  for (var i = 6; i >= 0; i--) {
+    var t = new Date(p[0], p[1], p[2]); t.setDate(t.getDate() - i);
+    var on = !!sigGet(sd.daily, keyOf(t));
+    if (on) n++;
+    h += '<i class="' + (on ? 'on' : '') + (i === 0 ? ' now' : '') + '">' + 'SMTWTFS'.charAt(t.getDay()) + '</i>';
+  }
+  return '<p class="week" role="img" aria-label="' + n + ' of the last 7 days played">' + h + '</p>';
 }
 // Days in a row with the service daily played (today counts once played; an unplayed today does not break it).
 function shellServiceStreak(sd, key) {
@@ -172,8 +183,7 @@ SCREENS.work = function () {
 // All shops (#trades, the old route name kept so links and saves still work): a directory of shop tiles, each opening
 // that shop's page (#shop-<id>) with its sets of jobs. Tiles, not tabs, so any number of shops fits one phone screen.
 SCREENS.trades = function () {
-  return topBar() + '<div class="shell-sec" data-sec="work"><p class="eyebrow"><button class="link" data-act="go" data-to="work">Work</button></p>' +
-    '<h1 class="shell-title">All shops</h1><p class="muted shell-blurb">Every shop and its jobs. Open one to see its sets.</p>' + shellShopTiles('go') + '</div>';
+  return topBar() + '<div class="shell-sec" data-sec="work"><h1 class="shell-title">All shops</h1>' + shellShopTiles('go') + '</div>';
 };
 // One shop: its sets (the rows HOME_ROWS places under the shop's name), and a button to make it your shop.
 function shellShopView(id) {
@@ -182,8 +192,7 @@ function shellShopView(id) {
     if (!p) return SCREENS.trades();
     shellGroups('trades').forEach(function (gr) { if (gr.name === p.name) rows = gr.rows.map(shellCard).join(''); });
     var mine = shellShop() === id, nx = shellShopNext(id);
-    return topBar() + '<div class="shell-sec" data-sec="work"><p class="eyebrow"><button class="link" data-act="go" data-to="trades">All shops</button></p>' +
-      '<div class="th-hero">' + thArt(id) + '<header class="shell-head"><h1 class="shell-title">' + shellIcon(id) + esc(p.name) + '</h1>' + (mine ? '<span class="chip">Your shop</span>' : '') + shellShopDone(id) + '</header>' +
+    return topBar() + '<div class="shell-sec" data-sec="work"><div class="th-hero">' + thArt(id) + '<header class="shell-head"><h1 class="shell-title">' + shellIcon(id) + esc(p.name) + '</h1>' + (mine ? '<span class="chip">Your shop</span>' : '') + shellShopDone(id) + '</header>' +
       '<p class="muted shell-blurb">' + esc(p.blurb) + '</p></div><div class="cards fit-fill">' + rows + '</div>' +
       '<div class="actions">' + (nx ? '<button class="btn' + (mine ? ' tool' : '') + '" data-act="sig-job" data-set="' + esc(nx.set) + '" data-id="' + esc(nx.id) + '">' + (nx.first ? 'Start: ' : 'Next: ') + esc(nx.title) + '</button>' : '') +
       (mine ? '' : '<button class="btn tool" data-act="shop-set" data-shop="' + esc(id) + '">Make it my shop</button>') + '</div></div>';
@@ -243,9 +252,7 @@ function shellTradeView(setId) {
       h += '<button class="row' + (j.id === next ? ' row-next' : '') + '" data-act="sig-job" data-set="' + esc(set.id) + '" data-id="' + esc(j.id) + '"><span class="row-title">' + esc(c.title) + '</span><span class="row-desc">' + esc(c.story) + '</span>' +
         '<span class="row-meta">' + (j.id === next ? '<span class="chip chip-next">Next</span> ' : '') + (r ? '<span class="stars">' + starStr(r.stars) + '</span>' + (r.mark ? sigMarkHTML(true) : '') : shellGrade(j) + sigJobSize(c)) + '</span></button>';
     });
-    var shop = shellShopOf(shellSetShops(set)[0]);
-    return h + '</div><p class="muted">' + (shop && SCREENS['shop-' + shop.id] ? '<button class="link" data-act="go" data-to="shop-' + esc(shop.id) + '">' + esc(shop.name) + '</button> · ' : '') +
-      '<button class="link" data-act="go" data-to="service">All service jobs</button></p></div>';
+    return h + '</div></div>';
   };
 }
 // The grades a set spans, as a chip: "Grades 1 to 4" (none when its jobs carry no grade).
@@ -258,7 +265,9 @@ function shellGradeRange(set) {
 var SHELL_GRADES = ['', 'Trainee', 'Apprentice', 'Practitioner', 'Senior', 'Master'];
 function shellGrade(j) {
   var g = Number(j && j.grade);
-  return g >= 1 && g <= 5 && g === Math.floor(g) ? '<span class="chip" title="Grade ' + g + ': ' + SHELL_GRADES[g] + '">Grade ' + g + '</span> ' : '';
+  if (!(g >= 1 && g <= 5 && g === Math.floor(g))) return '';
+  for (var i = 1, pips = ''; i <= 5; i++) pips += '<i' + (i <= g ? ' class="on"' : '') + '></i>';
+  return '<span class="chip grade" title="Grade ' + g + ': ' + SHELL_GRADES[g] + '"><span class="sr-only">Grade ' + g + '</span>' + pips + '</span> ';
 }
 function shellTradeRow(setId, section, group, order, title) {
   HOME_ROWS.push({ section: section, group: group, order: order, when: function () { return !!SCREENS['jobs-' + setId]; }, html: function () {
@@ -334,6 +343,25 @@ var SHELL_ICONS = {
   aviation: 'M2 13l8-2 4-8h2l-2 8 6-1 2 2-8 3 2 6h-2l-4-5-6 1z',
   field: 'M3 9h18v10H3zM9 9V6h6v3M3 13h18'
 };
+// The path of the picture a set of jobs wears: its first shop's.
+function shellSetIcon(setId) {
+  var set = null;
+  shellTradeSets().forEach(function (s) { if (s.id === setId) set = s; });
+  var id = set ? shellSetShops(set)[0] : '';
+  return SHELL_ICONS.hasOwnProperty(id) ? SHELL_ICONS[id] : '';
+}
+// Where the back arrow leads from a shop's page (All shops) and from a set's page (its shop): [screen, name].
+function shellBackOf(screen) {
+  if (/^shop-[a-z0-9-]+$/.test(screen)) return ['trades', 'All shops'];
+  if (/^jobs-[a-z0-9-]+$/.test(screen)) {
+    if (screen === 'jobs-academy' || screen === 'jobs-basics') return ['learn', 'Learn'];
+    var set = null;
+    sigSets().forEach(function (x) { if ('jobs-' + x.id === screen) set = x; });
+    var p = set ? shellShopOf(shellSetShops(set)[0]) : null;
+    return p && SCREENS['shop-' + p.id] ? ['shop-' + p.id, p.name] : ['work', 'Work'];
+  }
+  return null;
+}
 function shellIcon(id) { return SHELL_ICONS.hasOwnProperty(id) ? '<svg class="shop-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + SHELL_ICONS[id] + '"/></svg>' : ''; }
 // Old saves named an area of the earlier All trades page.
 var SHELL_SHOP_OLD = { 'Vehicles': 'auto', 'Around the house': 'plumbing', 'Kitchen': 'cooking', 'Machines and tech': 'electronics', 'Office and money': 'money', 'Field calls': 'field' };
@@ -392,7 +420,7 @@ function shellShopRow(n) {
 function shellShopLine() {
   var p = shellShopOf(shellShop());
   var nx = p ? shellShopNext(p.id) : null;
-  return p ? '<p class="shop-line">' + shellIcon(p.id) + 'Your shop: <b>' + esc(p.name) + '</b> <button class="link" data-act="shop-pick">Change</button>' +
+  return p ? '<p class="shop-line">' + shellIcon(p.id) + '<span class="sr-only">Your shop: </span><b>' + esc(p.name) + '</b> <button class="link" data-act="shop-pick">Change</button>' +
       (nx ? ' <button class="btn small tool" data-act="sig-job" data-set="' + esc(nx.set) + '" data-id="' + esc(nx.id) + '" title="' + esc(nx.title) + '">' + (nx.first ? 'Start' : 'Next job') + '</button>' : '') + '</p>'
     : '<p class="shop-line"><button class="btn small tool" data-act="shop-pick">Pick your shop</button> <span class="muted">Work opens on the shop you choose.</span></p>';
 }
@@ -418,7 +446,7 @@ HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 90, html: function () {
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 20, html: function () { return rowButton('service-guide', 'How to troubleshoot', 'Meters, scopes, covers and swaps.', 'Guide'); } });
 LEVELS.forEach(function (l, i) {
   HOME_ROWS.push({ section: 'work', group: 'Random', order: 10 + i, html: function () {
-    return '<button class="row" data-act="sig-random" data-level="' + i + '"><span class="row-title">' + l + ' job</span><span class="row-desc">A generated system, new every time.</span><span class="row-meta">Random</span></button>';
+    return '<button class="row" data-act="sig-random" data-level="' + i + '"><span class="row-title">' + l + ' job</span><span class="row-desc">A generated system, new every time.</span><span class="row-meta">Random</span><svg class="row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5zM9 9v.1M15 9v.1M12 12v.1M9 15v.1M15 15v.1"/></svg></button>';
   } });
 });
 // Service-job medals come from another file (src/ext/achieve.js, SCREENS.achievements); the card shows once it is there.

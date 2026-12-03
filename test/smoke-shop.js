@@ -28,7 +28,7 @@ const LEAD = { auto: ['garage2', 'garage', 'car'], plumbing: ['plumbing', 'home'
 ids.forEach(id => {
   T.click('go', { to: 'work' }); T.click('shop-pick'); T.click('shop-set', { shop: id });
   const w = T.html();
-  T.expect(T.saved().x.shop.id === id && /Your shop: <b>[^<]+<\/b>/.test(w), id + ': saved and named on Work');
+  T.expect(T.saved().x.shop.id === id && /Your shop: <\/span><b>[^<]+<\/b>/.test(w), id + ': saved and named on Work');
   const lead = (w.match(/data-to="jobs-([a-z0-9-]+)"/g) || []).map(s => s.slice(14, -1));
   T.expect(lead.length >= 1 && lead.length <= 3, id + ': Work leads with one to three of its sets (' + lead.join(', ') + ')');
   if (LEAD[id]) T.expect(JSON.stringify(lead) === JSON.stringify(LEAD[id]), id + ': Work leads with ' + LEAD[id].join(', ') + ' (got ' + lead.join(', ') + ')');
@@ -74,4 +74,6 @@ A.expect(A.html().includes('<h1 class="shell-title">All shops</h1>'), 'the page 
 const F = boot({ hash: '#work' });
 F.click('shop-set', { shop: 'nowhere' });
 F.expect(!(F.saved().x || {}).shop, 'an unknown shop is not saved');
+// Every shop tile is the same height (the owner, 2026-12-03): rows share one height in the stylesheet.
+{ const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'ext', 'shell.css'), 'utf8'); const ok = /\.shop-tiles \{[^}]*grid-auto-rows: 1fr/.test(css) && /\.shop-tile \{ grid-template-rows: 1fr auto/.test(css); if (!ok) { console.log('  FAIL: shop tiles share one row height'); process.exitCode = 1; } }
 T.done('shop');

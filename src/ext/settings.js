@@ -51,7 +51,7 @@ function viewSettings() {
     fitTabs('settings', [['play', 'Play'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
   var play = '', prog = '', over = '';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
-    '<div class="set-row"><div><b>Sound</b><p class="muted">Short clicks for tests, a chord for a fix, and the sounds a machine makes.</p></div>' +
+    '<div class="set-row"><div><b>Sound</b></div>' +
     '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
   prog += '<section class="section"><h2>Move your progress</h2><p class="lede">There are no accounts. Progress lives in this browser: ' + progressSummary(save) + ' so far. To carry it to another device, copy the code here and restore it there.</p>' +
     '<div class="actions"><button class="btn tool" data-act="set-export">Copy progress code</button></div>' +

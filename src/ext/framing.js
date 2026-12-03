@@ -268,7 +268,7 @@ function viewSkills() {
     return [s.id, esc(s.name) + ' <small class="fr-lv">' + esc(L.name) + '</small><span class="fr-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>', body];
   });
   h += '<section class="section">' + fitTopics('skills', topics, 'Skills') + '</section>';
-  h += '<section class="section"><div class="actions"><button class="btn" data-act="go" data-to="fieldmanual">Field manual</button><button class="btn quiet" data-act="go" data-to="you">Back</button></div></section>';
+  h += '<section class="section"><div class="actions"><button class="btn" data-act="go" data-to="fieldmanual">Field manual</button></div></section>';
   return h;
 }
 SCREENS.skills = viewSkills;

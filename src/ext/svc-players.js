@@ -149,7 +149,7 @@ function plyMine() {
   if (PLY.got.plays && !PLY.busy.plays && !PLY.dirty.plays) PLY.myPlays = plyPlayMap(plyOwn(PLY.plays, PLY.me) ? PLY.plays[PLY.me] : null);
   PLY.model = null;
 }
-var PLY_REDRAW = { players: 1, work: 1, blockmaker: 1, remix: 1 };
+var PLY_REDRAW = { players: 1, work: 1, write: 1, remix: 1 };
 function plyRedraw() {
   if (!started) return;
   var g = app.screen === 'sigplay' ? app.sig : app.screen === 'treeplay' ? app.tree : null;
@@ -414,7 +414,7 @@ function plyStale() {
 function plyBrowseHTML(st, M) {
   var wait = plyStateHTML();
   if (wait) return wait;
-  if (!M.jobs.length) return plyStale() + '<div class="empty ply-empty"><p>Nothing is shared yet. Make a job, check that it is fair, and share it with players.</p><button class="btn tool" data-act="go" data-to="blockmaker">Make a job</button></div>';
+  if (!M.jobs.length) return plyStale() + '<div class="empty ply-empty"><p>Nothing is shared yet. Write a scenario, check that it is fair, and share it with players.</p><button class="btn tool" data-act="go" data-to="write">Write a scenario</button></div>';
   var list = plyFiltered(M, st), nf = plyFilterCount(st), pages = Math.max(1, Math.ceil(list.length / PLY_PAGE));
   st.page = Math.max(0, Math.min(pages - 1, st.page));
   var h = plyStale() + '<div class="ply-bar"><label class="sr-only" for="ply-q">Search shared jobs</label><input id="ply-q" type="search" maxlength="60" placeholder="Search title, story or maker" value="' + esc(st.q) + '">' +
@@ -433,7 +433,7 @@ function plyMineHTML(st, M) {
   var wait = plyStateHTML();
   if (wait) return wait;
   var mine = plySorted(M.jobs.filter(function (j) { return j.author === PLY.me; }), 'new');
-  if (!mine.length) return plyStale() + '<div class="empty ply-empty"><p>You have not shared a job yet. Make one, check that it is fair, then press Share with players.</p><button class="btn tool" data-act="go" data-to="blockmaker">Make a job</button></div>';
+  if (!mine.length) return plyStale() + '<div class="empty ply-empty"><p>You have not shared a job yet. Write a scenario, check that it is fair, then press Share with players.</p><button class="btn tool" data-act="go" data-to="write">Write a scenario</button></div>';
   var pages = Math.max(1, Math.ceil(mine.length / PLY_PAGE));
   st.mpage = Math.max(0, Math.min(pages - 1, st.mpage));
   return plyStale() + '<p class="muted ply-count">' + mine.length + ' of ' + PLY_MAX_JOBS + ' shared.</p>' + plyPager('ply-mpage', st.mpage, pages, mine.length, PLY_PAGE) +
@@ -448,7 +448,7 @@ function plyCodeHTML(st) {
   return '<div class="ply-code"><label for="ply-code">Paste a job code</label><textarea id="ply-code" rows="3" spellcheck="false" autocomplete="off" placeholder="KSG1.…">' + esc(st.code) + '</textarea>' +
     (st.codeErr ? '<p class="ply-err" role="alert">' + esc(st.codeErr) + '</p>' : '') +
     '<div class="actions"><button class="btn tool" data-act="ply-code-play">Play it</button></div>' +
-    '<p class="muted">The block maker copies a job as a code. It plays here even without the shared list, and the result stays on this device.</p></div>';
+    '<p class="muted">Write a scenario and Remix a job each copy a job as a code. It plays here even without the shared list, and the result stays on this device.</p></div>';
 }
 function plyDetailsHTML(st, j) {
   var a = j.agg, c = plyCheck(j), rating = c.ok && c.rating !== null ? c.rating : j.rating, diff = plyDiff(rating), mine = j.author === PLY.me;
@@ -560,18 +560,18 @@ ACT['ply-unpub-yes'] = function (el) {
   render();
 };
 
-/* ---------- sharing from the block maker (src/ext/blockmaker.js draws the button and the sheet) ---------- */
+/* ---------- sharing from Make: Write a scenario (src/ext/svc-write.js) and Remix a job draw the button and the sheet ---------- */
 function plyMakerJob() {
   if (app.screen === 'remix' && typeof rxMakerJob === 'function') return rxMakerJob();   // a remix shares the same way (src/ext/svc-remix.js)
-  var st = bmState(), A = st.spec ? bmAssemble(st) : null, v = null;
-  if (A && A.ok && st.fault) { try { v = KS.validate(A.rig, 200000); } catch (e) { v = null; } }
-  return { st: st, A: A, v: v };
+  if (app.screen === 'write' && typeof wsMakerJob === 'function') return wsMakerJob();
+  return { st: { fault: null, title: '', story: '' }, A: null, v: null };
 }
 // Why this job cannot be shared now, in a few words, or ''.
 function plyShareWhy(st, A, v) {
   if (!A || !A.ok || !st.fault || !v || !v.ok) return 'Break it and check it first: only a fair job can be shared.';
   if (v.par <= 1) return 'Too easy to share yet. The checker says how to make it harder.';
-  if (v.par > 10) return 'Too tedious to share yet. The checker says how to trim it.';
+  if (v.par > 10) return 'Too long to share yet. The checker says how to trim it.';
+  if (plyCodeOf(A).length > PLY_CODE_MAX || !plyCodeOf(A)) return 'Too big to share with players. Copy its code or pass the file on instead.';
   if (PLY.state === 'off' || !PLY.db) return 'There is no shared list on this page yet. Copy its code instead: anyone can play it from the code.';
   if (PLY.user && !PLY.me) return 'Sign in on claude.ai to share.';
   if (PLY.readOnly) return 'You cannot share from this page.';
@@ -582,13 +582,18 @@ function plyShareButton(st, A, v) {
   var why = plyShareWhy(st, A, v);
   return '<button class="btn" data-act="ply-share"' + (why ? ' aria-disabled="true" title="' + esc(why) + '"' : '') + '>Share with players</button>';
 }
+// The code a made job is shared as: a single board, or a whole machine (src/levels.js). '' when it will not encode.
+function plyCodeOf(A) {
+  try { return A && A.tree ? String(window.KaputLevels.encode(A.tree) || '') : A && A.rig ? KS.encode2(A.rig) : ''; } catch (e) { return ''; }
+}
+function plySkinOf(A) { var s = A && (A.tree ? A.tree.skin : A.rig && A.rig.skin); return plySkinOk(s) ? s : 'electric'; }
 function plyShareSheet(st, A, v) {
   var ui = plyUi();
   if (!ui.share) return '';
   if (plyShareWhy(st, A, v)) { ui.share = false; return ''; }
-  var code = KS.encode2(A.rig), again = PLY.myShelf.some(function (j) { return j.code === code; }), full = !again && PLY.myShelf.length >= PLY_MAX_JOBS;
-  var skin = plySkinOk(A.rig.skin) ? A.rig.skin : 'electric';
-  var h = '<dl class="ply-figs"><div><dt>Title</dt><dd>' + esc(plyStr(st.title, 60) || 'Untitled job') + '</dd></div><div><dt>Kind</dt><dd>' + esc(SKIN_LABEL[skin]) + '</dd></div><div><dt>Par</dt><dd>' + v.par + '</dd></div></dl>';
+  var code = plyCodeOf(A), again = PLY.myShelf.some(function (j) { return j.code === code; }), full = !again && PLY.myShelf.length >= PLY_MAX_JOBS;
+  var skin = plySkinOf(A);
+  var h = '<dl class="ply-figs"><div><dt>Title</dt><dd>' + esc(plyStr(st.title, 60) || 'Untitled job') + '</dd></div><div><dt>Kind</dt><dd>' + esc(SKIN_LABEL[skin]) + '</dd></div><div><dt>Par</dt><dd>' + v.par + '</dd></div>' + (A.tree ? '<div><dt>What</dt><dd>A whole machine, ' + plural(A.tree.boards.length, 'board', 'boards') + '</dd></div>' : '') + '</dl>';
   if (full) {
     return fitSheet('ply-share-no', 'Share with players', h + '<p class="ply-err">You already share ' + PLY_MAX_JOBS + ' jobs, the most there is room for. Unpublish one in Made by players first.</p>' +
       '<div class="actions"><button class="btn" data-act="ply-share-no">Close</button></div>', 'ply-sheet');
@@ -613,14 +618,14 @@ ACT['ply-share-yes'] = function () {
   var m = plyMakerJob(), why = plyShareWhy(m.st, m.A, m.v), ui = plyUi();
   ui.share = false;
   if (why) { toast(why); render(); return; }
-  var code = KS.encode2(m.A.rig);
-  if (code.length > PLY_CODE_MAX) { toast('That job is too big to share.'); render(); return; }
+  var code = plyCodeOf(m.A);
+  if (!code || code.length > PLY_CODE_MAX) { toast('That job is too big to share.'); render(); return; }
   var at = -1;
   PLY.myShelf.forEach(function (j, i) { if (j.code === code) at = i; });
   if (at < 0 && PLY.myShelf.length >= PLY_MAX_JOBS) { toast('You already share ' + PLY_MAX_JOBS + ' jobs. Unpublish one first.'); render(); return; }
-  var rating = typeof svcRatedRigRating === 'function' ? svcRatedRigRating(m.A.rig, m.v) : null;
+  var rating = !m.A.tree && typeof svcRatedRigRating === 'function' ? svcRatedRigRating(m.A.rig, m.v) : null;
   var job = { id: at >= 0 ? PLY.myShelf[at].id : plyNewId(), code: code, title: plyStr(m.st.title, 60) || 'Untitled job', story: plyStr(m.st.story, 300),
-    skin: plySkinOk(m.A.rig.skin) ? m.A.rig.skin : 'electric', par: m.v.par, rating: rating === null || !isFinite(rating) ? null : rating, at: Date.now() };
+    skin: plySkinOf(m.A), par: m.v.par, rating: rating === null || !isFinite(rating) ? null : rating, at: Date.now() };
   if (at >= 0) PLY.myShelf[at] = job; else PLY.myShelf.push(job);
   PLY.model = null;
   plyPut('shelf');

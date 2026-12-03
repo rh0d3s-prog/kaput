@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v49', 'Make has a new way in: Write a scenario. Describe any system in a few lines of text, by hand or with an AI, bring the file in, and the game lays it out, checks it is fair and lets you play and share it. It replaces Build from blocks. Start from scratch with buttons that write each line for you (title and story, a part, the fault), open a file, paste text, or begin from an example. A whole machine can be shared with players, and Remix a job has Edit as text, which opens the system in Write a scenario so parts can be added. Shop tiles are all one height. The screens are tidier: cards fill the window and carry a picture, a back arrow sits at the top left of every screen, long introductions wait behind an i, and the bench shows icons with their names for your first five jobs.'],
   ['v48', 'In a shop, the bill is now the score. Prove the fault inside the proof budget, and a bill at or under the fair bill earns three stars. In the Cooking shop a dish has only so many portions: each taste or close look uses one up. Every shop now has its own colour, bench and drawing. A new shop, Logic and controls: permits, alarms, changeovers and voted probes. Parts now look like what they are (a battery, a breaker, a tap, a pan), and the shop colours are calmer. Heating and cooling has a whole gas furnace to work through, and its units one at a time.'],
   ['v47', 'Icon buttons on the bench after your first five jobs: hover or hold one to read what it does. Suspects sits beside the bench on wide screens. Settings switches between words and icons.'],
   ['v46', 'Remix a job, under Make: take a job you solved, in any shop, and break the same system another way. A fixed system comes back to life on the board. The first three lessons ask only which part to replace.'],
@@ -47,7 +48,7 @@ function viewAlpha() {
   var h = topBar() + '<header class="section"><h1>Alpha notes</h1><p class="lede">Thank you for testing an early build. Here is what to try and how to tell us how it went.</p></header>';
   h += '<section class="section">' + fitTopics('alpha', alTopics(), 'Alpha notes') + '</section>';
   h += '<section class="section"><div class="actions"><button class="btn" data-act="go" data-to="academy">Academy</button>' +
-    '<button class="btn" data-act="go" data-to="playtest">Playtest report</button><button class="btn quiet" data-act="go" data-to="you">Back</button></div></section>';
+    '<button class="btn" data-act="go" data-to="playtest">Playtest report</button></div></section>';
   return h;
 }
 SCREENS.alpha = viewAlpha;

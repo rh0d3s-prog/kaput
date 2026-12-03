@@ -5,7 +5,7 @@
      site/index.html   the public site (GitHub Pages): the page as a whole document with a title, an icon and a description
 
    Order matters. Logic first, then one closure holding the UI:
-     signal.js, blocks.js, levels.js, synth.js, signal-content.js, src/sigpacks/*.js,
+     signal.js, blocks.js, levels.js, sheet.js, synth.js, signal-content.js, src/sigpacks/*.js,
      ( ui1.js, ui2.js, ui4.js, src/ext/*.js, ui-boot.js )
    Styles: style.css, then src/ext/*.css.
    A feature is added by dropping files into src/ext/, a set of jobs into src/sigpacks/. Nothing here needs editing. */
@@ -16,7 +16,7 @@ const read = f => fs.readFileSync(at(f), 'utf8');
 const list = (dir, ext) => fs.existsSync(at(dir)) ? fs.readdirSync(at(dir)).filter(f => f.endsWith(ext)).sort().map(f => dir + '/' + f) : [];
 
 const css = ['src/style.css'].concat(list('src/ext', '.css')).map(read).join('\n');
-const logic = ['src/signal.js', 'src/blocks.js', 'src/levels.js', 'src/synth.js', 'src/signal-content.js'].concat(list('src/sigpacks', '.js'));
+const logic = ['src/signal.js', 'src/blocks.js', 'src/levels.js', 'src/sheet.js', 'src/synth.js', 'src/signal-content.js'].concat(list('src/sigpacks', '.js'));
 const uiFiles = ['src/ui1.js', 'src/ui2.js', 'src/ui4.js'].concat(list('src/ext', '.js'), ['src/ui-boot.js']);
 const ui = "(function () {\n'use strict';\n" + uiFiles.map(read).join('\n') + '\n})();';
 const js = logic.map(read).concat([ui]).join('\n');

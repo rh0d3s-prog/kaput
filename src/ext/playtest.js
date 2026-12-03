@@ -95,6 +95,12 @@ AFTER_RENDER.push(function () {
 /* ---------- the report ---------- */
 function ptPct(a, b) { return b ? Math.round(100 * a / b) + '%' : 'n/a'; }
 function ptMedian(xs) { if (!xs.length) return 0; var s = xs.slice().sort(function (a, b) { return a - b; }); return s[Math.floor(s.length / 2)]; }
+// A job's title for the list on screen (the copied report keeps the id): the id itself when no set holds the job.
+function ptJobTitle(id) {
+  var t = '';
+  try { sigSets().forEach(function (s) { (s.jobs || []).forEach(function (j) { if (!t && j && j.id === id) t = String(sigJobCard(j).title || ''); }); }); } catch (e) { t = ''; }
+  return t || String(id);
+}
 function ptSum(d) {
   var P = d.plays, byG, cm = 0, cr = 0, exN = 0, exR = 0, exS = 0, ratio = [], times = [], xo = 0, xr = 0;
   P.forEach(function (r) {
@@ -158,9 +164,9 @@ function viewPlaytest() {
   h += '<section class="section"><dl class="sig-figs pt-figs">' +
     sigFig('Plays', S.plays) + sigFig('Solved first try', ptPct(S.firstSolved, S.first)) + sigFig('Tests vs par', S.ratio ? S.ratio.toFixed(2) + '×' : 'n/a') +
     sigFig('Calls right', ptPct(S.cr, S.cm)) + sigFig('Explained right', ptPct(S.exR, S.exN)) + sigFig('Left unfinished', S.quits) + '</dl>';
-  h += '<div class="actions"><a class="btn tool pt-send" href="' + esc(ptSendUrl(d)) + '" target="_blank" rel="noopener">Send report</a><button class="btn" data-act="pt-copy">Copy report</button><button class="btn quiet" data-act="go" data-to="you">Back</button></div></section>';
+  h += '<div class="actions"><a class="btn tool pt-send" href="' + esc(ptSendUrl(d)) + '" target="_blank" rel="noopener">Send report</a><button class="btn" data-act="pt-copy">Copy report</button></div></section>';
   var rows = S.jobs.sort(function (a, b) { return b.n + b.q - a.n - a.q; }).map(function (j) {
-    return '<li><span class="pt-id">' + esc(j.id) + (j.g ? ' <span class="chip">grade ' + j.g + '</span>' : '') + '</span><span class="muted">' + plural(j.n, 'play', 'plays') +
+    return '<li><span class="pt-id" title="' + esc(j.id) + '">' + esc(ptJobTitle(j.id)) + (j.g ? ' <span class="chip">grade ' + j.g + '</span>' : '') + '</span><span class="muted">' + plural(j.n, 'play', 'plays') +
       (j.first === 1 ? ' · first try solved' : j.first === 0 ? ' · first try missed' : j.first === 2 ? ' · first try left unfinished' : '') + (j.p ? ' · ' + plural(j.t, 'test', 'tests') + ' for par ' + j.p : '') + (j.q ? ' · left ' + j.q : '') + '</span></li>';
   }).join('');
   h += '<section class="section"><h2>By job</h2><div class="fit-fill"><ul class="pt-jobs">' + rows + '</ul></div></section>';

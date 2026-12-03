@@ -16,7 +16,7 @@ This is an alpha. "Kaput" is a working title.
   bicycles, motorcycles, phones, aviation and field calls. About 270 written jobs, graded 1 to 4.
 - **Dailies.** One job a day, the same for everyone.
 - **Random jobs, inspections, Rated and Rush.**
-- **Make.** Build a job from blocks, or remix any job you have solved, and pass it on as a code.
+- **Make.** Write a scenario as a few lines of text (by hand or with an AI) and the game turns it into a job, or remix any job you have solved, and pass it on as a code.
 
 The clinic cases are made-up practice cases, not medical advice. The money and paperwork jobs are set in made-up
 towns with made-up rules. Real mains wiring, gas and refrigerant work belong to licensed people.

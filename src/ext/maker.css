@@ -1,8 +1,5 @@
-/* blockmaker: make a service job from blocks (src/ext/blockmaker.js)
-   One screen. Phones: header with the open buttons, the board taking what is left, a
-   status line and the actions; Blocks, Fault and Check are bottom sheets. From 1040px: blocks left, board in the
-   middle, fault, complaint and checker right, each column as tall as the window. A block's settings are a fitSheet. */
-.wrap.screen-blockmaker { padding-top: .5rem; gap: .5rem; }
+/* maker: the panels, cards and checker that Remix a job and Write a scenario share (classes bm-*).
+   They came from Build from blocks, which was removed; the screens' own sizes are in svc-remix.css and svc-write.css. */
 .bm-shop { display: flex; flex-direction: column; gap: .5rem; min-height: 0; }
 .bm-shop.bm-live { flex: 1 1 auto; gap: .45rem; }
 .bm-head .fit-head-row { justify-content: space-between; align-items: center; }
@@ -77,7 +74,6 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (max-width: 1039.98px) {
-  .wrap.screen-blockmaker:has(.bm-live) { height: 100vh; height: 100dvh; }
   .bm-lede { display: none; }
 }
 @media (max-width: 520px) {
@@ -88,8 +84,6 @@
   .bm-actions .btn { padding: .35rem .4rem; font-size: .8rem; }
 }
 @media (min-width: 1040px) {
-  .wrap.screen-blockmaker { max-width: 90rem; }
-  .wrap.screen-blockmaker:has(.bm-live), .wrap.screen-blockmaker.has-tabs:has(.bm-live) { height: 100vh; height: 100dvh; padding-bottom: .6rem; }
   .bm-open { display: none; }
   .bm-main { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 23rem; gap: 1.2rem; align-items: stretch; }
   .bm-side { display: flex; flex-direction: column; gap: .9rem; min-height: 0; overflow-y: auto; padding-right: .2rem; }

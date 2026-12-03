@@ -9,8 +9,8 @@ const titles = (IX.match(/<span class="row-title">([^<]+)/g) || []).map(s => s.r
 T.expect(titles.length >= 14 && new Set(titles).size === titles.length, 'every row appears once across the sections (' + titles.length + ' rows): ' + titles.join(', '));
 const want = {
   academy: 'learn/Path', guide: 'learn/Reference', 'service-guide': 'learn/Reference', rules: 'learn/Reference',
-  'jobs-field': 'work/Jobs', service: 'work/Jobs', trades: 'work/Jobs',
-  'svc-rated': 'work/Challenges', 'svc-rush': 'work/Challenges', blockmaker: 'make/Make', remix: 'make/Make',
+  'jobs-field': 'work/Jobs', trades: 'work/Jobs',
+  'svc-rated': 'work/Challenges', 'svc-rush': 'work/Challenges', write: 'make/Make', remix: 'make/Make',
   record: 'you/Record', achievements: 'you/Record', settings: 'you/Settings', start: 'you/Settings'
 };
 Object.keys(want).forEach(to => T.expect(T.where('data-to="' + to + '"') === want[to], to + ' sits in ' + want[to] + ' (found ' + T.where('data-to="' + to + '"') + ')'));

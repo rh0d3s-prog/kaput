@@ -20,7 +20,7 @@
 /* With icons, the standing words go: the legend under the board, the line that says the verdict is open, and the
    empty tray's instructions and its copies of Hint and Manual. All of it is in How it works and in the tips. */
 .ic-on .legend.sig-legend, .ic-on .sig-verdict { display: none; }
-.ic-on .tray:not(.live) > p:not(.tip):not(.sig-end), .ic-on .tray:not(.live) > .actions { display: none; }
+.ic-on:not(.ic-caps) .tray:not(.live) > p:not(.tip):not(.sig-end), .ic-on .tray:not(.live) > .actions { display: none; }
 /* The counters on one line each: the number, then its name. */
 .ic-on .hud.sig-hud > div { display: flex; align-items: baseline; gap: .35rem; padding: .2rem .55rem .25rem; }
 .ic-on .hud.sig-hud b { font-size: 1.05rem; }
@@ -50,3 +50,17 @@
 /* Settings: three choices do not fit beside the text on a phone, so they go under it. */
 .set-row .ic-set .btn { min-width: 3.6rem; }
 @media (max-width: 560px) { .set-row:has(.ic-set) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Captions (a player's first jobs and the Academy): the name under each icon in the ticket's row, beside it in the tray. */
+.ic-cap { font: 700 .62rem/1 var(--f-head); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.ic-caps .sig-bar { flex-wrap: nowrap; gap: .3rem; }
+.ic-caps .sig-bar .btn.ic.small { flex: 1 1 0; min-width: 0; flex-direction: column; gap: .15rem; min-height: 48px; padding: .3rem .2rem .25rem; position: relative; }
+.ic-caps .sig-bar .btn.ic .ic-cap { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ic-caps .sig-bar .btn.ic .ic-cost { position: absolute; top: 3px; right: 4px; font-size: .62rem; }
+.ic-caps .tray .btn.ic .ic-cap { font-size: .9rem; }
+.ic-on.ic-caps .coach.ic-tog { width: auto; display: inline-flex; gap: .3rem; padding: 0 .45rem; }
+@media (min-width: 900px) { .ic-caps .sig-bar .btn.ic.small { flex: 0 0 auto; min-width: 4.6rem; } }
+/* Wrong fixes as strikes. */
+.ic-strikes { display: inline-flex !important; gap: 4px; align-items: center; min-height: 1.3rem; }
+.ic-strikes i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink-2); }
+.ic-strikes i.on { background: var(--hot); border-color: var(--hot); }

@@ -26,7 +26,7 @@ U.sane('start');
 
 // A graded job shows its grade before it is played; a played one shows its stars.
 U.hash('#jobs-plumbing');
-U.expect(/<span class="chip" title="Grade 1: Trainee">Grade 1<\/span>/.test(U.html()), 'a grade 1 job card says Grade 1');
+U.expect(/<span class="chip grade" title="Grade 1: Trainee"><span class="sr-only">Grade 1<\/span><i class="on"><\/i><i><\/i><i><\/i><i><\/i><i><\/i><\/span>/.test(U.html()), 'a grade 1 job card shows grade 1 as one pip of five, and says so');
 U.sane('jobs with grades');
 
 // The playtest page links back to the notes.

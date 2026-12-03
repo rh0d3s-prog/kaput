@@ -49,7 +49,7 @@ function run(seed, steps) {
         T.submit(f);
       } else if (roll < 0.1) {
         what = 'hash';
-        T.hash(pick(['#home', '#academy', '#guide', '#rules', '#settings', '#record', '#service', '#sigplay', '#treeplay', '#manual', '#service-guide', '#start', '#learn', '#work', '#make', '#remix', '#you', '#trades', '#jobs-basics', '#jobs-garage', '#jobs-field', '#jobs-car', '#garage-daily', '#svc-rated', '#svc-rush', '#blockmaker', '#achievements', '#casebook', '#play', '#nope', '']));
+        T.hash(pick(['#home', '#academy', '#guide', '#rules', '#settings', '#record', '#service', '#sigplay', '#treeplay', '#manual', '#service-guide', '#start', '#learn', '#work', '#make', '#remix', '#you', '#trades', '#jobs-basics', '#jobs-garage', '#jobs-field', '#jobs-car', '#garage-daily', '#svc-rated', '#svc-rush', '#write', '#achievements', '#casebook', '#play', '#nope', '']));
       } else if (c.acts.length) {
         const a = pick(c.acts);
         what = a.act + ' ' + JSON.stringify(a.attrs);

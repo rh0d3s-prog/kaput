@@ -513,7 +513,7 @@ function sigFixSheetHTML(g) {
   var triedFix = G.steps.some(function (s) { return s.k === 'fix' && s.ok === false && !s.comeback && s.p === i; });
   if (!KS.canFix(G, i) || triedFix) return '';
   // Once a fault is picked, the choices shrink to their names so the confirm fits under them on a small phone.
-  var auto = sigFixAuto(g), wrongLine = sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'If it is the wrong part, that costs ' + KS.WRONG_COST + ' tests and ' + (KS.MAX_WRONG - G.wrong === 1 ? 'your last spare.' : 'one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.');
+  var auto = sigFixAuto(g), wrongLine = sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' + (KS.MAX_WRONG - G.wrong === 1 ? 'your last spare.' : 'one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.');
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
@@ -522,7 +522,7 @@ function sigFixSheetHTML(g) {
   });
   h += '</div>';
   if (g.mode >= 0) {
-    h += '<div class="confirm"><div><p>Fix <b>' + esc(p.n) + '</b> as <b>' + esc(sigModeName(sk, g.mode, p).toLowerCase()) + '</b>? ' + (sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'If it is the wrong part, that costs ' + KS.WRONG_COST + ' tests and ' +
+    h += '<div class="confirm"><div><p>Fix <b>' + esc(p.n) + '</b> as <b>' + esc(sigModeName(sk, g.mode, p).toLowerCase()) + '</b>? ' + (sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' +
       (KS.MAX_WRONG - G.wrong === 1 ? 'your last spare.' : 'one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.')) + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, fix it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>';
   } else h += '<p class="muted sig-fix-pick">Pick what is wrong with it. You confirm next.</p>';
@@ -1243,7 +1243,4 @@ var sigDismissed = false;
 document.addEventListener('click', function () { sigDismissed = false; });
 SCREENS.service = viewService;
 SCREENS.sigplay = viewSigPlay;
-HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 40, html: function () {
-  var d = sigData();
-  return rowButton('service', 'All service jobs', 'Every shop, the daily and random jobs in one list.', d.played ? d.proven + ' proven' : 'New');
-} });
+// #service (every set in one list) has no card any more: Work and All shops cover it. The address still opens it.

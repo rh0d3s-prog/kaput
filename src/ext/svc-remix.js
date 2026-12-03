@@ -114,14 +114,14 @@ function rxStartHTML(st) {
   var all = rxSolved(), h = '<header class="section fit-head bm-head"><h1>Remix a job</h1><p class="lede fit-lede">Take a job you have solved and break the same system another way. It works in every shop.</p></header>';
   if (!all.length) {
     return h + '<section class="section bm-start"><p>Solve a job first. Every written job you solve can be remixed here.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="go" data-to="work">Find a job</button><button class="btn" data-act="go" data-to="make">Back</button></div></section>';
+      '<div class="actions"><button class="btn tool" data-act="go" data-to="work">Find a job</button></div></section>';
   }
   var cur = null;
   all.forEach(function (e) { if (e.set.id === st.pickSet) cur = e; });
   if (!cur) { cur = all[0]; st.pickSet = cur.set.id; st.page = 0; }
   var pages = Math.max(1, Math.ceil(cur.jobs.length / RX_PAGE));
   st.page = Math.max(0, Math.min(pages - 1, st.page | 0));
-  h += '<section class="section bm-start"><div class="field rx-set"><label for="rx-set">1. A job you have solved, from</label><select id="rx-set">';
+  h += '<section class="section bm-start"><div class="field rx-set"><label for="rx-set">A job you have solved, from</label><select id="rx-set">';
   all.forEach(function (e) { h += '<option value="' + esc(e.set.id) + '"' + (e === cur ? ' selected' : '') + '>' + esc(e.set.title) + ' (' + e.jobs.length + ')</option>'; });
   h += '</select></div><div class="bm-cards">';
   cur.jobs.slice(st.page * RX_PAGE, st.page * RX_PAGE + RX_PAGE).forEach(function (j) {
@@ -145,7 +145,7 @@ function rxPartSheet(st, i) {
   if (list.length) {
     h += '<p class="muted">Break it one way. Par is the fewest tests that prove it.</p><div class="rx-faults" role="group" aria-label="Faults">';
     list.forEach(function (e) {
-      var on = st.fault && st.fault[0] === i && st.fault[1] === e.m, why = e.orig ? 'the job you solved' : e.ok ? 'par ' + e.par : 'not fair here';
+      var on = st.fault && st.fault[0] === i && st.fault[1] === e.m, why = e.orig ? 'the job you solved' : e.ok ? (e.par <= 1 ? 'too easy: par ' + e.par : 'par ' + e.par) : 'not fair here';
       h += '<button class="btn rx-fault' + (on ? ' on' : '') + '" data-act="rx-fault" data-m="' + e.m + '"' + (e.ok ? '' : ' aria-disabled="true"') + ' aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(sigModeName(sk, e.m, p)) + '</b><span>' + why + '</span></button>';
     });
     h += '</div>';
@@ -178,7 +178,7 @@ function viewRemix() {
     '<div class="actions"><button class="btn small" data-act="rx-draft"' + (good ? '' : ' disabled') + '>Draft it from what they would see</button></div>';
   var check = !st.fault ? '<p class="muted">Pick a fault first.</p>' : bmCheckHTML({ fault: st.fault, story: st.story }, M.A, v);
   h += '<header class="section fit-head bm-head"><div class="fit-head-row"><h1>Remix a job</h1><span class="bm-opens">' +
-    rxOpener(st, 'job', 'Fault', st.fault ? '' : ' <span class="bm-dot" aria-label="none yet">!</span>') +
+    rxOpener(st, 'job', 'Story', st.fault && !st.story ? ' <span class="bm-dot" aria-label="none yet">!</span>' : '') +
     rxOpener(st, 'check', good ? 'Fair' : 'Check', st.fault ? ' <span class="bm-dot' + (good ? ' ok' : '') + '" aria-hidden="true">' + (good ? '✓' : '!') + '</span>' : '') +
     '<button class="btn small quiet bm-reset" data-act="rx-reset">Another job</button></span></div>' +
     '<p class="lede fit-lede bm-lede">The system of a job you solved. Break a different part, or the same part another way.</p></header>';
@@ -186,8 +186,9 @@ function viewRemix() {
     '<p class="bm-status" role="status">' + (st.fault ? '<b>Fault:</b> ' + rxFaultWords(st) + (good ? ' · par ' + v.par : ' · not a fair job yet') : 'No fault yet. Tap a part to break it.') + '</p>' +
     '<div class="actions bm-actions"><button class="btn tool" data-act="rx-play"' + (good ? '' : ' disabled') + '>Playtest it blind</button><button class="btn" data-act="rx-save">Save draft</button>' +
     '<button class="btn" data-act="rx-code"' + (good ? '' : ' disabled') + '>Copy its code</button>' +
-    (typeof plyShareButton === 'function' ? plyShareButton(M.st, M.A, v) : '') + '</div></div>';
-  h += '<div class="bm-side bm-side-r">' + rxPanel(st, 'job', 'Break it', job) + rxPanel(st, 'check', 'Check it', check) + '</div></div>';
+    (typeof plyShareButton === 'function' ? plyShareButton(M.st, M.A, v) : '') +
+    (window.KaputSheet ? '<button class="btn quiet" data-act="rx-text">Edit as text</button>' : '') + '</div></div>';
+  h += '<div class="bm-side bm-side-r">' + rxPanel(st, 'job', 'Fault and story', job) + rxPanel(st, 'check', 'Check it', check) + '</div></div>';
   if (st.sel >= 0) h += rxPartSheet(st, st.sel);
   else if (typeof plyShareSheet === 'function') h += plyShareSheet(M.st, M.A, v);
   return h + '</div>';
@@ -263,6 +264,28 @@ ACT['rx-play'] = function () {
 ACT['rx-code'] = function () {
   var st = rxState(), v = rxCheck(st);
   if (v && v.ok) copyText(KS.encode2(rxRig(st)), 'Code copied. Anyone can play it from the code.');
+};
+// The same system as a scenario file, opened in Write a scenario: there parts can be added, moved and renamed freely.
+// With no fault picked yet, the text carries the fault of the job that was solved, as a line to change.
+ACT['rx-text'] = function () {
+  var st = rxState(), out = null;
+  if (!st.rig || !window.KaputSheet || typeof wsSetText !== 'function') return;
+  try {
+    var r = rxCopy(st.rig);
+    r.fault = st.fault ? [st.fault[0], st.fault[1]] : st.orig ? [st.orig[0], st.orig[1]] : null;
+    r.title = st.title || 'Untitled remix'; r.story = st.story || '';
+    // The shop line names the job's own shop when the file format knows it by that name and it means the same skin.
+    var meta = {}, SH = window.KaputSheet.SHOPS || {};
+    sigSets().forEach(function (s) { if (s.id === st.set) shellSetShops(s).forEach(function (id) { var p = shellShopOf(id), k = p ? String(p.name).toLowerCase() : ''; if (!meta.shop && rxOwn(SH, k) && SH[k] === r.skin) meta.shop = p.name; }); });
+    out = r.fault && rxOwn(window.KaputSheet.SKIN_SHOP || {}, r.skin) ? window.KaputSheet.write(r, meta) : null;
+    // Only text the reader takes back is handed over (a name with a comma, a bench the format has no word for).
+    var back = out && out.text ? window.KaputSheet.read(out.text) : null;
+    if (!back || (!back.ok && back.stage !== 'check')) out = null;
+  } catch (e) { out = null; }
+  if (!out || !out.text) { toast('This kind of job cannot be written as text yet.'); return; }
+  wsSetText(out.text); wsTab('text');
+  go('write');
+  toast(st.fault ? 'Your remix as text. Change anything, then check it.' : 'The system as text, with the fault you solved. Change the fault line, then check it.');
 };
 ACT['rx-save'] = function () {
   var st = rxState();

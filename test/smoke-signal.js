@@ -79,8 +79,7 @@ function startRandom(T, seed, level) { clock = seed; T.hash('#service'); T.click
 const T = boot();
 
 /* ---------- home row and the list ---------- */
-T.expect(/data-act="go" data-to="service"><span class="row-title">All service jobs<\/span><span class="row-desc">Every shop, the daily and random jobs in one list.<\/span>/.test(T.index()), 'Work has the All service jobs row');
-T.expect(T.where('data-to="service"') === 'work/Jobs', 'the row sits in Work, Jobs');
+T.expect(!/data-to="service"/.test(T.index()), 'no card leads to All service jobs: Work and All shops cover it');
 T.sane('home');
 T.hash('#service');
 T.expect(/<h1>Service jobs<\/h1>/.test(T.html()), '#service opens');

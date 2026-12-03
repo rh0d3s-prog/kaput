@@ -16,7 +16,9 @@ const flat = [];
 SC.sets().forEach(s => s.jobs.forEach(j => { if (j.rig && !SC.isTreeJob(j)) flat.push({ set: s.id, id: j.id, job: j }); }));
 const job = id => flat.find(f => f.id === id);
 function start(U, id) { const f = job(id); U.click('sig-job', { set: f.set, id }); U.click('sig-drawer-close'); return f; }
-const iconsOn = U => /class="play sig-play ic-on /.test(U.html());
+const iconsOn = U => /class="play sig-play ic-on (?!ic-caps )/.test(U.html());
+// Icons with their names under them: a player's first jobs, and every lesson.
+const capsOn = U => /class="play sig-play ic-on ic-caps /.test(U.html()) && /<span class="ic-cap" aria-hidden="true">Briefing<\/span>/.test(U.html());
 const btn = (U, act, more) => (new RegExp('<button class="[^"]*" data-act="' + act + '"' + (more || '') + '[^>]*>[\\s\\S]*?</button>').exec(U.html()) || [''])[0];
 
 /* ---------- which jobs are drawn in icons ---------- */
@@ -26,16 +28,16 @@ const btn = (U, act, more) => (new RegExp('<button class="[^"]*" data-act="' + a
   T.expect(!iconsOn(T) && !/data-tip=/.test(T.html()) && />Briefing<\/button>/.test(T.html()), 'the harness keeps the words unless a test asks for icons');
   T = boot({ icons: 'auto', store: store(0) });
   start(T, 'hv-cap');
-  T.expect(!iconsOn(T) && />Briefing<\/button>/.test(T.html()), 'a new player sees words');
+  T.expect(!iconsOn(T) && capsOn(T) && /aria-label="Briefing"/.test(T.html()), 'a new player sees icons with their names');
   T = boot({ icons: 'auto', store: store(4) });
   start(T, 'hv-cap');
-  T.expect(!iconsOn(T), 'four jobs solved: still words');
+  T.expect(!iconsOn(T) && capsOn(T), 'four jobs solved: still named');
   T = boot({ icons: 'auto', store: store(5) });
   start(T, 'hv-cap');
   T.expect(iconsOn(T) && !/>Briefing<\/button>/.test(T.html()), 'five jobs solved: icons');
   T.click('sig-leave');
   start(T, 'L03');
-  T.expect(!iconsOn(T) && />Briefing<\/button>/.test(T.html()), 'a lesson is always in words');
+  T.expect(!iconsOn(T) && capsOn(T), 'a lesson always names its icons');
   T = boot({ icons: 'auto', store: store(0, { labels: 'icons' }) });
   start(T, 'hv-cap');
   T.expect(iconsOn(T), 'the setting Icons wins for a new player');
@@ -43,11 +45,11 @@ const btn = (U, act, more) => (new RegExp('<button class="[^"]*" data-act="' + a
   T.expect(iconsOn(T), 'and in a lesson');
   T = boot({ icons: 'auto', store: store(40, { labels: 'words' }) });
   start(T, 'hv-cap');
-  T.expect(!iconsOn(T), 'the setting Words wins for an old hand');
+  T.expect(!iconsOn(T) && !capsOn(T) && />Briefing<\/button>/.test(T.html()), 'the setting Words wins for an old hand');
   [7, 'x', [], { labels: 7 }, { labels: '<b>' }, { labels: '__proto__' }, null].forEach((ui, i) => {
     const U = boot({ icons: 'auto', store: store(0, ui) });
     start(U, 'hv-cap');
-    U.expect(!iconsOn(U), 'damaged setting ' + i + ': read as auto');
+    U.expect(!iconsOn(U) && capsOn(U), 'damaged setting ' + i + ': read as auto');
     U.sane('damaged ui ' + i);
     U.hash('#settings');
     U.expect(/data-act="ic-labels" data-v="auto" aria-pressed="true"/.test(U.html()), 'damaged setting ' + i + ': Settings shows Auto');

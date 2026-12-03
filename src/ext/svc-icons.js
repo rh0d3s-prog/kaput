@@ -65,8 +65,8 @@ function icMode(g) {
   if (IC_FORCE === 'words' || IC_FORCE === 'icons') return IC_FORCE;
   var p = icPref();
   if (p !== 'auto') return p;
-  if (g && g.src && g.src.set === 'academy') return 'words';
-  return sigData().solved >= IC_AFTER ? 'icons' : 'words';
+  if (g && g.src && g.src.set === 'academy') return 'caps';
+  return sigData().solved >= IC_AFTER ? 'icons' : 'caps';
 }
 function icText(html) { return String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
 // The cost in a button's words ("Meter · 1 test", "Fix this part · $5", "Swap the module · counts as 4 · $200"):
@@ -81,8 +81,9 @@ function icCost(parts) {
   });
   return h ? '<span class="ic-cost" aria-hidden="true">' + h + '</span>' : '';
 }
-function icDecorate(h) {
-  h = h.replace('class="play sig-play ', 'class="play sig-play ic-on ');
+// caps: every icon also carries its name (the button's own first words), for a player's first jobs.
+function icDecorate(h, caps) {
+  h = h.replace('class="play sig-play ', 'class="play sig-play ic-on ' + (caps ? 'ic-caps ' : ''));
   h = h.replace(/<button class="([^"]*)" data-act="(sig-[a-z-]+)"([^>]*)>([\s\S]*?)<\/button>/g, function (all, cls, act, attrs, inner) {
     var d = / data-d="([a-z]+)"/.exec(attrs), key = act === 'sig-drawer' && d ? act + ':' + d[1] : act;
     if (!Object.prototype.hasOwnProperty.call(IC_MAP, key) || / class="[^"]*\bic\b/.test(all)) return all;
@@ -93,7 +94,13 @@ function icDecorate(h) {
     } else extra = icCost(parts.slice(1));
     var tip = text + (M[1] ? '. ' + M[1] : '');
     return '<button class="' + cls + ' ic" data-act="' + act + '"' + attrs.replace(/ title="[^"]*"/, '') + ' data-tip="' + tip + '"' + (/ aria-label="/.test(attrs) ? '' : ' aria-label="' + text + '"') + '>' +
-      pic + extra + '</button>';
+      pic + (caps ? '<span class="ic-cap" aria-hidden="true">' + parts[0].replace(/\s*\d+\/\d+$/, '') + '</span>' : '') + extra + '</button>';
+  });
+  // Wrong fixes as strikes: one mark for each spare, filled once it is used.
+  h = h.replace(/<b>(\d)\/(\d)<\/b><span>wrong fixes<\/span>/, function (all, a, b) {
+    var s = '';
+    for (var i = 0; i < Number(b); i++) s += '<i' + (i < Number(a) ? ' class="on"' : '') + '></i>';
+    return '<b class="ic-strikes" role="img" aria-label="' + a + ' of ' + b + ' wrong fixes">' + s + '</b><span>wrong fixes</span>';
   });
   // The counters: shorter names, and each cell's explanation as its tip.
   h = h.replace(/<div class="hud sig-hud[\s\S]*?<\/div><\/div>/, function (hud) {
@@ -101,7 +108,7 @@ function icDecorate(h) {
   });
   // Call your shot and Coach: the same checkboxes, drawn as toggles.
   h = h.replace(/<label class="coach" for="(sig-call|sig-coach)" title="([^"]*)">(<input[^>]*>) ([^<]*)<\/label>/g, function (all, id, title, input, name) {
-    return '<label class="coach ic ic-tog" for="' + id + '" data-tip="' + name + '. ' + title + '.">' + input + icSvg(id === 'sig-call' ? 'call' : 'coach') + '<span class="sr-only">' + name + '</span></label>';
+    return '<label class="coach ic ic-tog" for="' + id + '" data-tip="' + name + '. ' + title + '.">' + input + icSvg(id === 'sig-call' ? 'call' : 'coach') + '<span class="' + (caps ? 'ic-cap' : 'sr-only') + '">' + (caps ? name.replace('Call your shot', 'Call') : name) + '</span></label>';
   });
   return h;
 }
@@ -118,20 +125,20 @@ AFTER_RENDER.push(function () {
   if (app.screen !== 'sigplay') return;
   var g = app.sig;
   if (!g || g.G.solved || g.G.failed) return;
-  var h = $app.innerHTML, was = h, icons = icMode(g) === 'icons';
+  var h = $app.innerHTML, was = h, mode = icMode(g), icons = mode === 'icons';
   // The dock comes with the icons: in words the empty tray holds the instructions a new player needs, and both do not fit.
   if (icons && icWide() && !g.sel && !g.endArm && !g.drawer && !g.manual && !g.fixing) {
     var dock = icDockHTML(g);
     if (dock) h = h.replace('<section class="log sig-log"', function (m) { return dock + m; }).replace('class="play sig-play ', 'class="play sig-play has-dock ');
   }
-  if (icons) h = icDecorate(h);
+  if (mode !== 'words') h = icDecorate(h, mode === 'caps');
   if (h !== was) $app.innerHTML = h;
 });
 
 /* ---------- Settings: words or icons ---------- */
 function icSettingHTML() {
   var p = icPref(), opts = [['auto', 'Auto'], ['words', 'Words'], ['icons', 'Icons']];
-  return '<div class="set-row"><div><b>Buttons on the bench</b><p class="muted">Auto shows words for your first ' + IC_AFTER + ' jobs and in the Academy, then icons. Hover or hold an icon to read what it does.</p></div>' +
+  return '<div class="set-row"><div><b>Buttons on the bench</b><p class="muted">Auto names each icon for your first ' + IC_AFTER + ' jobs and in the Academy. Hover or hold an icon to read what it does.</p></div>' +
     '<span class="ic-set" role="group" aria-label="Buttons on the bench">' + opts.map(function (o) {
       return '<button class="btn small' + (p === o[0] ? ' on' : '') + '" data-act="ic-labels" data-v="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</span></div>';

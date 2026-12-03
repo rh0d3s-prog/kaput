@@ -171,7 +171,7 @@ R.expect(all.length >= 30 && missing.length === 0, 'every screen (' + all.length
 /* ---------- old routes ---------- */
 console.log('old routes');
 const O = boot({ hash: '#home' });
-['academy', 'service', 'svc-rated', 'svc-rush', 'garage-daily', 'jobs-car', 'trades', 'blockmaker', 'achievements', 'guide', 'rules', 'record', 'settings', 'service-guide', 'manual', 'home', 'start', 'learn', 'work', 'make', 'you'].forEach(s => {
+['academy', 'service', 'svc-rated', 'svc-rush', 'garage-daily', 'jobs-car', 'trades', 'write', 'achievements', 'guide', 'rules', 'record', 'settings', 'service-guide', 'manual', 'home', 'start', 'learn', 'work', 'make', 'you'].forEach(s => {
   O.hash('#' + s); O.sane('route #' + s);
   O.expect(screenOf(O) === s, '#' + s + ' still opens its screen');
 });
