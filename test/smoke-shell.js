@@ -171,11 +171,11 @@ R.expect(all.length >= 30 && missing.length === 0, 'every screen (' + all.length
 /* ---------- old routes ---------- */
 console.log('old routes');
 const O = boot({ hash: '#home' });
-['academy', 'service', 'svc-rated', 'svc-rush', 'garage-daily', 'jobs-car', 'trades', 'write', 'achievements', 'guide', 'rules', 'record', 'settings', 'service-guide', 'manual', 'home', 'start', 'learn', 'work', 'make', 'you'].forEach(s => {
+['academy', 'service', 'svc-rated', 'sprint', 'garage-daily', 'jobs-car', 'trades', 'write', 'achievements', 'guide', 'rules', 'record', 'settings', 'service-guide', 'manual', 'home', 'start', 'learn', 'work', 'make', 'you'].forEach(s => {
   O.hash('#' + s); O.sane('route #' + s);
   O.expect(screenOf(O) === s, '#' + s + ' still opens its screen');
 });
-['play', 'classic', 'casebook', 'workshop', 'shelf', 'rated', 'rush', 'archive'].forEach(s => { O.hash('#' + s); O.expect(screenOf(O) === 'home', '#' + s + ', a screen of the old lamp game, falls back to Today'); O.hash('#work'); });
+['play', 'classic', 'casebook', 'workshop', 'shelf', 'rated', 'rush', 'svc-rush', 'archive'].forEach(s => { O.hash('#' + s); O.expect(screenOf(O) === 'home', '#' + s + ', a screen of the old lamp game, falls back to Today'); O.hash('#work'); });
 
 /* ---------- a screen from another file shows up only when installed ---------- */
 const A = boot({ hash: '#home', ext: 'SCREENS.achievements = function () { return topBar() + "<header class=\\"section\\"><h1>Achievements</h1></header>" + "<p>Medals for service jobs, in a list long enough to count as a screen of its own here.</p>".repeat(3); };' });

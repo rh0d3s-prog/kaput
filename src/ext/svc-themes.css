@@ -108,10 +108,21 @@
 .shop-tile .shop-ic { color: var(--th); opacity: 1; }
 .shop-tile:hover, .shop-tile:focus-visible { border-color: var(--th); }
 .shop-tile.on { outline: 2px solid var(--th); outline-offset: 1px; }
+/* Phones: two columns, so a shop's name is read at body size (it was three columns of 11.5px text). The rows take
+   their height from the window, so nineteen shops still fit one screen on a 360x640 phone and breathe on a taller one. */
 @media (max-width: 520px) {
-  .shop-tile { padding-left: .55rem; grid-template-columns: 16px minmax(0, 1fr); column-gap: .35rem; align-items: center; }
-  .shop-tile .shop-ic { display: block; position: static; width: 16px; height: 16px; }
-  .shop-tile .shop-tile-n { font-size: .72rem; overflow-wrap: anywhere; }
+  .shop-tiles { grid-template-columns: 1fr 1fr; gap: .3rem; }
+  .shop-tiles .shop-tile { padding: .2rem .5rem .2rem .6rem; grid-template-columns: 22px minmax(0, 1fr); column-gap: .45rem; align-items: center; min-height: clamp(2.4rem, 6.3dvh, 3.7rem); }
+  .shop-tile .shop-ic { display: block; position: static; width: 22px; height: 22px; }
+  .shop-tile .shop-tile-n { font-size: clamp(.9rem, 2.35dvh, 1.05rem); line-height: 1.1; overflow-wrap: anywhere; }
+}
+/* A short phone: ten rows have to share about 450px (less in the shop picker), so a two-line name sets the row. */
+@media (max-width: 520px) and (max-height: 700px) {
+  .shop-tiles { gap: .25rem; }
+  .shop-tiles .shop-tile { min-height: 2.2rem; padding-block: .1rem; column-gap: .4rem; }
+  .shop-tile .shop-ic { width: 20px; height: 20px; }
+  .shop-tiles .shop-tile { grid-template-columns: 20px minmax(0, 1fr); }
+  .shop-tile .shop-tile-n { font-size: .875rem; line-height: 1.08; }
 }
 
 /* On the bench: the signal takes the shop's colour, and the ticket gets a strip of it. */

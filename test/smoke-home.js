@@ -10,7 +10,7 @@ T.expect(titles.length >= 14 && new Set(titles).size === titles.length, 'every r
 const want = {
   academy: 'learn/Path', guide: 'learn/Reference', 'service-guide': 'learn/Reference', rules: 'learn/Reference',
   'jobs-field': 'work/Jobs', trades: 'work/Jobs',
-  'svc-rated': 'work/Challenges', 'svc-rush': 'work/Challenges', write: 'make/Make', remix: 'make/Make',
+  'svc-rated': 'work/Challenges', sprint: 'work/Challenges', write: 'make/Make', remix: 'make/Make',
   record: 'you/Record', achievements: 'you/Record', settings: 'you/Settings', start: 'you/Settings'
 };
 Object.keys(want).forEach(to => T.expect(T.where('data-to="' + to + '"') === want[to], to + ' sits in ' + want[to] + ' (found ' + T.where('data-to="' + to + '"') + ')'));
@@ -19,7 +19,7 @@ const pos = s => IX.indexOf(s);
 T.expect(pos('data-to="academy"') < pos('data-to="guide"') && pos('data-to="guide"') < pos('data-to="service-guide"') && pos('data-to="service-guide"') < pos('data-to="rules"'), 'the Learn path is in order: Academy, then Field notes, How to troubleshoot, How it works');
 T.expect(!/data-to="jobs-basics"/.test(IX), 'Bench basics is no longer a card of its own (it is inside the Academy)');
 T.expect(!/data-to="jobs-garage"|data-to="garage-daily"/.test(IX), 'with no shop picked, Work does not lead with cars');
-T.expect(pos('data-to="jobs-field"') < pos('data-to="trades"') && pos('data-to="svc-rated"') < pos('data-to="svc-rush"'), 'Work keeps trades and challenges in order');
+T.expect(pos('data-to="jobs-field"') < pos('data-to="trades"') && pos('data-to="sprint"') < pos('data-to="svc-rated"'), 'Work keeps trades and challenges in order');
 T.expect(!/tag-classic/.test(IX), 'no card carries a tag');// One view never holds more than six cards; Work, with more, uses sub-tabs.
 for (const view of IX.split('<!--sec:').slice(1)) {
   const n = (view.match(/class="row[ "]/g) || []).length;
@@ -28,7 +28,7 @@ for (const view of IX.split('<!--sec:').slice(1)) {
 T.click('go', { to: 'work' });
 T.expect((T.html().match(/data-act="shell-sub"/g) || []).length === 3 && /aria-pressed="true">Jobs</.test(T.html()), 'Work has three sub-tabs, Jobs first');
 T.click('shell-sub', { sec: 'work', sub: 'Challenges' }); T.sane('work, challenges');
-T.expect(/aria-pressed="true">Challenges</.test(T.html()) && T.html().includes('data-to="svc-rush"') && !T.html().includes('data-to="jobs-field"'), 'a sub-tab shows only its own cards');
+T.expect(/aria-pressed="true">Challenges</.test(T.html()) && T.html().includes('data-to="sprint"') && !T.html().includes('data-to="jobs-field"'), 'a sub-tab shows only its own cards');
 T.click('shell-sub', { sec: 'nope', sub: 'x' }); T.click('shell-sub', { sec: 'work', sub: '<b>' }); T.sane('odd sub-tab');
 T.expect(/aria-pressed="true">Jobs</.test(T.html()), 'an unknown sub-tab falls back to the first');
 T.click('go', { to: 'learn' });

@@ -1,0 +1,56 @@
+/* Sprint and Triage (src/ext/triage.js). The run is one window: a strip of figures, the time bar, the question, and
+   the board taking everything that is left. */
+.wrap.screen-sprint:has(.tri-run) { height: 100vh; height: 100dvh; max-width: 74rem; padding-top: .5rem; gap: 0; overflow: hidden; }
+.tri-run { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: .45rem; }
+.tri-hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid var(--ink); background: var(--sheet); }
+.tri-cell { position: relative; padding: .3rem .55rem .35rem; border-right: 1px solid var(--ink); min-width: 0; display: grid; gap: .1rem; align-content: start; }
+.tri-cell:last-child { border-right: 0; }
+.tri-cell small { font: 500 .62rem/1.2 var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.tri-cell b { font: 600 1.35rem/1.15 var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tri-x { font: 600 .8rem var(--f-data); font-style: normal; color: var(--ok); }
+.tri-gain { position: absolute; right: .4rem; top: .25rem; font: 700 .8rem var(--f-data); font-style: normal; color: var(--ok); }
+.tri-gain.tri-loss { color: var(--hot); }
+.tri-pips { display: inline-flex; gap: .25rem; align-items: center; min-height: 1.55rem; }
+.tri-pip { width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid var(--ink-2); }
+.tri-pip.on { background: var(--tool); border-color: var(--tool-edge); }
+.tri-bar { height: 8px; border: 1px solid var(--ink); border-radius: 999px; background: var(--sheet); overflow: hidden; }
+.tri-bar i { display: block; height: 100%; background: var(--tool); }
+.tri-ask { margin: 0; font: 700 1.15rem/1.2 var(--f-head); letter-spacing: .03em; text-transform: uppercase; text-align: center; min-height: 1.4em; }
+.tri-run.is-no .tri-ask { color: var(--hot); }
+.tri-ask b { color: var(--ok); }
+.bench.tri-bench { flex: 1 1 auto; min-height: 0; border: 2px solid var(--ink); padding: .3rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tri-bench svg.board { min-width: 0 !important; max-width: 100% !important; width: 100%; height: 100%; }
+.tri-foot { justify-content: center; }
+.tri-foot .btn { min-height: 34px; }
+
+.tri-rules { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; max-width: 60ch; }
+.tri-locked { border-left: 3px solid var(--tool-edge); padding: .3rem .6rem; max-width: 60ch; }
+.tri-go { min-width: 9rem; min-height: 52px; font-size: 1.2rem; }
+.tri-total { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.tri-big { font: 700 3.4rem/1 var(--f-head); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.tri-best { border-color: var(--ok); color: var(--ok); }
+.tri-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--ink); max-width: 30rem; margin: 0; }
+.tri-figs > div { padding: .35rem .6rem; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.tri-figs > div:nth-child(2n) { border-right: 0; }
+.tri-figs > div:nth-last-child(-n+2) { border-bottom: 0; }
+.tri-figs dt { font: 500 .62rem var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.tri-figs dd { margin: 0; font: 600 1.15rem var(--f-data); font-variant-numeric: tabular-nums; }
+@media (min-width: 700px) { .tri-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 44rem; } .tri-figs > div { border-bottom: 0; } .tri-figs > div:nth-child(2n) { border-right: 1px solid var(--ink); } .tri-figs > div:last-child { border-right: 0; } }
+@media (max-width: 520px) { .tri-cell b { font-size: 1.1rem; } .tri-cell { padding: .25rem .4rem .3rem; } .tri-ask { font-size: 1rem; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tri-bar i { animation: tri-drain linear forwards; }
+  .tri-run.is-new .tri-bench .sig-part, .tri-run.is-new .tri-bench .sig-port-g { animation: fx-ripple .32s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--fx-i, 0) * 28ms); }
+  .tri-run.is-no .tri-bench svg.board { animation: fx-shake .42s ease-in-out both; }
+  .tri-run.is-no .tri-bench .sig-culprit { animation: fx-dance .6s ease-in-out .15s both; }
+  .tri-gain { animation: tri-rise .7s ease-out both; }
+  .tri-run.is-ok .tri-score b { animation: fx-pop .3s cubic-bezier(.2, 1.6, .4, 1) both; display: inline-block; }
+  .tri-done .tri-big { animation: fx-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; display: inline-block; }
+}
+@keyframes tri-drain { to { width: 0; } }
+@keyframes tri-rise { from { opacity: 0; translate: 0 8px; } 30% { opacity: 1; } to { opacity: 0; translate: 0 -10px; } }
+.tri-day { margin: 0; font-size: .92rem; max-width: 60ch; }
+.tri-start .actions { flex-wrap: wrap; }
+/* On a phone the board is drawn at about three quarters size, and the readings are what Triage is read by: draw the
+   chips larger there, about the middle of their bottom edge (the pivot is in src/ext/feel.css). */
+@media (max-width: 520px) { .tri-bench .board .sig-chip { scale: 1.4; transform-box: view-box; transform-origin: var(--fx-x, 50%) var(--fx-y, 50%); } }

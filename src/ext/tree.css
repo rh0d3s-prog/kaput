@@ -104,3 +104,5 @@
   .tree-play .tray.live > .actions { gap: .3rem; }
   .tree-play .tray.live > .actions .btn { min-height: 36px; padding: .3rem .55rem; font-size: .76rem; }
 }
+/* A tall phone has room: the fullest part panel of a deep job (a note under its tools) was 18px short at 390x844. */
+@media (max-width: 899px) and (min-height: 800px) { .sig-play .play-side > .tray { max-height: 50dvh; } }

@@ -6,7 +6,7 @@
    Each row also notes the tallest inner scroller (a region with its own scroll bar), as 'inner'. */
 (async function () {
   var routes = window.FIT_ROUTES || ['start', 'home', 'learn', 'work', 'make', 'you', 'trades', 'jobs-garage', 'jobs-field', 'jobs-car', 'garage-daily',
-    'service', 'service-guide', 'academy', 'rules', 'guide', 'write', 'remix', 'achievements', 'settings', 'record', 'svc-rated', 'svc-rush', 'play'];
+    'service', 'service-guide', 'academy', 'rules', 'guide', 'write', 'remix', 'achievements', 'settings', 'record', 'svc-rated', 'sprint', 'play'];
   var out = [], wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 80); }); };
   function inner() {
     var worst = 0;

@@ -660,7 +660,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
     U.expect(stamp(U) === 'Proven' && reads > 0, id + ': proven along par with calls');
     U.expect(h.includes('Called ' + reads + ' of ' + reads + (reads === 1 ? ' reading' : ' readings') + ' right.'), id + ': every call counted right');
     U.expect(/<\/p><span class="sig-mark"><svg[^>]*>[\s\S]*?<\/svg>Every call right<\/span><\/div>/.test(h), id + ': the fourth mark sits next to the stars');
-    U.expect(/★★★/.test(h) && U.saved().x.signal.jobs[id].mark === 1 && U.saved().x.signal.jobs[id].cm === reads && U.saved().x.signal.jobs[id].cr === reads, id + ': saved with the best result');
+    U.expect(/★★★/.test(h.replace(/<\/?b[^>]*>/g, '')) && U.saved().x.signal.jobs[id].mark === 1 && U.saved().x.signal.jobs[id].cm === reads && U.saved().x.signal.jobs[id].cr === reads, id + ': saved with the best result');
     U.sane('mark ' + id);
     U.click('sig-leave'); U.hash('#jobs-' + setId);
     if (setId !== 'academy') U.expect(new RegExp('data-id="' + id + '"><span class="row-title">[^<]*</span><span class="row-desc">[^<]*</span><span class="row-meta"><span class="stars">★★★<i></i></span><span class="sig-mark small">').test(U.html()), id + ': the list shows the mark');

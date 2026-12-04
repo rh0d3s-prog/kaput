@@ -52,7 +52,7 @@ function viewSettings() {
   var play = '', prog = '', over = '';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
     '<div class="set-row"><div><b>Sound</b></div>' +
-    '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
+    '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' + (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
   prog += '<section class="section"><h2>Move your progress</h2><p class="lede">There are no accounts. Progress lives in this browser: ' + progressSummary(save) + ' so far. To carry it to another device, copy the code here and restore it there.</p>' +
     '<div class="actions"><button class="btn tool" data-act="set-export">Copy progress code</button></div>' +
     '<form class="inline-form" id="restore-form"><label for="restore-code">Restore from a code</label><input type="text" id="restore-code" placeholder="KPS1." autocomplete="off" spellcheck="false"><button class="btn" type="submit">Restore</button></form>';

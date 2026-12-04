@@ -50,7 +50,7 @@ const s = B.saved();
 B.expect(!Array.isArray(s.x) && typeof s.x === 'object' && s.log.length === 1 && s.sound === true && JSON.stringify(s.camp) === '[1,2]' && !(s.x.signal), 'odd shapes are reduced to safe defaults, and nothing of the old save is left');
 B.els['restore-code'] = { value: 'KPS1.' + Buffer.from('{"__proto__": {"polluted": 1}, "x": {"__proto__": {"signal": 1}}}').toString('base64url') }; B.submit('restore-form'); B.click('set-restore-yes');
 B.expect(({}).polluted === undefined && require('vm').runInContext('({}).polluted === undefined', B.sandbox), 'a code with __proto__ keys pollutes nothing');
-['home', 'academy', 'service', 'record', 'svc-rated', 'svc-rush', 'achievements', 'settings'].forEach(sc => { B.click('go', { to: sc }); B.sane('after odd restore: ' + sc); });
+['home', 'academy', 'service', 'record', 'svc-rated', 'sprint', 'achievements', 'settings'].forEach(sc => { B.click('go', { to: sc }); B.sane('after odd restore: ' + sc); });
 
 // Erase is two-step, and leaves nothing behind.
 B.els['restore-code'] = { value: code }; B.submit('restore-form'); B.click('set-restore-yes');

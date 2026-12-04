@@ -13,7 +13,7 @@ function countWord(n) {
    shellBackOf). A new screen adds its own entry: BACK_TO.myscreen = ['you', 'You']. */
 var BACK_TO = {
   academy: ['learn', 'Learn'], guide: ['learn', 'Learn'], rules: ['learn', 'Learn'], 'service-guide': ['learn', 'Learn'], fieldmanual: ['learn', 'Learn'],
-  trades: ['work', 'Work'], service: ['work', 'Work'], 'svc-rated': ['work', 'Work'], 'svc-rush': ['work', 'Work'], players: ['work', 'Work'], 'garage-daily': ['home', 'Today'],
+  trades: ['work', 'Work'], service: ['work', 'Work'], 'svc-rated': ['work', 'Work'], players: ['work', 'Work'], 'garage-daily': ['home', 'Today'],
   write: ['make', 'Make'], remix: ['make', 'Make'],
   record: ['you', 'You'], skills: ['you', 'You'], achievements: ['you', 'You'], playtest: ['you', 'You'], settings: ['you', 'You'], alpha: ['you', 'You']
 };
@@ -53,7 +53,6 @@ var ROW_ICON = {
   start: 'M12 12m-8.500 0a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0-17 0M12 11v5.500M12 7.500v.6',
   alpha: 'M9 3h6M10 3v6l-5 9.500A1.500 1.500 0 0 0 6.300 21h11.400a1.500 1.500 0 0 0 1.300-2.500L14 9V3M7.500 15h9',
   'svc-rated': 'M4 17l5-5 4 3 7-8M15 7h5v5',
-  'svc-rush': 'M12 13.500m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 13.500V9.500M10 3h4M18.500 7l1.500-1.500',
   'garage-daily': 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'
 };
 function rowIcon(to) {

@@ -1,0 +1,25 @@
+/* The shift card on Today (src/ext/shift.js). */
+.shift-tasks { display: flex; gap: .3rem; flex-wrap: wrap; margin: 0; }
+.shift-task {
+  display: inline-flex; align-items: center; gap: .25rem; min-height: 30px; padding: .2rem .5rem; cursor: pointer;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sheet); color: var(--ink);
+  font: 600 .72rem/1 var(--f-data); letter-spacing: .05em; text-transform: uppercase;
+}
+.shift-task:hover { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.shift-task.on { cursor: default; background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.shift-task.on i { font-style: normal; }
+.shift-task .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shift-rank { margin: 0; font: 700 1rem/1.1 var(--f-head); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shift-rank .muted { font: 500 .72rem var(--f-data); text-transform: none; }
+.week i.ice { border-style: dashed; border-color: var(--tool-edge); color: var(--tool-edge); }
+@media (max-width: 520px) {
+  .shift-tasks { gap: .2rem; }
+  .shift-task { min-height: 28px; padding: .15rem .34rem; font-size: .6rem; letter-spacing: 0; gap: .15rem; }
+  .today .tcard.tcard-shift .shift-note.muted { display: none; }
+}
+/* The streak sits beside the rank; on a phone it drops under it when the card is narrow. */
+@media (max-width: 520px) { .shift-rank { white-space: normal; } .shift-rank .muted { display: block; } }
+@media (min-width: 900px) { .shift-rank { font-size: 1.25rem; } .shift-rank .muted { font-size: .85rem; } }
+/* A short phone with the Garage daily on Today and a job in progress has one row too many. The Continue card is the
+   next step there, so the Next card steps aside. */
+@media (max-height: 680px) and (max-width: 520px) { .today.has-gd .tcard-cont + .tcard-next { display: none; } }

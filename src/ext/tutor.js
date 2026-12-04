@@ -175,7 +175,7 @@ function viewHow() {
       ['Shops', 'Pick your shop under Work: seventeen of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
       ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
       ['Make', 'The block maker: build a job, break a part, and check that it is fair. Share it with players, or copy it as a code.'],
-      ['Rated and Rush', 'Under Work, Challenges: jobs matched to your rating, and quick jobs on a few tests each, with or without a ten-minute clock.'],
+      ['Rated and Sprint', 'Under Work, Challenges: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
       ['Made by players', 'Under Work, Challenges: jobs other players built. Browse, play and vote.'],
       ['Deep systems', 'A whole car or a PC, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
       ['At a keyboard', 'Arrow keys move between parts. M measures, S scopes, F flips, O opens a cover, X fixes, H asks for a hint, I looks inside a unit, U goes up, Escape closes what is open, and on the shop pages it steps back up, from a set to its shop to All shops. During a call, 1 to 4 pick a level and 0 means no idea. After a fix, 1 to 4 pick the explanation, and on the result N opens the next job of the set.']

@@ -32,8 +32,8 @@ for (const [label, store] of [['fresh', {}], ['old save', { 'kaput.v1': JSON.str
   T.hash('#home');
   T.expect(/days in a row|data-act="start-trade"/.test(T.html()) && /Play today|Practice run/.test(T.html()), label + ': Today has the daily job and the streak, or Pick a shop for a new player (the deep system follows your shop)');
   const ix = T.index();
-  T.expect(['svc-rated', 'svc-rush', 'players', 'trades', 'write', 'remix', 'academy', 'achievements', 'record', 'settings'].every(to => ix.includes('data-to="' + to + '"')),
-    label + ': the sections reach Rated, Rush, All shops, Write a scenario, the Academy, medals, the record and settings');
+  T.expect(['svc-rated', 'sprint', 'players', 'trades', 'write', 'remix', 'academy', 'achievements', 'record', 'settings'].every(to => ix.includes('data-to="' + to + '"')),
+    label + ': the sections reach Rated, Sprint, All shops, Write a scenario, the Academy, medals, the record and settings');
   if (label === 'old save') {
     T.click('go', { to: 'record' });
     T.expect(/Nothing on record yet/.test(T.html()), 'old save: lines from the lamp game do not count on the record');

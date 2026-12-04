@@ -1,7 +1,7 @@
 /* shell: the app's frame. A start screen on the first visit (#start), five sections with a tab bar, and Today.
-     Today  #home    today's service job, the Garage daily, the whole car, the streak, what is in progress, one next step
+     Today  #home    today's service job, the Garage daily, the whole car, the shift (src/ext/shift.js), what is in progress, one next step
      Learn  #learn   Academy (src/ext/tutor.js); then Field notes, How to troubleshoot, How it works
-     Work   #work    your shop's jobs, random jobs, challenges (Rated, Rush)
+     Work   #work    your shop's jobs, random jobs, challenges (Rated, Sprint)
      Make   #make    the block maker
      You    #you     record, achievements, settings, About (the start screen again)
    The cards of Learn, Work, Make and You come from HOME_ROWS (placed by src/ext/home.js). Every screen belongs to a
@@ -146,6 +146,7 @@ function viewToday() {
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">Work and Today lead with its jobs.</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
+  else if (typeof shCard === 'function') h += shCard();
   else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p>' + shellWeek(sd, key) + '</section>';
   if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
   h += '<section class="tcard tcard-small tcard-next"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';

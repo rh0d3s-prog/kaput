@@ -65,7 +65,7 @@ function sigChipInner(kind, v, skin) {
   return g + '<path class="sig-trace" transform="translate(4 3)" d="' + sigWave(v, 52, 16) + '"/>';
 }
 function sigChipG(kind, v, x, y, label, cls, skin) {
-  return '<g class="sig-chip ' + cls + ' sig-chip-' + kind + '" transform="translate(' + x + ' ' + y + ')" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</g>';
+  return '<g class="sig-chip ' + cls + ' sig-chip-' + kind + '" transform="translate(' + x + ' ' + y + ')" style="--fx-x:' + (x + 30) + 'px;--fx-y:' + (y + 22) + 'px" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</g>';
 }
 // The same chip as a standalone picture for HTML (the manual's test point table, the tray, the legend).
 function sigChipSVG(kind, v, label, cls, skin) {
@@ -206,7 +206,7 @@ function sigSenseGlyph(s) {
 // A sense chip, 46 x 14 at (x, y): the glyph and the short word. It says what was found, never what is normal.
 function sigSenseChipG(skin, e, x, y, where) {
   var wd = sigSenseShort(skin, e.s, e.code), label = sigSenseName(skin, e.s) + ' at ' + where + ': ' + sigSenseWord(skin, e.s, e.code) + (e.free ? ', free' : '');
-  return '<g class="sig-chip sig-chip-sense' + (e.free ? ' free' : ' chip-read') + '" transform="translate(' + x + ' ' + y + ')" role="img" aria-label="' + esc(label) + '">' +
+  return '<g class="sig-chip sig-chip-sense' + (e.free ? ' free' : ' chip-read') + '" transform="translate(' + x + ' ' + y + ')" style="--fx-x:' + (x + 23) + 'px;--fx-y:' + (y + 14) + 'px" role="img" aria-label="' + esc(label) + '">' +
     '<rect class="sig-chip-bg" width="46" height="14" rx="7"/><g transform="translate(8 7)">' + sigSenseGlyph(e.s) + '</g>' +
     '<text class="sig-chip-word sig-sense-word" x="16" y="10"' + (wd.length > 6 ? ' textLength="27" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(wd) + '</text></g>';
 }
@@ -233,7 +233,7 @@ function sigTextBoard(g, o) {
   words.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
   outs.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
   function cls(i) { return (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (o.sel === 'p' + i ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : ''); }
-  function attrs(i) { return (o.act ? ' data-act="sig-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + '"'; }
+  function attrs(i) { return (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + '"'; }
   function chip(i) {
     if (R.scope[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('scope', R.scope[i], sigCap(sigTool(sk, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], sk, P[i]), 'chip-read', sk) + '</span>';
     if (R.meter[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('meter', R.meter[i], sigCap(sigTool(sk, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], sk, P[i]), 'chip-read', sk) + '</span>';
@@ -251,7 +251,7 @@ function sigTextBoard(g, o) {
 function sigBoardSVG(g, o) {
   o = o || {};
   if (sigIsText(g.rig)) return sigTextBoard(g, o);
-  var rig = g.rig, P = rig.parts, G = g.G, C = G.C, M = rig.modules || [], s = [], i, k, R = o.fixed ? sigFixedMap(G) : sigReadMap(G);
+  var rig = g.rig, P = rig.parts, G = g.G, C = G.C, M = rig.modules || [], s = [], i, k, R = o.R || (o.fixed ? sigFixedMap(G) : sigReadMap(G));
   var hid = 'sighatch' + (++uidSeq), vis = [];
   for (i = 0; i < P.length; i++) vis.push(sigVis(g, i, o.reveal));
   function closed(k2) { return !o.reveal && !((G.opn >> k2) & 1); }
@@ -272,7 +272,7 @@ function sigBoardSVG(g, o) {
   byDepth.forEach(function (k2) {
     if (closed(k2) || !shown(k2)) return;
     var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5;
-    s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="sig-sel" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
+    s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
       '<rect class="sig-mod-open" x="' + (b.x0 * SG_W + ins2) + '" y="' + (b.y0 * SG_H + ins2) + '" width="' + ((b.x1 - b.x0 + 1) * SG_W - 2 * ins2) + '" height="' + ((b.y1 - b.y0 + 1) * SG_H - 2 * ins2) + '" rx="8"/>' +
       '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H - 3 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
   });
@@ -288,7 +288,7 @@ function sigBoardSVG(g, o) {
       var x2 = sgx(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF);
       var y2 = sgy(P[i]) + (vis[i] === 'full' ? sigInY(P[i], j) : 0);
       var d = Math.max(14, (x2 - x1) * 0.5), sup = sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
-      s.push(sup || '<path class="wire" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
+      s.push(sup || '<path class="wire" style="--fx-i:' + (P[i].x - bx0) + '" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
     }
   }
   // Closed modules on view: one block over the cells they cover (nested modules included), name along the bottom.
@@ -306,16 +306,16 @@ function sigBoardSVG(g, o) {
       });
     }
     var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H - 12 : (c.cells[0].y + 1) * SG_H - 10;
-    s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="sig-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') +
+    s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
   // Parts and ports.
   for (i = 0; i < P.length; i++) {
     if (vis[i] === 'hidden') continue;
     var p = P[i], on = p.t === 'switch' ? (G.cfg >> C.swBit[i]) & 1 : 0, sel = o.sel === 'p' + i;
-    var cls = (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (sel ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : '');
-    var attrs = (o.act ? ' data-act="sig-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[C.modOf[i]].name) : '') + '"';
-    var gg = '<g class="' + (vis[i] === 'port' ? 'sig-port-g' : 'sig-part t-' + p.t) + cls + '"' + attrs + ' transform="translate(' + sgx(p) + ' ' + sgy(p) + ')">';
+    var cls = (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (sel ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : '') + (o.sym && o.sym[i] ? ' fx-sym' : '');
+    var attrs = (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[C.modOf[i]].name) : '') + '"';
+    var gg = '<g class="' + (vis[i] === 'port' ? 'sig-port-g' : 'sig-part t-' + p.t) + cls + '"' + attrs + ' transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + (p.x - bx0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
     gg += '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
     if (vis[i] === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';

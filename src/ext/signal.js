@@ -13,7 +13,7 @@ var SIG_VERDICT = { proven: 'Proven', hunch: 'Hunch', misdiagnosed: 'Wrong diagn
 // A verdict in the job's own words where its skin has them (inspections: Release the car, Airworthy...).
 function sigVerdictName(g, v) { var w = KS.verdictWord ? KS.verdictWord(g.rig.skin, v) : ''; return w || SIG_VERDICT[v] || SIG_VERDICT.failed; }
 var SIG_DAY_LEVEL = [2, 0, 0, 1, 1, 2, 2];          // by getDay(): Mon and Tue easy, Wed and Thu medium, Fri to Sun hard
-/* SIG_KINDS: a feature's own kind of service job, by g.src.kind (src/ext/svc-rated.js, svc-rush.js). All optional:
+/* SIG_KINDS: a feature's own kind of service job, by g.src.kind (src/ext/svc-rated.js). All optional:
      label(src) text for the ticket;  logId(g) the id in save.log;  leave  the screen Leave and Escape go to
      coach: false  the Coach box is disabled;  hints: false  no hint button, H refused;  again: false  no Run it again
      budget(g)  the most tests the job allows, or null: an action that would pass it is refused, a fix or swap never is
@@ -693,7 +693,7 @@ function sigResultHTML(g) {
   var h = '<section class="result sig-result"><div class="result-top"><div class="stamp ' + cls + (g.stamped ? '' : ' in') + '">' + esc(sigVerdictName(g, v)) + '</div>';
   g.stamped = true;
   var cs = sigCallStats(g);
-  if (G.solved) h += '<p class="stars" role="img" aria-label="' + st + ' of 3 stars">' + starStr(st) + '</p>';
+  if (G.solved) h += '<p class="stars" role="img" aria-label="' + st + ' of 3 stars">' + fxStarStr(st) + '</p>';
   if (cs.mark) h += sigMarkHTML();
   // The customer asks first; nothing about the fault shows until the answer (src/ext/framing.js).
   if (frAsking(g)) return h + '</div>' + frAskHTML(g) + '</section>';
@@ -775,8 +775,9 @@ function viewSigPlay() {
   h += '</div>';
   // Drawers: the briefing (the job's story, its scene, what can be seen) and the manual. Each closes with its X,
   // a click outside it, or Escape.
-  if (g.drawer === 'brief' && !done) {
-    h += '<aside class="sig-drawer sig-brief" role="dialog" aria-label="Briefing" data-dismissible="sig-drawer-close"><div class="tray-head"><h3>Briefing</h3>' + closeX('sig-drawer-close') + '</div>' +
+  if (g.drawer === 'brief' && !done && typeof fxIntroOn === 'function' && fxIntroOn(g)) h += fxIntroHTML(g);
+  else if (g.drawer === 'brief' && !done) {
+    h += '<aside class="sig-drawer sig-brief" role="dialog" aria-label="Briefing" data-dismissible="sig-drawer-close"><div class="tray-head"><h3>Briefing</h3>' + (typeof fxIntroButton === 'function' ? fxIntroButton(g) : '') + closeX('sig-drawer-close') + '</div>' +
       sigBriefPages(g, (rig.story ? '<p class="complaint">' + esc(rig.story) + '</p>' : '') + (g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : ''), sigBenchNowHTML(g) + sigWorkOrderHTML(g)) + '</aside>';
   }
   if (g.drawer === 'sus' && !done) h += frSusHTML(g, 'sig-drawer-close');

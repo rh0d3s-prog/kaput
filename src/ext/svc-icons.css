@@ -64,3 +64,10 @@
 .ic-strikes { display: inline-flex !important; gap: 4px; align-items: center; min-height: 1.3rem; }
 .ic-strikes i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink-2); }
 .ic-strikes i.on { background: var(--hot); border-color: var(--hot); }
+/* A player's first jobs on a phone: with names beside the icons each tool took a row of its own, and the part panel
+   scrolled by up to 180px on a 360x640 phone. Two to a row; a long name breaks onto a second line, nothing is cut. */
+@media (max-width: 520px) {
+  .ic-caps .tray .actions .btn.ic { flex: 1 1 calc(50% - .3rem); min-width: 0; padding: .3rem .4rem; gap: .3rem; justify-content: flex-start; }
+  .ic-caps .tray .actions .btn.ic .ic-cap { font-size: .78rem; white-space: normal; text-align: left; line-height: 1.05; min-width: 0; flex: 1 1 auto; }
+  .ic-caps .tray .actions .btn.ic .ic-cost { flex: none; }
+}

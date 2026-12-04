@@ -1,0 +1,39 @@
+/* Phone readability. Loaded last (the name sorts after every other sheet), so these win without !important.
+   On a phone a board is drawn at about six tenths of its size, which put part names at 9px, readings at 6px and a
+   switch's on/off at under 5px. The numbers below are board units, not screen pixels: 19 units is about 11px on a
+   six-column board at 390 wide. Names wrap at eleven letters (wrapLabel, src/ui1.js) and their line spacing follows
+   the font (dy in em), so a larger name still sits inside its own cell.
+   Measured with a sweep of every screen for text under 12px (see the verify-ui skill). */
+@media (max-width: 520px) {
+  /* the bench */
+  .board .lbl { font-size: 19px; letter-spacing: 0; }
+  .board .gt.sw { font-size: 15px; }
+  .board .sig-mod-name { font-size: 13px; letter-spacing: .04em; }
+  /* A reading is what the job is read by: draw its chip larger, about the middle of its bottom edge (the pivot is
+     set in feel.css; Triage does the same in triage.css). */
+  .sig-play .board .sig-chip, .tri-bench .board .sig-chip { scale: 1.4; transform-box: view-box; transform-origin: var(--fx-x, 50%) var(--fx-y, 50%); }
+  /* A chip on the top row grows two pixels past the board's edge: let it show instead of cutting its top off. */
+  .sig-play svg.board, .tri-bench svg.board { overflow: visible; }
+  /* tool names and costs under the icons, a player's first jobs */
+  .ic-caps .sig-bar .btn.ic .ic-cap, .coach.ic-tog .ic-cap { font-size: .7rem; letter-spacing: .03em; }
+  /* the small print under the bill, the budget and the wrong-fix marks */
+  .sig-hud span:not([class]) { font-size: .68rem; line-height: 1.1; }
+  .ic-caps .sig-bar .btn.ic .ic-cost { font-size: .68rem; }
+  /* Today */
+  .tcard .eyebrow { font-size: .7rem; }
+  .tcard .chip { font-size: .68rem; }
+  .shift-task { font-size: .7rem; padding-inline: .45rem; }
+  .tcard .muted, .shift-rank .muted { font-size: .8rem; }
+  .rush-figs dt, .tri-figs dt, .sr-figs dt { font-size: .68rem; }
+  /* small print elsewhere */
+  .fit-tile-meta { font-size: .74rem; }
+  .row-meta { font-size: .74rem; }
+  .ach-famtag { font-size: .68rem; }
+}
+/* A short phone has no height to spare on Today: the larger small print costs it the cards' padding. */
+@media (max-width: 520px) and (max-height: 700px) {
+  .today { gap: .4rem; }
+  .today .tcard { padding-block: .45rem; gap: .22rem; }
+}
+/* The narrowest phones: five tools share 330px, so their names give up their letter spacing to stay whole. */
+@media (max-width: 380px) { .ic-caps .sig-bar .btn.ic .ic-cap { font-size: .64rem; letter-spacing: 0; } }

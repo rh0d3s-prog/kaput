@@ -166,7 +166,7 @@ function treeBoardSVG(g, b, o) {
       var d = Math.max(14, (wx2 - wx1) * 0.5);
       var supw = !KL.LEVEL_PARTS[P[i].t] ? sigSupWire(P[i], j, wx1, wy1, sgx(P[i]), sgy(P[i]), vis[i] === 'full') : '';
       if (supw) { s.push(supw); continue; }
-      s.push('<path class="wire' + (P[i].t === 'port' ? ' tree-portwire' : '') + '" d="M' + wx1 + ' ' + wy1 + ' C' + (wx1 + d) + ' ' + wy1 + ' ' + (wx2 - d) + ' ' + wy2 + ' ' + wx2 + ' ' + wy2 + '"/>');
+      s.push('<path class="wire' + (P[i].t === 'port' ? ' tree-portwire' : '') + '" style="--fx-i:' + Math.max(0, P[i].x - x0) + '" d="M' + wx1 + ' ' + wy1 + ' C' + (wx1 + d) + ' ' + wy1 + ' ' + (wx2 - d) + ' ' + wy2 + ' ' + wx2 + ' ' + wy2 + '"/>');
     }
   }
   // Closed modules: one block over the cells they cover, name along the bottom.
@@ -196,7 +196,7 @@ function treeBoardSVG(g, b, o) {
     var kind = vis[i] === 'port' ? 'sig-port-g' : p.t === 'port' ? 'sig-port-g tree-port' : p.t === 'in' ? 'sig-port-g tree-in' :
       'sig-part t-' + p.t + (p.t === 'box' ? ' tree-box' + (treeVisited(g, p.b) || o.reveal ? ' entered' : '') : '');
     var gg = '<g class="' + kind + cls + '"' + (o.act ? ' data-act="tree-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + treePartAria(g, b, i, R) +
-      (vis[i] === 'port' ? ', port of ' + esc(M[T.modOf[b][i]].name) : '') + '" transform="translate(' + sgx(p) + ' ' + sgy(p) + ')">';
+      (vis[i] === 'port' ? ', port of ' + esc(M[T.modOf[b][i]].name) : '') + '" transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + Math.max(0, p.x - x0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
     gg += '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += p.t === 'box' && vis[i] === 'full' ? '<rect class="selbox" x="-35" y="-35" width="70" height="70" rx="13"/>' : '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
     if (vis[i] === 'port' || p.t === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
@@ -579,7 +579,7 @@ function treeResultHTML(g) {
   var cls = v === 'proven' ? 'proven' : v === 'failed' || v === 'misdiagnosed' ? 'bust' : 'hunch';
   var h = '<section class="result sig-result"><div class="result-top"><div class="stamp ' + cls + (g.stamped ? '' : ' in') + '">' + esc(SIG_VERDICT[v] || SIG_VERDICT.failed) + '</div>';
   g.stamped = true;
-  if (G.solved) h += '<p class="stars" role="img" aria-label="' + st + ' of 3 stars">' + starStr(st) + '</p>';
+  if (G.solved) h += '<p class="stars" role="img" aria-label="' + st + ' of 3 stars">' + fxStarStr(st) + '</p>';
   // The customer asks first; nothing about the fault shows until the answer (src/ext/framing.js).
   if (frAsking(g)) return h + '</div>' + frAskHTML(g) + '</section>';
   var br = treeBrokenHTML(g), cut = br.indexOf('</h2>') + 5, lead = br.slice(cut), say;

@@ -13,7 +13,7 @@ const top = () => (/<div class="top">[\s\S]*?<\/nav>[\s\S]*?<\/div><\/div>/.exec
   T.expect(!/class="top-back"/.test(T.html()), s + ': a section has no back arrow');
   T.sane('section ' + s);
 });
-const back = { academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn', fieldmanual: 'learn', trades: 'work', 'svc-rated': 'work', 'svc-rush': 'work',
+const back = { academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn', fieldmanual: 'learn', trades: 'work', 'svc-rated': 'work', sprint: 'work',
   write: 'make', remix: 'make', record: 'you', skills: 'you', achievements: 'you', playtest: 'you', settings: 'you', alpha: 'you',
   'shop-auto': 'trades', 'jobs-garage': 'shop-auto', 'jobs-field': 'shop-field' };
 Object.keys(back).forEach(s => {
@@ -34,17 +34,17 @@ T.expect(/aria-label="Sound (on|off)"/.exec(top())[1] !== was, 'pressing it swit
 T.click('sound');
 
 /* ---------- a long introduction waits behind its i ---------- */
-T.hash('#svc-rush');
+T.hash('#svc-rated');
 let h = T.html();
-T.expect(/<h1>Rush<\/h1><button class="info-btn" data-act="lede-open"/.test(h) && /<p hidden class="lede[^"]*">Quick jobs, one after another\./.test(h), 'Rush: the long introduction is hidden, with an i beside the title');
+T.expect(/<h1>Rated<\/h1><button class="info-btn" data-act="lede-open"/.test(h) && /<p hidden class="lede[^"]*">Each job has a rating\./.test(h), 'Rated: the long introduction is hidden, with an i beside the title');
 T.expect(!/lede-sheet/.test(h), 'and nothing is open');
 const page = h;
 T.click('lede-open');
-T.expect(/class="fit-sheet lede-sheet" data-dismissible="lede-close"/.test(T.html()) && /<div class="fit-sheet-body"><p>Quick jobs, one after another\./.test(T.html()), 'the i opens it in a popup');
+T.expect(/class="fit-sheet lede-sheet" data-dismissible="lede-close"/.test(T.html()) && /<div class="fit-sheet-body"><p>Each job has a rating\./.test(T.html()), 'the i opens it in a popup');
 T.sane('lede open');
 T.click('lede-close'); T.expect(T.html() === page, 'its x closes it, and the screen is as it was');
 T.click('lede-open'); T.key('Escape'); T.expect(T.html() === page, 'Escape closes it');
-T.click('lede-open'); T.hash('#svc-rated'); T.expect(!/lede-sheet/.test(T.html()), 'another screen does not open with it');
+T.click('lede-open'); T.hash('#write'); T.expect(!/lede-sheet/.test(T.html()), 'another screen does not open with it');
 T.hash('#playtest');
 T.expect(/<p class="lede">How each job went\./.test(T.html()) && !/info-btn/.test(T.html()), 'a short introduction stays where it is');
 
@@ -60,14 +60,14 @@ T.sane('service');
 
 /* ---------- Today: the week ---------- */
 T.hash('#home');
-if (/tcard-streak"/.test(T.html()) && />Streak</.test(T.html())) {
-  T.expect(/<p class="week" role="img" aria-label="0 of the last 7 days played">(<i class="( now)?">[SMTWF]<\/i>){7}<\/p>/.test(T.html()), 'the streak card shows the last seven days');
+if (/tcard-shift"/.test(T.html())) {
+  T.expect(/<p class="week" role="img" aria-label="0 of the last 7 days worked">(<i class="( now)?">[SMTWF]<\/i>){7}<\/p>/.test(T.html()), 'the streak card shows the last seven days');
 }
 {
   const d = new Date(), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const U = boot({ store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'logic' }, signal: { jobs: {}, daily: { [key]: { verdict: 'proven', stars: 3, tests: 2, par: 2 } }, played: 1, solved: 1, proven: 1 }, shell: { seen: 1 } } }) } });
   U.hash('#home');
-  U.expect(/aria-label="1 of the last 7 days played"/.test(U.html()) && /<i class="on now">/.test(U.html()), 'a played day is filled');
+  U.expect(/aria-label="1 of the last 7 days worked"/.test(U.html()) && /<i class="on now">/.test(U.html()), 'a played day is filled');
   U.sane('today with a streak');
   [{ daily: 7 }, { daily: { [key]: '<b>' } }, { daily: null }].forEach((sig, i) => {
     const V = boot({ store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'logic' }, signal: sig, shell: { seen: 1 } } }) } });

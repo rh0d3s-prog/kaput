@@ -142,6 +142,11 @@ function ptReportText(d) {
   L.push('Tests vs par (solved): ' + (S.ratio ? S.ratio.toFixed(2) + 'x' : 'n/a') + '. Median time ' + (S.time ? S.time + ' s' : 'n/a') + '.');
   L.push('Calls right ' + S.cr + ' of ' + S.cm + ' (' + ptPct(S.cr, S.cm) + '). Explained right ' + S.exR + ' of ' + S.exN + ' (' + ptPct(S.exR, S.exN) + '), skipped ' + S.exS + '.');
   L.push('Cross-offs right ' + S.xr + ' of ' + S.xo + '. Came back ' + S.cb + '. Left unfinished ' + S.quits + '.');
+  // Sprint (src/ext/triage.js) and the shift (src/ext/shift.js), when installed.
+  try {
+    if (typeof triData === 'function') { var td = triData(); L.push('Sprint: ' + td.runs + ' runs, best ' + td.best + ', ' + td.right + ' boards right, ' + Object.keys(td.days).length + ' daily runs.'); }
+    if (typeof shData === 'function') { var hd = shData(), hs = shStreak(hd, sigData(), todayKey()); L.push('Shift: ' + shRank(hd.pts).name + ', ' + hd.pts + ' points, streak ' + hs.n + '.'); }
+  } catch (e) { /* the report never fails on a feature */ }
   L.push('Per job: id grade plays first-try tests/par explained quits');
   S.jobs.sort(function (a, b) { return a.id < b.id ? -1 : 1; }).forEach(function (j) {
     L.push('  ' + j.id + ' g' + (j.g || '?') + ' ' + j.n + ' ' + (j.first === 1 ? 'solved' : j.first === 0 ? 'missed' : j.first === 2 ? 'left' : '-') + ' ' + j.t + '/' + j.p + ' ' + (j.ex || '-') + ' ' + j.q);

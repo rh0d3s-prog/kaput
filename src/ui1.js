@@ -102,7 +102,7 @@ function wrapLabel(name) {
 function labelSVG(name) {
   var lines = wrapLabel(name), out = '<text class="lbl" y="' + (HALF + 16) + '">';
   for (var i = 0; i < lines.length; i++) {
-    out += '<tspan x="0" dy="' + (i ? 16 : 0) + '"' + (lines[i].length > 12 ? ' textLength="80" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(lines[i]) + '</tspan>';
+    out += '<tspan x="0" dy="' + (i ? '1em' : 0) + '"' + (lines[i].length > 12 ? ' textLength="80" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(lines[i]) + '</tspan>';
   }
   return out + '</text>';
 }
