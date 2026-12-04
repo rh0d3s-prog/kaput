@@ -129,11 +129,13 @@
 .week i.now { border-color: var(--ink); }
 @media (max-width: 520px) { .week { gap: .15rem; } .week i { font-size: .5rem; border-width: 1px; } }
 @media (max-height: 680px) and (max-width: 520px) {
-  .today { grid-auto-rows: auto; }
-  .tcard-streak .week { display: none; }
-  .tcard-job { min-height: 0; padding: .6rem .75rem; gap: .3rem; }
-  .tcard-job h2 { font-size: 1.4rem; }
-  .tcard-job .tcard-line { -webkit-line-clamp: 1; font-size: .9rem; }
+  /* Only the full Today (with the Garage daily and the whole car) is squeezed on a short phone: three cards have room. */
+  .today.has-gd { grid-auto-rows: auto; }
+  .today.has-gd .tcard-streak .week { display: none; }
+  .today.has-gd .tcard-job { min-height: 0; padding: .6rem .75rem; gap: .3rem; }
+  .today.has-gd .tcard-job h2 { font-size: 1.4rem; }
+  .today.has-gd .tcard-job .tcard-line { -webkit-line-clamp: 1; font-size: .9rem; }
+  .today:not(.has-gd) .tcard-streak .muted { display: block; }
 }
 @media (min-width: 900px) {
   /* Today's job is the page: two thirds of the width, two rows tall, with the smaller cards stacked beside it. */
@@ -154,7 +156,7 @@
 
 /* Work: the shop line is one bar, with the next job at its far end. */
 .shop-line { margin: 0; padding: .45rem .6rem; border: 2px solid var(--rule); border-radius: 4px; background: var(--sheet); flex-wrap: nowrap; }
-.shop-line > b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-line > b { flex: 1 1 auto; min-width: 0; overflow: hidden; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .shop-line .btn.tool { margin-left: auto; flex: none; }
 .shop-line .link { flex: none; min-height: 40px; padding: 0 .3rem; }
 .shop-line .shop-ic { flex: none; }

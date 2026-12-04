@@ -26,7 +26,7 @@ fs.writeFileSync(at('dist/bundle.js'), js);
 const page = read('src/shell.html').replace('/*CSS*/', () => css).replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script'));
 fs.writeFileSync(at('dist/kaput.html'), page);
 fs.writeFileSync(at('dist/kaput.local.html'),
-  '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>');
 // The public site (GitHub Pages): the same page as one whole document, with what a browser and a link preview need.
 const ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0A120F"/><path d="M18 14v36M18 33l22-19M26 27l16 23" fill="none" stroke="#FFC31F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>');

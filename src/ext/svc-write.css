@@ -52,3 +52,4 @@
   .ws-text textarea { font-size: .9rem; }
   .ws-ways { grid-template-columns: 1fr 1fr 1fr; }
 }
+.ws-sheet .ws-undo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

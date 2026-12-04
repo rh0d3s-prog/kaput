@@ -69,7 +69,29 @@ T.expect(/may not hold/.test(toastText(T)), 'and a name the format cannot hold')
 addPart('Breaker', 'fuse', 'Panel'); addPart('Panel lamp', 'light', 'Panel'); addPart('Pressure sw', 'switch (on)', 'Breaker'); addPart('Feed wire', 'wire', 'Pressure sw');
 addPart('Pump motor', 'motor', 'Feed wire'); addPart('Run lamp', 'light', 'Pressure sw');
 T.expect(/data-dismissible="ws-sheet-close"/.test(T.html()) && /7 parts so far/.test(T.html()), 'the sheet stays open and counts the parts');
-T.click('ws-sheet-close');
+// Take out: an undo for the last part. A part that feeds another one stays.
+T.expect(/data-act="ws-part-drop"[^>]*>Take out Run lamp</.test(T.html()), 'the sheet offers to take the last part out, by name');
+addPart('Oops <b>', 'light', 'Run lamp');
+T.expect(/Take out Oops &lt;b&gt;</.test(T.html()) && !/Take out Oops <b>/.test(T.html()), 'a name with markup is shown as text');
+T.click('ws-part-drop');
+T.expect(/Took out Oops/.test(toastText(T)) && !/Oops/.test(T.sandbox.__ws.state().text) && /7 parts so far/.test(T.html()) && /Take out Run lamp</.test(T.html()), 'Take out removes the last part line and leaves the rest');
+{
+  const st = T.sandbox.__ws.state(), before = st.text;
+  st.text = before.replace('  Run lamp = light, fed by Pressure sw', '  Run lamp = light, fed by Pressure sw\n  Tail = wire, fed by Run lamp').replace('fault: ', 'fault: Tail, broken');
+  T.click('ws-part-drop');
+  T.expect(!/\n  Tail =/.test(st.text) && /\nfault: \n/.test(st.text) && /Run lamp = light/.test(st.text), 'taking out the part the fault names clears the fault line');
+  st.text = before.replace('  Pump motor = motor, fed by Feed wire', '  Pump motor = motor, fed by Feed wire, Run lamp');
+  const held = st.text;
+  T.click('ws-part-drop');
+  T.expect(st.text === held && /Run lamp feeds another part/.test(toastText(T)), 'a part that still feeds another one is not taken out, and the toast says why');
+  // A machine: only the main list's last part is offered, never a part inside a unit's board, and a part a unit
+  // takes in stays.
+  st.text = K.EXAMPLE; T.click('ws-sheet', { k: 'part' });
+  const offered = (/data-act="ws-part-drop"[^>]*>Take out ([^<]+)</.exec(T.html()) || [])[1];
+  const main = K.EXAMPLE.split(/\nboard /)[0];
+  T.expect(!!offered && main.includes('\n  ' + offered) && !K.EXAMPLE.split(/\nboard /).slice(1).join('').includes('\n  ' + offered + ' '), 'a machine offers the last part of its main list (' + offered + ')');
+  st.text = before; T.click('ws-sheet', { k: 'part' });
+}T.click('ws-sheet-close');
 T.expect(/\nparts:\n  Panel = power source\n  Breaker = fuse, fed by Panel\n[\s\S]*  Run lamp = light, fed by Pressure sw\n\nfault: \n/.test(T.sandbox.__ws.state().text), 'the parts are written in order under parts:');
 T.click('ws-sheet', { k: 'fault' });
 T.sane('set the fault sheet');

@@ -63,4 +63,15 @@
 }
 /* A set's list of jobs can be long: its rows stay compact at every size. */
 .cards.jobs { grid-auto-rows: minmax(clamp(3.6rem, 9vh, 5.2rem), auto); }
+/* A list held to the window's height (.fit-fill) must not squeeze its rows under their words: minmax(x, auto) lets a
+   row stay x tall while its text spills over the next one. There the rows size to their content, and the least
+   height sits on the card. */
+.cards.fit-fill, .cards.jobs.fit-fill { grid-auto-rows: auto; }
+.cards.fit-fill > .row { min-height: clamp(3.6rem, 11.5vh, 7rem); }
+.cards.jobs.fit-fill > .row { min-height: clamp(3.6rem, 9vh, 5.2rem); }
+@media (max-width: 520px) and (max-height: 700px) { .cards.fit-fill > .row { min-height: 3.3rem; } }
+@media (min-width: 900px) { .cards.fit-fill:not(.jobs) > .row { min-height: clamp(5rem, 17vh, 10rem); } }
+.cards.jobs .row-meta { white-space: nowrap; overflow: hidden; }
+.set-pager { align-items: center; justify-content: center; margin-top: .5rem; }
+@media (max-width: 520px) and (max-height: 700px) { .th-hero-set .shell-blurb { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; } }
 @media (min-width: 900px) { .cards.jobs .row { padding: .6rem .9rem; } }

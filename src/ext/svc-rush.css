@@ -30,3 +30,6 @@
   .sig-ticket .srush-strip .rush-cell small { letter-spacing: .01em; font-size: .56rem; }
   .sig-ticket .srush-note { font-size: .76rem; line-height: 1.25; }
 }
+/* On a phone the Job box needs little room and Tests left needs more, so no label is cut. */
+.sig-ticket .srush-strip .rush-cell:first-child { flex: .5 1 2rem; }
+.sig-ticket .srush-strip .rush-cell:nth-child(4) { flex: 1.5 1 3.9rem; }

@@ -162,7 +162,8 @@ function viewAchievements() {
   var TABS = [['how', 'Thinking and craft', ['thinking', 'craft', 'senses']], ['range', 'Range and learning', ['range', 'learning']], ['career', 'Career and surprises', ['career', 'surprise']]];
   var cur = fitCur('ach', TABS.map(function (t) { return t[0]; }), 'how');
   h += fitTabs('ach', TABS.map(function (t) { return [t[0], t[1]]; }), cur, 'Medals');
-  TABS.forEach(function (t) { h += fitPanel('ach', t[0], achGridHTML(A, t[2]), cur, 'fit-fill'); });
+  var per = achPer();
+  TABS.forEach(function (t) { h += fitPanel('ach', t[0], per ? achPagedHTML(A, t[2], t[0], per) : achGridHTML(A, t[2]), cur, 'fit-fill'); });
   return h;
 }
 function achGridHTML(A, fams) {
@@ -171,15 +172,49 @@ function achGridHTML(A, fams) {
     var list = ACH.filter(function (D) { return D.fam === F.id; });
     if (!list.length || fams.indexOf(F.id) < 0) return;
     h += '<section class="ach-fam"><h2>' + esc(F.name) + '</h2><p class="muted">' + esc(F.line) + '</p><ul>';
-    list.forEach(function (D) {
-      var t = A.got[D.id] ? A.got[D.id].t : 0, v = achValue(D, A), prog = '';
-      if (D.surprise && !t) { h += '<li class="ach-item ach-hidden" data-ach="' + esc(D.id) + '">' + achMedal(0, 'q') + '<span><b>???</b><span class="muted">' + esc(D.hint) + '</span></span></li>'; return; }
-      if (D.tiers) prog = t >= 3 ? 'Gold' : (Math.min(v, D.tiers[t]) + ' of ' + D.tiers[t] + ' for ' + ACH_TIERS[t + 1].toLowerCase());
-      else prog = t ? 'Earned' : (achObj(v) ? v.n + ' of ' + v.of : 'Not yet');
-      h += '<li class="ach-item' + (t ? ' got' : '') + '" data-ach="' + esc(D.id) + '">' + achMedal(t) + '<span><b>' + esc(D.title) + '</b><span class="muted">' + esc(D.how) + '</span></span><span class="ach-prog">' + esc(prog) + '</span></li>';
-    });
+    list.forEach(function (D) { h += achItemHTML(D, A); });
     h += '</ul></section>';
   });
   return h + '</div>';
 }
+function achItemHTML(D, A) {
+  var t = A.got[D.id] ? A.got[D.id].t : 0, v = achValue(D, A), prog = '';
+  if (D.surprise && !t) return '<li class="ach-item ach-hidden" data-ach="' + esc(D.id) + '">' + achMedal(0, 'q') + '<span><b>???</b><span class="muted">' + esc(D.hint) + '</span></span></li>';
+  if (D.tiers) prog = t >= 3 ? 'Gold' : (Math.min(v, D.tiers[t]) + ' of ' + D.tiers[t] + ' for ' + ACH_TIERS[t + 1].toLowerCase());
+  else prog = t ? 'Earned' : (achObj(v) ? v.n + ' of ' + v.of : 'Not yet');
+  return '<li class="ach-item' + (t ? ' got' : '') + '" data-ach="' + esc(D.id) + '">' + achMedal(t) + '<span><b>' + esc(D.title) + '</b><span class="muted">' + esc(D.how) + '</span></span><span class="ach-prog">' + esc(prog) + '</span></li>';
+}
+/* The medals of one tab, in pages that fit the window (never a list that scrolls inside): one column on a phone,
+   three on a desktop. Each family's name heads its first medal on the page. With no window to measure (the tests)
+   achPer() is 0 and the whole grid is drawn. */
+function achPer() {
+  var w = typeof window !== 'undefined' && Number(window.innerWidth), h = typeof window !== 'undefined' && Number(window.innerHeight);
+  if (!(w > 0 && h > 0)) return 0;
+  if (w < 900) return h < 700 ? 4 : h < 900 ? 7 : 10;
+  return (h < 800 ? 5 : 7) * 3;
+}
+function achPagedHTML(A, fams, tab, per) {
+  var items = [];
+  ACH_FAMILIES.forEach(function (F) { if (fams.indexOf(F.id) >= 0) ACH.forEach(function (D) { if (D.fam === F.id) items.push([F, D]); }); });
+  var pages = Math.max(1, Math.ceil(items.length / per)), pg = app.achPg && typeof app.achPg === 'object' ? app.achPg : (app.achPg = {});
+  var page = Math.max(0, Math.min(pages - 1, Math.floor(Number(Object.prototype.hasOwnProperty.call(pg, tab) ? pg[tab] : 0)) || 0)), fam = '';
+  pg[tab] = page;
+  var h = '<ul class="ach-list">';
+  items.slice(page * per, page * per + per).forEach(function (it) {
+    h += achItemHTML(it[1], A).replace('<span><b>', '<span>' + (it[0].id !== fam ? '<i class="ach-famtag">' + esc(it[0].name) + '</i>' : '') + '<b>');
+    fam = it[0].id;
+  });
+  h += '</ul>';
+  if (pages > 1) h += '<div class="fit-seg ach-pager"><button class="btn small" data-act="ach-page" data-tab="' + esc(tab) + '" data-d="-1"' + (page <= 0 ? ' disabled' : '') + '>Earlier</button>' +
+    '<span class="chip">' + (page * per + 1) + '–' + Math.min(items.length, page * per + per) + ' of ' + items.length + '</span>' +
+    '<button class="btn small" data-act="ach-page" data-tab="' + esc(tab) + '" data-d="1"' + (page >= pages - 1 ? ' disabled' : '') + '>Later</button></div>';
+  return h;
+}
+ACT['ach-page'] = function (el) {
+  var tab = el && el.getAttribute('data-tab'), d = el && el.getAttribute('data-d') === '-1' ? -1 : 1;
+  if (!tab || badKey(tab)) return;
+  if (!app.achPg || typeof app.achPg !== 'object') app.achPg = {};
+  app.achPg[tab] = (Number(Object.prototype.hasOwnProperty.call(app.achPg, tab) ? app.achPg[tab] : 0) || 0) + d;
+  render();
+};
 SCREENS.achievements = viewAchievements;

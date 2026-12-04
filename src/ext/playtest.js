@@ -160,18 +160,34 @@ function ptSendUrl(d) {
 }
 function viewPlaytest() {
   var d = ptData(), S = ptSum(d), h = topBar() + '<header class="section"><h1>Playtest report</h1><p class="lede">How each job went. It stays on this device until you send it.</p></header>';
-  if (!S.plays && !S.quits) return h + '<section class="section"><p>No plays yet. Finish a job and it shows here.</p><div class="actions"><button class="btn" data-act="go" data-to="service">Service jobs</button></div></section>';
-  h += '<section class="section"><dl class="sig-figs pt-figs">' +
+  if (!S.plays && !S.quits) return h + '<section class="section"><p>No plays yet. Finish a job and it shows here.</p><div class="actions"><button class="btn" data-act="go" data-to="work">Find a job</button></div></section>';
+  // Two tabs, so the list of jobs has the window to itself and comes in pages instead of scrolling inside.
+  var cur = fitCur('pt', ['sum', 'jobs'], 'sum');
+  h += fitTabs('pt', [['sum', 'Summary'], ['jobs', 'By job']], cur, 'Playtest report');
+  var sum = '<section class="section"><dl class="sig-figs pt-figs">' +
     sigFig('Plays', S.plays) + sigFig('Solved first try', ptPct(S.firstSolved, S.first)) + sigFig('Tests vs par', S.ratio ? S.ratio.toFixed(2) + '×' : 'n/a') +
     sigFig('Calls right', ptPct(S.cr, S.cm)) + sigFig('Explained right', ptPct(S.exR, S.exN)) + sigFig('Left unfinished', S.quits) + '</dl>';
-  h += '<div class="actions"><a class="btn tool pt-send" href="' + esc(ptSendUrl(d)) + '" target="_blank" rel="noopener">Send report</a><button class="btn" data-act="pt-copy">Copy report</button></div></section>';
-  var rows = S.jobs.sort(function (a, b) { return b.n + b.q - a.n - a.q; }).map(function (j) {
+  sum += '<div class="actions"><a class="btn tool pt-send" href="' + esc(ptSendUrl(d)) + '" target="_blank" rel="noopener">Send report</a><button class="btn" data-act="pt-copy">Copy report</button></div></section>';
+  var all = S.jobs.sort(function (a, b) { return b.n + b.q - a.n - a.q; }), per = ptPer() || Math.max(1, all.length), pages = Math.max(1, Math.ceil(all.length / per));
+  var page = Math.max(0, Math.min(pages - 1, Math.floor(Number(app.ptPage) || 0)));
+  app.ptPage = page;
+  var rows = all.slice(page * per, page * per + per).map(function (j) {
     return '<li><span class="pt-id" title="' + esc(j.id) + '">' + esc(ptJobTitle(j.id)) + (j.g ? ' <span class="chip">grade ' + j.g + '</span>' : '') + '</span><span class="muted">' + plural(j.n, 'play', 'plays') +
       (j.first === 1 ? ' · first try solved' : j.first === 0 ? ' · first try missed' : j.first === 2 ? ' · first try left unfinished' : '') + (j.p ? ' · ' + plural(j.t, 'test', 'tests') + ' for par ' + j.p : '') + (j.q ? ' · left ' + j.q : '') + '</span></li>';
   }).join('');
-  h += '<section class="section"><h2>By job</h2><div class="fit-fill"><ul class="pt-jobs">' + rows + '</ul></div></section>';
-  return h;
+  var jobs = '<section class="section"><div class="fit-fill"><ul class="pt-jobs">' + rows + '</ul></div>' +
+    (pages > 1 ? '<div class="fit-seg pt-pager"><button class="btn small" data-act="pt-page" data-d="-1"' + (page <= 0 ? ' disabled' : '') + '>Earlier</button>' +
+      '<span class="chip">' + (page * per + 1) + '–' + Math.min(all.length, page * per + per) + ' of ' + all.length + '</span>' +
+      '<button class="btn small" data-act="pt-page" data-d="1"' + (page >= pages - 1 ? ' disabled' : '') + '>Later</button></div>' : '') + '</section>';
+  return h + fitPanel('pt', 'sum', sum, cur) + fitPanel('pt', 'jobs', jobs, cur);
 }
+// Rows of the By job list one page holds, from the window's height; 0 (the whole list) with no window to measure.
+function ptPer() {
+  var w = typeof window !== 'undefined' && Number(window.innerWidth), h = typeof window !== 'undefined' && Number(window.innerHeight);
+  if (!(w > 0 && h > 0)) return 0;
+  return w < 900 ? (h < 700 ? 5 : h < 900 ? 8 : 11) : (h < 800 ? 7 : 10);
+}
+ACT['pt-page'] = function (el) { app.ptPage = (Number(app.ptPage) || 0) + (el && el.getAttribute('data-d') === '-1' ? -1 : 1); render(); };
 ACT['pt-copy'] = function () { copyText(ptReportText(ptData()), 'Report copied. Paste it into an issue on GitHub, or a message to the makers.'); };
 SCREENS.playtest = viewPlaytest;
 HOME_ROWS.push({ section: 'you', group: 'Record', order: 40, html: function () {

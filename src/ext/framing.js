@@ -307,7 +307,12 @@ function viewFieldManual() {
   if (!sets.length) return h + '<section class="section"><p>No jobs yet.</p></section>';
   var cur = app.fmSet, ok = false;
   sets.forEach(function (s) { if (s.id === cur) ok = true; });
-  if (!ok) { cur = sets[0].id; sets.forEach(function (s) { if (!ok && (s.jobs || []).some(function (j) { return d.fm[j.id]; })) { cur = s.id; ok = true; } }); }
+  if (!ok) {
+    // Open on a set with a card in it: one of the player's own shop first, then any, then the shop's first set.
+    var own = typeof shellShop === 'function' && typeof shellShopSets === 'function' && shellShop() ? shellShopSets(shellShop()).filter(function (s) { return sets.indexOf(s) >= 0; }) : [];
+    cur = (own[0] || sets[0]).id;
+    own.concat(sets).forEach(function (s) { if (!ok && (s.jobs || []).some(function (j) { return d.fm[j.id]; })) { cur = s.id; ok = true; } });
+  }
   // The set is picked from a list grouped by shop: with thirty sets, a row of buttons ran far past a phone screen.
   function opt(s) {
     var got = (s.jobs || []).filter(function (j) { return d.fm[j.id]; }).length;

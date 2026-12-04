@@ -119,6 +119,32 @@ function wsAddPart(text, line) {
   L.splice(end + 1, 0, line);
   return L.join('\n');
 }
+// The last part line of the first "parts:" block, the one Add a part writes to: { at, name }, or null.
+function wsLastPart(text) {
+  var L = String(text).split('\n'), at = -1, end;
+  L.forEach(function (ln, i) { if (at < 0 && /^parts:\s*$/i.test(ln)) at = i; });
+  if (at < 0) return null;
+  for (end = at; end + 1 < L.length && /^\s+\S/.test(L[end + 1]); end++) { /* the last part line of the block */ }
+  var m = end > at ? /^\s+([^=:\n][^=\n]*?)\s*=\s*\S/.exec(L[end]) : null;
+  return m && m[1].trim() ? { at: end, name: m[1].trim() } : null;
+}
+// Takes that part out again (an undo for Add a part). Refused, with the reason, when another line still names it:
+// a part it feeds, or a unit's board that takes it in.
+function wsDropLast(text) {
+  var last = wsLastPart(text);
+  if (!last) return { ok: false, why: 'There is no part to take out.' };
+  var L = String(text).split('\n'), name = last.name, esc2 = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var word = new RegExp('(^|[\\s,=>:])' + esc2 + '(\\s*(,|$|\\(|-|=)|\\s+(and|or)\\b)', 'i');
+  var used = L.some(function (ln, i) {
+    if (i === last.at || !/^\s+\S/.test(ln)) return false;
+    var cut = Math.max(ln.indexOf('='), /^\s+(in|out)\s*:/i.test(ln) ? ln.indexOf(':') : -1);
+    return cut >= 0 && word.test(ln.slice(cut + 1));
+  });
+  if (used) return { ok: false, why: name + ' feeds another part. Change that line in the text first.' };
+  L.splice(last.at, 1);
+  L = L.map(function (ln) { return /^fault:/i.test(ln) && word.test(ln.slice(6)) ? 'fault: ' : ln; });
+  return { ok: true, name: name, text: L.join('\n') };
+}
 function wsForm(st) { if (!st.f || typeof st.f !== 'object') st.f = { name: '', kind: 'wire', a: '', b: '', fp: '', fm: 'broken', title: '', shop: '', story: '' }; return st.f; }
 function wsSelect(id, opts, cur, label) {
   var h = '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '">';
@@ -150,7 +176,8 @@ function wsSheetHTML(st) {
       wsSelect('ws-f-kind', WS_KINDS, f.kind, 'What it is') +
       '<div class="ws-two">' + wsSelect('ws-f-a', feeds, f.a, 'Fed by') + wsSelect('ws-f-b', feeds, f.b, 'And also by') + '</div>' +
       '<p class="muted ws-note">' + (names.length ? plural(names.length, 'part', 'parts') + ' so far. ' : 'Begin with where it starts: a supply, fed by nothing. ') + 'It stays open so you can add the next one.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="ws-part-add">Add it</button><button class="btn" data-act="ws-sheet-close">Done</button></div>', 'ws-sheet');
+      '<div class="actions"><button class="btn tool" data-act="ws-part-add">Add it</button><button class="btn" data-act="ws-sheet-close">Done</button>' +
+      (wsLastPart(st.text) ? '<button class="btn quiet ws-undo" data-act="ws-part-drop" title="Take the last part out again">Take out ' + esc(wsLastPart(st.text).name) + '</button>' : '') + '</div>', 'ws-sheet');
   }
   if (st.sheet === 'fault') {
     if (!names.length) return fitSheet('ws-sheet-close', 'Set the fault', '<p>Add some parts first. The fault is one of them, broken one way.</p><div class="actions"><button class="btn" data-act="ws-sheet-close">Close</button></div>', 'ws-sheet');
@@ -285,6 +312,17 @@ ACT['ws-part-add'] = function () {
   if (kind === 'power source') f.kind = 'wire';
   render();
   toast('Added ' + name + '.');
+};
+ACT['ws-part-drop'] = function () {
+  var st = wsState(), f = wsForm(st), r = wsDropLast(st.text || '');
+  if (!r.ok) { toast(r.why); return; }
+  wsSetText(r.text);
+  var left = wsNames(r.text);
+  if (left.indexOf(f.a) < 0) f.a = left[left.length - 1] || '';
+  if (left.indexOf(f.b) < 0) f.b = '';
+  if (left.indexOf(f.fp) < 0) f.fp = '';
+  render();
+  toast('Took out ' + r.name + '.');
 };
 ACT['ws-fault-set'] = function () {
   var st = wsState(), f = wsForm(st), names = wsNames(st.text);

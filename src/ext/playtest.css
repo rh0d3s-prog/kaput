@@ -5,3 +5,4 @@
 .pt-jobs li { display: grid; gap: .1rem; padding: .3rem 0; border-bottom: 1px solid var(--rule); }
 .pt-id { font-family: var(--f-data); font-size: .85rem; }
 .pt-jobs .muted { font-size: .8rem; }
+.pt-pager { align-items: center; justify-content: center; margin-top: .5rem; }

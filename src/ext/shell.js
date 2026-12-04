@@ -23,6 +23,7 @@ var SHELL_OWNER = {
   make: 'make', write: 'make', remix: 'make',
   you: 'you', record: 'you', achievements: 'you', settings: 'you'
 };
+var SHELL_BACK_SEC = { home: 'today', learn: 'learn', work: 'work', trades: 'work', make: 'make', you: 'you' };
 var shellHash0 = '';
 try { shellHash0 = String(location.hash || '').replace('#', ''); } catch (e) { shellHash0 = ''; }
 var shellBooted = false;
@@ -40,8 +41,17 @@ function shellBeforeRender(screen) {
     if (screen === 'home' && !shellHash0 && !shellData().seen && !shellHasProgress()) screen = 'start';
   }
   if (SHELL_OWNER.hasOwnProperty(screen)) app.shellSec = SHELL_OWNER[screen];
-  else if (/^jobs-/.test(screen)) app.shellSec = 'work';
-  else if (!app.shellSec) app.shellSec = 'today';
+  else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'work';
+  else {
+    // Any other screen lights the section its back arrow leads to (Field manual: Learn; Playtest report: You), so a
+    // screen opened by its address or from another section does not keep the wrong tab lit. Made by players is
+    // reached from Work and from Make: it keeps Make lit when the player came from there.
+    var b = null;
+    try { b = backOf(screen); } catch (e) { b = null; }
+    var sec = b && SHELL_BACK_SEC.hasOwnProperty(b[0]) ? SHELL_BACK_SEC[b[0]] : '';
+    if (sec && !(screen === 'players' && app.shellSec === 'make')) app.shellSec = sec;
+    else if (!app.shellSec) app.shellSec = 'today';
+  }
   return screen;
 }
 function shellLive() {
@@ -247,14 +257,41 @@ function shellTradeView(setId) {
     var next = '';
     (set.jobs || []).forEach(function (j) { if (!next && !shellJobDone(sigGet(d.jobs, j.id))) next = j.id; });
     if (!done) next = '';
-    (set.jobs || []).forEach(function (j) {
+    // A long set comes in pages where the window cannot hold it (twelve jobs on a 360x640 phone), never as a list
+    // that scrolls inside. It opens on the page that holds the next job.
+    var all = set.jobs || [], per = shellSetPer(all.length), pages = Math.max(1, Math.ceil(all.length / per)), page = 0;
+    if (app.setPg && app.setPg.set === set.id) page = Number(app.setPg.page) || 0;
+    else if (next) all.forEach(function (j, i) { if (j.id === next) page = Math.floor(i / per); });
+    page = Math.max(0, Math.min(pages - 1, Math.floor(page)));
+    app.setPg = { set: set.id, page: page };
+    all.slice(page * per, page * per + per).forEach(function (j) {
       var r = sigGet(d.jobs, j.id), c = sigJobCard(j);
       h += '<button class="row' + (j.id === next ? ' row-next' : '') + '" data-act="sig-job" data-set="' + esc(set.id) + '" data-id="' + esc(j.id) + '"><span class="row-title">' + esc(c.title) + '</span><span class="row-desc">' + esc(c.story) + '</span>' +
         '<span class="row-meta">' + (j.id === next ? '<span class="chip chip-next">Next</span> ' : '') + (r ? '<span class="stars">' + starStr(r.stars) + '</span>' + (r.mark ? sigMarkHTML(true) : '') : shellGrade(j) + sigJobSize(c)) + '</span></button>';
     });
-    return h + '</div></div>';
+    h += '</div>';
+    if (pages > 1) h += '<div class="fit-seg set-pager"><button class="btn small" data-act="set-page" data-d="-1"' + (page <= 0 ? ' disabled' : '') + '>Earlier</button>' +
+      '<span class="chip">' + (page * per + 1) + '–' + Math.min(all.length, page * per + per) + ' of ' + all.length + '</span>' +
+      '<button class="btn small" data-act="set-page" data-d="1"' + (page >= pages - 1 ? ' disabled' : '') + '>Later</button></div>';
+    return h + '</div>';
   };
 }
+// How many job tiles one page of a set holds, from the window: two columns on a phone, three on a desktop, and as many
+// rows as fit under the set's heading. Pages are kept even (thirteen jobs make 8 and 5, not 12 and 1). With no window
+// to measure (the tests), the whole set is one page.
+function shellSetPer(n) {
+  var w = typeof window !== 'undefined' && Number(window.innerWidth), h = typeof window !== 'undefined' && Number(window.innerHeight);
+  if (!(w > 0 && h > 0)) return Math.max(1, n);
+  var phone = w < 900, cols = phone ? 2 : 3;
+  var rows = Math.max(2, Math.floor((h - (phone ? 282 : 270)) / (phone ? 88 : 104))), per = rows * cols;
+  if (n <= per) return Math.max(1, n);
+  var pages = Math.ceil(n / per);
+  return Math.ceil(Math.ceil(n / pages) / cols) * cols;
+}
+ACT['set-page'] = function (el) {
+  var d = el && el.getAttribute('data-d') === '-1' ? -1 : 1;
+  if (app.setPg && typeof app.setPg === 'object') { app.setPg = { set: app.setPg.set, page: (Number(app.setPg.page) || 0) + d }; render(); }
+};
 // The grades a set spans, as a chip: "Grades 1 to 4" (none when its jobs carry no grade).
 function shellGradeRange(set) {
   var lo = 9, hi = 0;

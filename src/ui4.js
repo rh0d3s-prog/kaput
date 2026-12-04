@@ -97,6 +97,43 @@ function render() {
   }
   fitFill();                                      // last: the hooks above may change what is on screen
   focusRestore(fk);
+  focusAfter(fk);
+}
+/* For someone playing by keyboard (the last thing pressed was a key, not the pointer):
+   - a sheet that has just opened takes the focus, on its Close button, so Tab moves through the sheet and not the
+     page behind it, and Enter can never commit by accident; when it closes, the focus goes back to what opened it;
+   - when the focused button is gone after a redraw (the meter, once the point is read), the focus goes to the same
+     kind of button, or to the part panel's tools, instead of dropping to the top of the page. */
+var focusKbd = false, focusOpener = null;
+try {
+  document.addEventListener('keydown', function (e) { var k = e && e.key; if (k === 'Tab' || k === 'Enter' || k === ' ' || k === 'Escape' || /^Arrow/.test(String(k || ''))) focusKbd = true; }, true);
+  document.addEventListener('pointerdown', function () { focusKbd = false; }, true);
+} catch (e) { /* no document events here */ }
+function focusAfter(fk) {
+  try {
+    if (!focusKbd || !$app.querySelectorAll) return;
+    var a = document.activeElement, lost = !a || a === document.body || !$app.contains || !$app.contains(a);
+    var sheets = $app.querySelectorAll('.fit-sheet'), sheet = null, i, el = null;
+    for (i = 0; i < sheets.length; i++) if (!sheets[i].closest || !sheets[i].closest('[hidden]')) sheet = sheets[i];
+    if (sheet) {
+      if (lost || !sheet.contains(a)) {
+        if (!focusOpener) focusOpener = fk;
+        el = sheet.querySelector('.x-close');
+        if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (focusOpener) {
+      var k = focusOpener; focusOpener = null;
+      if (lost) { focusRestore(k); a = document.activeElement; lost = !a || a === document.body || !$app.contains(a); }
+    }
+    if (!lost || !fk) return;
+    var act = '';
+    (fk.attrs || []).forEach(function (p) { if (p[0] === 'data-act' && /^[a-z0-9-]+$/.test(p[1])) act = p[1]; });
+    if (act) el = $app.querySelector('[data-act="' + act + '"]:not([disabled])');
+    if (!el) el = $app.querySelector('.tray.live .actions [data-act]:not([disabled])') || $app.querySelector('.tray.live .x-close') || $app.querySelector('.sig-result .actions [data-act]:not([disabled])');
+    if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
 }
 /* Fill, don't overflow. A region marked .fit-fill (a long list, a tab's text) gets at most the height left in the
    window and scrolls inside itself; .fit-fill-exact (a reading panel) gets exactly that height, so switching what it

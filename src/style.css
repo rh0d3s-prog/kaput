@@ -173,7 +173,7 @@ button.row:hover .row-title, a.row:hover .row-title { text-decoration: underline
   .tray.live { position: static; max-height: none; overflow: visible; box-shadow: none; }
 }
 .sheetstack { display: flex; flex-direction: column; }
-.ticket { border: 2px solid var(--ink); border-bottom: 0; background: var(--sheet); padding: .7rem .9rem .85rem; display: grid; gap: .45rem; }
+.ticket { border: 2px solid var(--ink); border-bottom: 0; background: var(--sheet); padding: .7rem .9rem .85rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; }   /* the one column never grows past the ticket: a long line shortens, and the switches at the right stay inside */
 .ticket-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; font: 500 .76rem var(--f-data); letter-spacing: .04em; color: var(--ink-2); }
 .ticket h1 { font-size: 1.8rem; }
 .complaint { max-width: 62ch; }

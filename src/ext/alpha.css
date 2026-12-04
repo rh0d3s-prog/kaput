@@ -2,3 +2,5 @@
 .start .start-foot { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
 .al-changes { padding-left: 1.1em; }
 .al-changes li { margin: 0 0 6px; }
+.al-ver { margin: 0; }
+.al-pager { justify-content: space-between; align-items: center; margin-top: .6rem; }

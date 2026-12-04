@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v50', 'A pass over every screen. On small phones: a set with many jobs comes in pages and its tiles no longer overlap, the part panel keeps its tools in sight and shows a reading right under the part, the result and the deep jobs fit without scrolling, and Today shows the week. Achievements and the Playtest report come in pages instead of long lists. Each screen lights the right tab. Write a scenario can take the last part out again. Playing by keyboard, a popup takes the focus and gives it back.'],
   ['v49', 'Make has a new way in: Write a scenario. Describe any system in a few lines of text, by hand or with an AI, bring the file in, and the game lays it out, checks it is fair and lets you play and share it. It replaces Build from blocks. Start from scratch with buttons that write each line for you (title and story, a part, the fault), open a file, paste text, or begin from an example. A whole machine can be shared with players, and Remix a job has Edit as text, which opens the system in Write a scenario so parts can be added. Shop tiles are all one height. The screens are tidier: cards fill the window and carry a picture, a back arrow sits at the top left of every screen, long introductions wait behind an i, and the bench shows icons with their names for your first five jobs.'],
   ['v48', 'In a shop, the bill is now the score. Prove the fault inside the proof budget, and a bill at or under the fair bill earns three stars. In the Cooking shop a dish has only so many portions: each taste or close look uses one up. Every shop now has its own colour, bench and drawing. A new shop, Logic and controls: permits, alarms, changeovers and voted probes. Parts now look like what they are (a battery, a breaker, a tap, a pan), and the shop colours are calmer. Heating and cooling has a whole gas furnace to work through, and its units one at a time.'],
   ['v47', 'Icon buttons on the bench after your first five jobs: hover or hold one to read what it does. Suspects sits beside the bench on wide screens. Settings switches between words and icons.'],
@@ -24,7 +25,11 @@ var AL_CHANGES = [
   ['v29', 'Everything is service jobs now.']
 ];
 function alTopics() {
-  var changes = '<ul class="al-changes">' + AL_CHANGES.slice(0, 2).map(function (c) { return '<li><b>' + esc(c[0]) + '</b> ' + esc(c[1]) + '</li>'; }).join('') + '</ul>';
+  // One version a page, newest first, with Newer and Older: two long entries scrolled inside the popup on a phone.
+  var vn = AL_CHANGES.length, vi = Math.max(0, Math.min(vn - 1, Math.floor(Number(app.alVer) || 0))), vc = AL_CHANGES[vi];
+  app.alVer = vi;
+  var changes = '<p class="al-ver"><b>' + esc(vc[0]) + '</b> ' + esc(vc[1]) + '</p><div class="actions al-pager"><button class="btn small" data-act="al-ver" data-d="-1"' + (vi ? '' : ' disabled') + '>Newer</button>' +
+    '<span class="muted">' + (vi + 1) + ' of ' + vn + '</span><button class="btn small" data-act="al-ver" data-d="1"' + (vi < vn - 1 ? '' : ' disabled') + '>Older</button></div>';
   return [
     ['what', 'What Kaput is',
       '<p>Every job is something broken: a car, a house, a phone, a kitchen, an office. You read what you can see for free, then spend tests to rule causes out.</p>' +
@@ -55,3 +60,4 @@ SCREENS.alpha = viewAlpha;
 HOME_ROWS.push({ section: 'you', group: 'Settings', order: 5, html: function () {
   return rowButton('alpha', 'Alpha notes', 'What to try, how to send your report, and what changed.', AL_CHANGES[0][0]);
 } });
+ACT['al-ver'] = function (el) { app.alVer = (Number(app.alVer) || 0) + (el && el.getAttribute('data-d') === '-1' ? -1 : 1); render(); };
