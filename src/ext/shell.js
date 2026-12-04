@@ -131,7 +131,7 @@ function viewToday() {
   var gd = '';
   // Shown when your shop is Automotive: it is a car a day.
   try { if (shellShop() === 'auto' && window.KaputGarageDaily && typeof window.KaputGarageDaily.card === 'function') gd = String(window.KaputGarageDaily.card() || ''); } catch (e) { gd = ''; }
-  var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + '" data-sec="today">';
+  var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + '" data-sec="today">';
   h += '<section class="tcard tcard-job"><p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
     '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
@@ -142,6 +142,7 @@ function viewToday() {
     h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
   }
   h += '</section>';
+  if (typeof triCard === 'function') h += triCard();
   h += gd + shellDeepCard();
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".

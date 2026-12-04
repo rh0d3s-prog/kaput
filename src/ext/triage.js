@@ -15,8 +15,8 @@
    no result already made.
 
    The run lives in app.tri; best and totals in save.x.tri = { best, runs, right, last, days }. Leaving the screen ends
-   the run and banks it. Opens once three jobs are solved, so the chips on the board mean something. */
-var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SHOW_MS = 900, TRI_NEED = 3;
+   the run and banks it. Open from the first visit, with a card on Today (triCard). */
+var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SHOW_MS = 900;
 var TRI_LEVEL = [0, 0, 0, 1, 1, 2];                       // by step, 1 to 5
 var TRI_DAYS = 60, TRI_KEY = /^\d{4}-\d{2}-\d{2}$/;
 var triChain = 0;
@@ -41,7 +41,8 @@ function triSolved() {
   if (jobs && typeof jobs === 'object') Object.keys(jobs).forEach(function (k) { var r = !badKey(k) && jobs[k]; if (r && r.stars > 0) n++; });
   return n;
 }
-function triOpen() { return triSolved() >= TRI_NEED; }
+// Sprint is open from the first visit (it was locked until three jobs were solved, and nobody found it).
+function triOpen() { return true; }
 // Today's run, once started (null before).
 function triToday(d) { var k = todayKey(); return Object.prototype.hasOwnProperty.call(d.days, k) ? d.days[k] : null; }
 function triClockText(ms) { return String(Math.max(0, Math.ceil(ms / 1000))); }
@@ -189,16 +190,11 @@ function triStartHTML(d) {
     '<ul class="tri-rules"><li>A board comes up with its readings <b>already taken</b>. One part explains them all.</li>' +
     '<li><b>' + (TRI_MS / 1000) + ' seconds.</b> A fast answer and a streak score more. Two right in a row move you up a step.</li>' +
     '<li>A wrong tap shows you the part, costs ' + (TRI_WRONG_MS / 1000) + ' seconds and drops you a step.</li></ul>';
-  if (!triOpen()) {
-    var n = triSolved();
-    return h + '<p class="tri-locked">Opens once you have solved ' + TRI_NEED + ' jobs, so the readings on the board mean something. You have ' + n + '.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="go" data-to="' + (SCREENS.academy ? 'academy' : 'work') + '">' + (SCREENS.academy ? 'Go to the Academy' : 'Find a job') + '</button></div></section>';
-  }
   var day = triToday(d);
   h += day ? '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Free run</button></div><p class="tri-day">Today’s run: <b>' + day.score + '</b>. A new one tomorrow.</p>'
     : '<div class="actions"><button class="btn tool tri-go" data-act="tri-start" data-daily="1">Today’s run</button><button class="btn" data-act="tri-start">Free run</button></div>' +
       '<p class="tri-day">Today’s run is the same boards for everyone. Your first go is the one that counts.</p>';
-  h += '<p class="muted">' + (d.runs ? 'Best ' + d.best + '. ' + plural(d.runs, 'run', 'runs') + ', ' + plural(d.right, 'board', 'boards') + ' right in all.' : 'No runs yet.') +
+  h += '<p class="muted">' + (d.runs ? 'Best ' + d.best + '. ' + plural(d.runs, 'run', 'runs') + ', ' + plural(d.right, 'board', 'boards') + ' right in all.' : (triSolved() ? 'No runs yet.' : 'No runs yet. New to the readings? The Academy teaches them.')) +
     (d.last ? ' Last run: ' + d.last.score + '.' : '') + '</p></section>';
   return h;
 }
@@ -208,11 +204,18 @@ function viewSprint() {
   var h = topBar() + '<header class="section fit-head"><h1>Sprint</h1><p class="lede fit-lede">The fast game. No bill and nothing to buy: read the board and call it.</p></header>';
   return h + (r && !r.active ? triDoneHTML(r, d) : triStartHTML(d));
 }
+// The card on Today, right under the day's job: the run of the day until it is played, then its score and a free run.
+function triCard() {
+  var d = triData(), day = triToday(d);
+  return '<section class="tcard tcard-small tcard-sprint"><p class="eyebrow">Sprint · the fast game</p><p class="tcard-title">Triage: tap the part that failed</p>' +
+    '<p class="muted">' + (day ? 'Today’s run: <b>' + day.score + '</b>. A new one tomorrow.' : (TRI_MS / 1000) + ' seconds, the same boards for everyone.') + '</p>' +
+    '<div class="actions"><button class="btn small tool" data-act="go" data-to="sprint">' + (day ? 'Free run' : 'Today’s run') + '</button></div></section>';
+}
 SCREENS.sprint = viewSprint;
 BACK_TO.sprint = ['work', 'Work'];
 ROW_ICON.sprint = 'M13 3L5 13.500h6L10 21l8-10.500h-6z';
 ACT['tri-copy'] = function () { var r = app.tri; if (r && !r.active) shareText(triShare(r)); };
 HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 5, html: function () {
   var d = triData();
-  return rowButton('sprint', 'Sprint', 'Triage: the readings are taken. Tap the part that failed, against the clock.', !triOpen() ? 'After ' + TRI_NEED + ' jobs' : !triToday(d) ? 'Today’s run' : 'Best ' + d.best);
+  return rowButton('sprint', 'Sprint', 'Triage: the readings are taken. Tap the part that failed, against the clock.', !triToday(d) ? 'Today’s run' : 'Best ' + d.best);
 } });

@@ -232,5 +232,32 @@ const FX = T.sandbox.__fx;
   const m = /\.board \.lbl \{ font-size: (\d+)px/.exec(ph);
   T.expect(m && Number(m[1]) >= 18 && !/!important/.test(ph.replace(/\/\*[\s\S]*?\*\//g, '')), 'part names are drawn larger on a phone, without forcing');
 }
+/* ---------- wide boards on a phone: narrower cells, the same grid ---------- */
+{
+  const view = h => (/<svg class="board sig-board([^"]*)" viewBox="([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)"/.exec(h) || []);
+  const open = (globals, id, set) => { const B = boot({ hash: '#jobs-' + set, globals }); B.click('sig-job', { set, id }); return B; };
+  const phone = { matchMedia: q => ({ matches: /max-width: 520px/.test(q) }) };
+  const desk = open(undefined, 'g-nocrank', 'garage'), ph = open(phone, 'g-nocrank', 'garage');
+  const first = h => { const i = h.indexOf('<svg class="board sig-board'); return i < 0 ? '' : h.slice(i, h.indexOf('</svg>', i)); };   // with motion on, the intro draws the board more than once
+  const dH = first(desk.html()), pH = first(ph.html()), dv = view(dH), pv = view(pH);
+  desk.expect(dv[4] === '768' && dv[5] === '248' && !/sig-narrow/.test(dv[1]), 'on a desktop an eight-column board keeps its 96 by 124 cells: ' + dv.slice(1).join(' '));
+  ph.expect(pv[4] === '576' && pv[5] === '272' && /sig-narrow/.test(pv[1]), 'on a phone it is drawn with 72 by 136 cells, a third larger: ' + pv.slice(1).join(' '));
+  const cols = h => (h.match(/<g class="sig-(?:part|port-g)[^>]*>/g) || []).map(g => Number((/--fx-i:(\d+)/.exec(g) || [])[1])).join(',');
+  ph.expect(cols(pH) === cols(dH) && cols(pH).length > 8, 'the parts sit in the same columns either way');
+  const names = h => (h.match(/<text class="lbl"[^>]*>[\s\S]*?<\/text>/g) || []).map(t => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  ph.expect(names(pH).join('|') === names(dH).join('|') && names(pH).length > 4, 'every part keeps its whole name');
+  const lines = (pH.match(/<text class="lbl"[^>]*>[\s\S]*?<\/text>/g) || []).map(t => (t.match(/<tspan[^>]*>[^<]*/g) || []));
+  ph.expect(lines.every(l => l.length <= 3 && l.every(s => s.replace(/<tspan[^>]*>/, '').length <= 7 || /textLength="68"/.test(s))), 'a name wraps at seven letters on up to three lines, and a longer word is fitted to its cell');
+  ph.sane('a wide board on a phone');
+  const small = open(phone, 'g-lamp', 'garage');
+  small.expect(!/sig-narrow/.test(view(small.html())[1] || 'x'), 'a board of six columns or fewer is drawn as before on a phone');
+  const tall = open(phone, 'el-service', 'electrical'), tv = view(tall.html());
+  tall.expect(tv[4] === '560' && tv[5] === '620', 'a seven by five board narrows its cells and keeps its row height, so it still fits a short phone: ' + tv.slice(1).join(' '));
+  const car = boot({ hash: '#jobs-car', globals: phone });
+  car.click('sig-job', { set: 'car', id: (/data-act="sig-job" data-set="car" data-id="([^"]+)"/.exec(car.html()) || [])[1] });
+  car.expect(!/sig-narrow/.test(car.html()), 'a deep board, which pans in its own frame, is left as it was');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'z-phone.css'), 'utf8');
+  T.expect(/\.board\.sig-narrow \.sig-chip[^{]*\{ scale: 1\.15; \}/.test(css), 'a reading on a narrow board grows less, to stay inside its cell');
+}
 T.done('feel');
 

@@ -17,7 +17,7 @@ const card = T => (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.e
 {
   const T = boot({ hash: '#home', store: store({}), ext: EXT });
   const c = card(T);
-  T.expect(/Shift · 0 of 2</.test(c) && /0 days in a row/.test(c) && /data-act="sig-daily">Job</.test(c) && /data-to="work">Shop</.test(c) && !/Triage/.test(c), 'a new player with a shop: two tasks, Triage not yet offered');
+  T.expect(/Shift · 0 of 3</.test(c) && /0 days in a row/.test(c) && /data-act="sig-daily">Job</.test(c) && /data-to="work">Shop</.test(c) && /data-to="sprint">Triage</.test(c), 'a new player with a shop: three tasks, Triage among them from the first day');
   T.expect(/<b>Trainee<\/b> <span class="muted">0 days in a row<\/span>/.test(c) && /50 to Apprentice\. /.test(c) && /Do one task to start a streak/.test(c), 'the rank and what the next one needs');
   T.expect(/aria-label="0 of the last 7 days worked"/.test(c), 'the week, empty');
   T.sane('today, new');

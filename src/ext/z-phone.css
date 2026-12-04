@@ -14,6 +14,9 @@
   .sig-play .board .sig-chip, .tri-bench .board .sig-chip { scale: 1.4; transform-box: view-box; transform-origin: var(--fx-x, 50%) var(--fx-y, 50%); }
   /* A chip on the top row grows two pixels past the board's edge: let it show instead of cutting its top off. */
   .sig-play svg.board, .tri-bench svg.board { overflow: visible; }
+  /* A wide, short board is drawn with narrower cells (sgWith, src/ext/signal-board.js) and so already comes out a
+     fifth larger: its chips grow less, to stay inside their 80 unit cell. */
+  .sig-play .board.sig-narrow .sig-chip, .tri-bench .board.sig-narrow .sig-chip { scale: 1.15; }
   /* tool names and costs under the icons, a player's first jobs */
   .ic-caps .sig-bar .btn.ic .ic-cap, .coach.ic-tog .ic-cap { font-size: .7rem; letter-spacing: .03em; }
   /* the small print under the bill, the budget and the wrong-fix marks */
@@ -30,10 +33,19 @@
   .row-meta { font-size: .74rem; }
   .ach-famtag { font-size: .68rem; }
 }
-/* A short phone has no height to spare on Today: the larger small print costs it the cards' padding. */
+/* Today on a phone holds the job, Sprint and at most four small cards, two to a row. The Sprint card took a place,
+   so the least needed card gives its own up: with the car of the day on show the Next card goes, and with a job in
+   progress as well the whole-car card goes too (both are one tap away on Work). */
+@media (max-width: 520px) {
+  .today.has-gd .tcard-next { display: none; }
+  .today.has-gd.has-cont .tcard-deep { display: none; }
+}
+/* A short phone has no height to spare on Today: the larger small print costs it the cards' padding, and a job in
+   progress takes the Next card's place. */
 @media (max-width: 520px) and (max-height: 700px) {
-  .today { gap: .4rem; }
-  .today .tcard { padding-block: .45rem; gap: .22rem; }
+  .today { gap: .3rem; }
+  .today .tcard { padding-block: .35rem; gap: .2rem; }
+  .today.has-cont .tcard-next { display: none; }
 }
 /* The narrowest phones: five tools share 330px, so their names give up their letter spacing to stay whole. */
 @media (max-width: 380px) { .ic-caps .sig-bar .btn.ic .ic-cap { font-size: .64rem; letter-spacing: 0; } }

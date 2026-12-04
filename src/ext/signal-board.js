@@ -248,9 +248,41 @@ function sigTextBoard(g, o) {
   });
   return h + '</div></div>';
 }
+/* Wide boards on a phone. Half of all boards are seven or eight columns wide, and a phone draws those at under
+   half size, with part names at 8px. A phone has height to spare, so on a phone such a board
+   is drawn with narrower, taller cells (80 x 136 for seven columns, 72 x 136 for eight, instead of 96 x 124), which
+   makes everything on it a fifth to a third larger. Names then wrap at eight or seven letters, on up to three lines. A board of five or six rows keeps its row height
+   and two lines a name, so it still fits a short phone. Only the drawing changes: positions on the grid,
+   wires and readings are the same. sgWith() sets the cell for one draw and puts it back. */
+var SG_NARROW = 0;                               // 0, or the most lines a name may take on a narrow board
+function sgPhone() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 520px)').matches); } catch (e) { return false; } }
+function sgWith(bw, bh, draw) {
+  if (!(bw >= 7 && sgPhone())) return draw();
+  var w0 = SG_W, h0 = SG_H;
+  SG_W = bw >= 8 ? 72 : 80; SG_H = bh <= 4 ? 136 : SG_H; SG_NARROW = bh <= 4 ? 3 : 2;
+  try { return draw(); } finally { SG_W = w0; SG_H = h0; SG_NARROW = 0; }
+}
+function sgLabel(name) {
+  if (!SG_NARROW) return labelSVG(name);
+  var words = String(name).split(' '), lines = [], cur = '', i, max = SG_W < 80 ? 7 : 8;
+  for (i = 0; i < words.length; i++) {
+    if (cur && (cur + ' ' + words[i]).length > max) { lines.push(cur); cur = words[i]; }
+    else cur = cur ? cur + ' ' + words[i] : words[i];
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > SG_NARROW) lines = lines.slice(0, SG_NARROW - 1).concat(lines.slice(SG_NARROW - 1).join(' '));
+  var out = '<text class="lbl" y="' + (SG_HALF + 16) + '">';
+  for (i = 0; i < lines.length; i++) out += '<tspan x="0" dy="' + (i ? '1em' : 0) + '"' + (lines[i].length > max ? ' textLength="' + (SG_W - 4) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(lines[i]) + '</tspan>';
+  return out + '</text>';
+}
 function sigBoardSVG(g, o) {
   o = o || {};
   if (sigIsText(g.rig)) return sigTextBoard(g, o);
+  var x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  g.rig.parts.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  return sgWith(x1 - x0 + 1, y1 - y0 + 1, function () { return sigBoardDraw(g, o); });
+}
+function sigBoardDraw(g, o) {
   var rig = g.rig, P = rig.parts, G = g.G, C = G.C, M = rig.modules || [], s = [], i, k, R = o.R || (o.fixed ? sigFixedMap(G) : sigReadMap(G));
   var hid = 'sighatch' + (++uidSeq), vis = [];
   for (i = 0; i < P.length; i++) vis.push(sigVis(g, i, o.reveal));
@@ -265,7 +297,7 @@ function sigBoardSVG(g, o) {
   P.forEach(function (q) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); });
   if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
   var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
-  s.push('<svg class="board sig-board' + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  s.push('<svg class="board sig-board' + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern></defs>');
   // Open modules: a labelled dashed outline under their parts, outermost first. A nested outline sits inset from its
   // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
@@ -328,7 +360,7 @@ function sigBoardSVG(g, o) {
       gg += sigPartIcon(p.t, on, R.free[i], rig.skin, p);
       if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
-    gg += labelSVG(p.n) + '</g>';
+    gg += sgLabel(p.n) + '</g>';
     s.push(gg);
   }
   // Instrument chips at the points where readings were taken.

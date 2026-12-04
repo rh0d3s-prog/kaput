@@ -1,4 +1,4 @@
-/* Sprint and Triage (src/ext/triage.js): locked until three jobs are solved; a run shows a board whose readings
+/* Sprint and Triage (src/ext/triage.js): open from the first visit, with a card on Today; a run shows a board whose readings
    leave one part; a right tap scores by step, speed and streak and moves up; a wrong tap costs time and a step and
    shows the part; the clock, leaving and End run bank the run; saved data is read defensively. Build first. */
 'use strict';
@@ -9,16 +9,31 @@ const EXT = 'window.__t = { app: app, board: triBoard, points: triPoints, data: 
 const solved = n => { const jobs = {}; for (let i = 0; i < n; i++) jobs['j' + i] = { stars: 2, total: 3, verdict: 'proven' }; return { 'kaput.v1': JSON.stringify({ x: { signal: { jobs } } }) }; };
 const root = T => T.els.app.className;
 
-/* ---------- locked, then open ---------- */
+/* ---------- open from the first visit, and on Today ---------- */
 {
   const L = boot({ hash: '#sprint', ext: EXT });
-  L.expect(/<h1>Sprint<\/h1>/.test(L.html()) && /Opens once you have solved 3 jobs/.test(L.html()) && !/data-act="tri-start"/.test(L.html()), 'with nothing solved, Sprint says what opens it and offers no start');
-  L.click('tri-start');
-  L.expect(!L.sandbox.__t.app.tri, 'a start pressed anyway does nothing');
-  L.sane('sprint locked');
+  L.expect(/<h1>Sprint<\/h1>/.test(L.html()) && !/Opens once/.test(L.html()) && /data-act="tri-start" data-daily="1">Today’s run</.test(L.html()) && /The Academy teaches them/.test(L.html()), 'with nothing solved, Sprint is open and points a newcomer at the Academy');
+  L.sane('sprint, new player');
   L.hash('#work'); L.click('shell-sub', { sec: 'work', sub: 'Challenges' });
-  const two = boot({ hash: '#sprint', store: solved(2) });
-  two.expect(/You have 2\./.test(two.html()), 'two solved jobs are counted and still locked');
+  L.expect(/Sprint/.test(L.html()) && !/After 3 jobs/.test(L.html()), 'its row on Work carries no lock');
+  L.hash('#home');
+  const tc = (/<section class="tcard tcard-small tcard-sprint">[\s\S]*?<\/section>/.exec(L.html()) || [''])[0];
+  L.expect(/Sprint · the fast game/.test(tc) && /Triage: tap the part that failed/.test(tc) && /data-act="go" data-to="sprint">Today’s run</.test(tc), 'Today shows a Sprint card to a brand new player, leading to the run of the day');
+  L.expect(L.html().indexOf('tcard-sprint') > L.html().indexOf('tcard-job') && L.html().indexOf('tcard-sprint') < L.html().indexOf('tcard-next'), 'it sits right under the job of the day');
+  L.click('go', { to: 'sprint' });
+  L.expect(/<h1>Sprint<\/h1>/.test(L.html()), 'and its button opens Sprint');
+  L.click('tri-start', { daily: '1' });
+  L.expect(!!L.sandbox.__t.app.tri && L.sandbox.__t.app.tri.active, 'a new player can start the run');
+  L.click('tri-end'); L.hash('#home');
+  const tc2 = (/<section class="tcard tcard-small tcard-sprint">[\s\S]*?<\/section>/.exec(L.html()) || [''])[0];
+  L.expect(/Today’s run: <b>\d+<\/b>/.test(tc2) && />Free run</.test(tc2), 'once the run of the day is played the card shows its score and offers a free run');
+  L.sane('today with the sprint card');
+  const zp = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'ext', 'z-phone.css'), 'utf8');
+  L.expect(/\.today\.has-gd \.tcard-next \{ display: none; \}/.test(zp) && /\.today\.has-gd\.has-cont \.tcard-deep \{ display: none; \}/.test(zp) && /\.today\.has-cont \.tcard-next \{ display: none; \}/.test(zp), 'on a phone the Sprint card takes the place of the least needed card, so Today still fits');
+  L.hash('#jobs-garage'); L.click('sig-job', { set: 'garage', id: 'g-lamp' }); L.hash('#home');
+  L.expect(/class="shell-sec today[^"]* has-cont"/.test(L.html()) && /tcard-cont/.test(L.html()), 'Today marks a job in progress, which those rules read');
+  const old = boot({ hash: '#sprint', store: solved(2) });
+  old.expect(!/No runs yet\. New/.test(old.html()) && /No runs yet\./.test(old.html()), 'a player with jobs solved is not sent to the Academy');
 }
 
 /* ---------- boards: fair, one suspect, bigger with the step ---------- */
@@ -135,6 +150,6 @@ const root = T => T.els.app.className;
   B.expect(!/<script>/.test(B.html()), 'and none of it reaches the page');
   B.sane('triage damaged');
   const N = boot({ hash: '#sprint', store: { 'kaput.v1': JSON.stringify({ x: { signal: 'junk', tri: 'junk' } }) } });
-  N.expect(/Opens once you have solved/.test(N.html()), 'junk for the job records reads as nothing solved');
+  N.expect(/<h1>Sprint<\/h1>/.test(N.html()) && /The Academy teaches them/.test(N.html()), 'junk for the job records reads as nothing solved, and Sprint still opens');
 }
 require('./harness.js').boot({}).done('triage');
