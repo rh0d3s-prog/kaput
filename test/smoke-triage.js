@@ -202,9 +202,9 @@ const root = T => T.els.app.className;
   T.expect(halves >= 8 && calls >= 10 && proven >= 2 && proven <= calls - 2, 'both rounds find boards, and Call it mixes proven with not yet: ' + halves + ' ' + calls + ' ' + proven);
   {
     const cnt = { y: [], n: [] };
-    for (let i = 0; i < 60; i++) { const c = X.board(808, i, 1 + (i % 5), 'call'); if (c) { cnt[c.proven ? 'y' : 'n'].push(c.G.steps.length); T.expect(c.proven || (c.left >= 2 && c.left <= 3), 'call board ' + i + ': not yet means two or three parts fit'); } }
+    for (let i = 0; i < 240; i++) { const c = X.board(808, i, 1 + (i % 5), 'call'); if (c) { cnt[c.proven ? 'y' : 'n'].push(c.G.steps.length); T.expect(c.proven || (c.left >= 2 && c.left <= 3), 'call board ' + i + ': not yet means two or three parts fit'); } }
     const av = a => a.reduce((x, y) => x + y, 0) / a.length;
-    T.expect(cnt.y.length >= 15 && cnt.n.length >= 15 && Math.abs(av(cnt.y) - av(cnt.n)) < 0.5, 'proven and not-yet boards show the same number of readings on average: ' + av(cnt.y).toFixed(2) + ' and ' + av(cnt.n).toFixed(2));
+    T.expect(cnt.y.length >= 80 && cnt.n.length >= 80 && Math.abs(av(cnt.y) - av(cnt.n)) < 0.35, 'proven and not-yet boards show the same number of readings on average: ' + av(cnt.y).toFixed(2) + ' and ' + av(cnt.n).toFixed(2));
     // the middle of the line is a right answer on a plain half-split line
     let mid = 0, n = 0;
     for (let i = 0; i < 30; i++) { const h = X.board(909, i, 1 + (i % 2), 'half'); if (!h) continue; n++; const line = h.rig.parts.map((p, k) => k).filter(k => h.rig.parts[k].t === 'fuse' || h.rig.parts[k].t === 'switch'); if (h.qs[line[Math.floor((line.length - 1) / 2)]] === 'sharp' || h.qs[line[Math.ceil((line.length - 1) / 2)]] === 'sharp') mid++; }
@@ -261,5 +261,85 @@ const root = T => T.els.app.className;
   T.expect(dr.i === at && dr.skipped === 3, 'and a fourth skip does nothing');
   T.sane('daily run, skips used');
   T.click('tri-end');
+}
+
+/* ---------- a board in every shop's dress; the complaint; device words and arrows; mastery ---------- */
+{
+  const EXT2 = 'window.__d = { app: app, board: triBoard, ids: sbShopIds, dress: sbDress, say: sbSay, lines: sbPartLines, data: triData, tier: triTier, shops: triShops, svg: sigBoardSVG };';
+  const mk = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shell: { seen: 1 } }, x) }) });
+  const T = boot({ hash: '#sprint', store: mk({ shop: { id: 'plumbing' } }), ext: EXT2 });
+  const X = T.sandbox.__d, ids = X.ids();
+  T.expect(ids.length === 19 && X.shops().every(id => ids.includes(id)) && X.shops().length >= 15, 'every shop the game has is dressed: ' + ids.length);
+  const shape = b => JSON.stringify([b.rig.parts.map(p => [p.t, p.x, p.y, p.i, p.on, p.u]), b.cul, b.shown, b.rig.fault]);
+  let relays = 0, gateNames = 0;
+  for (let k = 0; k < 6; k++) {
+    const step = 1 + (k % 5), base = X.board(31, k, step, 'tri', 'field');
+    ids.forEach(id => {
+      const b = X.board(31, k, step, 'tri', id), D = X.dress(id);
+      T.expect(!!b && shape(b) === shape(base) && b.shop === id, id + ' board ' + k + ': the same wiring, fault and readings as in any other shop');
+      T.expect(b.rig.parts.every(p => p.n.length <= 16 && !/<|>/.test(p.n)) && (b.rig.skin || 'electric') === D.skin, id + ' board ' + k + ': names fit and the skin is the shop\'s');
+      if (id !== 'logic' && b.rig.parts.some(p => /AND gate|OR gate|Inverter|NAND/.test(p.n))) gateNames++;
+      if (b.rig.parts.some(p => p.u)) relays++;
+    });
+  }
+  T.expect(gateNames === 0, 'gate names appear only in the Logic shop');
+  const lg = [0, 1, 2, 3, 4, 5, 6, 7].map(k => X.board(77, k, 5, 'tri', 'logic')).filter(b => b && b.rig.parts.some(p => /AND gate|OR gate|Inverter/.test(p.n)));
+  T.expect(lg.length >= 3, 'and they do appear there');
+  let rl = 0, either = 0, stuck = 0;
+  for (let k = 0; k < 40; k++) { const b = X.board(63, k, 3 + (k % 3), 'tri', 'auto'); if (!b) continue; if (b.rig.parts.some(p => p.u)) rl++; if (b.rig.parts.some(p => p.t === 'or')) either++; if (b.rig.fault[1] === 1) stuck++; }
+  T.expect(rl >= 8 && either >= 8 && stuck >= 2, 'from step 3 boards hold relays with a control line, either-feeds, and now and then a part stuck on: ' + rl + ' ' + either + ' ' + stuck);
+  // one of a kind carries no number; a junction feeds every branch
+  const b4 = X.board(31, 3, 4, 'tri', 'auto'), P4 = b4.rig.parts;
+  T.expect(P4[0].n === 'Battery' && P4.filter(p => (p.i || [])[0] === P4.findIndex(q => /^Junction/.test(q.n))).length >= 3, 'the only battery has no number, and the junction feeds three branches: ' + P4.map(p => p.n).join(', '));
+  // the complaint names devices that are not as they should be, in the shop's words, and nothing else
+  const bp = X.board(31, 3, 4, 'tri', 'plumbing'), say = X.say(bp);
+  T.expect(/ (is|are) (dry|weak|full|gushing), and should be (dry|weak|full|gushing)\.$/.test(say) && !bp.rig.parts.filter(p => p.t !== 'load').some(p => say.includes(p.n)), 'the complaint is about what comes out at the end, in plumbing\'s words: ' + say);
+  let quiet = 0, n = 0;
+  for (let k = 0; k < 20; k++) { const b = X.board(55, k, 3, 'tri', 'auto'); if (!b) continue; const st = b.rig.parts.map((p, i) => i).filter(i => b.rig.parts[i].t === 'load'); n++; if (st.some(i => !X.say(b).includes(b.rig.parts[i].n))) quiet++; }
+  T.expect(n >= 15 && quiet >= 5, 'a device that is fine as it is (off behind a switch that is off) is not complained of: ' + quiet + ' of ' + n);
+  // the words and the arrows are drawn only when asked for
+  const plain = X.svg({ rig: bp.rig, G: bp.G, layer: '' }, { reveal: true }), rich = X.svg({ rig: bp.rig, G: bp.G, layer: '' }, { reveal: true, dev: true, arrows: true });
+  T.expect(!/sig-chip-dev|marker-end/.test(plain) && /class="sig-chip sig-chip-dev[^"]*"[^>]*aria-label="[^"]+: (dry|weak|full|gushing)"/.test(rich) && /marker-end="url\(#sigarr\d+\)"/.test(rich), 'device words and arrowheads are Sprint\'s, off everywhere else');
+  T.expect(X.lines(X.dress('plumbing')).length === 8 && X.lines(X.dress('plumbing')).some(l => /^Valve$/.test(l[0])) && X.lines(X.dress('logic')).some(l => l[0] === 'AND gate'), 'what the parts do is told in the shop\'s names');
+
+  // the start screen: your shop or every shop, the parts sheet, mastery
+  let h = T.html();
+  T.expect(/data-act="tri-dress" data-d="mine" aria-pressed="true">Your shop</.test(h) && /data-d="all" aria-pressed="false">Every shop</.test(h) && /<b>Home plumbing<\/b> 0 read right · 15 to Bronze\./.test(h), 'Sprint starts dressed in your shop, with its mastery');
+  T.click('tri-parts');
+  T.expect(/data-dismissible="tri-parts-close"/.test(T.html()) && /<dt>Valve<\/dt>/.test(T.html()) && /As they are called in Home plumbing/.test(T.html()), 'The parts opens a sheet in the shop\'s names');
+  T.sane('sprint, parts sheet');
+  T.click('tri-parts-close');
+  T.expect(!/tri-parts-sheet/.test(T.html()), 'and it closes');
+  T.click('tri-start');
+  let r = X.app.tri;
+  T.expect(r.dress === 'mine' && r.b.shop === 'plumbing' && r.b.rig.skin === 'plumbing' && /class="tri-say"><b>Home plumbing<\/b> /.test(T.html()) && /sig-chip-dev/.test(T.html()) && /marker-end=/.test(T.html()), 'a run in your shop shows its name, the complaint, device words and arrows');
+  T.sane('run in a shop');
+  T.click('tri-tap', { s: 'p' + r.b.cul });
+  T.expect(X.data().shops.plumbing === 1, 'a board read right counts toward that shop');
+  T.click('tri-tap', { s: 'p' + r.b.rig.parts.findIndex((p, i) => i !== r.b.cul) }); T.runTimers();
+  T.expect(X.data().shops.plumbing === 1, 'a miss does not');
+  T.click('tri-end');
+  T.expect(T.saved().x.tri.shops.plumbing === 1, 'and it is saved with the run');
+  T.click('tri-type', { t: 'tri' }); T.click('tri-dress', { d: 'all' });
+  T.expect(/data-d="all" aria-pressed="true"/.test(T.html()) && /<b>Every shop<\/b>/.test(T.html()), 'Every shop can be chosen');
+  T.click('tri-start');
+  r = X.app.tri;
+  const seenShops = {};
+  for (let k = 0; k < 14 && r.active; k++) { seenShops[r.b.shop] = 1; T.click('tri-skip'); }
+  T.expect(r.dress === 'all' && Object.keys(seenShops).length >= 5, 'an Every shop run goes from shop to shop: ' + Object.keys(seenShops).join(', '));
+  T.click('tri-end');
+  T.expect(X.tier(0).name === '' && X.tier(14).next === 15 && X.tier(15).name === 'Bronze' && X.tier(50).name === 'Silver' && X.tier(150).name === 'Gold' && X.tier(150).next === 0, 'fifteen right is Bronze, fifty Silver, a hundred and fifty Gold');
+
+  const N = boot({ hash: '#sprint', store: mk({}), ext: EXT2 });
+  N.expect(!/data-d="mine"/.test(N.html()) && /data-d="all" aria-pressed="true"/.test(N.html()), 'with no shop picked there is only Every shop');
+  N.click('tri-start');
+  N.expect(N.sandbox.__d.app.tri.dress === 'all', 'and its run is one');
+  N.click('tri-end');
+  [{ tri: { shops: 's' } }, { tri: { shops: ['auto'] } }, { tri: { shops: { auto: '<b>', plumbing: -3, '__proto__': 9, 'nosuchshop': 40, logic: 1e99, cooking: 60.7 } } }].forEach((x, i) => {
+    const Dm = boot({ hash: '#sprint', store: mk(Object.assign({ shop: { id: 'cooking' } }, x)), ext: EXT2 });
+    Dm.sane('damaged mastery ' + i);
+    const sh = Dm.sandbox.__d.data().shops;
+    Dm.expect(!sh.auto && !sh.plumbing && sh.nosuchshop === undefined && ({}).auto === undefined && (i < 2 || (sh.logic === 1e6 && sh.cooking === 60)), 'damaged mastery ' + i + ' reads as counts of real shops only');
+  });
 }
 require('./harness.js').boot({}).done('triage');
