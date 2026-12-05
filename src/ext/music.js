@@ -14,26 +14,30 @@
    choice is main. If main fails too, the game is silent and nothing else changes.
 
    Rules
-   - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music: off, low,
-     normal, high; anything else reads as normal).
+   - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music, a number
+     from 0, off, to 100; see MUSIC_MAX).
    - Nothing loads until it is wanted: a track is fetched when it first plays, never inlined into the page.
    - Browsers allow sound only after a tap or key. A play that is refused is retried on the next one.
    - The same track carries on across screens; a change fades out over about a second and fades the next one in.
      Each track resumes where it left off during the visit.
    - A hidden tab pauses the music; it resumes when the tab comes back. */
 var MUSIC_BASE = 'music/';
-// The owner found the first Low (0.22) a little loud: it is now High, with Normal and Low under it. A saved 'low' or
-// 'normal' from before plays at the new, quieter level of that name.
-var MUSIC_LEVELS = { off: 0, low: 0.06, normal: 0.12, high: 0.22 };
-function musicIsLevel(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(MUSIC_LEVELS, v); }
+// The Music setting is a slider, 0 (off) to 100, saved as a number in save.x.ui.music. The volume follows the square
+// of it, so the lower half of the slider is the fine half: 50 plays at 0.11, 70 at 0.22 (the first build's Low, which
+// the owner found a little loud), 100 at 0.45. A setting saved as a word by an earlier build reads as its place on
+// the slider; anything else reads as 50.
+var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 50, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
+function musicClamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
 var mus = { el: null, id: '', bad: {}, pos: {} };
 
 function musicPref() {
   var x = save.x && save.x.ui, v = x && typeof x === 'object' && !Array.isArray(x) ? x.music : '';
-  return musicIsLevel(v) ? v : 'normal';
+  if (typeof v === 'number' && isFinite(v)) return musicClamp(v);
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(MUSIC_WORDS, v) ? MUSIC_WORDS[v] : MUSIC_DEFAULT;
 }
-function musicVolume() { return save.sound ? MUSIC_LEVELS[musicPref()] : 0; }
+function musicLevel(n) { return Math.round(MUSIC_MAX * (n / 100) * (n / 100) * 1000) / 1000; }
+function musicVolume() { return save.sound ? musicLevel(musicPref()) : 0; }
 function musicIsShop(id) {
   if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id) || typeof SHELL_SHOPS === 'undefined') return false;
   for (var i = 0; i < SHELL_SHOPS.length; i++) if (SHELL_SHOPS[i].id === id) return true;
@@ -61,7 +65,7 @@ function musicFade(el, to, done) {
   el.__musTo = to;
   if (el.__musFading) { el.__musDone = done || el.__musDone; return; }
   el.__musFading = true; el.__musDone = done;
-  var step = Math.max(0.01, MUSIC_LEVELS.high * MUSIC_STEP_MS / MUSIC_FADE_MS);
+  var step = Math.max(0.01, MUSIC_MAX * MUSIC_STEP_MS / MUSIC_FADE_MS);
   (function tick() {
     var v = +el.volume || 0, t = el.__musTo;
     v = v < t ? Math.min(t, v + step) : Math.max(t, v - step);
@@ -127,20 +131,25 @@ try {
 } catch (e) { /* no document events here */ }
 
 /* ---------- Settings, Play: Music ---------- */
+function musicWord(n) { return n ? String(n) : 'Off'; }
 function musicSettingHTML() {
-  var cur = musicPref(), opts = [['off', 'Off'], ['low', 'Low'], ['normal', 'Normal'], ['high', 'High']];
-  return '<div class="set-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Plays while Sound is on.</p></div>' +
-    '<span class="ic-set" role="group" aria-label="Music">' + opts.map(function (o) {
-      var on = o[0] === cur;
-      return '<button class="btn small' + (on ? ' on' : '') + '" data-act="music-level" data-v="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
-    }).join('') + '</span></div>';
+  var cur = musicPref();
+  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Plays while Sound is on.</p></div>' +
+    '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
+    '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>';
 }
-ACT['music-level'] = function (el) {
-  var v = el && el.getAttribute('data-v');
-  if (!musicIsLevel(v)) return;
+function musicSet(t, keep) {
+  var n = Number(t && t.value);
+  if (!isFinite(n)) return;
+  n = musicClamp(n);
   var x = save.x.ui && typeof save.x.ui === 'object' && !Array.isArray(save.x.ui) ? save.x.ui : {};
-  x.music = v;
+  x.music = n;
   save.x.ui = x;
-  persist();
-  render();
-};
+  try { var o = document.getElementById('music-vol-n'); if (o) o.textContent = musicWord(n); } catch (e) { /* the number is a courtesy */ }
+  if (keep) persist();
+  musicSync();
+}
+// While the slider moves the music follows it at once (the screen is not redrawn, so the drag is never broken);
+// letting go saves it.
+ON_INPUT['music-vol'] = function (t) { musicSet(t, false); };
+ON_CHANGE['music-vol'] = function (t) { musicSet(t, true); };

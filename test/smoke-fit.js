@@ -65,7 +65,7 @@ click('sig-leave');
 console.log('settings: four tabs, confirms in sheets');
 click('go', { to: 'settings' }); sane('settings');
 expect(count(/data-act="fit-tab" data-view="settings"/g) === 4 && shown().length === 1 && shown()[0] === 'play', 'four tabs, Play first');
-click('fit-tab', { view: 'settings', tab: 'sound' }); expect(shown()[0] === 'sound' && /data-act="sound"/.test(panel()) && /data-act="music-level"/.test(panel()), 'Sound and Music share their own tab');
+click('fit-tab', { view: 'settings', tab: 'sound' }); expect(shown()[0] === 'sound' && /data-act="sound"/.test(panel()) && /id="music-vol"/.test(panel()), 'Sound and Music share their own tab');
 click('fit-tab', { view: 'settings', tab: 'over' }); expect(shown()[0] === 'over' && /data-act="set-erase">Erase progress</.test(panel()), 'Start over has its own tab');
 sheetCase('set-erase-no', () => click('set-erase'), () => /Really erase everything\?/.test(html()), saved);
 

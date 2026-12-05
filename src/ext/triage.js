@@ -1,38 +1,43 @@
-/* Sprint (#sprint): the fast game. Its first round type is Triage.
+/* Sprint (#sprint): the fast game. Three rounds: Triage, Half-split and Call it.
 
-   Triage: a board comes up with its readings already taken (the engine's own shortest proof of the fault, played for
-   you), so exactly one part can be at fault. Tap it. Seventy-five seconds. A right tap scores more the faster it
-   comes and the longer the streak, and two in a row move up a step; a wrong tap shows the part, costs five seconds
-   and drops a step. Five steps, of rising board size. It is not a job at speed: there is no bill, no tests to buy
-   and nothing to fix. It trains one thing, reading a board.
+   Triage: a board comes up with a plain reading on its parts, nothing marked good or bad, and exactly one part
+   that does not do what it should with what reaches it. Tap it. Seventy-five seconds. A right tap scores more the
+   faster it comes and the longer the streak, and two in a row move up a step. A wrong tap costs five seconds and a
+   step (never back to step 1, the warm-up, once it is passed) and shows the part for a moment; nothing is explained
+   while the clock runs. When the run is over, Review goes through the boards missed and skipped, one at a time,
+   each with a line of why. Skip passes a
+   board for two seconds and the streak, without losing a step (three skips in the run of the day). It is not a job
+   at speed: there is no bill, no tests to buy and nothing to fix. It trains one thing, reading a board.
 
-   Boards are generated (KS.generate2), never authored jobs, so Triage cannot spoil a job. Each round is seeded by the
-   run and its place in it. A board is used only if the engine validates it and its proof leaves one suspect part.
+   Boards are built for Sprint (src/ext/tri-boards.js) and checked by the engine, never authored jobs, so Sprint
+   cannot spoil a job. Each board is decided by the run's seed, its place in the run and the step.
 
    Today's run: one run a day on boards seeded by the date, the same for everyone. The first run is the one that
    counts: it is written down when it starts (save.x.tri.days[key]), so leaving does not buy a second go. After it,
-   Start gives free runs on random boards. Nobody stores the day's boards, so a later change to the generator moves
+   Start gives free runs on random boards. Nobody stores the day's boards, so a later change to the board maker moves
    no result already made.
 
    The run lives in app.tri; best and totals in save.x.tri = { best, runs, right, last, days }. Leaving the screen ends
    the run and banks it. Open from the first visit, with a card on Today (triCard). */
-var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SHOW_MS = 900;
-var TRI_LEVEL = [0, 0, 0, 1, 1, 2];                       // by step, 1 to 5
+var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SKIP_MS = 2000, TRI_SKIPS = 3, TRI_SHOW_MS = 700, TRI_LOG = 24;
 var TRI_DAYS = 60, TRI_KEY = /^\d{4}-\d{2}-\d{2}$/;
 /* Round types. Triage is the run of the day. Half-split and Call it are free runs with their own best:
-     half  the board as it came in, nothing measured: tap where the first reading tells you most. The engine grades
-           the reading as it does on a job (sharp is right, solid is right for half the points, anything else wrong).
-     call  the board with readings taken, either the whole proof or the proof less its last reading: is one part
-           left, or do several still fit? Proven or Not yet. */
+     half  one line of parts, dead at the end, nothing (or one point) measured: tap where the first reading tells you
+           most. The engine grades the reading as it does on a job (sharp is right, solid is right for half the
+           points, anything else wrong).
+     call  a board with some of its readings: does only one part fit them, or do several? Proven or Not yet. Both
+           kinds show the same number of readings, so counting them says nothing. */
 var TRI_TYPES = {
   tri: { name: 'Triage', h2: 'Tap the part that failed', ask: 'Which part failed? Tap it.', best: 'best',
-    rules: ['A board comes up with its readings <b>already taken</b>. One part explains them all.'] },
+    rules: ['Every reading is shown, and <b>nothing is marked</b> good or bad. One part does not do what it should with what reaches it.',
+      'A switch that is off, an inverter and a gate can read nothing and be fine. Higher steps hide some readings.'] },
   half: { name: 'Half-split', h2: 'Tap where you would measure first', ask: 'Where do you measure first? Tap it.', best: 'bestH',
-    rules: ['<b>Nothing is measured</b> yet. Tap the part where one reading rules out the most.'] },
+    rules: ['A line of parts is dead at the end. Tap where <b>one reading</b> rules out the most.',
+      'A reading already there, or a branch that works, changes where the middle is.'] },
   call: { name: 'Call it', h2: 'Proven, or not yet?', ask: 'Is it proven?', best: 'bestC',
-    rules: ['Some readings are taken. <b>Proven</b> if only one part fits them, <b>Not yet</b> if several do.'] }
-};
-function triType(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(TRI_TYPES, t) ? t : 'tri'; }
+    rules: ['Some readings are shown. <b>Proven</b> if only one part fits them, <b>Not yet</b> if several do.',
+      'Look for the gap: two parts in a row with no reading between a right one and a wrong one.'] }
+};function triType(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(TRI_TYPES, t) ? t : 'tri'; }
 var triChain = 0;
 function triNow() { return Date.now(); }
 function triNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0; }
@@ -60,38 +65,11 @@ function triOpen() { return true; }
 // Today's run, once started (null before).
 function triToday(d) { var k = todayKey(); return Object.prototype.hasOwnProperty.call(d.days, k) ? d.days[k] : null; }
 function triClockText(ms) { return String(Math.max(0, Math.ceil(ms / 1000))); }
-// The board of round i at a step: a generated rig with its proof played, or null when none of the tries is fair.
+// The board of round i at a step, built for Sprint (src/ext/tri-boards.js) and checked by the engine, or null when
+// none of the tries is fair.
 function triBoard(seed, i, step, type) {
-  for (var t = 0; t < 8; t++) {
-    try {
-      var rig = KS.generate2(hashStr('kaput-triage-' + seed + '-' + i + '-' + t), TRI_LEVEL[step] || 0), v = KS.validate(rig, 200000);
-      if (!v.ok || !v.line || !v.line.length) continue;
-      var G = KS.replay(v.C, v.line), sus = KS.suspectParts(v.C, G.H), cul = KS.culprit(v.C);
-      if (G.solved || G.failed || sus.length !== 1 || !cul || sus[0] !== cul.p) continue;
-      if (type === 'half') {
-        var G0 = KS.replay(v.C, []), qs = {}, sharp = -1, other = false;
-        if (G0.solved || G0.failed || KS.suspectParts(v.C, G0.H).length < 3) continue;
-        for (var p = 0; p < rig.parts.length; p++) {
-          var T1 = KS.replay(v.C, [{ k: 'meter', p: p }]);
-          if (!T1.steps.length) continue;
-          qs[p] = String(T1.steps[0].q);
-          if (qs[p] === 'sharp') { if (sharp < 0) sharp = p; } else other = true;
-        }
-        if (sharp < 0 || !other) continue;
-        return { rig: rig, G: G0, qs: qs, cul: sharp };
-      }
-      if (type === 'call') {
-        var whole = hashStr('kaput-call-' + seed + '-' + i) % 2 === 0;
-        // Not yet: the proof cut back by as many readings as it takes for a second part to fit again.
-        var Gc = G, left = 1;
-        for (var k = v.line.length - 1; !whole && k >= 0 && left === 1; k--) { Gc = KS.replay(v.C, v.line.slice(0, k)); left = KS.suspectParts(v.C, Gc.H).length; }
-        if (Gc.solved || Gc.failed || left < 1) continue;
-        return { rig: rig, G: Gc, proven: left === 1, left: left, cul: cul.p };
-      }
-      return { rig: rig, G: G, cul: cul.p };
-    } catch (e) { /* try the next seed */ }
-  }
-  return null;
+  step = Math.max(1, Math.min(TRI_STEPS, step | 0));
+  return type === 'half' ? sbHalf(seed, i, step) : type === 'call' ? sbCall(seed, i, step) : sbTriage(seed, i, step);
 }
 // What a right tap is worth: the step, doubled at three seconds or less and falling to no bonus at twelve, then a
 // tenth more for each tap of the streak before it (up to ten).
@@ -109,7 +87,7 @@ function triStart(daily, type) {
   if (key && triToday(d0)) return;                           // the day's run is spent
   var seed = key ? hashStr('kaput-triage-day-' + key) % 1000000000 : ((Math.floor(Math.random() * 0x7fffffff) ^ triNow()) >>> 0) % 1000000000;
   if (key) d0.days[key] = { score: 0, right: 0, wrong: 0, streak: 0, step: 1 };
-  var r = { active: true, type: type, daily: key, seed: seed, i: 0, step: 1, up: 0, score: 0, streak: 0, top: 0, topStep: 1, right: 0, wrong: 0, endsAt: triNow() + TRI_MS, at: 0, b: null, lock: false, flash: '', gain: 0, isBest: false };
+  var r = { active: true, type: type, daily: key, seed: seed, i: 0, step: 1, up: 0, score: 0, streak: 0, top: 0, topStep: 1, right: 0, wrong: 0, skipped: 0, skips: key ? TRI_SKIPS : -1, endsAt: triNow() + TRI_MS, at: 0, b: null, lock: false, log: [], rev: -1, flash: '', gain: 0, isBest: false };
   app.tri = r;
   triData().runs++;
   persist();
@@ -170,9 +148,23 @@ function triRight(r, part) {
   triNext(r);
   render();
 }
-function triWrong(r) {
+// What a board's review says: which part, and why. Kept with the board for the end of the run (triLog).
+function triWhy(b, type, tapped) {
+  var ty = triType(type), nm = '<b>' + esc(b.rig.parts[b.cul].n) + '</b>';
+  return ty === 'half' ? 'Best first reading: ' + nm + '. It leaves about half the line either way.'
+    : ty === 'call' ? (b.proven ? 'It was proven: only ' + nm + ' fits these readings.' : 'Not yet: <b>' + b.left + ' parts</b> still fit these readings.')
+    : sbWhy(b, tapped);
+}
+function triLog(r, kind, tapped) {
+  if (r.log.length >= TRI_LOG || !r.b) return;
+  var t = typeof tapped === 'number' ? tapped : -1;
+  r.log.push({ kind: kind, b: r.b, type: r.type, step: r.step, tapped: t, why: triWhy(r.b, r.type, t) });
+}
+// A miss: five seconds and a step. The part shows for a moment and the run goes on; the why waits for the review.
+function triWrong(r, tapped) {
+  triLog(r, 'miss', tapped);
   r.wrong++; r.streak = 0; r.up = 0; r.gain = 0;
-  r.step = Math.max(1, r.step - 1);
+  r.step = Math.max(r.topStep >= 2 ? 2 : 1, r.step - 1);            // step 1 is the warm-up: once past it, a miss never drops back into it
   r.endsAt -= TRI_WRONG_MS;
   r.flash = 'no'; r.lock = true;
   sfx.wrong();
@@ -185,8 +177,19 @@ function triWrong(r) {
     render();
   }, TRI_SHOW_MS);
   render();
-}
-ACT['tri-tap'] = function (el) {
+}// Skip: two seconds and the streak, no step lost. The run of the day has TRI_SKIPS of them.
+ACT['tri-skip'] = function () {
+  var r = app.tri;
+  if (!r || !r.active || r.lock || !r.b || r.skips === 0) return;
+  if (triNow() >= r.endsAt) { triEnd(); render(); return; }
+  if (r.skips > 0) r.skips--;
+  triLog(r, 'skip', -1);
+  r.skipped++; r.streak = 0; r.up = 0; r.gain = 0;
+  r.endsAt -= TRI_SKIP_MS;
+  r.flash = 'skip'; r.i++;
+  triNext(r);
+  render();
+};ACT['tri-tap'] = function (el) {
   var r = app.tri, s = el && el.getAttribute('data-s'), m = /^p(\d{1,3})$/.exec(String(s || ''));
   if (!r || !r.active || r.lock || !r.b || !m || r.type === 'call') return;
   if (triNow() >= r.endsAt) { triEnd(); render(); return; }
@@ -194,10 +197,10 @@ ACT['tri-tap'] = function (el) {
   if (p >= r.b.rig.parts.length) return;
   if (r.type === 'half') {
     if (!Object.prototype.hasOwnProperty.call(r.b.qs, p)) return;        // nothing to measure there
-    if (r.b.qs[p] === 'sharp') triRight(r, 1); else if (r.b.qs[p] === 'solid') triRight(r, 0.5); else triWrong(r);
+    if (r.b.qs[p] === 'sharp') triRight(r, 1); else if (r.b.qs[p] === 'solid') triRight(r, 0.5); else triWrong(r, p);
     return;
   }
-  if (p === r.b.cul) triRight(r, 1); else triWrong(r);
+  if (p === r.b.cul) triRight(r, 1); else triWrong(r, p);
 };
 ACT['tri-call'] = function (el) {
   var r = app.tri, v = el && el.getAttribute('data-v');
@@ -216,35 +219,56 @@ function triRunHTML(r) {
   var left = Math.max(0, r.endsAt - triNow()), b = r.b, g = { rig: b.rig, G: b.G, layer: '' };
   var ty = triType(r.type), call = ty === 'call';
   var board = sigBoardSVG(g, { act: !r.lock && !call, actName: 'tri-tap', reveal: true, culprit: r.lock && !(call && !b.proven) ? b.cul : -1, culpritCls: 'fixed' });
-  var told = ty === 'half' ? 'Best first reading: <b>' + esc(b.rig.parts[b.cul].n) + '</b>. Next board.' : call ? (b.proven ? 'It was proven: only <b>' + esc(b.rig.parts[b.cul].n) + '</b> fits. Next board.' : 'Not yet: <b>' + b.left + ' parts</b> still fit. Next board.') : 'It was <b>' + esc(b.rig.parts[b.cul].n) + '</b>. Next board.';
   var mult = 1 + Math.min(10, r.streak) / 10;
+  var skip = r.skips === 0 ? '' : '<button class="btn small tri-skipb" data-act="tri-skip">Skip' + (r.skips > 0 ? ' (' + r.skips + ')' : '') + '</button>';
+  var told = ty === 'half' ? 'Best first reading: <b>' + esc(b.rig.parts[b.cul].n) + '</b>.' : call ? (b.proven ? 'It was proven.' : 'Not yet: ' + b.left + ' parts fit.') : 'It was <b>' + esc(b.rig.parts[b.cul].n) + '</b>.';
+  var foot = r.lock ? ''
+    : (call ? '<button class="btn tool tri-callb" data-act="tri-call" data-v="1">Proven</button><button class="btn tri-callb" data-act="tri-call" data-v="0">Not yet</button>' : '') + skip;
   return '<div class="tri-run' + (r.flash ? ' is-' + r.flash : '') + (r.lock ? '' : ' is-new') + '">' +
     '<div class="tri-hud"><span class="tri-cell tri-time"><small>Time</small><b id="tri-clock">' + triClockText(left) + '</b></span>' +
-    '<span class="tri-cell tri-score"><small>Score</small><b>' + r.score + '</b>' + (r.flash === 'ok' && r.gain ? '<em class="tri-gain">+' + r.gain + '</em>' : r.flash === 'no' ? '<em class="tri-gain tri-loss">−' + (TRI_WRONG_MS / 1000) + ' s</em>' : '') + '</span>' +
+    '<span class="tri-cell tri-score"><small>Score</small><b>' + r.score + '</b>' + (r.flash === 'ok' && r.gain ? '<em class="tri-gain">+' + r.gain + '</em>' : r.flash === 'no' ? '<em class="tri-gain tri-loss">−' + (TRI_WRONG_MS / 1000) + ' s</em>' : r.flash === 'skip' ? '<em class="tri-gain tri-loss">−' + (TRI_SKIP_MS / 1000) + ' s</em>' : '') + '</span>' +
     '<span class="tri-cell"><small>Streak</small><b>' + r.streak + (r.streak ? ' <i class="tri-x">×' + mult.toFixed(1) + '</i>' : '') + '</b></span>' +
     '<span class="tri-cell"><small>Step</small>' + triPips(r.step) + '</span></div>' +
     '<div class="tri-bar" aria-hidden="true"><i style="width:' + (100 * left / TRI_MS).toFixed(1) + '%;animation-duration:' + Math.round(left) + 'ms"></i></div>' +
     '<p class="tri-ask" role="status">' + (r.lock ? told : TRI_TYPES[ty].ask) + '</p>' +
     '<div class="bench tri-bench">' + board + '</div>' +
-    '<div class="actions tri-foot">' + (call ? '<button class="btn tool tri-callb" data-act="tri-call" data-v="1"' + (r.lock ? ' disabled' : '') + '>Proven</button><button class="btn tri-callb" data-act="tri-call" data-v="0"' + (r.lock ? ' disabled' : '') + '>Not yet</button>' : '') + '<button class="btn small quiet" data-act="tri-end">End run</button></div></div>';
-}
-function triShare(r) {
+    '<div class="actions tri-foot">' + foot + '<button class="btn small quiet" data-act="tri-end">End run</button></div></div>';
+}function triShare(r) {
   return 'Kaput Sprint, ' + TRI_TYPES[triType(r.type)].name + (r.daily ? ', ' + r.daily : '') + '\n' + r.score + ' points\n' + plural(r.right, 'board', 'boards') + ' right, ' + plural(r.wrong, 'wrong tap', 'wrong taps') + ', best streak ' + r.top + ', step ' + r.topStep + ' of ' + TRI_STEPS;
 }
 function triDoneHTML(r, d) {
   return '<section class="section tri-done"><p class="eyebrow">' + TRI_TYPES[triType(r.type)].name + ' · ' + (r.daily ? 'today’s run' : 'that run') + '</p><div class="tri-total"><b class="tri-big">' + r.score + '</b>' +
     (r.isBest && r.score ? '<span class="chip tri-best">New best</span>' : '<span class="muted">Best ' + d[TRI_TYPES[triType(r.type)].best] + '</span>') + '</div>' +
     '<dl class="tri-figs">' + triFig('Boards right', r.right) + triFig('Wrong taps', r.wrong) + triFig('Best streak', r.top) + triFig('Top step', r.topStep + ' of ' + TRI_STEPS) + '</dl>' +
+    (r.log && r.log.length ? '<p class="tri-revline"><button class="btn" data-act="tri-review" data-i="0">Review ' + plural(r.log.length, 'board', 'boards') + '</button><span class="muted">What you missed or skipped, and why.</span></p>' : '') +
     '<div class="actions"><button class="btn tool" data-act="tri-start">' + (r.daily ? 'Free run' : 'Run again') + '</button><button class="btn" data-act="tri-copy">Share result</button><button class="btn quiet" data-act="tri-type" data-t="' + triType(r.type) + '">Rounds</button></div></section>';
 }
-function triStartHTML(d) {
+/* The review, after a run: the boards missed and skipped, in order, one a page. Each is drawn as it was, with the
+   answer marked and a line of why (triWhy). Nothing here scores or saves anything. */
+function triReviewHTML(r) {
+  var n = r.log.length, i = Math.max(0, Math.min(n - 1, r.rev | 0)), e = r.log[i], b = e.b, ty = triType(e.type);
+  var board = sigBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
+  var yours = e.kind === 'skip' ? 'Skipped' : ty === 'call' ? 'You said ' + (b.proven ? 'Not yet' : 'Proven') : e.tapped >= 0 && e.tapped < b.rig.parts.length ? 'You tapped ' + esc(b.rig.parts[e.tapped].n) : 'Missed';
+  return '<div class="tri-run tri-rev"><div class="tri-revhead"><p class="eyebrow">Review · ' + (i + 1) + ' of ' + n + ' · ' + TRI_TYPES[ty].name + ', step ' + e.step + '</p><p class="tri-yours">' + yours + '</p></div>' +
+    '<p class="tri-ask tri-why" role="status">' + e.why + '</p>' +
+    '<div class="bench tri-bench">' + board + '</div>' +
+    '<div class="actions tri-foot"><button class="btn small" data-act="tri-review" data-i="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Previous</button>' +
+    '<button class="btn small' + (i < n - 1 ? ' tool' : '') + '" data-act="tri-review" data-i="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>Next</button>' +
+    '<button class="btn small' + (i < n - 1 ? ' quiet' : ' tool') + '" data-act="tri-review" data-i="-1">Done</button></div></div>';
+}
+ACT['tri-review'] = function (el) {
+  var r = app.tri, v = String((el && el.getAttribute('data-i')) || ''), i = Number(v);
+  if (!r || r.active || !r.log || !r.log.length || !/^-?\d{1,4}$/.test(v)) return;
+  r.rev = i < 0 ? -1 : Math.min(r.log.length - 1, Math.floor(i));
+  render();
+};function triStartHTML(d) {
   var ty = triType(app.triType), Y = TRI_TYPES[ty], day = triToday(d);
   var h = '<section class="section tri-start"><div class="tri-types" role="group" aria-label="Round">' + Object.keys(TRI_TYPES).map(function (k) {
     return '<button class="chip-btn' + (k === ty ? ' on' : '') + '" data-act="tri-type" data-t="' + k + '" aria-pressed="' + (k === ty ? 'true' : 'false') + '">' + TRI_TYPES[k].name + '</button>';
   }).join('') + '</div><h2>' + Y.h2 + '</h2>' +
     '<ul class="tri-rules">' + Y.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') +
     '<li><b>' + (TRI_MS / 1000) + ' seconds.</b> A fast answer and a streak score more. Two right in a row move you up a step.</li>' +
-    '<li>A wrong answer shows you why, costs ' + (TRI_WRONG_MS / 1000) + ' seconds and drops you a step.</li></ul>';
+    '<li>A wrong answer costs ' + (TRI_WRONG_MS / 1000) + ' seconds and a step. <b>Skip</b> costs ' + (TRI_SKIP_MS / 1000) + ' seconds and your streak. Both are explained in a review after the run.</li></ul>';
   if (ty !== 'tri') h += '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Start</button></div><p class="tri-day tri-free">A free run on random boards. Today’s run is in Triage.</p>';
   else h += day ? '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Free run</button></div><p class="tri-day">Today’s run: <b>' + day.score + '</b>. A new one tomorrow.</p>'
     : '<div class="actions"><button class="btn tool tri-go" data-act="tri-start" data-daily="1">Today’s run</button><button class="btn" data-act="tri-start">Free run</button></div>' +
@@ -255,6 +279,7 @@ function triStartHTML(d) {
 }function viewSprint() {
   var r = app.tri, d = triData();
   if (r && r.active && r.b) return triRunHTML(r);
+  if (r && !r.active && r.log && r.log.length && r.rev >= 0) return triReviewHTML(r);
   var h = topBar() + '<header class="section fit-head"><h1>Sprint</h1><p class="lede fit-lede">The fast game. No bill and nothing to buy: read the board and call it.</p></header>';
   return h + (r && !r.active ? triDoneHTML(r, d) : triStartHTML(d));
 }

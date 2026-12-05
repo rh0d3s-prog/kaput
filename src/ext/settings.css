@@ -5,3 +5,8 @@
 .set-row .btn { min-width: 4.2rem; min-height: 44px; }
 .set-confirm { border: 2px solid var(--ink); background: var(--sheet); padding: .8rem .9rem; display: grid; gap: .6rem; }
 .set-msg { min-height: 1.5rem; font-weight: 500; }
+/* The music slider (src/ext/music.js) */
+.mus-set { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.mus-range { flex: 1 1 auto; min-width: 0; width: 14rem; height: 44px; margin: 0; accent-color: var(--tool); cursor: pointer; }
+.mus-n { flex: none; min-width: 2.2rem; text-align: right; font: 600 1rem var(--f-data); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .set-row.mus-row { grid-template-columns: minmax(0, 1fr); } .mus-range { width: 100%; } }

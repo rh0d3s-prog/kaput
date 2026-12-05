@@ -5,7 +5,7 @@
 const S = require('../src/signal.js');
 const { boot } = require('./harness.js');
 
-const EXT = 'window.__t = { app: app, board: triBoard, points: triPoints, data: triData, LEVEL: TRI_LEVEL };';
+const EXT = 'window.__t = { app: app, board: triBoard, points: triPoints, data: triData, why: sbWhy };';
 const solved = n => { const jobs = {}; for (let i = 0; i < n; i++) jobs['j' + i] = { stars: 2, total: 3, verdict: 'proven' }; return { 'kaput.v1': JSON.stringify({ x: { signal: { jobs } } }) }; };
 const root = T => T.els.app.className;
 
@@ -36,24 +36,37 @@ const root = T => T.els.app.className;
   old.expect(!/No runs yet\. New/.test(old.html()) && /No runs yet\./.test(old.html()), 'a player with jobs solved is not sent to the Academy');
 }
 
-/* ---------- boards: fair, one suspect, bigger with the step ---------- */
+/* ---------- boards: built for Sprint, fair, one suspect, bigger with the step ---------- */
 {
   const T = boot({ hash: '#sprint', store: solved(3), ext: EXT });
   const X = T.sandbox.__t;
-  const sizes = {};
-  for (let step = 1; step <= 5; step++) for (let i = 0; i < 6; i++) {
+  const sizes = {}, kinds = { first: 0, between: 0, off: 0 };
+  let total = 0;
+  for (let step = 1; step <= 5; step++) for (let i = 0; i < 14; i++) {
     const b = X.board(4242, i, step);
     T.expect(!!b, 'step ' + step + ' round ' + i + ' has a board');
     if (!b) continue;
-    const sus = S.suspectParts(b.G.C, b.G.H);
+    total++;
+    const P = b.rig.parts, sus = S.suspectParts(b.G.C, b.G.H), st = {};
+    b.G.steps.forEach(s => { st[s.p] = s; });
     T.expect(sus.length === 1 && sus[0] === b.cul && !b.G.solved && !b.G.failed, 'step ' + step + ' round ' + i + ': the readings leave exactly the faulty part');
-    (sizes[step] = sizes[step] || []).push(b.rig.parts.length);
+    T.expect(b.G.steps.every(s => s.k === 'meter') && !(b.rig.modules || []).length && P.every(p => p.t !== 'clock'), 'step ' + step + ' round ' + i + ': meter readings only, no covers, no clocks');
+    const probes = P.filter(p => p.t !== 'load' && p.t !== 'meter').length;
+    if (step <= 2) T.expect(b.G.steps.length === probes, 'step ' + step + ' round ' + i + ': every part carries its reading');
+    else T.expect(b.G.steps.length < probes && b.G.steps.length >= 1, 'step ' + step + ' round ' + i + ': some readings are withheld (' + b.G.steps.length + ' of ' + probes + ')');
+    T.expect(P.length <= 16 && Math.max(...P.map(p => p.x)) <= 5 && Math.max(...P.map(p => p.y)) <= 5 && P.every(p => p.n.length <= 16), 'step ' + step + ' round ' + i + ': at most six columns, so a phone can show a reading over every part; names short enough');
+    if (st[b.cul] && st[b.cul].val !== st[b.cul].exp) kinds.first++; else kinds.between++;
+    if (Object.keys(st).some(p => st[p].val === st[p].exp && st[p].exp !== 2)) kinds.off++;
+    (sizes[step] = sizes[step] || []).push(P.length);
   }
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
   T.expect(avg(sizes[5]) > avg(sizes[3]) && avg(sizes[3]) > avg(sizes[1]), 'boards grow with the step: ' + [1, 3, 5].map(s => avg(sizes[s]).toFixed(1)).join(' < '));
+  T.expect(kinds.first >= total * 0.3 && kinds.between >= total * 0.15 && kinds.off >= total * 0.1, 'the boards vary: the fault\'s own reading gives it away on some, it has to be placed between readings on others, and some readings are nothing and fine: ' + JSON.stringify(kinds) + ' of ' + total);
   const a = X.board(77, 0, 1), b = X.board(77, 0, 1);
   T.expect(JSON.stringify(a.rig) === JSON.stringify(b.rig) && a.cul === b.cul, 'the same seed, round and step give the same board');
-
+  T.expect(JSON.stringify(X.board(77, 1, 1).rig) !== JSON.stringify(a.rig), 'and the next round another');
+  const why = X.why(a, a.rig.parts.findIndex((p, k) => k !== a.cul));
+  T.expect(why.indexOf('It was <b>' + a.rig.parts[a.cul].n + '</b>') === 0 && !/<script/.test(why), 'a miss is explained by naming the part: ' + why.replace(/<[^>]+>/g, ''));
   /* points */
   T.expect(X.points(1, 0, 0) === 200 && X.points(1, 3000, 0) === 200 && X.points(1, 12000, 0) === 100 && X.points(1, 60000, 0) === 100, 'speed doubles a tap at three seconds and adds nothing from twelve');
   T.expect(X.points(3, 12000, 0) === 300 && X.points(1, 12000, 5) === 150 && X.points(1, 12000, 99) === 200, 'the step multiplies, the streak adds a tenth a tap up to ten');
@@ -67,12 +80,7 @@ const root = T => T.els.app.className;
   T.expect(r && r.active && /class="tri-run/.test(h) && /Which part failed\?/.test(h) && /id="tri-clock">75</.test(h), 'the run starts on a board with 75 seconds');
   T.expect(!/class="top"/.test(h) && /data-act="tri-end"/.test(h), 'the run screen is the board and its figures, with a way out');
   T.expect((h.match(/data-act="tri-tap"/g) || []).length >= r.b.rig.parts.length && !/data-act="sig-sel"/.test(h), 'every part can be tapped, with Triage\'s own act');
-  // A board whose proof is all switches and looks has no instrument reading to draw: the run's board is random.
-  const read = r.b.G.steps.filter(s => s.k === 'meter' || s.k === 'scope').length;
-  T.expect(read ? /chip-read/.test(h) : true, 'the readings taken are on the board (' + read + ' instrument readings)');
-  let seen = 0;
-  for (let i = 0; i < 12 && !seen; i++) { const b = X.board(900 + i, 0, 1); if (b && b.G.steps.some(s => s.k === 'meter' || s.k === 'scope')) seen = 1; }
-  T.expect(seen === 1, 'boards with instrument readings come up');
+  T.expect(/chip-read/.test(h) && /data-act="tri-skip">Skip</.test(h), 'the readings are on the board, and there is a Skip');
   T.expect(!/sig-culprit/.test(h), 'nothing marks the faulty part');
   T.sane('triage run');
   T.expect(T.saved().x.tri.runs === 1, 'the run is counted when it starts');
@@ -95,15 +103,22 @@ const root = T => T.els.app.className;
   cul = r.b.cul;
   T.click('tri-tap', { s: 'p' + wrongP });
   h = T.html();
-  T.expect(r.wrong === 1 && r.streak === 0 && r.step === 1 && r.endsAt === ends - 5000 && r.score === before, 'a wrong tap costs five seconds, the streak and a step');
-  T.expect(/class="tri-run is-no"/.test(h) && /It was <b>/.test(h) && /sig-culprit fixed/.test(h) && !/data-act="tri-tap"/.test(h), 'the part is shown, and the board cannot be tapped meanwhile');
-  T.click('tri-tap', { s: 'p' + cul });
-  T.expect(r.right === 2, 'a tap during the reveal is ignored');
+  T.expect(r.wrong === 1 && r.streak === 0 && r.step === 2 && r.endsAt === ends - 5000 && r.score === before, 'a wrong tap costs five seconds and the streak; from step 2 it cannot drop back into the warm-up');
+  T.expect(/class="tri-run is-no"/.test(h) && /It was <b>/.test(h) && /sig-culprit fixed/.test(h) && !/data-act="tri-tap"/.test(h) && !/data-act="tri-skip"/.test(h) && !/tri-why/.test(h), 'the part is shown for a moment, with no explanation while the clock runs');
+  T.expect(r.log.length === 1 && r.log[0].kind === 'miss' && r.log[0].tapped === wrongP && r.log[0].why.indexOf('It was <b>') === 0, 'the miss is kept for the review');
+  T.click('tri-tap', { s: 'p' + cul }); T.click('tri-skip');
+  T.expect(r.right === 2 && r.skipped === 0, 'a tap or a skip during the reveal is ignored');
   T.runTimers();
-  T.expect(r.active && r.i === 3 && !r.lock && /Which part failed\?/.test(T.html()), 'then the next board comes');
+  T.expect(r.active && r.i === 3 && !r.lock && r.endsAt === ends - 5000 && /Which part failed\?/.test(T.html()), 'then the next board comes, with no time given back');  /* skip */
+  const e2 = r.endsAt; r.streak = 3; r.step = 2;
+  T.click('tri-skip');
+  T.expect(r.skipped === 1 && r.i === 4 && r.streak === 0 && r.step === 2 && r.endsAt === e2 - 2000 && r.wrong === 1 && r.skips === -1, 'Skip costs two seconds and the streak, not a step, and a free run has no limit');
+  T.expect(/tri-loss">−2 s</.test(T.html()) && r.log.length === 2 && r.log[1].kind === 'skip', 'it shows what it cost, and the board is kept for the review');
+  r.step = 4;
   T.click('tri-tap', { s: 'p' + r.b.rig.parts.findIndex((p, i) => i !== r.b.cul) });
-  T.expect(r.step === 1, 'the step never drops below one');
+  T.expect(r.step === 3, 'higher up a wrong tap costs a step');
   T.runTimers();
+  T.expect(!r.lock && r.i === 5 && r.log.length === 3, 'and the run goes on');
 
   /* the clock ends it */
   T.click('tri-tap', { s: 'p' + r.b.cul });
@@ -115,6 +130,23 @@ const root = T => T.els.app.className;
   T.expect(T.saved().x.tri.best === score && T.saved().x.tri.last.score === score && T.saved().x.tri.right === r.right, 'and banks it');
   T.expect(/Boards right<\/dt><dd>3</.test(h) && /Wrong taps<\/dt><dd>2</.test(h), 'with its figures');
   T.sane('triage done');
+  /* the review */
+  T.expect(/data-act="tri-review" data-i="0">Review 3 boards</.test(h), 'the result offers a review of the three boards missed or skipped');
+  T.click('tri-review', { i: '0' });
+  h = T.html();
+  T.expect(/Review · 1 of 3 · Triage, step \d/.test(h) && /class="tri-ask tri-why"[^>]*>It was <b>/.test(h) && /You tapped /.test(h) && /sig-culprit fixed/.test(h) && !/data-act="tri-tap"/.test(h), 'the first page shows the board, what was tapped, the part and why');
+  T.expect(/data-i="-1" disabled|data-act="tri-review" data-i="-1"/.test(h) && /data-i="-1"[^>]*>Previous|>Previous</.test(h) && /<button class="btn small" data-act="tri-review" data-i="-1" disabled>Previous/.test(h), 'Previous is off on the first page');
+  T.sane('review, page 1');
+  T.click('tri-review', { i: '1' });
+  T.expect(/Review · 2 of 3/.test(T.html()) && /class="tri-yours">Skipped</.test(T.html()), 'the skipped board says so');
+  T.click('tri-review', { i: '99' });
+  T.expect(/Review · 3 of 3/.test(T.html()) && /data-i="3" disabled>Next/.test(T.html()), 'a page past the end is the last page, where Next is off');
+  T.click('tri-review', { i: 'x' }); T.click('tri-review', {});
+  T.expect(/Review · 3 of 3/.test(T.html()), 'junk leaves the page where it is');
+  const sv = JSON.stringify(T.saved().x.tri);
+  T.click('tri-review', { i: '-1' });
+  h = T.html();
+  T.expect(/Triage · that run/.test(h) && h.includes('>' + score + '<') && JSON.stringify(T.saved().x.tri) === sv, 'Done goes back to the result, and the review saved nothing');
   T.click('tri-tap', { s: 'p0' });
   T.expect(r.score === score, 'a tap after the end does nothing');
 
@@ -158,15 +190,26 @@ const root = T => T.els.app.className;
   const T = boot({ hash: '#sprint', ext: EXT });
   const X = T.sandbox.__t;
   T.expect(['tri', 'half', 'call'].every(t => new RegExp('data-act="tri-type" data-t="' + t + '"').test(T.html())) && /data-t="tri" aria-pressed="true"/.test(T.html()), 'Sprint offers three rounds, Triage first');
-  // boards: every half-split board has a best first reading and a worse one; a call board is proven exactly when one part is left
+  // boards: every half-split board has a best first reading and a worse one; a call board is proven exactly when one part is left,
+  // and the count of readings on show does not say which
   let halves = 0, calls = 0, proven = 0;
   for (let i = 0; i < 12; i++) {
     const h = X.board(4242, i, 1 + (i % 5), 'half');
-    if (h) { halves++; const qs = Object.keys(h.qs).map(k => h.qs[k]); T.expect(h.G.steps.length === 0 && h.qs[h.cul] === 'sharp' && qs.some(q => q !== 'sharp') && S.suspectParts(h.G.C, h.G.H).length >= 3, 'half-split board ' + i + ': nothing measured, three or more suspects, a best reading and a worse one'); }
+    if (h) { halves++; const qs = Object.keys(h.qs).map(k => h.qs[k]); const stp = 1 + (i % 5), line = h.rig.parts.filter(p => p.t === 'fuse' || p.t === 'switch').length; T.expect(h.G.steps.length === (stp === 3 || stp === 5 ? 1 : 0) && h.qs[h.cul] === 'sharp' && qs.some(q => q !== 'sharp') && S.suspectParts(h.G.C, h.G.H).length >= 3 && line >= 5 && !h.rig.parts.some(p => p.t === 'load'), 'half-split board ' + i + ': a line of fuses and switches ending in a gauge, at most one point measured, a best reading and a worse one'); }
     const c = X.board(4242, i, 1 + (i % 5), 'call');
     if (c) { calls++; if (c.proven) proven++; T.expect(c.proven === (S.suspectParts(c.G.C, c.G.H).length === 1) && c.left === S.suspectParts(c.G.C, c.G.H).length && !c.G.solved, 'call board ' + i + ': proven exactly when one part is left'); }
   }
   T.expect(halves >= 8 && calls >= 10 && proven >= 2 && proven <= calls - 2, 'both rounds find boards, and Call it mixes proven with not yet: ' + halves + ' ' + calls + ' ' + proven);
+  {
+    const cnt = { y: [], n: [] };
+    for (let i = 0; i < 60; i++) { const c = X.board(808, i, 1 + (i % 5), 'call'); if (c) { cnt[c.proven ? 'y' : 'n'].push(c.G.steps.length); T.expect(c.proven || (c.left >= 2 && c.left <= 3), 'call board ' + i + ': not yet means two or three parts fit'); } }
+    const av = a => a.reduce((x, y) => x + y, 0) / a.length;
+    T.expect(cnt.y.length >= 15 && cnt.n.length >= 15 && Math.abs(av(cnt.y) - av(cnt.n)) < 0.5, 'proven and not-yet boards show the same number of readings on average: ' + av(cnt.y).toFixed(2) + ' and ' + av(cnt.n).toFixed(2));
+    // the middle of the line is a right answer on a plain half-split line
+    let mid = 0, n = 0;
+    for (let i = 0; i < 30; i++) { const h = X.board(909, i, 1 + (i % 2), 'half'); if (!h) continue; n++; const line = h.rig.parts.map((p, k) => k).filter(k => h.rig.parts[k].t === 'fuse' || h.rig.parts[k].t === 'switch'); if (h.qs[line[Math.floor((line.length - 1) / 2)]] === 'sharp' || h.qs[line[Math.ceil((line.length - 1) / 2)]] === 'sharp') mid++; }
+    T.expect(n >= 25 && mid === n, 'on a plain line the middle is always a right answer: ' + mid + ' of ' + n);
+  }
 
   T.click('tri-type', { t: 'half' });
   T.expect(/data-t="half" aria-pressed="true"/.test(T.html()) && /Tap where you would measure first/.test(T.html()) && !/data-daily/.test(T.html()) && />Start</.test(T.html()), 'Half-split is a free run with its own rules');
@@ -182,7 +225,7 @@ const root = T => T.els.app.className;
   const bad = Object.keys(r.b.qs).find(k => r.b.qs[k] !== 'sharp' && r.b.qs[k] !== 'solid');
   if (bad !== undefined) {
     T.click('tri-tap', { s: 'p' + bad });
-    T.expect(r.wrong === 1 && r.lock && /Best first reading: <b>/.test(T.html()), 'a poor reading is wrong, and the best one is shown');
+    T.expect(r.wrong === 1 && r.lock && /Best first reading: <b>/.test(T.html()) && r.log.length === 1, 'a poor reading is wrong, the best one is shown, and it is kept for the review');
     T.runTimers();
   }
   T.click('tri-end');
@@ -198,7 +241,7 @@ const root = T => T.els.app.className;
   T.expect(r.right === 1 && r.i === 1, 'the right call scores');
   const was = r.b.proven;
   T.click('tri-call', { v: was ? '0' : '1' });
-  T.expect(r.wrong === 1 && r.lock && (was ? /It was proven: only <b>/ : /Not yet: <b>\d+ parts<\/b> still fit/).test(T.html()), 'the wrong call says how it stood');
+  T.expect(r.wrong === 1 && r.lock && (was ? /It was proven\./ : /Not yet: \d parts fit\./).test(T.html()) && (was ? /It was proven: only <b>/ : /Not yet: <b>\d+ parts<\/b> still fit/).test(r.log[r.log.length - 1].why), 'the wrong call says how it stood, and the review will say more');
   T.click('tri-call', { v: '1' });
   T.expect(r.wrong === 1 && r.right === 1, 'no answer counts while the board is shown');
   T.runTimers();
@@ -210,6 +253,13 @@ const root = T => T.els.app.className;
   T.expect(/data-t="tri" aria-pressed="true"/.test(T.html()), 'an unknown round falls back to Triage');
   T.click('tri-start', { daily: '1' });
   T.expect(X.app.tri.type === 'tri' && X.app.tri.daily !== '', 'today’s run is always Triage');
+  const dr = X.app.tri;
+  T.expect(dr.skips === 3 && /data-act="tri-skip">Skip \(3\)</.test(T.html()), 'the run of the day has three skips');
+  T.click('tri-skip'); T.click('tri-skip'); T.click('tri-skip');
+  T.expect(dr.skips === 0 && dr.skipped === 3 && !/data-act="tri-skip"/.test(T.html()), 'after three the button is gone');
+  const at = dr.i; T.click('tri-skip');
+  T.expect(dr.i === at && dr.skipped === 3, 'and a fourth skip does nothing');
+  T.sane('daily run, skips used');
   T.click('tri-end');
 }
 require('./harness.js').boot({}).done('triage');

@@ -26,7 +26,7 @@ T.expect(S.__save().sound === true, 'sound starts on');
 T.expect(track() === 'main', 'home plays the main theme, got ' + track());
 T.expect(mus().el && /music\/main\.mp3$/.test(mus().el.src), 'it loads music/main.mp3 beside the page');
 settle();
-T.expect(Math.abs(mus().el.volume - 0.12) < 0.001, 'the main theme fades in to the Normal level, where a new player starts, got ' + mus().el.volume);
+T.expect(Math.abs(mus().el.volume - 0.1125) < 0.002, 'the main theme fades in to the middle of the slider, where a new player starts, got ' + mus().el.volume);
 
 // A shop's page, its set and its job keep one track playing, without restarting it.
 T.click('go', { to: 'shop-auto' });
@@ -79,29 +79,31 @@ T.expect(live().length === 0, 'nothing is left playing after the fade');
 T.click('sound');
 T.expect(track() === 'main', 'Sound on starts it again');
 
-// The Music setting: Off, Low, Normal, High; hostile values read as Normal.
+// The Music setting: a slider from 0 (off) to 100. The music follows it as it moves; letting go saves it.
 T.click('go', { to: 'settings' });
-T.expect(/<b>Music<\/b>/.test(T.html()) && T.has('music-level'), 'Settings has a Music row');
+T.expect(/<b>Music<\/b>/.test(T.html()) && /<input type="range" id="music-vol"[^>]*min="0" max="100" step="5" value="50"/.test(T.html()) && />50<\/output>/.test(T.html()), 'Settings has a Music slider, at 50 for a new player');
 T.sane('settings with music');
-T.click('music-level', { v: 'off' });
-T.expect(S.__save().x.ui.music === 'off' && track() === '', 'Music Off stops it, and is saved');
-T.expect(T.saved().x.ui.music === 'off', 'Off is persisted');
-T.expect(S.__save().sound === true, 'Music Off leaves Sound on for the effects');
-T.click('music-level', { v: 'normal' });
-settle();
-T.expect(track() === 'main' && Math.abs(mus().el.volume - 0.12) < 0.001, 'Normal plays at its level, got ' + (mus().el && mus().el.volume));
-T.click('music-level', { v: 'high' }); settle();
-T.expect(S.__save().x.ui.music === 'high' && Math.abs(mus().el.volume - 0.22) < 0.001, 'High is what Low used to be, got ' + mus().el.volume);
-T.click('music-level', { v: 'low' }); settle();
-T.expect(Math.abs(mus().el.volume - 0.06) < 0.001, 'Low is the quietest, got ' + mus().el.volume);
-T.click('music-level', { v: 'normal' }); settle();
-T.click('music-level', { v: '<script>alert(1)</script>' });
-T.click('music-level', { v: '__proto__' });
-T.expect(S.__save().x.ui.music === 'normal', 'a bad level changes nothing');
-S.__save().x.ui.music = { evil: 1 }; T.click('go', { to: 'settings' });
-T.expect(/data-v="normal" aria-pressed="true"/.test(T.html()) && /data-v="high"/.test(T.html()), 'a damaged setting reads as Normal, and High is offered');
-T.sane('settings, damaged music setting');
-
+T.input('music-vol', '0');
+T.expect(S.__save().x.ui.music === 0 && track() === '', 'the slider at 0 stops the music');
+T.expect(S.__save().sound === true, 'and leaves Sound on for the effects');
+T.change('music-vol', { value: '0' });
+T.expect(T.saved().x.ui.music === 0, 'letting go saves it');
+T.input('music-vol', '70'); settle();
+T.expect(track() === 'main' && Math.abs(mus().el.volume - 0.2205) < 0.002, '70 is what Low was in the first build, got ' + (mus().el && mus().el.volume));
+T.input('music-vol', '100'); settle();
+T.expect(Math.abs(mus().el.volume - 0.45) < 0.002, '100 is the loudest, got ' + mus().el.volume);
+T.input('music-vol', '20'); settle();
+T.expect(Math.abs(mus().el.volume - 0.018) < 0.002, 'the low end is fine-grained, got ' + mus().el.volume);
+T.input('music-vol', '<script>alert(1)</script>'); T.input('music-vol', 'NaN');
+T.expect(S.__save().x.ui.music === 20, 'a value that is not a number changes nothing');
+T.input('music-vol', '9999'); T.input('music-vol', '-40');
+T.expect(S.__save().x.ui.music === 0, 'a number out of range is held to the ends');
+[['off', 0], ['low', 35], ['normal', 50], ['high', 70], [{ evil: 1 }, 50], ['__proto__', 50], [1e99, 100], [62.4, 62]].forEach(([was, want]) => {
+  S.__save().x.ui.music = was; T.click('go', { to: 'home' }); T.click('go', { to: 'settings' });
+  T.expect(new RegExp('id="music-vol"[^>]*value="' + want + '"').test(T.html()), 'a setting saved as ' + JSON.stringify(was) + ' reads as ' + want);
+});
+T.sane('settings, odd music settings');
+S.__save().x.ui.music = 50;
 // A hidden tab pauses; showing it again resumes the same track where it was.
 T.click('go', { to: 'shop-bikes' });
 const bikes = mus().el; bikes.currentTime = 42;
