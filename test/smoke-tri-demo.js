@@ -1,95 +1,124 @@
-/* Sprint's example run-throughs (src/ext/tri-demo.js): each round opens its example once, on a real board in the
-   player's dress; beats are paced by reading; Replay, Start and the three ways to close; a still version without
-   motion; nothing is committed by looking; saved data read defensively. Build first. */
+/* Sprint's training brief (src/ext/tri-demo.js): each round opens its brief once, on a real board in the player's
+   dress; pages are turned by the player or turn by themselves at the brief's own pace; the first page is the machine
+   when it works; Start on every page, Replay on the last, three ways to close; nothing is committed by looking; saved
+   data read defensively. Build first. */
 'use strict';
 const { boot } = require('./harness.js');
 
 const MM = { matchMedia: () => ({ matches: false }) };
-const EXT = 'window.__d = { app: app, data: triData, board: tdBoard, beats: tdBeats, read: fxReadS };';
+const EXT = 'window.__d = { app: app, data: triData, board: tdBoard, beats: tdBeats, secs: tdSecs, read: typeof fxReadS === "function" ? fxReadS : null };';
 const mk = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shell: { seen: 1 } }, x) }) });
 const demo = T => (/<aside class="sig-drawer fx-intro tri-demo[\s\S]*?<\/aside>/.exec(T.html()) || [''])[0];
+const page = T => +(/data-i="(\d+)" style=/.exec(demo(T)) || [0, -1])[1];
+const cap = T => ((/class="fx-cap td-c"[^>]*>([\s\S]*?)<\/p>/.exec(demo(T)) || ['', ''])[1]).replace(/<[^>]*>/g, '');
 
 {
   const T = boot({ hash: '#sprint', store: mk({ shop: { id: 'plumbing' } }), ext: EXT, globals: MM });
   const X = T.sandbox.__d;
   let d = demo(T);
-  T.expect(/aria-label="An example of Triage"/.test(d) && /Triage: an example/.test(d) && /data-dismissible="tri-demo-close"/.test(d), 'the first look at Sprint opens the Triage example');
+  T.expect(/aria-label="How Triage works"/.test(d) && /Triage · When it works/.test(d) && /data-dismissible="tri-demo-close"/.test(d) && page(T) === 0, 'the first look at Sprint opens the Triage brief on its first page');
   T.expect(X.data().demo.tri === 1 && T.saved().x.tri.demo.tri === 1 && !X.data().demo.half, 'and that is written down for Triage only');
-  const beats = (d.match(/class="fx-b td-b/g) || []).length, caps = (d.match(/class="fx-cap td-c/g) || []).length;
-  T.expect(beats === 5 && caps === 5 && /class="fx-b td-b td-last"/.test(d) && /1 of 5<\/span>/.test(d) && /5 of 5<\/span>/.test(d), 'five beats, a board and a caption each, the last one staying');
-  T.expect(!/data-act="tri-tap"/.test(d) && !/data-act="sig-sel"/.test(d), 'its boards cannot be tapped');
-  T.expect(/sig-chip-dev/.test(d) && /marker-end=/.test(d) && /Valve|Pipe|Main|Manifold/.test(d), 'it is drawn as a run is, in the shop\'s parts');
-  // paced by reading: each beat starts where the last ended, and lasts its caption's reading time
-  const tm = [...d.matchAll(/class="fx-cap td-c[^"]*" style="--d:([\d.]+)s;--t:([\d.]+)s"><span class="td-n">\d of \d<\/span> ([\s\S]*?)<\/p>/g)].map(m => ({ d: +m[1], t: +m[2], text: m[3].replace(/<[^>]*>/g, '') }));
-  T.expect(tm.length === 5 && tm[0].d >= 1 && tm.every((x, i) => Math.abs(x.t - X.read(x.text)) < 0.11 && x.t >= 4 && (i === 0 || Math.abs(x.d - (tm[i - 1].d + tm[i - 1].t)) < 0.11)), 'it waits before starting and each beat lasts as long as its caption takes to read: ' + tm.map(x => x.t).join(' '));
-  const total = (/--fx-t1:([\d.]+)s/.exec(d) || [])[1];
-  T.expect(Math.abs(+total - tm.reduce((a, x) => a + x.t, 0)) < 0.2 && /class="fx-prog"/.test(d), 'the bar runs for the whole of it: ' + total + ' s');
-  const b = X.board('tri', 'plumbing'), P = b.rig.parts;
-  T.expect(tm[1].text.includes('should be') && tm[4].text.indexOf(P[b.cul].n) === 0 && tm[3].text.indexOf(P[b.tdOff].n) === 0 && b.tdOff !== b.cul, 'the captions name the complaint, a part that reads nothing and is fine, and the part at fault');
-  T.expect(/data-act="tri-demo-start">Today’s run</.test(d) && /data-act="tri-demo" data-t="tri">Replay</.test(d) && /data-act="tri-demo-close">Not yet</.test(d), 'Start is the run of the day while it is unplayed; Replay and Not yet beside it');
-  T.sane('sprint, triage example');
+  T.expect((d.match(/class="td-dot[ "]/g) || []).length === 7 && (d.match(/class="fx-b td-b"/g) || []).length === 1 && !/data-act="tri-tap"/.test(d) && !/data-act="sig-sel"/.test(d), 'seven pages, one board at a time, and the board cannot be tapped');
+  // page 1: the machine when it works, in the shop's words
+  T.expect(/with nothing wrong/.test(cap(T)) && /FULL is a healthy one/.test(cap(T)) && /aria-label="[^"]+: full"/.test(d) && !/chip-read/.test(d) && !/fx-sym/.test(d), 'page one shows the machine healthy: every device as it should be, no readings yet');
+  T.expect(/marker-end=/.test(d) && /Valve|Pipe|Main|Manifold/.test(d), 'drawn as a run is, with arrows, in the shop\'s parts');
+  T.expect(/data-act="tri-demo-start">Today’s run</.test(d) && /data-i="-1" disabled>Previous</.test(d) && /data-act="tri-demo-go" data-i="1">Next</.test(d) && /class="fx-prog"/.test(d), 'Previous is off, Next and the run of the day are there, and a bar shows the page turning by itself');
+  T.sane('sprint, triage brief page 1');
+  // its own pace, quicker than the job briefing's
+  const b = X.board('tri', 'plumbing'), beats = X.beats('tri', b), P = b.rig.parts, plain = s => s.replace(/<[^>]*>/g, '');
+  T.expect(beats.every(x => X.secs(plain(x.cap)) <= 9 && X.secs(plain(x.cap)) >= 2) && (!X.read || beats.every(x => X.secs(plain(x.cap)) < X.read(plain(x.cap)))), 'a page turns sooner than a briefing caption would: ' + beats.map(x => X.secs(plain(x.cap))).join(' '));
+  // it turns by itself, page after page, and stops on the last
+  T.runTimers();
+  T.expect(page(T) >= 1, 'left alone, the page turns');
+  for (let k = 0; k < 10; k++) T.runTimers();
+  T.expect(page(T) === 6 && /Harder boards/.test(demo(T)) && /data-act="tri-demo" data-t="tri">Replay</.test(demo(T)) && !/class="fx-prog"/.test(demo(T)) && !/>Next</.test(demo(T)), 'it stops on the last page, which has Replay in place of Next and no bar');
+  T.sane('sprint, triage brief last page');
+  // the pages say what the trial showed a newcomer needs
+  const caps = beats.map(x => plain(x.cap));
+  T.expect(/names only what is wrong/.test(caps[1]) && caps[1].includes('should be') && /meant to be/.test(caps[1]), 'page two: the complaint names only what is wrong');
+  T.expect(/what comes out of it: NORMAL, LOW or NONE/.test(caps[2]) && /No word means nobody measured/.test(caps[2]) && /not a bad sign/.test(caps[2]), 'page three: what the words are, and that no word is not a bad sign');
+  T.expect(caps[3].indexOf(P[b.tdOff].n) === 0 && /that is right/.test(caps[3]) && b.tdOff !== b.cul, 'page four: a part that gives nothing and is fine');
+  T.expect(/where right turns to wrong/.test(caps[4]) && /first wrong reading from the supply, not the one nearest the device/.test(caps[4]), 'page five: the method, and which wrong reading to take');
+  T.expect(caps[5].indexOf(P[b.cul].n) === 0 && /the device itself has failed/.test(caps[5]), 'page six: the answer here, and when the device is the fault');
+  T.expect(/one fault/.test(caps[6]) && /the one part both depend on/.test(caps[6]), 'page seven: one fault explains everything');
+  T.expect(caps.every(c => c.length <= 215), 'no caption is longer than a phone can show: ' + Math.max(...caps.map(c => c.length)));
+
+  // the player turns the pages: it stops turning by itself
+  T.click('tri-demo', { t: 'tri' });
+  T.expect(page(T) === 0 && /data-n="1"/.test(demo(T)), 'Replay goes back to the first page');
+  T.click('tri-demo-go', { i: '4' });
+  T.expect(page(T) === 4 && /How to find it/.test(demo(T)) && !/class="fx-prog"/.test(demo(T)), 'a dot goes straight to its page, and the bar goes');
+  for (let k = 0; k < 4; k++) T.runTimers();
+  T.expect(page(T) === 4, 'once the player has turned a page it no longer turns by itself');
+  T.click('tri-demo-go', { i: '3' });
+  T.expect(page(T) === 3 && /class="[^"]*selbox/.test(demo(T)), 'Previous works, and the part talked about is picked out');
+  T.click('tri-demo-go', { i: '99' }); T.expect(page(T) === 6, 'a page past the end is the last');
+  T.click('tri-demo-go', { i: 'x' }); T.click('tri-demo-go', {}); T.click('tri-demo-go', { i: '-3' });
+  T.expect(page(T) === 6, 'junk leaves the page where it is');
 
   // closing never starts anything
   T.click('tri-demo-close');
-  T.expect(!demo(T) && !X.app.tri && /data-act="tri-start" data-daily="1"/.test(T.html()) && !(T.saved().x.tri.days || {})[Object.keys(T.saved().x.tri.days || {})[0]], 'closing it leaves the first screen as it was, with no run begun');
+  T.expect(!demo(T) && !X.app.tri && /data-act="tri-start" data-daily="1"/.test(T.html()) && Object.keys(T.saved().x.tri.days || {}).length === 0, 'closing it leaves the first screen as it was, with no run begun');
+  for (let k = 0; k < 3; k++) T.runTimers();
+  T.expect(!demo(T), 'and no late timer brings it back');
   T.hash('#work'); T.hash('#sprint');
-  T.expect(!demo(T), 'it does not open by itself a second time');
-  T.expect(/class="tri-showme"><button class="link" data-act="tri-demo" data-t="tri">Show me an example</.test(T.html()), 'the first screen offers it again');
-  T.click('tri-demo', { t: 'tri' });
-  T.expect(/data-n="1"/.test(demo(T)), 'and opens it on demand');
-  T.click('tri-demo', { t: 'tri' });
-  T.expect(/data-n="2"/.test(demo(T)), 'Replay runs it again from the top');
+  T.expect(!demo(T) && /class="tri-showme"><button class="link" data-act="tri-demo" data-t="tri">Show me how</.test(T.html()), 'it does not open by itself a second time; the first screen offers it');
   T.click('tri-demo', { t: '__proto__' }); T.click('tri-demo', {});
-  T.expect(/An example of Triage/.test(demo(T)), 'an unknown round changes nothing');
-  T.click('tri-parts');
-  T.expect(!demo(T) && /tri-parts-sheet/.test(T.html()), 'opening the parts sheet puts the example away');
+  T.expect(!demo(T), 'an unknown round opens nothing');
+  T.click('tri-demo', { t: 'tri' }); T.click('tri-parts');
+  T.expect(!demo(T) && /tri-parts-sheet/.test(T.html()), 'opening the parts sheet puts the brief away');
   T.click('tri-parts-close');
 
   // the other rounds
   T.click('tri-type', { t: 'half' });
   d = demo(T);
-  T.expect(/An example of Half-split/.test(d) && (d.match(/class="fx-b td-b/g) || []).length === 4 && /So measure in the middle, at <b>/.test(d) && X.data().demo.half === 1, 'picking Half-split for the first time opens its example');
-  T.expect(/data-act="tri-demo-start">Start</.test(d), 'whose Start is a free run');
-  T.sane('sprint, half-split example');
+  T.expect(/How Half-split works/.test(d) && (d.match(/class="td-dot[ "]/g) || []).length === 5 && /The gauge at the end reads NORMAL/.test(cap(T)) && X.data().demo.half === 1, 'picking Half-split for the first time opens its brief, on a line that works');
+  T.click('tri-demo-go', { i: '2' });
+  T.expect(/So measure in the middle, at /.test(cap(T)) && /sig-culprit fixed/.test(demo(T)) && /data-act="tri-demo-start">Start</.test(demo(T)), 'it shows the middle, and Start is a free run');
+  T.sane('sprint, half-split brief');
   T.click('tri-demo-start');
-  T.expect(X.app.tri && X.app.tri.active && X.app.tri.type === 'half' && X.app.tri.daily === '' && !demo(T), 'Start begins a Half-split run');
+  T.expect(X.app.tri && X.app.tri.active && X.app.tri.type === 'half' && X.app.tri.daily === '' && !demo(T), 'Start begins a Half-split run from any page');
   T.click('tri-end'); T.click('tri-type', { t: 'call' });
-  d = demo(T);
-  T.expect(/An example of Call it/.test(d) && /both fit what is shown[\s\S]*<b>Not yet<\/b>/.test(d) && /it would be <b>Proven<\/b>/.test(d), 'Call it shows a board where two parts fit, and says what Proven would be');
-  T.sane('sprint, call it example');
+  T.expect(/How Call it works/.test(demo(T)) && (demo(T).match(/class="td-dot[ "]/g) || []).length === 6, 'Call it has its own');
+  T.click('tri-demo-go', { i: '4' });
+  T.expect(/both fit what is shown/.test(cap(T)) && /Not yet/.test(cap(T)), 'it shows a board two parts fit');
+  T.click('tri-demo-go', { i: '5' });
+  T.expect(/it would be Proven/.test(cap(T)), 'and says what Proven would be');
+  T.sane('sprint, call it brief');
   T.click('tri-demo-close'); T.click('tri-type', { t: 'tri' });
   T.click('tri-demo', { t: 'tri' }); T.click('tri-demo-start');
-  T.expect(X.app.tri.active && X.app.tri.type === 'tri' && X.app.tri.daily !== '', 'from the Triage example, Start is the run of the day');
-  const dayBoard = JSON.stringify(X.app.tri.b.rig.parts.map(p => [p.t, p.i]));
-  T.expect(dayBoard !== JSON.stringify(X.board('tri', 'plumbing').rig.parts.map(p => [p.t, p.i])) || true, 'the example is its own board');
+  T.expect(X.app.tri.active && X.app.tri.type === 'tri' && X.app.tri.daily !== '', 'from the Triage brief, Start is the run of the day');
   T.click('tri-end');
   T.click('tri-type', { t: 'tri' }); T.click('tri-demo', { t: 'tri' });
   T.expect(/data-act="tri-demo-start">Start</.test(demo(T)), 'once the day is played, Start is a free run');
   T.click('tri-demo-close');
 }
-/* every shop has an example of every round */
+/* every shop has a brief for every round, in its own words */
 {
   const T = boot({ hash: '#sprint', store: mk({ shop: { id: 'auto' }, tri: { demo: { tri: 1, half: 1, call: 1 } } }), ext: EXT + 'window.__s = sbShopIds();', globals: MM });
   const X = T.sandbox.__d;
-  T.expect(!demo(T), 'a player who has seen the examples is not shown them again');
+  T.expect(!demo(T), 'a player who has seen the briefs is not shown them again');
   T.sandbox.__s.forEach(id => ['tri', 'half', 'call'].forEach(type => {
     const b = X.board(type, id), beats = b ? X.beats(type, b) : [];
-    T.expect(!!b && beats.length >= 4 && beats.every(x => x.cap.replace(/<[^>]*>/g, '').length <= 170 && !/<script/.test(x.cap)), id + ' ' + type + ': an example with captions short enough to read');
+    T.expect(!!b && beats.length >= 5 && beats[0].opt.fixed === true && beats.every(x => x.h && x.h.length <= 18 && x.cap.replace(/<[^>]*>/g, '').length <= 215 && !/<script/.test(x.cap)), id + ' ' + type + ': a brief that opens on the working machine, with captions short enough to read');
   }));
+  const k = X.beats('tri', X.board('tri', 'cooking'));
+  T.expect(/JUST RIGHT is a healthy one/.test(k[0].cap.replace(/<[^>]*>/g, '')) && /RIGHT, UNDER or NONE/.test(k[2].cap.replace(/<[^>]*>/g, '')), 'the kitchen\'s brief uses the kitchen\'s words');
 }
-/* without motion: every beat as a list beside the finished board */
+/* without motion: the same pages, turned by hand */
 {
   const S = boot({ hash: '#sprint', store: mk({ shop: { id: 'auto' } }), ext: EXT });
-  const d = demo(S);
-  S.expect(/tri-demo-still/.test(d) && /<ol class="td-list"><li>/.test(d) && (d.match(/<li>/g) || []).length === 5 && (d.match(/class="fx-b td-b/g) || []).length === 1 && !/Replay/.test(d) && /data-act="tri-demo-start"/.test(d), 'with no motion the example is five lines and the finished board, with Start');
-  S.sane('sprint, still example');
-  const L = boot({ hash: '#sprint', store: mk({ shop: { id: 'auto' }, ui: { motion: 'less' } }), ext: EXT, globals: MM });
-  L.expect(/tri-demo-still/.test(demo(L)), 'and so it is with Motion on Less');
+  S.expect(page(S) === 0 && !/class="fx-prog"/.test(demo(S)) && />Next</.test(demo(S)), 'with no motion the brief opens on page one with no bar');
+  for (let k = 0; k < 4; k++) S.runTimers();
+  S.expect(page(S) === 0, 'and never turns by itself');
+  S.click('tri-demo-go', { i: '1' });
+  S.expect(page(S) === 1, 'Next turns it');
+  S.sane('sprint, brief without motion');
 }
 /* damaged saved data */
 [{ tri: { demo: 'd' } }, { tri: { demo: ['tri'] } }, { tri: { demo: { tri: '<b>', half: 7, '__proto__': 1, call: true } } }].forEach((x, i) => {
   const T = boot({ hash: '#sprint', store: mk(Object.assign({ shop: { id: 'logic' } }, x)), ext: EXT, globals: MM });
-  T.sane('damaged example data ' + i);
-  T.expect(!!demo(T) && T.sandbox.__d.data().demo.tri === 1 && (i < 2 || T.sandbox.__d.data().demo.call === 1) && ({}).tri === undefined, 'damaged example data ' + i + ': the example still opens, and only real flags are kept');
+  T.sane('damaged brief data ' + i);
+  T.expect(!!demo(T) && T.sandbox.__d.data().demo.tri === 1 && (i < 2 || T.sandbox.__d.data().demo.call === 1) && ({}).tri === undefined, 'damaged brief data ' + i + ': the brief still opens, and only real flags are kept');
 });
 boot({}).done('tri-demo');

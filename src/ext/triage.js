@@ -317,7 +317,7 @@ function triStartHTML(d) {
     return '<button class="chip-btn' + (k === ty ? ' on' : '') + '" data-act="tri-type" data-t="' + k + '" aria-pressed="' + (k === ty ? 'true' : 'false') + '">' + TRI_TYPES[k].name + '</button>';
   }).join('') + '</div>' + triDressHTML(d) + '<h2>' + Y.h2 + '</h2>' +
     '<ul class="tri-rules">' + Y.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') +
-    '<li class="tri-showme"><button class="link" data-act="tri-demo" data-t="' + ty + '">Show me an example</button></li>' +
+    '<li class="tri-showme"><button class="link" data-act="tri-demo" data-t="' + ty + '">Show me how</button></li>' +
     '<li><b>' + (TRI_MS / 1000) + ' seconds.</b> A fast answer and a streak score more. Two right in a row move you up a step.</li>' +
     '<li>A wrong answer costs ' + (TRI_WRONG_MS / 1000) + ' seconds and a step. <b>Skip</b> costs ' + (TRI_SKIP_MS / 1000) + ' seconds and your streak. Both are explained in a review after the run.</li></ul>';
   if (ty !== 'tri') h += '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Start</button></div><p class="tri-day tri-free">A free run on random boards. Today’s run is in Triage.</p>';
