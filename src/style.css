@@ -436,3 +436,5 @@ html { scrollbar-gutter: stable; }
 }
 /* A reading topic (fitTopics) is read, not used beside the screen: on phones it may take nearly the whole height. */
 @media (max-width: 899px) { .fit-sheet.fit-topic-sheet, .fit-sheet.fr-card-sheet { max-height: calc(100dvh - .5rem); } }
+/* A dot where one part's wire branches (sgRoute in src/ext/signal-board.js). */
+.wire-dot { fill: var(--rule); }

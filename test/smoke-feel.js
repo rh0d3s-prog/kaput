@@ -52,7 +52,7 @@ const FX = T.sandbox.__fx;
   T.expect(parts.length === jb.rig.parts.length && parts.every(p => /style="--fx-i:\d+;--fx-x:/.test(p)), 'every part carries its column');
   const cols = parts.map(p => +/--fx-i:(\d+)/.exec(p)[1]);
   T.expect(Math.min.apply(null, cols) === 0 && Math.max.apply(null, cols) < 8, 'columns start at 0');
-  T.expect((h.match(/<path class="wire" style="--fx-i:\d+"/g) || []).length > 0, 'wires carry the column they reach');
+  T.expect((h.match(/<path class="wire"[^>]* style="--fx-i:\d+"/g) || []).length > 0, 'wires carry the column they reach');
   // Nothing in the markup singles out the faulty part: its tag differs from a part of the same type only by place and name.
   const strip = p => p.replace(/data-s="p\d+"|aria-label="[^"]*"|transform="[^"]*"|--fx-i:\d+|--fx-[xy]:[\d.-]+px/g, '');
   const tagOf = i => parts.find(p => p.includes('data-s="p' + i + '"'));

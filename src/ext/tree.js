@@ -153,6 +153,9 @@ function treeBoardSVG(g, b, o) {
   // hangs off the right edge of its unit.
   function edgeOut(q) { return vis[q] === 'port' || P[q].t === 'port' || P[q].t === 'in' ? 9 : P[q].t === 'box' ? 29 : SG_HALF; }
   function edgeIn(q) { return vis[q] === 'port' || P[q].t === 'port' ? 9 : P[q].t === 'box' ? 29 : P[q].t === 'load' ? 21 : SG_HALF; }
+  // Routed at right angles on their own tracks, with hops and dots, by sgRoute (src/ext/signal-board.js).
+  var wjobs = [], wocc = {}, wmaxRow = 0;
+  P.forEach(function (q) { wocc[q.x + ',' + q.y] = 1; if (q.y > wmaxRow) wmaxRow = q.y; });
   for (i = 0; i < P.length; i++) {
     var ins = P[i].i || [];
     for (j = 0; j < ins.length; j++) {
@@ -163,12 +166,14 @@ function treeBoardSVG(g, b, o) {
       var wx1 = sgx(a) + edgeOut(ins[j]), wy1 = sgy(a), wx2 = sgx(P[i]) - edgeIn(i), wy2 = sgy(P[i]);
       if (vis[i] === 'full' && P[i].t === 'box') wy2 += (j - (ins.length - 1) / 2) * 13;
       else if (vis[i] === 'full' && !KL.LEVEL_PARTS[P[i].t]) wy2 += sigInY(P[i], j);
-      var d = Math.max(14, (wx2 - wx1) * 0.5);
       var supw = !KL.LEVEL_PARTS[P[i].t] ? sigSupWire(P[i], j, wx1, wy1, sgx(P[i]), sgy(P[i]), vis[i] === 'full') : '';
       if (supw) { s.push(supw); continue; }
-      s.push('<path class="wire' + (P[i].t === 'port' ? ' tree-portwire' : '') + '" style="--fx-i:' + Math.max(0, P[i].x - x0) + '" d="M' + wx1 + ' ' + wy1 + ' C' + (wx1 + d) + ' ' + wy1 + ' ' + (wx2 - d) + ' ' + wy2 + ' ' + wx2 + ' ' + wy2 + '"/>');
+      wjobs.push({ net: ins[j], to: i, ca: a.x, ra: a.y, cb: P[i].x, rb: P[i].y, x1: wx1, y1: wy1, x2: wx2, y2: wy2, cls: P[i].t === 'port' ? ' tree-portwire' : '', fx: Math.max(0, P[i].x - x0) });
     }
   }
+  var wr = sgRoute(wjobs, wocc, wmaxRow);
+  wjobs.forEach(function (q, k2) { s.push('<path class="wire' + q.cls + '" data-n="' + q.net + '" data-to="' + q.to + '" style="--fx-i:' + q.fx + '" d="' + wr.d[k2] + '"/>'); });
+  wr.dots.forEach(function (q) { s.push('<circle class="wire-dot" cx="' + q.x + '" cy="' + q.y + '" r="3.4"/>'); });
   // Closed modules: one block over the cells they cover, name along the bottom.
   for (k = 0; k < M.length; k++) {
     if (!closed(k)) continue;

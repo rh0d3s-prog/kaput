@@ -151,3 +151,4 @@
   .tri-demo .fx-stage .board .sig-chip-dev.sig-chip-long .sig-chip-word { font-size: 15px; }
 }
 @media (max-width: 520px) { .tri-rules { gap: .2rem; } .tri-rules .tri-showme .link { min-height: 26px; padding: 0; } }
+.tri-bench .board .wire-dot, .tri-demo .fx-stage .board .wire-dot { fill: color-mix(in srgb, var(--ink) 50%, var(--rule)); }

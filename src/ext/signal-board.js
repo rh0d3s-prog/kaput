@@ -278,7 +278,126 @@ function sgLabel(name) {
   for (i = 0; i < lines.length; i++) out += '<tspan x="0" dy="' + (i ? '1em' : 0) + '"' + (lines[i].length > max ? ' textLength="' + (SG_W - 4) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(lines[i]) + '</tspan>';
   return out + '</text>';
 }
-// What a load or a gauge shows, in the skin's word for it: a load glows (off, weak, working), a gauge reads a level.
+/* Routing the wires of a board at right angles.
+
+   A wire leaves the right of the part that feeds it and enters the left of the part it feeds. Between two columns
+   of parts there is a clear strip, a CHANNEL; between two rows there is a LANE under the names. A wire to the next
+   column steps up or down in the channel between them. A wire that goes further runs along its own row or the row
+   it is going to, if the cells on the way are empty; otherwise it drops into a lane, runs along it, and comes back
+   out in the last channel.
+   Every net (all the wires out of one part) has its own track in each channel and lane it uses, so wires of two
+   different parts never run on top of one another; wires of the same part share their track and are meant to.
+   Where a wire running across passes a wire of another part running up or down, it is drawn with a HOP over it,
+   the usual sign that the two cross and do not join. Where one part's wire splits, a DOT marks the join.
+   jobs: [{ net, ca, ra, cb, rb, x1, y1, x2, y2 }] (columns and rows of the two parts, and the two end points).
+   occ: 'col,row' of every cell that holds a part. Returns { d: [a path for each job], dots: [{ x, y }] }. */
+function sgRoute(jobs, occ, maxRow) {
+  var tight = SG_W < 90, mL = tight ? 3 : 5, mR = tight ? 8 : 10, chan = {}, lane = {}, src = {};
+  function free(r, c0, c1) { for (var c = c0; c <= c1; c++) if (occ[c + ',' + r]) return false; return true; }
+  function use(map, k, net) { if (!map[k]) map[k] = []; if (map[k].indexOf(net) < 0) map[k].push(net); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  var srcAt = {}, exitY = {}, before = {};                   // the net leaving each cell, its height, and per channel [net that must be inside, net outside]
+  jobs.forEach(function (w) { srcAt[w.ca + ',' + w.ra] = w.net; exitY[w.net] = w.y1; });
+  jobs.forEach(function (w) {
+    src[w.net] = [w.ra, w.ca];
+    var flat = Math.abs(w.y1 - w.y2) < 0.5;
+    if (w.cb <= w.ca) { w.kind = 'x'; return; }                                 // not left to right (a port beside its unit on a level board): drawn as a curve
+    // Along the row it is going to, only if nothing leaves that row in the first channel; along its own row, only
+    // if nothing is entered on that row in the last one. Otherwise two wires would share a line there.
+    if (w.cb === w.ca + 1 || (free(w.rb, w.ca + 1, w.cb - 1) && (w.ra === w.rb || !occ[w.ca + ',' + w.rb]))) { w.kind = flat ? 's' : 'z'; w.c1 = w.ca; w.cz = w.ca; }
+    else if (free(w.ra, w.ca + 1, w.cb - 1) && !occ[w.cb + ',' + w.ra]) { w.kind = 'z'; w.c1 = w.cb - 1; }
+    else {
+      w.kind = 'l'; w.c1 = w.ca; w.c2 = w.cb - 1;
+      w.l = w.ra < w.rb ? w.rb - 1 : w.ra > w.rb ? w.rb : (w.rb < maxRow || w.rb === 0 ? w.rb : w.rb - 1);
+      use(lane, w.l, w.net); use(chan, w.c2, w.net); w.cz = w.c2;
+    }
+    // A wire that leaves channel cz to the right along the line a part in that channel's own column leaves on must
+    // have its track outside that part's track, or it would lie on the part's first stretch of wire.
+    if (w.kind !== 's' && w.cz !== undefined && w.cb === w.cz + 1) {
+      var local = srcAt[w.cz + ',' + w.rb];
+      if (local !== undefined && local !== w.net && Math.abs(exitY[local] - w.y2) < 1) (before[w.cz] = before[w.cz] || []).push([local, w.net, w]);
+    }
+    if (w.kind === 'z' || w.kind === 'l') use(chan, w.c1, w.net);
+  });
+  function order(list) { return list.sort(function (p, q) { return (src[p][0] - src[q][0]) || (src[p][1] - src[q][1]) || (p - q); }); }
+  Object.keys(lane).forEach(function (l) { order(lane[l]); });
+  Object.keys(chan).forEach(function (c) {
+    order(chan[c]);
+    // Move each net that must be inside to just before the net it must be inside of; a few passes settle it.
+    var rules = before[c] || [], list = chan[c];
+    for (var pass = 0; pass < 6; pass++) rules.forEach(function (r) {
+      var a = list.indexOf(r[0]), b = list.indexOf(r[1]);
+      if (a >= 0 && b >= 0 && a > b) { list.splice(a, 1); list.splice(b, 0, r[0]); }
+    });
+    // Two wires that swap rows each want to be inside the other. The one still on the wrong side takes a dogleg:
+    // down its own track to the lane beside the row it is going to, across to a second track outside all the
+    // others, and in from there.
+    rules.forEach(function (r) {
+      var wd = r[2];
+      if (list.indexOf(r[0]) < list.indexOf(r[1]) || wd.kind !== 'z' || wd.ra === wd.rb) return;
+      wd.kind = 'd'; wd.l = wd.ra < wd.rb ? wd.rb - 1 : wd.rb;
+      use(lane, wd.l, wd.net);
+      if (list.indexOf('d' + wd.net) < 0) list.push('d' + wd.net);
+    });
+  });
+  Object.keys(lane).forEach(function (l) { order(lane[l]); });                    // doglegs may have added to the lanes
+  function X(c, net) { var xl = c * SG_W + SG_W / 2 + SG_HALF + mL, xr = (c + 1) * SG_W + SG_W / 2 - SG_HALF - mR, n = chan[c].length; return r1(xl + (chan[c].indexOf(net) + 1) * (xr - xl) / (n + 1)); }
+  function Y(l, net) { return r1((l + 1) * SG_H - 5 - lane[l].indexOf(net) * 5); }
+  var segs = [];                                             // every straight piece: { net, a: [x, y], b: [x, y] }
+  jobs.forEach(function (w) {
+    var A = [w.x1, w.y1], B = [w.x2, w.y2], pts;
+    if (w.kind === 'z') { var x = X(w.c1, w.net); pts = [A, [x, w.y1], [x, w.y2], B]; }
+    else if (w.kind === 'l') { var xa = X(w.c1, w.net), xb = X(w.c2, w.net), y = Y(w.l, w.net); pts = [A, [xa, w.y1], [xa, y], [xb, y], [xb, w.y2], B]; }
+    else if (w.kind === 'd') { var xi = X(w.c1, w.net), xo = X(w.c1, 'd' + w.net), yd = Y(w.l, w.net); pts = [A, [xi, w.y1], [xi, yd], [xo, yd], [xo, w.y2], B]; }
+    else pts = [A, B];
+    if (w.kind === 'x') { w.pts = []; return; }
+    w.pts = pts.filter(function (p, k) { return !k || Math.abs(p[0] - pts[k - 1][0]) > 0.05 || Math.abs(p[1] - pts[k - 1][1]) > 0.05; });
+    for (var k = 1; k < w.pts.length; k++) segs.push({ net: w.net, a: w.pts[k - 1], b: w.pts[k] });
+  });
+  var vert = segs.filter(function (g) { return Math.abs(g.a[0] - g.b[0]) < 0.05; });
+  // Where a piece running across meets an up-and-down piece of another net, strictly inside both: a hop.
+  function hops(net, y, xa, xb) {
+    var out = [];
+    vert.forEach(function (g) {
+      var x = g.a[0], lo = Math.min(g.a[1], g.b[1]), hi = Math.max(g.a[1], g.b[1]);
+      if (g.net !== net && x > xa + 3.4 && x < xb - 3.4 && y > lo + 0.5 && y < hi - 0.5 && !out.some(function (h) { return Math.abs(h - x) < 6.2; })) out.push(x);
+    });
+    return out.sort(function (p, q) { return p - q; });
+  }
+  var d = jobs.map(function (w) {
+    if (w.kind === 'x') { var bz = Math.max(14, (w.x2 - w.x1) * 0.5); return 'M' + w.x1 + ' ' + w.y1 + ' C' + (w.x1 + bz) + ' ' + w.y1 + ' ' + (w.x2 - bz) + ' ' + w.y2 + ' ' + w.x2 + ' ' + w.y2; }   // not left to right: the old curve
+    var p = w.pts, n = p.length - 1, cut = [0], k, out = 'M' + r1(p[0][0]) + ' ' + r1(p[0][1]);
+    function len(u, v) { return Math.abs(u[0] - v[0]) + Math.abs(u[1] - v[1]); }
+    for (k = 1; k < n; k++) cut.push(Math.min(3, len(p[k], p[k - 1]) / 2, len(p[k + 1], p[k]) / 2));
+    cut.push(0);
+    for (k = 1; k <= n; k++) {
+      var u = p[k - 1], v = p[k], L = len(u, v) || 1, dx = (v[0] - u[0]) / L, dy = (v[1] - u[1]) / L;
+      var e = [v[0] - dx * cut[k], v[1] - dy * cut[k]];
+      if (Math.abs(dy) < 0.01 && dx > 0) hops(w.net, u[1], u[0] + cut[k - 1], e[0]).forEach(function (hx) { out += ' L' + r1(hx - 3) + ' ' + r1(u[1]) + ' A3 3 0 0 1 ' + r1(hx + 3) + ' ' + r1(u[1]); });
+      out += ' L' + r1(e[0]) + ' ' + r1(e[1]);
+      if (k < n) { var t = p[k + 1], L2 = len(v, t) || 1; out += ' Q' + r1(v[0]) + ' ' + r1(v[1]) + ' ' + r1(v[0] + (t[0] - v[0]) / L2 * cut[k]) + ' ' + r1(v[1] + (t[1] - v[1]) / L2 * cut[k]); }
+    }
+    return out;
+  });
+  // A dot where one net's pieces leave a point three ways or more.
+  var dots = [], seen = {};
+  segs.forEach(function (g) {
+    [g.a, g.b].forEach(function (v) {
+      var key = g.net + '|' + r1(v[0]) + '|' + r1(v[1]);
+      if (seen[key]) return;
+      seen[key] = 1;
+      var dir = {};
+      segs.forEach(function (h) {
+        if (h.net !== g.net) return;
+        var hz = Math.abs(h.a[1] - h.b[1]) < 0.05, lo, hi;
+        if (hz) { if (Math.abs(h.a[1] - v[1]) > 0.05) return; lo = Math.min(h.a[0], h.b[0]); hi = Math.max(h.a[0], h.b[0]); if (v[0] < lo - 0.05 || v[0] > hi + 0.05) return; if (v[0] > lo + 0.05) dir.L = 1; if (v[0] < hi - 0.05) dir.R = 1; }
+        else { if (Math.abs(h.a[0] - v[0]) > 0.05) return; lo = Math.min(h.a[1], h.b[1]); hi = Math.max(h.a[1], h.b[1]); if (v[1] < lo - 0.05 || v[1] > hi + 0.05) return; if (v[1] > lo + 0.05) dir.U = 1; if (v[1] < hi - 0.05) dir.D = 1; }
+      });
+      if (Object.keys(dir).length >= 3) dots.push({ x: r1(v[0]), y: r1(v[1]) });
+    });
+  });
+  return { d: d, dots: dots };
+}// What a load or a gauge shows, in the skin's word for it: a load glows (off, weak, working), a gauge reads a level.
 function sigDevWord(skin, p, coarse) {
   var W = KS.skinWords(skin), list = p.t === 'load' ? W.glow : W.chip;
   return String((list && list[(coarse | 0) >> 1]) || '');
@@ -319,6 +438,10 @@ function sigBoardDraw(g, o) {
       '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H - 3 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
   });
   // Wires, except those running entirely inside one closed module.
+  // Wires. Supports keep their dashed curve; every other wire is routed at right angles (sgRoute), so wires from
+  // different parts never lie on one another, a crossing is drawn as a hop, and a wire that branches gets a dot.
+  var jobs = [], occ = {}, maxRow = 0;
+  P.forEach(function (q) { occ[q.x + ',' + q.y] = 1; if (q.y > maxRow) maxRow = q.y; });
   for (i = 0; i < P.length; i++) {
     var ins = P[i].i || [];
     for (var j = 0; j < ins.length; j++) {
@@ -329,11 +452,14 @@ function sigBoardDraw(g, o) {
       var x1 = sgx(a) + (vis[ins[j]] === 'port' ? 9 : SG_HALF), y1 = sgy(a);
       var x2 = sgx(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF);
       var y2 = sgy(P[i]) + (vis[i] === 'full' ? sigInY(P[i], j) : 0);
-      var d = Math.max(14, (x2 - x1) * 0.5), sup = sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
-      s.push(sup || '<path class="wire"' + (aid ? ' marker-end="url(#' + aid + ')"' : '') + ' style="--fx-i:' + (P[i].x - bx0) + '" d="M' + x1 + ' ' + y1 + ' C' + (x1 + d) + ' ' + y1 + ' ' + (x2 - d) + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>');
+      var sup = sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
+      if (sup) { s.push(sup); continue; }
+      jobs.push({ net: ins[j], to: i, ca: a.x, ra: a.y, cb: P[i].x, rb: P[i].y, x1: x1, y1: y1, x2: x2, y2: y2, fx: P[i].x - bx0 });
     }
   }
-  // Closed modules on view: one block over the cells they cover (nested modules included), name along the bottom.
+  var routed = sgRoute(jobs, occ, maxRow);
+  jobs.forEach(function (w, k) { s.push('<path class="wire"' + (aid ? ' marker-end="url(#' + aid + ')"' : '') + ' data-n="' + w.net + '" data-to="' + w.to + '" style="--fx-i:' + w.fx + '" d="' + routed.d[k] + '"/>'); });
+  routed.dots.forEach(function (q) { s.push('<circle class="wire-dot" cx="' + q.x + '" cy="' + q.y + '" r="3.4"/>'); });  // Closed modules on view: one block over the cells they cover (nested modules included), name along the bottom.
   for (k = 0; k < M.length; k++) {
     if (!closed(k) || !shown(k)) continue;
     var c = sigModCells(rig, k, C), body = '', nPorts = KS.bits(C.mods[k].ports).length;
