@@ -57,32 +57,47 @@
   20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; }
 }
 
-/* ---------- the animated intro (fxIntroHTML): two boards in one place, two captions in one place ---------- */
-.fx-intro { display: grid; gap: .5rem; align-content: start; }
-.fx-stage { display: grid; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); overflow: hidden; }
-.fx-stage > .fx-b { grid-area: 1 / 1; min-width: 0; display: grid; place-items: center; padding: .2rem; }
-.fx-stage svg.board { min-width: 0 !important; max-width: 100% !important; width: 100%; height: auto; max-height: 36dvh; }
+/* ---------- the animated intro (fxIntroHTML): two boards in one place, two captions in one place ----------
+   The panel fills most of the window: a sheet nine tenths of a phone's height, a centred panel on a desk. The board
+   takes all the room the head, the caption, the bar and the buttons leave. */
+.sig-drawer.fx-intro { display: grid; gap: .5rem; grid-template-rows: auto minmax(0, 1fr) auto auto auto; align-content: stretch; overflow: hidden; }
+.wrap .sig-drawer.fx-intro, .wrap.screen-sigplay.has-tabs .sig-drawer.fx-intro { height: 90dvh; max-height: 90dvh; }
+.wrap.screen-sigplay.has-tabs .sig-drawer.fx-intro { height: calc(90dvh - 56px); max-height: calc(90dvh - 56px); }
+.fx-intro .tray-head { position: static; }
+.fx-stage { display: grid; min-height: 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); overflow: hidden; }
+.fx-stage > .fx-b { grid-area: 1 / 1; min-width: 0; min-height: 0; display: grid; place-items: center; padding: .2rem; overflow: hidden; }
+.fx-stage svg.board { min-width: 0 !important; max-width: 100% !important; width: 100%; height: 100%; }
 .fx-stage .sig-needle, .fx-stage .t-meter .sig-flick { display: none; }     /* a gauge's value is read on the bench */
 .fx-caps { display: grid; }
-.fx-cap { grid-area: 1 / 1; margin: 0; font-weight: 600; line-height: 1.35; min-height: 2.7em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.fx-cap { grid-area: 1 / 1; margin: 0; font-weight: 600; font-size: 1.05rem; line-height: 1.35; min-height: 4.05em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
 .fx-intro .fx-b1, .fx-intro .fx-c1 { opacity: 0; }                            /* at rest: the complaint */
-@media (min-width: 900px) { .fx-stage svg.board { max-height: 46dvh; } }
-@media (max-width: 520px) and (max-height: 700px) { .fx-stage svg.board { max-height: 30dvh; } .fx-cap { font-size: .9rem; } }
+.fx-prog { height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.fx-prog i { display: block; height: 100%; width: 100%; background: var(--tool); transform-origin: 0 50%; }
+.fx-intro .actions { flex-wrap: nowrap; }
+.fx-intro .actions .btn { min-height: 44px; }
+@media (min-width: 900px) {
+  .wrap .sig-drawer.fx-intro { left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: min(92vw, 80rem); height: min(90dvh, 56rem); max-height: none; padding: 1rem 1.3rem 1.2rem; }
+  .fx-cap { font-size: 1.3rem; min-height: 2.7em; -webkit-line-clamp: 3; }
+}
+@media (max-width: 520px) and (max-height: 700px) { .fx-cap { font-size: .95rem; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* beat 1, 0 to 3.4 s: the healthy system builds up column by column */
-  .fx-intro:not(.fx-short) .fx-b1, .fx-intro:not(.fx-short) .fx-c1 { animation: fx-beat1 3.6s linear both; }
-  .fx-intro:not(.fx-short) .fx-b2, .fx-intro:not(.fx-short) .fx-c2 { animation: fx-fade .5s ease-out 3.5s both; }
-  .fx-b1 .sig-part, .fx-b1 .sig-port-g, .fx-b1 .sig-mod.closed { animation: fx-ripple .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--fx-i, 0) * 240ms + 150ms); }
-  .fx-b1 .wire:not(.sup) { animation: fx-run 1s ease-out both; animation-delay: calc(var(--fx-i, 0) * 240ms); }
-  .fx-b1 .sig-board.sig-wake .sig-lamp { animation-delay: calc(var(--fx-i, 0) * 240ms + 450ms); animation-fill-mode: both; }
+  /* Nothing moves for --fx-d0. Beat 1 then lasts --fx-t1 (the time its caption takes to read, and at least the time
+     power takes to cross the board at --fx-col a column); beat 2's caption needs --fx-t2 (src/ext/feel.js). */
+  .fx-intro:not(.fx-short) .fx-b1, .fx-intro:not(.fx-short) .fx-c1 { animation: fx-beat1 var(--fx-t1, 6s) linear var(--fx-d0, 1.2s) both; }
+  .fx-intro:not(.fx-short) .fx-b2, .fx-intro:not(.fx-short) .fx-c2 { animation: fx-fade .6s ease-out calc(var(--fx-d0, 1.2s) + var(--fx-t1, 6s) - .1s) both; }
+  .fx-b1 .sig-part, .fx-b1 .sig-port-g, .fx-b1 .sig-mod.closed { animation: fx-ripple .6s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-i, 0) * var(--fx-col, .45s) + .15s); }
+  .fx-b1 .wire:not(.sup) { animation: fx-run 1.3s ease-out both; animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-i, 0) * var(--fx-col, .45s)); }
+  .fx-b1 .sig-board.sig-wake .sig-lamp { animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-i, 0) * var(--fx-col, .45s) + .6s); animation-fill-mode: both; }
   /* beat 2: what the customer sees. The loads that changed pulse; nothing else moves. */
-  .fx-b2 .fx-sym .sig-lamp { animation: fx-sym 1.1s ease-in-out 3 both; animation-delay: 4s; transform-box: fill-box; transform-origin: center; }
-  .fx-short .fx-b2 .fx-sym .sig-lamp { animation-delay: .4s; }
-  .fx-short .fx-b2 .sig-part, .fx-short .fx-b2 .sig-port-g { animation: fx-ripple .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--fx-i, 0) * 60ms); }
-  .fx-intro .actions .btn.tool { animation: fx-nudge .5s ease-in-out 2 both; animation-delay: 6s; }
-  .fx-short .actions .btn.tool { animation-delay: 2.2s; }
+  .fx-b2 .fx-sym .sig-lamp { animation: fx-sym 1.4s ease-in-out 3 both; animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-t1, 6s) + .6s); transform-box: fill-box; transform-origin: center; }
+  .fx-short .fx-b2 .fx-sym .sig-lamp { animation-delay: calc(var(--fx-d0, 1.2s) + .8s); }
+  .fx-short .fx-b2 .sig-part, .fx-short .fx-b2 .sig-port-g { animation: fx-ripple .6s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-i, 0) * 90ms); }
+  /* The bar fills over the whole of it, and Start nudges once the last caption has had its time. */
+  .fx-prog i { animation: fx-prog calc(var(--fx-t1, 6s) + var(--fx-t2, 6s)) linear var(--fx-d0, 1.2s) both; }
+  .fx-intro .actions .btn.tool { animation: fx-nudge .5s ease-in-out 2 both; animation-delay: calc(var(--fx-d0, 1.2s) + var(--fx-t1, 6s) + var(--fx-t2, 6s)); }
 }
+@keyframes fx-prog { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes fx-beat1 { 0% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes fx-sym { 0%, 100% { scale: none; filter: none; } 50% { scale: 1.22; filter: drop-shadow(0 0 5px var(--hot)); } }
 @keyframes fx-nudge { 0%, 100% { scale: none; } 50% { scale: 1.07; } }

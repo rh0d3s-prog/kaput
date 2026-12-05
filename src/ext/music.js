@@ -15,20 +15,23 @@
 
    Rules
    - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music: off, low,
-     normal; anything else reads as low).
+     normal, high; anything else reads as normal).
    - Nothing loads until it is wanted: a track is fetched when it first plays, never inlined into the page.
    - Browsers allow sound only after a tap or key. A play that is refused is retried on the next one.
    - The same track carries on across screens; a change fades out over about a second and fades the next one in.
      Each track resumes where it left off during the visit.
    - A hidden tab pauses the music; it resumes when the tab comes back. */
 var MUSIC_BASE = 'music/';
-var MUSIC_LEVELS = { off: 0, low: 0.22, normal: 0.45 };
+// The owner found the first Low (0.22) a little loud: it is now High, with Normal and Low under it. A saved 'low' or
+// 'normal' from before plays at the new, quieter level of that name.
+var MUSIC_LEVELS = { off: 0, low: 0.06, normal: 0.12, high: 0.22 };
+function musicIsLevel(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(MUSIC_LEVELS, v); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
 var mus = { el: null, id: '', bad: {}, pos: {} };
 
 function musicPref() {
   var x = save.x && save.x.ui, v = x && typeof x === 'object' && !Array.isArray(x) ? x.music : '';
-  return v === 'off' || v === 'low' || v === 'normal' ? v : 'low';
+  return musicIsLevel(v) ? v : 'normal';
 }
 function musicVolume() { return save.sound ? MUSIC_LEVELS[musicPref()] : 0; }
 function musicIsShop(id) {
@@ -58,7 +61,7 @@ function musicFade(el, to, done) {
   el.__musTo = to;
   if (el.__musFading) { el.__musDone = done || el.__musDone; return; }
   el.__musFading = true; el.__musDone = done;
-  var step = Math.max(0.01, MUSIC_LEVELS.normal * MUSIC_STEP_MS / MUSIC_FADE_MS);
+  var step = Math.max(0.01, MUSIC_LEVELS.high * MUSIC_STEP_MS / MUSIC_FADE_MS);
   (function tick() {
     var v = +el.volume || 0, t = el.__musTo;
     v = v < t ? Math.min(t, v + step) : Math.max(t, v - step);
@@ -125,7 +128,7 @@ try {
 
 /* ---------- Settings, Play: Music ---------- */
 function musicSettingHTML() {
-  var cur = musicPref(), opts = [['off', 'Off'], ['low', 'Low'], ['normal', 'Normal']];
+  var cur = musicPref(), opts = [['off', 'Off'], ['low', 'Low'], ['normal', 'Normal'], ['high', 'High']];
   return '<div class="set-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Plays while Sound is on.</p></div>' +
     '<span class="ic-set" role="group" aria-label="Music">' + opts.map(function (o) {
       var on = o[0] === cur;
@@ -134,7 +137,7 @@ function musicSettingHTML() {
 }
 ACT['music-level'] = function (el) {
   var v = el && el.getAttribute('data-v');
-  if (v !== 'off' && v !== 'low' && v !== 'normal') return;
+  if (!musicIsLevel(v)) return;
   var x = save.x.ui && typeof save.x.ui === 'object' && !Array.isArray(save.x.ui) ? save.x.ui : {};
   x.music = v;
   save.x.ui = x;

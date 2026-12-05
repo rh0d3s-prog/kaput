@@ -26,7 +26,7 @@ T.expect(S.__save().sound === true, 'sound starts on');
 T.expect(track() === 'main', 'home plays the main theme, got ' + track());
 T.expect(mus().el && /music\/main\.mp3$/.test(mus().el.src), 'it loads music/main.mp3 beside the page');
 settle();
-T.expect(Math.abs(mus().el.volume - 0.22) < 0.001, 'the main theme fades in to the Low level, got ' + mus().el.volume);
+T.expect(Math.abs(mus().el.volume - 0.12) < 0.001, 'the main theme fades in to the Normal level, where a new player starts, got ' + mus().el.volume);
 
 // A shop's page, its set and its job keep one track playing, without restarting it.
 T.click('go', { to: 'shop-auto' });
@@ -79,7 +79,7 @@ T.expect(live().length === 0, 'nothing is left playing after the fade');
 T.click('sound');
 T.expect(track() === 'main', 'Sound on starts it again');
 
-// The Music setting: Off, Low, Normal; hostile values read as Low.
+// The Music setting: Off, Low, Normal, High; hostile values read as Normal.
 T.click('go', { to: 'settings' });
 T.expect(/<b>Music<\/b>/.test(T.html()) && T.has('music-level'), 'Settings has a Music row');
 T.sane('settings with music');
@@ -89,12 +89,17 @@ T.expect(T.saved().x.ui.music === 'off', 'Off is persisted');
 T.expect(S.__save().sound === true, 'Music Off leaves Sound on for the effects');
 T.click('music-level', { v: 'normal' });
 settle();
-T.expect(track() === 'main' && Math.abs(mus().el.volume - 0.45) < 0.001, 'Normal plays louder, got ' + (mus().el && mus().el.volume));
+T.expect(track() === 'main' && Math.abs(mus().el.volume - 0.12) < 0.001, 'Normal plays at its level, got ' + (mus().el && mus().el.volume));
+T.click('music-level', { v: 'high' }); settle();
+T.expect(S.__save().x.ui.music === 'high' && Math.abs(mus().el.volume - 0.22) < 0.001, 'High is what Low used to be, got ' + mus().el.volume);
+T.click('music-level', { v: 'low' }); settle();
+T.expect(Math.abs(mus().el.volume - 0.06) < 0.001, 'Low is the quietest, got ' + mus().el.volume);
+T.click('music-level', { v: 'normal' }); settle();
 T.click('music-level', { v: '<script>alert(1)</script>' });
 T.click('music-level', { v: '__proto__' });
 T.expect(S.__save().x.ui.music === 'normal', 'a bad level changes nothing');
 S.__save().x.ui.music = { evil: 1 }; T.click('go', { to: 'settings' });
-T.expect(/data-v="low" aria-pressed="true"/.test(T.html()), 'a damaged setting reads as Low');
+T.expect(/data-v="normal" aria-pressed="true"/.test(T.html()) && /data-v="high"/.test(T.html()), 'a damaged setting reads as Normal, and High is offered');
 T.sane('settings, damaged music setting');
 
 // A hidden tab pauses; showing it again resumes the same track where it was.

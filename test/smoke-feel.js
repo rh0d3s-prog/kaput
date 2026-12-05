@@ -157,6 +157,13 @@ const FX = T.sandbox.__fx;
   I.expect(!/data-act="sig-sel"/.test(intro()), 'the intro\'s boards cannot be tapped');
   I.expect(intro().includes(jb.rig.story.replace(/&/g, '&amp;').replace(/'/g, '&#39;').slice(0, 30)) || intro().includes(jb.rig.story.slice(0, 20)), 'the complaint is the caption of beat 2');
   I.expect(/Working as it should: from /.test(intro()), 'beat 1 says where it runs from and to');
+  // Paced by reading: a hold before anything moves, each beat as long as its caption takes to read, and a Replay.
+  const tm = /style="--fx-d0:([\d.]+)s;--fx-col:([\d.]+)s;--fx-t1:([\d.]+)s;--fx-t2:([\d.]+)s"/.exec(intro()) || [];
+  const c1len = (/class="fx-cap fx-c1">([^<]*)</.exec(intro()) || ['', ''])[1].length;
+  I.expect(+tm[1] >= 1 && +tm[3] >= 1.5 + c1len / 14 - 0.11 && +tm[3] >= 5 && Math.abs(+tm[4] - Math.min(20, 1.5 + jb.rig.story.length / 14)) < 0.11, 'it waits before starting, and each beat lasts its caption\'s reading time: ' + tm.slice(1).join(' '));
+  I.expect(/data-act="fx-intro-replay">Replay</.test(intro()) && /class="fx-prog"/.test(intro()) && /data-n="0"/.test(intro()), 'the intro has a Replay button and a progress bar');
+  I.click('fx-intro-replay');
+  I.expect(/data-n="1"/.test(intro()) && /class="fx-b fx-b1"/.test(intro()), 'Replay runs the whole of it again from the top');
   // It gives nothing away: no chip of any reading, and the faulty part is drawn like a part of its type.
   I.expect(!/chip-read/.test(intro()), 'no reading is shown in the intro');
   const culName = jb.rig.parts[cul.p].n;

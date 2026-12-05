@@ -118,9 +118,19 @@ ACT['fx-motion'] = function (el) {
      2. the complaint: the loads as the customer has them now; the ones that changed pulse. The story is the caption.
    It gives nothing away that the board and the manual do not: a gauge shows no needle, and in the complaint no wire
    runs, so nothing shows where the power stops. A system met before (same parts) opens on the complaint alone.
-   Start, the x, a click outside and Escape all go to the board; Briefing opens the words. The briefing has a
-   button to watch it again. Needs motion: with Motion on Less, or a device asking for less motion, the briefing
+   Start, the x, a click outside and Escape all go to the board; Briefing opens the words; Replay runs the whole of
+   it again from the top, and the briefing has a button to watch it again too.
+
+   Pace. Nothing moves for FX_D0 seconds, so the eye has found the board and the first caption before it starts.
+   Each beat then lasts as long as its caption takes to read: FX_BASE seconds to find the line plus one second per
+   FX_CPS characters. Subtitles for adults are timed at about 17 characters a second when reading is all the viewer
+   does; here the board is moving too, so it is 14. Beat 1 is never shorter than the power takes to cross the board
+   (FX_COL seconds a column). The times go to the stylesheet as --fx-d0, --fx-col, --fx-t1 and --fx-t2, and a thin
+   bar under the board shows how far along it is. The panel fills most of the window (src/ext/feel.css). Needs motion: with Motion on Less, or a device asking for less motion, the briefing
    opens as it always did. */
+var FX_D0 = 1.2, FX_COL = 0.45, FX_CPS = 14, FX_BASE = 1.5, FX_READ_MAX = 20;
+// Seconds a caption needs to be read once, with the board moving beside it.
+function fxReadS(text) { return Math.round(Math.min(FX_READ_MAX, FX_BASE + String(text || '').length / FX_CPS) * 10) / 10; }
 function fxMotionOK() {
   try { return !fxLess() && typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
 }
@@ -160,16 +170,21 @@ function fxIntroHTML(g) {
   var src = P.filter(function (p) { return !(p.i || []).length; }).map(function (p) { return p.n; }), loads = P.filter(function (p) { return p.t === 'load'; }).map(function (p) { return p.n; });
   var mid = P.length - src.length - loads.length;
   var c1 = 'Working as it should: from ' + fxNames(src, 2) + (mid > 0 ? ', through ' + plural(mid, 'part', 'parts') + ',' : '') + ' to ' + fxNames(loads, 3) + '.';
-  var h = '<aside class="sig-drawer fx-intro' + (full ? '' : ' fx-short') + '" role="dialog" aria-label="How it works" data-dismissible="sig-drawer-close"><div class="tray-head"><h3>' + (full ? 'How it works' : 'The complaint') + '</h3>' + closeX('sig-drawer-close') + '</div>' +
+  var story = rig.story || 'Something is not right. Find it.', x0 = Infinity, x1 = -Infinity;
+  for (i = 0; i < P.length; i++) { if (typeof P[i].x === 'number') { x0 = Math.min(x0, P[i].x); x1 = Math.max(x1, P[i].x); } }
+  var cols = x1 >= x0 ? x1 - x0 + 1 : 1;
+  var t1 = full ? Math.max(fxReadS(c1), Math.round((cols * FX_COL + 1.5) * 10) / 10) : 0, t2 = fxReadS(story);
+  var h = '<aside class="sig-drawer fx-intro' + (full ? '' : ' fx-short') + '" role="dialog" aria-label="How it works" data-dismissible="sig-drawer-close" data-n="' + (g.fxIntroN | 0) + '" style="--fx-d0:' + FX_D0 + 's;--fx-col:' + FX_COL + 's;--fx-t1:' + t1 + 's;--fx-t2:' + t2 + 's"><div class="tray-head"><h3>' + (full ? 'How it works' : 'The complaint') + '</h3>' + closeX('sig-drawer-close') + '</div>' +
     '<div class="fx-stage" aria-hidden="true">' + (full ? '<div class="fx-b fx-b1">' + sigBoardSVG(g, { R: R1, wake: true }) + '</div>' : '') +
     '<div class="fx-b fx-b2">' + sigBoardSVG(g, { R: R2, sym: sym }) + '</div></div>' +
-    '<div class="fx-caps">' + (full ? '<p class="fx-cap fx-c1">' + esc(c1) + '</p>' : '') + '<p class="fx-cap fx-c2">' + esc(rig.story || 'Something is not right. Find it.') + '</p></div>' +
-    '<div class="actions"><button class="btn tool" data-act="sig-drawer-close">Start</button><button class="btn" data-act="fx-intro-brief">Briefing</button></div></aside>';
+    '<div class="fx-caps">' + (full ? '<p class="fx-cap fx-c1">' + esc(c1) + '</p>' : '') + '<p class="fx-cap fx-c2">' + esc(story) + '</p></div>' +
+    '<div class="fx-prog" aria-hidden="true"><i></i></div>' +
+    '<div class="actions"><button class="btn tool" data-act="sig-drawer-close">Start</button><button class="btn" data-act="fx-intro-replay">Replay</button><button class="btn" data-act="fx-intro-brief">Briefing</button></div></aside>';
   return h;
 }
 function fxIntroButton(g) { return fxIntroCan(g) ? '<button class="btn small quiet" data-act="fx-intro-replay">Watch it</button>' : ''; }
 ACT['fx-intro-brief'] = function () { var g = app.sig; if (g) { g.fxIntro = 1; g.drawer = 'brief'; render(); } };
-ACT['fx-intro-replay'] = function () { var g = app.sig; if (g && fxIntroCan(g)) { g.fxIntro = 'replay'; g.fxIntroFull = true; g.drawer = 'brief'; render(); } };
+ACT['fx-intro-replay'] = function () { var g = app.sig; if (g && fxIntroCan(g)) { g.fxIntro = 'replay'; g.fxIntroFull = true; g.fxIntroN = (g.fxIntroN | 0) + 1; g.drawer = 'brief'; render(); } };
 // Once the intro has been on screen its system counts as met; once the briefing is closed the intro is over.
 AFTER_RENDER.push(function () {
   var g = app.screen === 'sigplay' ? app.sig : null;
