@@ -45,21 +45,24 @@ function progressSummary(p) {
 
 function viewSettings() {
   var s = app.settings || (app.settings = { msg: '', pending: null });
-  var cur = fitCur('settings', ['play', 'progress', 'over'], s.pending ? 'progress' : 'play');
+  var cur = fitCur('settings', ['play', 'sound', 'progress', 'over'], s.pending ? 'progress' : 'play');
   if (s.pending) cur = 'progress';
   var h = topBar() + '<header class="section fit-head"><h1>Settings</h1></header>' +
-    fitTabs('settings', [['play', 'Play'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
-  var play = '', prog = '', over = '';
+    fitTabs('settings', [['play', 'Play'], ['sound', 'Sound'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
+  var play = '', snd = '', prog = '', over = '';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
+    (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
+  snd += '<section class="section"><h2 class="sr-only">Sound</h2><div class="set-list">' +
     '<div class="set-row"><div><b>Sound</b></div>' +
-    '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' + (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
+    '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' +
+    (typeof musicSettingHTML === 'function' ? musicSettingHTML() : '') + '</div></section>';
   prog += '<section class="section"><h2>Move your progress</h2><p class="lede">There are no accounts. Progress lives in this browser: ' + progressSummary(save) + ' so far. To carry it to another device, copy the code here and restore it there.</p>' +
     '<div class="actions"><button class="btn tool" data-act="set-export">Copy progress code</button></div>' +
     '<form class="inline-form" id="restore-form"><label for="restore-code">Restore from a code</label><input type="text" id="restore-code" placeholder="KPS1." autocomplete="off" spellcheck="false"><button class="btn" type="submit">Restore</button></form>';
   prog += '<p class="set-msg" role="status">' + esc(s.msg) + '</p></section>';
   over += '<section class="section"><h2>Start over</h2><p class="muted">Erases everything in this browser: jobs, daily results, rating, medals, skills, field manual cards, the playtest report and drafts.</p>' +
     '<div class="actions"><button class="btn quiet" data-act="set-erase">Erase progress</button></div></section>';
-  h += fitPanel('settings', 'play', play, cur) + fitPanel('settings', 'progress', prog, cur) + fitPanel('settings', 'over', over, cur);
+  h += fitPanel('settings', 'play', play, cur) + fitPanel('settings', 'sound', snd, cur) + fitPanel('settings', 'progress', prog, cur) + fitPanel('settings', 'over', over, cur);
   if (s.pending) {
     h += fitSheet('set-restore-no', 'Restore this progress?', '<p class="set-confirm">That code holds ' + progressSummary(s.pending) + '. Restoring it replaces what is saved in this browser.</p>' +
       '<div class="actions"><button class="btn tool" data-act="set-restore-yes">Replace mine</button><button class="btn" data-act="set-restore-no">Keep mine</button></div>');
@@ -95,4 +98,4 @@ ON_SUBMIT['restore-form'] = function () {
   render();
 };
 SCREENS.settings = viewSettings;
-HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, and a code to move your progress to another device.', ''); } });
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, and a code to move your progress to another device.', ''); } });

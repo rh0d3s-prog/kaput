@@ -1,0 +1,4 @@
+/* The job of the week (#week) */
+.wk { display: grid; gap: .6rem; }
+.wk h2 { margin: 0; }
+.wk-story { margin: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

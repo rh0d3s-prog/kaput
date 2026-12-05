@@ -1,0 +1,18 @@
+/* Your shop (#myshop) */
+.ms-line { margin: 0; display: grid; gap: .1rem; }
+.ms-line b { font: 700 1.15rem/1.15 var(--f-head); text-transform: uppercase; }
+.ms-line span { color: var(--ink-2); font-size: .82rem; line-height: 1.25; }
+.ms-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; }
+.ms-steps i { height: 6px; border-radius: 3px; background: var(--rule); }
+.ms-steps i.on { background: var(--ok); }
+/* A plaque is a bar along the tile's top: bronze, silver, gold. */
+.ms-tiles .shop-tile.ms-b { box-shadow: inset 0 4px 0 #b0713a; }
+.ms-tiles .shop-tile.ms-s { box-shadow: inset 0 4px 0 #a9b4bd; }
+.ms-tiles .shop-tile.ms-g { box-shadow: inset 0 4px 0 #e2b93b; }
+@media (min-width: 900px) { .ms-line b { font-size: 1.5rem; } .ms-line span { font-size: .95rem; } }
+/* A short phone has no height to spare: the steps bar goes (the line says the same). */
+@media (max-width: 520px) and (max-height: 700px) { .ms-steps { display: none; } .ms-line b { font-size: 1rem; } }
+.ms-badge { display: inline-block; width: 10px; height: 10px; margin-right: .3rem; border-radius: 50%; vertical-align: baseline; }
+.ms-b .ms-badge { background: #b0713a; } .ms-s .ms-badge { background: #a9b4bd; } .ms-g .ms-badge { background: #e2b93b; }
+@media (max-width: 520px) { .ms-line span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+@media (max-width: 520px) and (max-height: 700px) { .ms-line span { -webkit-line-clamp: 1; } }

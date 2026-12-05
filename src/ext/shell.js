@@ -80,9 +80,9 @@ function viewStart() {
   return '<div class="start"><div class="start-mark logo" role="img" aria-label="Kaput">KAPUT</div>' +
     '<p class="start-promise">Something is broken. Find it, prove it, and learn how it works.</p>' +
     '<div class="start-choices">' +
-    '<button class="start-choice" data-act="start-learn"><b>Learn the basics</b><span>Short jobs on the bench, one idea each, with a guide.</span></button>' +
-    '<button class="start-choice" data-act="start-job"><b>Today’s job</b><span>One service job a day, the same for everyone.</span></button>' +
-    '<button class="start-choice" data-act="start-trade"><b>Pick a shop</b><span>' + countWord(SHELL_SHOPS.length) + ' of them, from cars and kitchens to clinics and grammar.</span></button>' +
+    '<button class="start-choice" data-act="start-learn"><b>Fix your first machine</b><span>Start here: a short first job on the bench, with a guide.</span></button>' +
+    '<button class="start-choice" data-act="start-job"><b>Today’s job</b><span>One a day, the same for everyone.</span></button>' +
+    '<button class="start-choice" data-act="start-trade"><b>Pick a shop</b><span>' + countWord(SHELL_SHOPS.length) + ' of them, from cars to kitchens.</span></button>' +
     '</div>' + (SCREENS.alpha ? '<div class="start-foot"><button class="link start-skip" data-act="go" data-to="home">Skip</button>' +
     '<button class="link start-skip" data-act="go" data-to="alpha">Alpha notes</button></div>' : '<button class="link start-skip" data-act="go" data-to="home">Skip</button>') + '</div>';
 }
@@ -125,7 +125,7 @@ function shellContinue() {
 }
 function viewToday() {
   var key = todayKey(), sd = sigData(), day = sigDailyFor(key), srec = sigGet(sd.daily, key);
-  var cont = shellContinue(), nx = shellNext();
+  var cont = shellContinue(), nx = (typeof bkNext === 'function' && bkNext()) || shellNext();   // a callback that is due comes first (src/ext/svc-back.js)
   var trade = SKIN_LABEL.hasOwnProperty(day.rig.skin) ? SKIN_LABEL[day.rig.skin] : '';
   // The Garage daily card comes from src/ext/gdaily.js when it is installed (window.KaputGarageDaily.card()).
   var gd = '';
@@ -137,20 +137,21 @@ function viewToday() {
     '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
   if (srec) {
     h += '<p class="tcard-line"><b>' + SIG_VERDICT[srec.verdict] + '</b> ' + sigRecLine(srec) + '. <span class="stars">' + starStr(srec.stars) + '</span></p>' +
-      '<div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button><button class="btn small" data-act="sig-daily">Practice run</button></div>';
+      '<div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button><button class="btn small" data-act="sig-daily">Practice run</button></div>' +
+      (typeof shTomorrowHTML === 'function' ? shTomorrowHTML() : '');
   } else {
     h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
   }
   h += '</section>';
   if (typeof triCard === 'function') h += triCard();
-  h += gd + shellDeepCard();
+  h += gd + ((typeof wkCard === 'function' && wkCard()) || shellDeepCard());   // the job of the week, until it is done (src/ext/svc-week.js)
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">Work and Today lead with its jobs.</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
   else if (typeof shCard === 'function') h += shCard();
   else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p>' + shellWeek(sd, key) + '</section>';
   if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
-  h += '<section class="tcard tcard-small tcard-next"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
+  h += '<section class="tcard tcard-small tcard-next' + (nx.back ? ' tcard-back' : '') + '"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
   return h + '</div>';
 }
 // The last seven days as dots, oldest first: filled when that day's job was played, ringed for today.

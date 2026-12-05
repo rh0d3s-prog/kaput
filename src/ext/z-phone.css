@@ -49,3 +49,14 @@
 }
 /* The narrowest phones: five tools share 330px, so their names give up their letter spacing to stay whole. */
 @media (max-width: 380px) { .ic-caps .sig-bar .btn.ic .ic-cap { font-size: .64rem; letter-spacing: 0; } }
+/* A phone's Today has room for one of the big-system card and the Next card. A callback (the customer is back)
+   comes before the big system, and the big system before the plain next job. */
+@media (max-width: 520px) {
+  .today:has(.tcard-deep) .tcard-next:not(.tcard-back) { display: none; }
+  .today:has(.tcard-back) .tcard-deep { display: none; }
+  .today.has-gd .tcard-next.tcard-back { display: grid; }
+  /* Without the car of the day, the big-system card goes under Sprint and the shift so those two share a row (it
+     used to split them and cost a fourth row: 100px over on a 360x640 phone). A job in progress takes its place. */
+  .today:not(.has-gd) .tcard-deep { order: 1; }
+  .today.has-cont .tcard-deep { display: none; }
+}

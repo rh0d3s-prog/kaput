@@ -152,4 +152,64 @@ const root = T => T.els.app.className;
   const N = boot({ hash: '#sprint', store: { 'kaput.v1': JSON.stringify({ x: { signal: 'junk', tri: 'junk' } }) } });
   N.expect(/<h1>Sprint<\/h1>/.test(N.html()) && /The Academy teaches them/.test(N.html()), 'junk for the job records reads as nothing solved, and Sprint still opens');
 }
+
+/* ---------- Half-split and Call it ---------- */
+{
+  const T = boot({ hash: '#sprint', ext: EXT });
+  const X = T.sandbox.__t;
+  T.expect(['tri', 'half', 'call'].every(t => new RegExp('data-act="tri-type" data-t="' + t + '"').test(T.html())) && /data-t="tri" aria-pressed="true"/.test(T.html()), 'Sprint offers three rounds, Triage first');
+  // boards: every half-split board has a best first reading and a worse one; a call board is proven exactly when one part is left
+  let halves = 0, calls = 0, proven = 0;
+  for (let i = 0; i < 12; i++) {
+    const h = X.board(4242, i, 1 + (i % 5), 'half');
+    if (h) { halves++; const qs = Object.keys(h.qs).map(k => h.qs[k]); T.expect(h.G.steps.length === 0 && h.qs[h.cul] === 'sharp' && qs.some(q => q !== 'sharp') && S.suspectParts(h.G.C, h.G.H).length >= 3, 'half-split board ' + i + ': nothing measured, three or more suspects, a best reading and a worse one'); }
+    const c = X.board(4242, i, 1 + (i % 5), 'call');
+    if (c) { calls++; if (c.proven) proven++; T.expect(c.proven === (S.suspectParts(c.G.C, c.G.H).length === 1) && c.left === S.suspectParts(c.G.C, c.G.H).length && !c.G.solved, 'call board ' + i + ': proven exactly when one part is left'); }
+  }
+  T.expect(halves >= 8 && calls >= 10 && proven >= 2 && proven <= calls - 2, 'both rounds find boards, and Call it mixes proven with not yet: ' + halves + ' ' + calls + ' ' + proven);
+
+  T.click('tri-type', { t: 'half' });
+  T.expect(/data-t="half" aria-pressed="true"/.test(T.html()) && /Tap where you would measure first/.test(T.html()) && !/data-daily/.test(T.html()) && />Start</.test(T.html()), 'Half-split is a free run with its own rules');
+  T.sane('sprint, half-split chosen');
+  T.click('tri-start');
+  let r = X.app.tri;
+  T.expect(r && r.active && r.type === 'half' && r.daily === '' && /Where do you measure first\?/.test(T.html()), 'its run asks where to measure first');
+  T.sane('half-split run');
+  const noq = r.b.rig.parts.findIndex((p, i) => !(i in r.b.qs));
+  if (noq >= 0) { T.click('tri-tap', { s: 'p' + noq }); T.expect(r.right === 0 && r.wrong === 0, 'a part that cannot be measured is not an answer'); }
+  T.click('tri-tap', { s: 'p' + r.b.cul });
+  T.expect(r.right === 1 && r.score > 0 && r.i === 1, 'the best reading scores');
+  const bad = Object.keys(r.b.qs).find(k => r.b.qs[k] !== 'sharp' && r.b.qs[k] !== 'solid');
+  if (bad !== undefined) {
+    T.click('tri-tap', { s: 'p' + bad });
+    T.expect(r.wrong === 1 && r.lock && /Best first reading: <b>/.test(T.html()), 'a poor reading is wrong, and the best one is shown');
+    T.runTimers();
+  }
+  T.click('tri-end');
+  T.expect(X.data().bestH === r.score && X.data().best === 0 && /Half-split · that run/.test(T.html()), 'its best is kept apart from Triage’s');
+  T.sane('half-split done');
+  T.click('tri-type', { t: 'call' });
+  T.expect(/Proven, or not yet\?/.test(T.html()), 'Rounds goes back to the picker');
+  T.click('tri-start');
+  r = X.app.tri;
+  T.expect(r.type === 'call' && /data-act="tri-call" data-v="1">Proven</.test(T.html()) && /data-act="tri-call" data-v="0">Not yet</.test(T.html()) && !/data-act="tri-tap"/.test(T.html()), 'Call it shows two answers and no part to tap');
+  T.sane('call it run');
+  T.click('tri-call', { v: r.b.proven ? '1' : '0' });
+  T.expect(r.right === 1 && r.i === 1, 'the right call scores');
+  const was = r.b.proven;
+  T.click('tri-call', { v: was ? '0' : '1' });
+  T.expect(r.wrong === 1 && r.lock && (was ? /It was proven: only <b>/ : /Not yet: <b>\d+ parts<\/b> still fit/).test(T.html()), 'the wrong call says how it stood');
+  T.click('tri-call', { v: '1' });
+  T.expect(r.wrong === 1 && r.right === 1, 'no answer counts while the board is shown');
+  T.runTimers();
+  T.click('tri-call', { v: 'x' }); T.click('tri-tap', { s: 'p0' });
+  T.expect(r.right + r.wrong === 2, 'junk answers and taps on a part do nothing');
+  T.click('tri-end');
+  T.expect(X.data().bestC === r.score && T.saved().x.tri.bestH === X.data().bestH, 'and its best is saved too');
+  T.click('tri-type', { t: '__proto__' });
+  T.expect(/data-t="tri" aria-pressed="true"/.test(T.html()), 'an unknown round falls back to Triage');
+  T.click('tri-start', { daily: '1' });
+  T.expect(X.app.tri.type === 'tri' && X.app.tri.daily !== '', 'today’s run is always Triage');
+  T.click('tri-end');
+}
 require('./harness.js').boot({}).done('triage');

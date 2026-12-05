@@ -160,3 +160,9 @@
 .shop-line .btn.tool { margin-left: auto; flex: none; }
 .shop-line .link { flex: none; min-height: 40px; padding: 0 .3rem; }
 .shop-line .shop-ic { flex: none; }
+/* Start: one way in leads (the first job); the other two share a row under it. */
+.start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.start-choice:first-child { grid-column: 1 / -1; padding-block: 1.1rem; }
+.start-choice:first-child b { font-size: 1.6rem; }
+.start-choice:not(:first-child) b { font-size: 1.05rem; }
+.start-choice:not(:first-child) span { font-size: .8rem; }

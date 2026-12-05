@@ -3,6 +3,7 @@
      kaput.local.html  the same page as a standalone document you can open from disk
      bundle.js         all the script in one file, used by the smoke tests
      site/index.html   the public site (GitHub Pages): the page as a whole document with a title, an icon and a description
+     music/, site/music/  the music tracks from music/tracks/, beside each page (src/ext/music.js)
 
    Order matters. Logic first, then one closure holding the UI:
      signal.js, blocks.js, levels.js, sheet.js, synth.js, signal-content.js, src/sigpacks/*.js,
@@ -39,4 +40,15 @@ fs.writeFileSync(at('dist/site/index.html'),
   '<link rel="icon" href="' + ICON + '">' +
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>');
 fs.writeFileSync(at('dist/site/.nojekyll'), '');
-console.log('built dist/kaput.html', (page.length / 1024).toFixed(1) + ' KB from', logic.length + uiFiles.length, 'script files');
+// Music (src/ext/music.js): music/tracks/<id>.mp3 is copied beside each page as music/<id>.mp3, never inlined. A copy
+// already there with the same size is left alone, so a rebuild does not rewrite tens of megabytes.
+const tracks = fs.existsSync(at('music/tracks')) ? fs.readdirSync(at('music/tracks')).filter(f => /^[a-z0-9-]+\.mp3$/.test(f)) : [];
+['dist/music', 'dist/site/music'].forEach(dir => {
+  fs.mkdirSync(at(dir), { recursive: true });
+  tracks.forEach(f => {
+    const src = at('music/tracks/' + f), dst = at(dir + '/' + f);
+    if (!fs.existsSync(dst) || fs.statSync(dst).size !== fs.statSync(src).size) fs.copyFileSync(src, dst);
+  });
+  fs.readdirSync(at(dir)).forEach(f => { if (tracks.indexOf(f) < 0) fs.rmSync(at(dir + '/' + f), { force: true }); });
+});
+console.log('built dist/kaput.html', (page.length / 1024).toFixed(1) + ' KB from', logic.length + uiFiles.length, 'script files' + (tracks.length ? ', ' + tracks.length + ' music tracks' : ''));

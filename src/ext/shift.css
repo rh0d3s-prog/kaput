@@ -23,3 +23,10 @@
 /* A short phone with the Garage daily on Today and a job in progress has one row too many. The Continue card is the
    next step there, so the Next card steps aside. */
 @media (max-height: 680px) and (max-width: 520px) { .today.has-gd .tcard-cont + .tcard-next { display: none; } }
+/* Share today: a small button beside the rank, so the card keeps its height. */
+.shift-mid { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.shift-mid .shift-rank { flex: 1 1 auto; min-width: 0; }
+.shift-share { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; cursor: pointer; border: 1.5px solid var(--rule); border-radius: 50%; background: var(--sheet); color: var(--ink); }
+.shift-share:hover { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
+.shift-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tcard .tcard-tom { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

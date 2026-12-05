@@ -62,6 +62,28 @@ const card = T => (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.e
   T.expect(T.saved().x.shift.pts === 40, 'it is saved');
 }
 
+/* ---------- share today, and tomorrow's job ---------- */
+{
+  const N = boot({ hash: '#home', store: store({}), ext: EXT });
+  N.expect(!/data-act="sh-share"/.test(N.html()) && !/tcard-tom/.test(N.html()), 'nothing done: nothing to share, and no word of tomorrow yet');
+  const share = 'Kaput service daily ' + KEY + '\nPROVEN ★★★  2 vs par 2\n🟩🟩✅';
+  const T = boot({ hash: '#home', store: store({ signal: { jobs: jobs(3), daily: { [KEY]: Object.assign({ share }, rec), [ago(1)]: rec } }, tri: { days: { [KEY]: { score: 400, right: 3, streak: 3 } } } }), ext: EXT + 'window.__sh = { text: shShareText, tom: shTomorrow };' });
+  T.expect(/data-act="sh-share" aria-label="Share today"/.test(card(T)), 'a day with a task done can be shared');
+  const text = T.sandbox.__sh.text(), lines = text.split('\n');
+  T.expect(lines[0] === 'Kaput · ' + KEY && /^Shift 2 of 3 · 2 days in a row · Trainee$/.test(lines[1]), 'it leads with the day, the shift, the streak and the rank: ' + lines[1]);
+  T.expect(lines[2] === 'Job: PROVEN ★★★  2 vs par 2' && lines[3] === '🟩🟩✅' && lines[4] === 'Sprint: 400 points, best streak 3', 'the job line, its squares and the Sprint score');
+  T.expect(/^Week: (🟩|🟦|⬜){7}$/u.test(lines[5]) && /🟩🟩$/u.test(lines[5]) && /^https:\/\/[\w-]+\.github\.io\/[\w-]+\/$/.test(lines[6]), 'the week and where to play: ' + lines[5]);
+  const tm = T.sandbox.__sh.tom();
+  T.expect(tm && tm.title && text.indexOf(tm.title) < 0, 'the text says nothing of tomorrow');
+  T.expect(new RegExp('tcard-job[\\s\\S]*class="muted tcard-tom">Tomorrow: <b>').test(T.html()), 'with today’s job done, its card names tomorrow’s');
+  T.click('sh-share');
+  T.expect(T.sandbox.document.getElementById('copybox-text').value === text, 'Share today opens the copy box with it');
+  T.sane('today, share open');
+  const O = boot({ hash: '#home', store: store({ signal: { daily: { [KEY]: { verdict: '<script>', stars: 99, share: 7 } } } }), ext: 'window.__sh = { text: shShareText };' });
+  O.expect(/^Kaput · /.test(O.sandbox.__sh.text()) && !/script/.test(O.sandbox.__sh.text()), 'a damaged record still gives a plain text: ' + O.sandbox.__sh.text().split('\n')[2]);
+  O.sane('today, damaged daily record');
+}
+
 /* ---------- ranks ---------- */
 {
   const T = boot({ hash: '#home', store: store({}), ext: EXT });

@@ -129,7 +129,50 @@ function shCard() {
   var done = tasks.filter(function (t) { return t.done; }).length;
   return '<section class="tcard tcard-small tcard-streak tcard-shift"><p class="eyebrow">Shift · ' + done + ' of ' + tasks.length + '</p>' +
     '<p class="shift-tasks">' + tasks.map(shTaskHTML).join('') + '</p>' +
-    '<p class="shift-rank"><b>' + rk.name + '</b> <span class="muted">' + plural(st.n, 'day', 'days') + ' in a row</span></p>' +
+    '<div class="shift-mid"><p class="shift-rank"><b>' + rk.name + '</b> <span class="muted">' + plural(st.n, 'day', 'days') + ' in a row</span></p>' + (done ? '<button class="shift-share" data-act="sh-share" aria-label="Share today" title="Share today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg></button>' : '') + '</div>' +
     '<p class="muted shift-note">' + (rk.next ? rk.left + ' to ' + rk.next + '. ' : '') + (st.n ? (st.ready ? 'One missed day a week is forgiven.' : 'This week’s missed day is used.') : 'Do one task to start a streak.') + '</p>' +
     shWeek(d, sd, key, st) + '</section>';
+}
+
+/* ---------- the day to share, and tomorrow ----------
+   Share today: one text for the whole day (the shift, the streak, the rank, the job's result line and squares, the
+   Triage score, the week) and where to play. It says how the day went, never an answer. */
+function shSite() { try { var p = String(PT_REPO).split('/'); return p.length === 2 ? 'https://' + p[0] + '.github.io/' + p[1] + '/' : ''; } catch (e) { return ''; } }
+function shShareText() {
+  var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(d.pts), L = [];
+  var done = tasks.filter(function (t) { return t.done; }).length, p = keyParts(key), wk = '';
+  L.push('Kaput · ' + key);
+  L.push('Shift ' + done + ' of ' + tasks.length + ' · ' + plural(st.n, 'day', 'days') + ' in a row · ' + rk.name);
+  var rec = null, tri = null;
+  try { rec = sigGet(sd.daily, key); } catch (e) { rec = null; }
+  if (rec) {
+    var own = typeof rec.share === 'string' ? rec.share.split('\n').slice(1, 3).filter(function (s) { return !!s; }) : [];
+    if (own.length) { L.push('Job: ' + own[0].slice(0, 200)); if (own[1]) L.push(own[1].slice(0, 200)); }
+    else { var n = Math.max(0, Math.min(3, shNum(rec.stars))); L.push('Job: ' + String(SIG_VERDICT[rec.verdict] || 'Done') + ' ' + '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n)); }
+  }
+  try { tri = typeof triData === 'function' ? triToday(triData()) : null; } catch (e) { tri = null; }
+  if (tri) L.push('Sprint: ' + tri.score + ' points, best streak ' + tri.streak);
+  if (shHas(d.days, key) && d.days[key].s) L.push('Shop job: done');
+  for (var i = 6; i >= 0; i--) {
+    var t = new Date(p[0], p[1], p[2]); t.setDate(t.getDate() - i);
+    var k = keyOf(t);
+    wk += shActive(d, sd, k) ? '🟩' : shHas(st.ice, k) ? '🟦' : '⬜';
+  }
+  L.push('Week: ' + wk);
+  var site = shSite();
+  if (site) L.push(site);
+  return L.join('\n');
+}
+ACT['sh-share'] = function () { shareText(shShareText(), 'Share today'); };
+// Tomorrow's job, for the line under today's result: its title and level. Nothing a player could not read on
+// tomorrow's card. Empty when the job cannot be drawn.
+function shTomorrow() {
+  try {
+    var p = keyParts(todayKey()), t = new Date(p[0], p[1], p[2] + 1), day = sigDailyFor(keyOf(t));
+    return day && day.rig && day.rig.title ? { title: String(day.rig.title), level: String(LEVELS[day.level] || ''), say: String(day.say || '') } : null;
+  } catch (e) { return null; }
+}
+function shTomorrowHTML() {
+  var tm = shTomorrow();
+  return tm ? '<p class="muted tcard-tom">Tomorrow: <b>' + esc(tm.title) + '</b>' + (tm.level ? ' · ' + esc(tm.level) : '') + '</p>' : '';
 }

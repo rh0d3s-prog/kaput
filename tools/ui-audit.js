@@ -24,7 +24,7 @@
    AUDIT_ROUTES. In the browser pane's javascript tool, send the file's text with `await ` in front of it. */
 (async function () {
   var ROUTES = ['start', 'home', 'learn', 'work', 'make', 'you', 'trades', 'service', 'service-guide', 'academy',
-    'rules', 'guide', 'jobs-garage', 'jobs-field', 'jobs-car', 'garage-daily', 'svc-rated', 'sprint', 'players',
+    'rules', 'guide', 'jobs-garage', 'jobs-field', 'jobs-car', 'garage-daily', 'svc-rated', 'sprint', 'week', 'myshop', 'players',
     'write', 'remix', 'achievements', 'record', 'settings', 'play', 'tree', 'lesson'];
   var SKIP = /^(go|back|sig-leave|tree-leave|sig-job|acad-lesson|gd-play|shell-tab|fit-tab|shell-sub)$|yes|confirm|commit|publish|share|copy|delete|remove|reset|clear|import|export|signoff|hand-?back|unpublish|vote|thumb|rename|save|start-again|restart/;
   if (window.AUDIT_SKIP) SKIP = new RegExp(SKIP.source + '|' + window.AUDIT_SKIP.source);

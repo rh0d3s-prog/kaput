@@ -1,0 +1,65 @@
+/* Your shop (#myshop, on You): what the work has built.
+
+   Takings are the bills of the set jobs a player has solved (the best result of each job; a job with no bill on
+   record, such as a deep system, counts a flat MS_FLAT call-out). They only ever grow, and they set the size of the
+   shop: from a bench in the shed to the shop everyone sends to. Under it, one plaque per trade: bronze at a quarter of
+   that shop's jobs solved, silver at three fifths, gold when every one is done.
+
+   Everything here is worked out from the results already saved (save.x.signal.jobs): nothing new is stored, nothing
+   is spent, and no job, star or score changes. */
+var MS_FLAT = 40;
+var MS_LEVELS = [[0, 'A bench in the shed'], [150, 'A stall at the market'], [600, 'A rented bay'], [1800, 'Your own workshop'], [4500, 'Two bays and a van'], [9000, 'The shop everyone sends to']];
+var MS_PLAQUE = [[1, 'Gold', 'g'], [0.6, 'Silver', 's'], [0.25, 'Bronze', 'b']];
+function msTakings() {
+  var d = sigData(), sum = 0, n = 0, seen = {};
+  shellTradeSets().forEach(function (s) {
+    (s.jobs || []).forEach(function (j) {
+      if (!j || typeof j.id !== 'string' || badKey(j.id) || seen['$' + j.id]) return;
+      seen['$' + j.id] = 1;
+      var r = sigGet(d.jobs, j.id);
+      if (!shellJobDone(r)) return;
+      var b = typeof r.bill === 'number' && isFinite(r.bill) && r.bill > 0 ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
+      sum += b; n++;
+    });
+  });
+  return { sum: sum, jobs: n };
+}
+function msLevel(sum) {
+  var i = 0;
+  for (var k = 0; k < MS_LEVELS.length; k++) if (sum >= MS_LEVELS[k][0]) i = k;
+  var next = MS_LEVELS[i + 1] || null;
+  return { i: i, name: MS_LEVELS[i][1], next: next ? next[1] : '', left: next ? next[0] - sum : 0 };
+}
+// A shop's plaque: { n, done, name, cls } (name '' below bronze).
+function msPlaque(id) {
+  var d = sigData(), n = 0, dn = 0, out = { n: 0, done: 0, name: '', cls: '' };
+  shellShopSets(id).forEach(function (s) { (s.jobs || []).forEach(function (j) { n++; if (shellJobDone(sigGet(d.jobs, j.id))) dn++; }); });
+  out.n = n; out.done = dn;
+  for (var i = 0; i < MS_PLAQUE.length && n; i++) if (dn / n >= MS_PLAQUE[i][0]) { out.name = MS_PLAQUE[i][1]; out.cls = MS_PLAQUE[i][2]; break; }
+  return out;
+}
+function msPlaques() {
+  var c = { g: 0, s: 0, b: 0 };
+  shellShops().forEach(function (id) { var p = msPlaque(id); if (p.cls) c[p.cls]++; });
+  return c;
+}
+SCREENS.myshop = function () {
+  var t = msTakings(), lv = msLevel(t.sum), cur = shellShop(), c = msPlaques();
+  var wall = [c.g ? c.g + ' gold' : '', c.s ? c.s + ' silver' : '', c.b ? c.b + ' bronze' : ''].filter(function (x) { return !!x; }).join(', ');
+  var h = topBar() + '<div class="shell-sec ms" data-sec="you"><h1 class="shell-title">Your shop</h1>' +
+    '<p class="ms-line"><b>' + esc(lv.name) + '</b><span>' + sigMoney(t.sum) + ' in bills' + (lv.next ? ' · ' + sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : '') + (wall ? ' · ' + wall : '') + '</span></p>' +
+    '<div class="ms-steps" role="img" aria-label="Step ' + (lv.i + 1) + ' of ' + MS_LEVELS.length + '">' + MS_LEVELS.map(function (x, i) { return '<i class="' + (i <= lv.i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<div class="shop-tiles ms-tiles">';
+  shellShops().forEach(function (id) {
+    var p = shellShopOf(id), q = msPlaque(id);
+    h += '<button class="shop-tile th-' + esc(id) + (id === cur ? ' on' : '') + (q.cls ? ' ms-' + q.cls : '') + '" data-act="go" data-to="shop-' + esc(id) + '" aria-label="' + esc(p.name + ': ' + (q.name ? q.name + ' plaque, ' : '') + q.done + ' of ' + q.n + ' jobs done') + '">' +
+      shellIcon(id) + '<span class="shop-tile-n">' + (q.cls ? '<i class="ms-badge" aria-hidden="true"></i>' : '') + esc(p.name) + '</span><span class="shop-tile-m">' + (q.name ? q.name + ' · ' : '') + q.done + '/' + q.n + '</span></button>';
+  });
+  return h + '</div></div>';
+};
+BACK_TO.myshop = ['you', 'You'];
+ROW_ICON.myshop = 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6M3 10h18';
+HOME_ROWS.push({ section: 'you', group: 'Record', order: 5, html: function () {
+  var t = msTakings(), lv = msLevel(t.sum), c = msPlaques(), pl = c.g + c.s + c.b;
+  return rowButton('myshop', 'Your shop', esc(lv.name) + '. ' + sigMoney(t.sum) + ' in bills' + (pl ? ', ' + plural(pl, 'plaque', 'plaques') + ' on the wall.' : '.'), (lv.i + 1) + ' of ' + MS_LEVELS.length);
+} });
