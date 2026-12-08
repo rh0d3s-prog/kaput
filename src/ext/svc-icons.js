@@ -73,12 +73,14 @@ function icText(html) { return String(html).replace(/<[^>]*>/g, '').replace(/\s+
 // tests as pips, money as it reads, and minutes as they read on a job scored by its bill (where they are the only
 // cost quoted). "free" stays in the tip.
 function icCost(parts) {
-  var h = '';
+  var h = '', words = [];
   parts.forEach(function (c) {
     var m = /^(?:counts as )?(\d+)(?: tests?)?$/.exec(c);
     if (m) { var n = Number(m[1]); h += n >= 1 && n <= 4 ? '<span class="ic-pips">' + new Array(n + 1).join('<i></i>') + '</span>' : '<span class="ic-n">' + n + '</span>'; }
-    else if (/^\$/.test(c) || /^\d+ min$/.test(c)) h += '<span class="ic-n">' + c + '</span>';
+    else if (/^\$/.test(c) || /^\d+ min$/.test(c)) words.push(c);
   });
+  // Money and minutes in one figure with a dot between: side by side, "$2" and "2 min" read as "$22 min".
+  if (words.length) h += '<span class="ic-n">' + words.join(' · ') + '</span>';
   return h ? '<span class="ic-cost" aria-hidden="true">' + h + '</span>' : '';
 }
 // caps: every icon also carries its name (the button's own first words), for a player's first jobs.

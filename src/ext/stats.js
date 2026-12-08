@@ -38,6 +38,7 @@
     var at = num(r.at);
     if (!at) return '';
     var d = new Date(at);
+    if (!isFinite(d.getTime())) return '';                  // a hand-edited save can hold a time no date has
     return MONTHS[d.getMonth()] + ' ' + d.getDate();
   }
 
@@ -80,7 +81,7 @@
       '<div class="rec-key"><dt>Proven</dt><dd data-fig="proven">' + pct(all.provenShare) + '</dd><dd class="rec-sub">' + all.proven + ' of ' + all.solved + ' fixed</dd></div>' +
       '<div><dt>Against par</dt><dd data-fig="par">' + parNum(all.avg) + '</dd><dd class="rec-sub">' + parWord(all.avg) + '</dd></div>' +
       '<div><dt>Hints</dt><dd data-fig="hints">' + all.hints + '</dd><dd class="rec-sub">asked for</dd></div>' +
-      '<div><dt>Daily streak</dt><dd data-fig="streak">' + streak + '</dd><dd class="rec-sub">' + (streak === 1 ? 'day' : 'days') + ' in a row</dd></div>' +
+      '<div><dt>Daily jobs</dt><dd data-fig="streak">' + streak + '</dd><dd class="rec-sub">' + (streak === 1 ? 'day' : 'days') + ' in a row</dd></div>' +
       '</dl><p class="muted">Proven means only one fault still fit the evidence when you fixed it. A right answer with other faults still standing is a hunch, and is not counted here as proof.</p></section>';
 
     if (log.length >= 20) {

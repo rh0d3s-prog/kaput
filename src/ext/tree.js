@@ -769,7 +769,7 @@ function treeNowHTML(g) {
 /* ---------- the screen ---------- */
 function viewTreePlay() {
   var g = app.tree;
-  if (!g) { app.screen = 'service'; $app.className = 'wrap screen-service'; return viewService(); }
+  if (!g) { app.screen = 'home'; $app.className = 'wrap screen-home'; return SCREENS.home(); }
   var G = g.G, T = g.T, over = treeOver(g), b = treeCur(g), S = treeSuspects(g), cleared = {}, P = T.B[b].parts, c = g.cul, culBox = -1;
   if (g.coach && !over) P.forEach(function (p, q) {
     var n = T.nodeOf[b][q];
@@ -959,7 +959,7 @@ ACT['tree-drawer'] = function (el) {
 ACT['tree-drawer-close'] = function () { var g = app.tree; if (g) { g.drawer = ''; g.manual = false; render(); } };
 ACT['tree-unsel'] = function () { var g = app.tree; if (g) { treeClearPick(g); render(); } };
 ACT['tree-show'] = function () { var g = app.tree; if (g && treeOver(g) && g.cul) { g.view = g.cul.b; render(); } };
-function treeListScreen(g) { if (g && g.src && g.src.kind === 'player') return 'players'; return g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'service'; }
+function treeListScreen(g) { if (g && g.src && g.src.kind === 'player') return 'players'; return g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'home'; }
 ACT['tree-leave'] = function () { var back = treeListScreen(app.tree); app.tree = null; go(back); };
 ACT['tree-again'] = function () { var g = app.tree; if (g) treeStart(g.job, JSON.parse(JSON.stringify(g.src))); };
 ACT['tree-details'] = function () { var g = app.tree; if (g) { g.details = !g.details; render(); } };

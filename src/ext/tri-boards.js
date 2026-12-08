@@ -200,17 +200,37 @@ function sbBase(R, step, dress) {
   if (!v) return null;
   var cul = KS.culprit(v.C), all = sbProbes(rig), full = sbLeft(v.C, all);
   if (!cul || full.n !== 1) return null;
-  return { rig: rig, C: v.C, cul: cul.p, all: all, shop: dress ? dress.shop : 'field' };
+  return { rig: rig, C: v.C, cul: cul.p, all: all, shop: dress ? dress.shop : 'field', weak: rig.fault[1] === KS.MODES.indexOf('weak') };
 }
 // Take readings away while `keep(n)` still holds for the number of parts that fit; returns the readings left.
+// A part that runs weak keeps its own reading: the engine lets only some kinds run weak, but the rules do not say
+// which, so with its reading gone a player could fairly blame the next part along (an either-feed, a lamp) for
+// running weak too, and two or three parts would fit (33 boards in 1,200 at steps 4 and 5 did, 2026-12-08). The
+// random draws stay as they were, so every other board is unchanged.
 function sbWithhold(R, B, want, first, keep) {
   var shown = B.all.slice(), order = sbShuffle(R, B.all.slice()), taken = 0;
   if (first >= 0 && order.indexOf(first) >= 0) { order.splice(order.indexOf(first), 1); order.unshift(first); }
+  // So do the parts that feed it: with a feeder's reading gone, the feeder could be the one running weak.
+  if (B.weak) [B.cul].concat(B.rig.parts[B.cul].i || []).forEach(function (p) { if (order.indexOf(p) >= 0) order.splice(order.indexOf(p), 1); });
   for (var k = 0; k < order.length && taken < want; k++) {
     var trial = shown.filter(function (p) { return p !== order[k]; });
     if (keep(sbLeft(B.C, trial).n)) { shown = trial; taken++; }
   }
   return { shown: shown, taken: taken };
+}
+// The parts still fitting, counting only the faults Sprint's rules tell the player about: stuck only on a switch that
+// is off or a backup, weak only from step 4. The engine also keeps a regulator, relay or interlock stuck on: left in,
+// a "Not yet" board could be one a player who follows the rules sees proven (61 boards in 1,006, 2026-12-08).
+function sbRuleLeft(B, G, step) {
+  var P = B.rig.parts, C = G.C, seen = {}, n = 0, stuck = KS.MODES.indexOf('stuck'), weak = KS.MODES.indexOf('weak');
+  G.H.forEach(function (h) {
+    var x = C.hyps[h], p = P[x.p];
+    if (!p || seen[x.p]) return;
+    if (x.m === stuck && !((p.t === 'switch' && !p.on) || p.t === 'not')) return;
+    if (x.m === weak && step < 4) return;
+    seen[x.p] = 1; n++;
+  });
+  return n;
 }
 function sbWant(step, n) { return step <= 2 ? 0 : step === 3 ? 1 : step === 4 ? Math.ceil(n / 3) : Math.ceil(n / 2); }
 function sbTriage(seed, i, step, shop) {
@@ -242,6 +262,8 @@ function sbCall(seed, i, step, shop) {
       var wn = sbWithhold(R, B, want, B.cul, function (n) { return n >= 1 && n <= 3; });
       var Ly = sbLeft(B.C, wy.shown), Ln = sbLeft(B.C, wn.shown);
       if (wy.taken !== want || wn.taken !== want || Ly.n !== 1 || Ln.n < 2 || Ln.n > 3) continue;
+      var rn = sbRuleLeft(B, Ln.G, step);
+      if (rn < 2 || rn !== Ln.n) continue;                    // the same count by the rules as by the engine
       var w = proven ? wy : wn, L = proven ? Ly : Ln;      return { rig: B.rig, G: L.G, cul: B.cul, proven: proven, left: L.n, shown: w.shown, shop: B.shop };
     } catch (e) { /* try the next seed */ }
   }

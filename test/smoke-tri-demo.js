@@ -40,7 +40,9 @@ const cap = T => ((/class="fx-cap td-c"[^>]*>([\s\S]*?)<\/p>/.exec(demo(T)) || [
   T.expect(caps[3].indexOf(P[b.tdOff].n) === 0 && /that is right/.test(caps[3]) && b.tdOff !== b.cul, 'page four: a part that gives nothing and is fine');
   T.expect(/where right turns to wrong/.test(caps[4]) && /first wrong reading from the supply, not the one nearest the device/.test(caps[4]), 'page five: the method, and which wrong reading to take');
   T.expect(caps[5].indexOf(P[b.cul].n) === 0 && /the device itself has failed/.test(caps[5]), 'page six: the answer here, and when the device is the fault');
-  T.expect(/one fault/.test(caps[6]) && /the one part both depend on/.test(caps[6]), 'page seven: one fault explains everything');
+  T.expect(/one fault/i.test(caps[6]) && /the part both depend on/.test(caps[6]), 'page seven: one fault explains everything');
+  // Only a part that takes either feed needs both sides dead; one that needs both feeds, or a relay, needs one (2026-12-08).
+  T.expect(/both sides are dead/.test(caps[6]) && /needs only one/.test(caps[6]) && !/a part with two feeds gives nothing, both sides/.test(caps[6]), 'page seven: the two-feed rule as the parts sheet has it');
   T.expect(caps.every(c => c.length <= 215), 'no caption is longer than a phone can show: ' + Math.max(...caps.map(c => c.length)));
 
   // the player turns the pages: it stops turning by itself

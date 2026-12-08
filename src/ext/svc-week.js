@@ -57,9 +57,10 @@ function wkWatch(g) {
   try { w = wkNow(); } catch (e) { w = null; }
   if (!w || w.done || g.src.id !== w.id || g.src.set !== w.set) return;
   wkData().weeks[w.monday].done = 1;
-  try { if (typeof shData === 'function') shData().pts += WK_PAY; } catch (e) { /* the shift is optional */ }
+  var rank = '';
+  try { if (typeof shPay === 'function') rank = shPay(WK_PAY); } catch (e) { /* the shift is optional */ }
   persist();
-  toast('Job of the week done. ' + WK_PAY + ' points.');
+  toast('Job of the week done. ' + WK_PAY + ' points.' + rank);
 }
 AFTER_RENDER.push(function () { wkWatch(app.tree); wkWatch(app.sig); });
 function wkLeftText() { var n = wkDaysLeft(todayKey()); return n === 1 ? 'last day' : n + ' days left'; }

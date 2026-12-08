@@ -290,7 +290,10 @@ function sigBillStars(g) {
   var G = g.G, b = G.bill ? G.bill.total : 0, f = g.parBill.fair.total;
   if (!G.solved) return 0;
   if (G.verdict === 'comeback' || G.verdict === 'false-alarm') return 1;
-  if ((G.verdict === 'proven' || G.verdict === 'cleared') && G.wrong === 0 && !G.comebackCost && !G.hints && b <= f) return 3;
+  // A hint costs the third star only when it pointed somewhere: "the evidence already points to one fault" gives
+  // nothing away (and costs no test on a job scored by tests either).
+  var helped = (G.steps || []).some(function (s) { return s && s.k === 'hint' && s.a; });
+  if ((G.verdict === 'proven' || G.verdict === 'cleared') && G.wrong === 0 && !G.comebackCost && !helped && b <= f) return 3;
   if (G.verdict !== 'repaired' && b <= Math.ceil(f * 1.5)) return 2;
   return 1;
 }
@@ -314,6 +317,13 @@ function sigBillWords(g, h) {
     return p < 0 ? m : head + '<span class="sig-price"> · ' + KS.billCost(C, { k: k, p: p }).min + ' min</span></button>';
   });
   return h.replace(/(Swap the module) · counts as \d+/g, '$1').replace('>Hint · 1 test<', '>Hint · no third star<');
+}
+// What a wrong fix costs, in the job's own measure: tests where tests are counted, the bill where the bill is.
+function sigWrongLine(g, i) {
+  var G = g.G, left = KS.MAX_WRONG - G.wrong, spare = left === 1 ? 'your last spare.' : 'one of your ' + left + ' spares.', f = G.C.bill && G.C.bill.fix && G.C.bill.fix[i];
+  if (sigKind(g.src).wrongEnds) return 'If it is the wrong part, this job ends there.';
+  if (sigBillScored(g) && f) return 'A wrong part still goes on the bill (' + sigMoney(f.usd) + ', ' + f.min + ' min) and uses ' + spare;
+  return 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' + spare;
 }
 /* Portions (rig.portions in src/signal.js), the kitchen's own rule: each taste or close look uses one up. */
 function sigPortionWord(skin) { return skin === 'kitchen' ? 'portions' : 'samples'; }
@@ -457,8 +467,8 @@ function sigTrayHTML(g) {
     if (sigCallingAt(g, { m: sel.i })) return h + sigCallHTML(g) + '</section>';
     h += (g.info ? sigModInfoHTML(g, sel.i) : '<p class="sig-about"><button class="link" data-act="sig-info">About this module</button></p>');
     if (g.swapArm === sel.i) {
-      return h + '<div class="confirm" data-dismissible="sig-swap-no"><div><p>Swap <b>' + esc(m.name) + '</b>? It counts as ' + swc + ' tests, and adds ' + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to the bill. ' +
-        (sigKind(g.src).wrongEnds ? 'If the fault is outside it, this job ends there.' : 'If the fault is outside it, it is a wrong fix: ' + KS.WRONG_COST + ' more tests, the new module is still charged, and ' +
+      return h + '<div class="confirm" data-dismissible="sig-swap-no"><div><p>Swap <b>' + esc(m.name) + '</b>? ' + (sigBillScored(g) ? 'It adds ' : 'It counts as ' + swc + ' tests, and adds ') + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to the bill. ' +
+        (sigKind(g.src).wrongEnds ? 'If the fault is outside it, this job ends there.' : 'If the fault is outside it, it is a wrong fix: ' + (sigBillScored(g) ? '' : KS.WRONG_COST + ' more tests, ') + 'the new module is still charged, and ' +
         (KS.MAX_WRONG - G.wrong === 1 ? 'it uses your last spare.' : 'it uses one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.')) + '</p>' +
         '<div class="actions"><button class="btn tool" data-act="sig-swap-yes">Yes, swap it</button><button class="btn" data-act="sig-swap-no">Not yet</button></div></div></div></section>';
     }
@@ -496,7 +506,8 @@ function sigTrayHTML(g) {
   h += sigSenseButtons(g, { p: i });
   if (R.free[i] !== undefined && Object.prototype.hasOwnProperty.call(g.voices || {}, p.n)) h += '<button class="btn quiet" data-act="sig-listen">Listen · free</button>';
   var nx = sigNextOpen(g, i);
-  if (fixable) h += '<button class="btn" data-act="sig-fix">Fix this part<span class="sig-price"> · ' + sigMoney(C.bill.fix[i].usd) + '</span></button>';
+  // On a job scored by its bill the repair's labor counts as much as the part: quote both, as the bill will show them.
+  if (fixable) h += '<button class="btn" data-act="sig-fix">Fix this part<span class="sig-price"> · ' + sigMoney(C.bill.fix[i].usd) + (sigBillScored(g) ? ' · ' + C.bill.fix[i].min + ' min' : '') + '</span></button>';
   else if (nx >= 0) h += '<button class="btn" data-act="sig-open">Open ' + esc(M[nx].name) + ' · 1 test<span class="sig-price"> · ' + C.bill.open[nx] + ' min</span></button>';
   h += '</div>';
   if (triedFix) h += '<p class="muted">You already replaced this part, and it was not the fault. It is healthy.</p>';
@@ -513,7 +524,7 @@ function sigFixSheetHTML(g) {
   var triedFix = G.steps.some(function (s) { return s.k === 'fix' && s.ok === false && !s.comeback && s.p === i; });
   if (!KS.canFix(G, i) || triedFix) return '';
   // Once a fault is picked, the choices shrink to their names so the confirm fits under them on a small phone.
-  var auto = sigFixAuto(g), wrongLine = sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' + (KS.MAX_WRONG - G.wrong === 1 ? 'your last spare.' : 'one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.');
+  var auto = sigFixAuto(g), wrongLine = sigWrongLine(g, i);
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
@@ -522,8 +533,7 @@ function sigFixSheetHTML(g) {
   });
   h += '</div>';
   if (g.mode >= 0) {
-    h += '<div class="confirm"><div><p>Fix <b>' + esc(p.n) + '</b> as <b>' + esc(sigModeName(sk, g.mode, p).toLowerCase()) + '</b>? ' + (sigKind(g.src).wrongEnds ? 'If it is the wrong part, this job ends there.' : 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' +
-      (KS.MAX_WRONG - G.wrong === 1 ? 'your last spare.' : 'one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.')) + '</p>' +
+    h += '<div class="confirm"><div><p>Fix <b>' + esc(p.n) + '</b> as <b>' + esc(sigModeName(sk, g.mode, p).toLowerCase()) + '</b>? ' + wrongLine + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, fix it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>';
   } else h += '<p class="muted sig-fix-pick">Pick what is wrong with it. You confirm next.</p>';
   return fitSheet('sig-fix-no', 'What is wrong with ' + esc(p.n) + '?', h, 'sig-fix-sheet');
@@ -739,7 +749,7 @@ function sigMarkHTML(small) {
 }
 function viewSigPlay() {
   var g = app.sig;
-  if (!g) return viewService();
+  if (!g) { app.screen = 'home'; $app.className = 'wrap screen-home'; return SCREENS.home(); }
   var G = g.G, C = G.C, rig = g.rig, done = G.solved || G.failed, pend = sigPending(g), sus = KS.suspectParts(C, G.H), cleared = 0, i;
   if (g.coach && !done) for (i = 0; i < C.n; i++) if (sus.indexOf(i) < 0) cleared |= (1 << i);
   if (!done) cleared |= frCrossedMask(g);                       // the suspects the player crossed off
@@ -986,7 +996,7 @@ ACT['sig-fix-yes'] = function () {
   var g = sigLive(), sel = g && sigSel(g);
   if (!sel || sel.k !== 'p' || g.mode < 0) return;
   var name = g.rig.parts[sel.i].n, st = sigDo({ k: 'fix', p: sel.i, mode: g.mode });
-  if (st && !st.ok && !g.G.failed) { sfx.wrong(); toast(name + ' was fine. That cost ' + KS.WRONG_COST + ' tests.'); }
+  if (st && !st.ok && !g.G.failed) { sfx.wrong(); toast(name + ' was fine. ' + (sigBillScored(g) ? 'The new part still goes on the bill.' : 'That cost ' + KS.WRONG_COST + ' tests.')); }
   render();
 };
 ACT['sig-hint'] = function () {
@@ -1004,11 +1014,21 @@ ACT['sig-hint'] = function () {
 // Which wires the board shows: all, the signal path, or the supports (only offered on a board that has supports).
 ACT['sig-layer'] = function () { var g = app.sig; if (!g) return; g.layer = SIG_LAYERS[(SIG_LAYERS.indexOf(g.layer || '') + 1) % SIG_LAYERS.length]; render(); };
 ACT['sig-manual'] = function (el) { var g = app.sig, t = el && el.getAttribute ? el.getAttribute('data-tab') : null; if (g) { g.manual = !g.manual; if (g.manual && sigManTab(t)) sigManState(g).tab = t; if (g.manual && sigLive()) sigAchHook('manual', g); render(); } };
-ACT['sig-back'] = function () { go(app.sig ? 'sigplay' : 'service'); };
-// Leave returns to the list the job came from: its trade's job list when it has one, else all service jobs.
+ACT['sig-back'] = function () { go(app.sig ? 'sigplay' : 'home'); };
+// Where a job goes back to: its kind's own screen, the Garage daily, its set's job list, else Today (where the
+// daily, random jobs and the job of the week start). Never the old every-set list (#service).
+function sigLeaveTo(g) {
+  var s = g && g.src;
+  if (sigKind(s).leave) return sigKind(s).leave;
+  if (s && s.kind === 'gdaily') return 'garage-daily';
+  if (s && s.kind === 'job' && s.set && SCREENS['jobs-' + s.set]) return 'jobs-' + s.set;
+  return 'home';
+}
+// Leave settles a comeback still pending (the job is recorded as one) and hands it to the callbacks before the
+// bench is cleared: after the render the job is gone and svc-back.js would never see it.
 ACT['sig-leave'] = function () {
-  var g = app.sig, back = g && sigKind(g.src).leave ? sigKind(g.src).leave : g && g.src && g.src.kind === 'gdaily' ? 'garage-daily' : g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'service';
-  if (g && sigPending(g)) sigFinish(g, true);
+  var g = app.sig, back = sigLeaveTo(g);
+  if (g && sigPending(g)) { sigFinish(g, true); if (typeof bkWatch === 'function') bkWatch(g); }
   app.sig = null; go(back);
 };
 /* ---------- closing panels: an X, a click outside, or Escape. Closing never commits anything. ---------- */
@@ -1026,7 +1046,7 @@ ACT['sig-again'] = function () {
   var g = app.sig;
   if (!g || sigKind(g.src).again === false) return;
   var src = JSON.parse(JSON.stringify(g.src));
-  if (src.kind === 'daily') src.practice = true;
+  if (src.kind === 'daily' || src.kind === 'gdaily') src.practice = true;
   sigStart(g.rig, src);
 };
 // A sheet kept in the markup while closed: hidden, and not counted as an open panel (no data-dismissible).
@@ -1035,9 +1055,21 @@ ACT['sig-details'] = function () { var g = app.sig; if (g) { g.details = !g.deta
 ACT['sig-details-close'] = function () { var g = app.sig; if (g && g.details) { g.details = false; render(); } };
 ACT['sig-share'] = function () { if (app.sig) shareText(sigShare(app.sig)); };
 ACT['sig-share-daily'] = function () { var r = sigGet(sigData().daily, todayKey()); if (r && r.share) shareText(r.share); };
+// A day's job (the service daily, the Garage daily) gets one real try. The try starts when the job does: a job left
+// unfinished, or lost to a reload, saves no result, so without this mark it could be scouted and then replayed as a
+// first try. save.x.dstart = { <kind>: day key it was started }.
+function sigDayStarted(kind, key) { var m = save.x.dstart; return !!(m && typeof m === 'object' && !Array.isArray(m) && m[kind] === key); }
+function sigDayGate(kind, key, practice) {
+  if (practice) return true;
+  if (sigDayStarted(kind, key)) { toast('Today’s try was already started. This run is practice.'); return true; }
+  var m = save.x.dstart;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) m = save.x.dstart = {};
+  m[kind] = key; persist();
+  return false;
+}
 ACT['sig-daily'] = function () {
   var key = todayKey(), d = sigDailyFor(key);
-  sigStart(d.rig, { kind: 'daily', key: key, practice: !!sigGet(sigData().daily, key) });
+  sigStart(d.rig, { kind: 'daily', key: key, practice: sigDayGate('daily', key, !!sigGet(sigData().daily, key)) });
 };
 ACT['sig-random'] = function (el) {
   var level = Math.max(0, Math.min(2, Number(el.getAttribute('data-level')) | 0)), seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
@@ -1059,8 +1091,8 @@ ACT['sig-job'] = function (el) {
   else if (f.job.rig) sigStart(f.job.rig, src);
   else toast('This system cannot be opened here.');
 };
-// The job after this one in its set: the next one not yet solved, else simply the next. Null at the end of a set
-// that is all done, or for a job that is not from a set.
+// The next job in its set not yet solved, looking past this one first and then round from the start. Null when the
+// whole set is solved (its result then says so, sigSetDoneNote), or for a job that is not from a set.
 function sigNextJob(src) {
   if (!src || src.kind !== 'job' || typeof src.set !== 'string') return null;
   var f = sigFindJob(src.set, src.id), d = sigData();
@@ -1068,8 +1100,8 @@ function sigNextJob(src) {
   var list = (f.set.jobs || []).filter(function (j) { return j && typeof j.id === 'string' && (j.rig || j.tree); }), at = -1;
   list.forEach(function (j, i) { if (j.id === src.id) at = i; });
   if (at < 0) return null;
-  var after = list.slice(at + 1), open = after.filter(function (j) { var r = sigGet(d.jobs, j.id); return !r || !(r.stars > 0); });
-  var j = open[0] || after[0] || null;
+  var round = list.slice(at + 1).concat(list.slice(0, at)), open = round.filter(function (j) { var r = sigGet(d.jobs, j.id); return !r || !(r.stars > 0); });
+  var j = open[0] || null;
   return j ? { set: f.set.id, id: j.id, title: j.rig ? j.rig.title : (j.tree && j.tree.title) || '' } : null;
 }
 // On the result of the job that leaves nothing open in its set: say so, and point at the medal for proving them all.
@@ -1159,8 +1191,9 @@ function sigKeys(ev) {
     else if (live && g.swapArm >= 0) ACT['sig-swap-no']();
     else if (live && (g.sel || g.endArm)) { sigUnsel(g); render(); }
     else if (g.drawer || g.manual) { g.drawer = ''; g.manual = false; render(); }
-    else if (sigKind(g.src).leave) ACT['sig-leave']();
-    else go(g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'service');
+    // A comeback still pending must be recorded on the way out, as Leave does; else the next job would drop it.
+    else if (sigKind(g.src).leave || sigPending(g)) ACT['sig-leave']();
+    else go(sigLeaveTo(g));
     return;
   }
   // The customer's question: 1 to 3 pick a chain.

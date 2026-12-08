@@ -94,7 +94,7 @@ T.hash('#manual');
 T.expect(/Open a job first/.test(T.html()), '#manual with no job says so');
 T.sane('manual, no job');
 T.hash('#sigplay');
-T.expect(/<h1>Service jobs<\/h1>/.test(T.html()), '#sigplay with no job shows the list');
+T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && /aria-current="page"[^>]*>[\s\S]{0,400}?Today/.test(T.html()), '#sigplay with no job (a reload) opens Today, not the old list');
 T.hash('#rules');
 T.expect(/<h1>How it works<\/h1>/.test(T.html()) && /Levels and patterns/.test(T.html()) && /Naming the fault/.test(T.html()) && /Par and the bill/.test(T.html()), 'How it works is about service jobs');
 
@@ -379,7 +379,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   T.expect(Number(/<b>(\d+)<\/b><span>tests?<\/span>/.exec(T.html())[1]) === before + 1 && /Hint: /.test(T.html()), 'H buys a hint for one test and selects its target');
   T.expect(T.html().includes('Bought a hint'), 'the log records the hint');
   T.key('Escape'); T.key('Escape');
-  T.expect(/<h1>Service jobs<\/h1>/.test(T.html()) && T.html().includes('Back to the job'), 'Escape with nothing open goes back to the list, and the job waits');
+  T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && T.html().includes('Back to the job'), 'Escape with nothing open goes back (to Today, not the old list), and the job waits');
   T.click('go', { to: 'sigplay' });
   T.expect(/class="bench sig-bench"/.test(T.html()), 'and the job resumes');
   const sw = j.C.sw[0];

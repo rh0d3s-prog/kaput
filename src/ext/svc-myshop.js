@@ -1,7 +1,8 @@
 /* Your shop (#myshop, on You): what the work has built.
 
-   Takings are the bills of the set jobs a player has solved (the best result of each job; a job with no bill on
-   record, such as a deep system, counts a flat MS_FLAT call-out). They only ever grow, and they set the size of the
+   Takings are what the set jobs a player has solved pay: each job's fair bill (the same on every replay), else the
+   bill of its best result, else, for a job with no bill on record such as a deep system, a flat MS_FLAT call-out. Not
+   the bill paid: a cheaper replay is the better result, and it must not shrink the shop. They only ever grow, and they set the size of the
    shop: from a bench in the shed to the shop everyone sends to. Under it, one plaque per trade: bronze at a quarter of
    that shop's jobs solved, silver at three fifths, gold when every one is done.
 
@@ -18,7 +19,8 @@ function msTakings() {
       seen['$' + j.id] = 1;
       var r = sigGet(d.jobs, j.id);
       if (!shellJobDone(r)) return;
-      var b = typeof r.bill === 'number' && isFinite(r.bill) && r.bill > 0 ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
+      var pay = function (v) { return typeof v === 'number' && isFinite(v) && v > 0; };
+      var b = pay(r.fair) ? Math.min(100000, Math.floor(r.fair)) : pay(r.bill) ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
       sum += b; n++;
     });
   });

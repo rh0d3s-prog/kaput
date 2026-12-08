@@ -341,8 +341,11 @@ function triCard() {
   var d = triData(), day = triToday(d);
   return '<section class="tcard tcard-small tcard-sprint"><p class="eyebrow">Sprint · the fast game</p><p class="tcard-title">Triage: tap the part that failed</p>' +
     '<p class="muted">' + (day ? 'Today’s run: <b>' + day.score + '</b>. A new one tomorrow.' : (TRI_MS / 1000) + ' seconds, the same boards for everyone.') + '</p>' +
-    '<div class="actions"><button class="btn small tool" data-act="go" data-to="sprint">' + (day ? 'Free run' : 'Today’s run') + '</button></div></section>';
+    '<div class="actions"><button class="btn small tool" data-act="tri-open">' + (day ? 'Free run' : 'Today’s run') + '</button></div></section>';
 }
+// From Today's card: Triage's first screen, where the card's button is. A finished run left in memory would open on
+// its end screen instead, whose only button starts a free run: the day's run could not be reached from Today.
+ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; go('sprint'); };
 SCREENS.sprint = viewSprint;
 BACK_TO.sprint = ['work', 'Work'];
 ROW_ICON.sprint = 'M13 3L5 13.500h6L10 21l8-10.500h-6z';

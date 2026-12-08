@@ -38,8 +38,9 @@ function bkWatch(g) {
     d.list.splice(i, 1);
     if (late) {
       d.closed++;
-      try { if (typeof shData === 'function') shData().pts += BK_PAY; } catch (e) { /* the shift is optional */ }
-      toast('Callback closed: proven this time. ' + BK_PAY + ' points.');
+      var rank = '';
+      try { if (typeof shPay === 'function') rank = shPay(BK_PAY); } catch (e) { /* the shift is optional */ }
+      toast('Callback closed: proven this time. ' + BK_PAY + ' points.' + rank);
     }
     persist();
   } else if (bkHas(v) && i < 0) {

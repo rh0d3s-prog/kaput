@@ -77,6 +77,17 @@ AFTER_RENDER.push(function () {
   var now = shRank(shData().pts).name;
   if (now !== before) { toast('Rank: ' + now + '.'); sfx.chime(); }
 });
+// Points paid from outside the shift's own tasks (the job of the week, a callback closed). They land after the
+// rank check above has run, so a rank they reach is announced here, in the payer's own toast (one toast replaces
+// another): returns ' Rank: <name>.' when the rank changed, else ''.
+function shPay(n) {
+  var d = shData(), before = shRank(d.pts).name;
+  d.pts += n;
+  var now = shRank(d.pts).name;
+  if (now === before) return '';
+  sfx.chime();
+  return ' Rank: ' + now + '.';
+}
 function shRank(pts) {
   var i = 0;
   for (var k = 0; k < SH_RANKS.length; k++) if (pts >= SH_RANKS[k][0]) i = k;

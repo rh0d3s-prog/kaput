@@ -195,7 +195,8 @@ function frRestoreStar(g) {
   full.stars = frStars(g);
   if (s.kind === 'job' && !badKey(String(s.id))) {
     var cur = sigGet(d.jobs, s.id);
-    if (better(cur, full)) { if (cur && cur.mark) full.mark = 1; d.jobs[s.id] = full; }
+    // Compared by the bill where the job was scored so (sigBetter), else by tests: a cheaper proof is kept.
+    if ((typeof sigBetter === 'function' ? sigBetter : better)(cur, full)) { if (cur && cur.mark) full.mark = 1; d.jobs[s.id] = full; }
   }
   if (s.kind === 'daily' && !s.practice) {
     var dr = sigGet(d.daily, s.key);

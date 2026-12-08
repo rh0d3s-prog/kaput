@@ -40,6 +40,12 @@ function shellBeforeRender(screen) {
     shellBooted = true;
     if (screen === 'home' && !shellHash0 && !shellData().seen && !shellHasProgress()) screen = 'start';
   }
+  // A job lives only in memory: a reload (or an old link) on a play screen with nothing on the bench opens Today,
+  // not the old every-set list the play views fall back to.
+  if ((screen === 'sigplay' && !app.sig) || (screen === 'treeplay' && !app.tree)) {
+    screen = 'home';
+    try { if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the hash is optional */ }
+  }
   if (SHELL_OWNER.hasOwnProperty(screen)) app.shellSec = SHELL_OWNER[screen];
   else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'work';
   else {

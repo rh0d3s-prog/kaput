@@ -18,7 +18,7 @@ const root = T => T.els.app.className;
   L.expect(/Sprint/.test(L.html()) && !/After 3 jobs/.test(L.html()), 'its row on Work carries no lock');
   L.hash('#home');
   const tc = (/<section class="tcard tcard-small tcard-sprint">[\s\S]*?<\/section>/.exec(L.html()) || [''])[0];
-  L.expect(/Sprint · the fast game/.test(tc) && /Triage: tap the part that failed/.test(tc) && /data-act="go" data-to="sprint">Today’s run</.test(tc), 'Today shows a Sprint card to a brand new player, leading to the run of the day');
+  L.expect(/Sprint · the fast game/.test(tc) && /Triage: tap the part that failed/.test(tc) && /data-act="tri-open">Today’s run</.test(tc), 'Today shows a Sprint card to a brand new player, leading to the run of the day');
   L.expect(L.html().indexOf('tcard-sprint') > L.html().indexOf('tcard-job') && L.html().indexOf('tcard-sprint') < L.html().indexOf('tcard-next'), 'it sits right under the job of the day');
   L.click('go', { to: 'sprint' });
   L.expect(/<h1>Sprint<\/h1>/.test(L.html()), 'and its button opens Sprint');
