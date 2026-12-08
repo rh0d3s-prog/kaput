@@ -523,7 +523,8 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
         T.expect(!m, jb.id + ' (' + sk + '): no electric word on the ' + where + (m ? ' -> ' + visible(h).slice(Math.max(0, m.index - 50), m.index + 30).replace(/\s+/g, ' ') : ''));
       }
     // An electrical skin may use electric words; one whose own levels are volts must (hvac speaks heat, with gauges).
-    } else if (/voltage/.test(W.levels.join(' ')) && W.scope === 'scope') T.expect(/voltage/.test(all) && /\bscope\b/i.test(all), jb.id + ': an electrical (' + sk + ') job speaks volts and scopes');
+    // A car-skin job whose every part is mechanical (fuel, spark, the engine itself: mc-reserve) speaks its trade instead.
+    } else if (/voltage/.test(W.levels.join(' ')) && W.scope === 'scope' && /\b(multi)?meter\b/i.test(all)) T.expect(/voltage/.test(all) && /\bscope\b/i.test(all), jb.id + ': an electrical (' + sk + ') job speaks volts and scopes');
     // Timed jobs skip the measuring sweep above, so their tool names may only show in the manual: check case-blind there.
     const timed = S.limitOf && S.limitOf(rig);
     // Tools are named for the part they are used on (src/ext/signal-tools.js): any part's names will do.

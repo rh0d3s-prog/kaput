@@ -166,7 +166,7 @@ function frOnFinish(g, res) {
   FR_SKILLS.forEach(function (s) { d.sk[s.id] += gain[s.id] || 0; });
   g.frGain = gain;
   var f = frFieldJob(g);
-  if (f && g.G.solved && g.G.verdict !== 'comeback') { if (!d.fm[f.job.id]) g.frNewCard = true; d.fm[f.job.id] = 1; }
+  if (f && !f.sheet && g.G.solved && g.G.verdict !== 'comeback') { if (!d.fm[f.job.id]) g.frNewCard = true; d.fm[f.job.id] = 1; }
   frStore(d);
   if (typeof ptOnFinish === 'function') ptOnFinish(g, res);              // the playtest record (src/ext/playtest.js)
 }
@@ -228,7 +228,7 @@ function frAfterHTML(g) {
 }
 function frCardButton(g) {
   var f = frFieldJob(g);
-  return f && frData().fm[f.job.id] ? '<button class="btn" data-act="fr-card">' + (g.frNewCard ? 'New field manual card' : 'Field manual card') + '</button>' : '';
+  return f && (f.sheet ? g.G.solved : frData().fm[f.job.id]) ? '<button class="btn" data-act="fr-card">' + (g.frNewCard ? 'New field manual card' : 'Field manual card') + '</button>' : '';
 }
 ACT['fr-card'] = function () { var g = frCur(); if (g) { g.frCard = true; render(); } };
 ACT['fr-card-close'] = function () { var g = frCur(); if (g && g.frCard) { g.frCard = false; render(); } };
@@ -283,6 +283,8 @@ HOME_ROWS.push({ section: 'you', group: 'Record', order: 15, html: function () {
 // The written job a play belongs to, or null.
 function frFieldJob(g) {
   var s = g && g.src;
+  // A scenario from Write a scenario brings its own how-it-works card, shown on its result and never saved.
+  if (s && s.kind === 'sheet' && s.how && typeof s.how.h === 'string' && typeof s.how.b === 'string') return { job: { id: '', how: s.how, rig: g.rig }, set: null, sheet: true };
   if (!s || s.kind !== 'job') return null;
   var f = sigFindJob(s.set, s.id);
   return f && f.job ? f : null;

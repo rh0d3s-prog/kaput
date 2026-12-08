@@ -164,8 +164,9 @@ for (const v of views) {
   }
 }
 // The full-page manual belongs to the job on the bench: it opens from a job (Manual, then Full page; checked above).
-// #jobs-academy and #jobs-basics are other addresses of #academy (a lesson's Leave, old links).
-const missing = all.filter(s => !reached.has(s) && s !== 'manual' && s !== 'jobs-academy' && s !== 'jobs-basics');
+// #jobs-academy and #jobs-basics are other addresses of #academy (a lesson's Leave, old links). #service is the retired
+// every-set list (342px over on a phone): its last links, in the manual and How to troubleshoot, now go to Work.
+const missing = all.filter(s => !reached.has(s) && s !== 'manual' && s !== 'service' && s !== 'jobs-academy' && s !== 'jobs-basics');
 R.expect(all.length >= 30 && missing.length === 0, 'every screen (' + all.length + ') is reachable from a section within two steps; missing: ' + missing.join(', '));
 
 /* ---------- old routes ---------- */

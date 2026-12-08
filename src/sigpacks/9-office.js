@@ -80,7 +80,7 @@
 
     // 1. The receipt proves the fee went through; walk the steps from there to the printed passport.
     job('o-passport', [['Passport', 'dark'], ['Fee receipt', 'steady']], { title: 'Passport renewal stuck',
-      story: 'I renewed my passport online and got a fee receipt the same day, but eight weeks later no passport has come. The pharmacy photo was fine, I am sure.',
+      story: 'I renewed my passport online and got a fee receipt the same day, but eight weeks later no passport has come. I must have made a mistake on the application.',
       parts: [p('supply', 0, 1, 'Application'), p('meter', 1, 0, 'Fee receipt', [0]), p('wire', 1, 1, 'Form check', [0]), p('wire', 2, 1, 'Photo check', [2]),
         p('wire', 3, 1, 'Print office', [3]), p('load', 4, 1, 'Passport', [4])],
       modules: [], fault: [3, 'dead'],

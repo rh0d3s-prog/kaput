@@ -119,7 +119,7 @@ T.expect(/It is not sent anywhere/.test(T.html()) && /<input id="ws-file" class=
 T.sane('write text');
 T.click('ws-check');
 h = T.html();
-T.expect(/Garage fridge runs warm is a fair job\./.test(h) && /<dt>Par<\/dt><dd>\d+ tests?<\/dd>/.test(h) && /One board, 8 parts/.test(h) && /<dt>Fair bill<\/dt>/.test(h), 'the check says it is fair, with par, bill and size');
+T.expect(/Garage fridge runs warm is a fair job\./.test(h) && /<dt>Par<\/dt><dd>\d+ tests?<\/dd>/.test(h) && /One board, 9 parts/.test(h) && /<dt>Fair bill<\/dt>/.test(h), 'the check says it is fair, with par, bill and size');
 T.expect(/data-act="ws-play">Play it</.test(h) && /data-act="ws-save"/.test(h) && /data-act="ws-code"/.test(h) && /data-act="ws-json"/.test(h), 'and offers Play, Save, Copy its code and Copy as JSON');
 T.sane('write check, fair');
 T.click('ws-play');

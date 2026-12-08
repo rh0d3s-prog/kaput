@@ -44,10 +44,11 @@ var TRI_TYPES = {
 };function triType(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(TRI_TYPES, t) ? t : 'tri'; }
 var triChain = 0;
 function triNow() { return Date.now(); }
-function triNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0; }
+function triNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(Math.min(v, 1e13)) : 0; }   // a saved number, clamped (timestamps fit under 1e13)
 function triData() {
   var raw = save.x.tri, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, l = r.last && typeof r.last === 'object' && !Array.isArray(r.last) ? r.last : null;
-  var d = { best: triNum(r.best), bestH: triNum(r.bestH), bestC: triNum(r.bestC), runs: triNum(r.runs), right: triNum(r.right), last: null };
+  var cnt = function (v) { return Math.min(triNum(v), 1e6); };   // scores and counts: a damaged save cannot show 1e+300
+  var d = { best: cnt(r.best), bestH: cnt(r.bestH), bestC: cnt(r.bestC), runs: cnt(r.runs), right: cnt(r.right), last: null };
   if (l) d.last = { score: triNum(l.score), right: triNum(l.right), wrong: triNum(l.wrong), streak: triNum(l.streak), step: Math.max(1, Math.min(TRI_STEPS, triNum(l.step) || 1)), at: triNum(l.at) };
   d.days = {};
   var ds = r.days && typeof r.days === 'object' && !Array.isArray(r.days) ? r.days : {};

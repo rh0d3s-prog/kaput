@@ -94,7 +94,7 @@ function viewStart() {
 }
 ACT['start-learn'] = function () { acadStart(0); };
 ACT['start-job'] = function () { ACT['sig-daily'](); };
-ACT['start-trade'] = function () { app.shellSub = app.shellSub || {}; app.shellSub.work = 'Jobs'; app.shopPick = true; go('work'); };
+ACT['start-trade'] = function () { app.shellSub = app.shellSub || {}; app.shellSub.work = 'Jobs'; go('work'); app.shopPick = true; render(); };   // opened after the move: go() drops panels left from another screen
 
 /* ---------- Today ---------- */
 function shellJobDone(rec) { return !!rec && rec.stars > 0; }
@@ -411,11 +411,14 @@ function shellSetIcon(setId) {
 // Where the back arrow leads from a shop's page (All shops) and from a set's page (its shop): [screen, name].
 function shellBackOf(screen) {
   if (/^shop-[a-z0-9-]+$/.test(screen)) return ['trades', 'All shops'];
+  // Screens with a card on Today and one under Work lead back to (and keep lit) the section they were opened from.
+  if (screen === 'garage-daily' && (app.shellSec === 'work')) return ['work', 'Work'];
+  if ((screen === 'sprint' || screen === 'week') && app.shellSec === 'home') return ['home', 'Today'];
   if (/^jobs-[a-z0-9-]+$/.test(screen)) {
     if (screen === 'jobs-academy' || screen === 'jobs-basics') return ['learn', 'Learn'];
     var set = null;
     sigSets().forEach(function (x) { if ('jobs-' + x.id === screen) set = x; });
-    var p = set ? shellShopOf(shellSetShops(set)[0]) : null;
+    var p = set ? shellShopOf((typeof thShopOfSet === 'function' && thShopOfSet(set.id)) || shellSetShops(set)[0]) : null;   // a set two shops share goes back to the player's
     return p && SCREENS['shop-' + p.id] ? ['shop-' + p.id, p.name] : ['work', 'Work'];
   }
   return null;
@@ -525,7 +528,7 @@ document.addEventListener('keydown', function (ev) {
   if (/^jobs-[a-z0-9-]+$/.test(s) && s !== 'jobs-academy' && s !== 'jobs-basics') {
     var set = null;
     sigSets().forEach(function (x) { if ('jobs-' + x.id === s) set = x; });
-    var sh = set ? shellSetShops(set)[0] : '';
+    var sh = set ? (typeof thShopOfSet === 'function' && thShopOfSet(set.id)) || shellSetShops(set)[0] : '';
     to = sh && SCREENS['shop-' + sh] ? 'shop-' + sh : 'work';
   } else if (/^shop-[a-z0-9-]+$/.test(s)) to = 'trades';
   else if (s === 'trades') to = 'work';

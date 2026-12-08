@@ -246,7 +246,8 @@ function treeLegendHTML(g) {
 }
 
 /* ---------- the top of the screen ---------- */
-function treeLabel(g) { return esc(g.src && g.src.setTitle ? g.src.setTitle : 'Service job'); }
+// A kind with its own ticket text (Your scenario, Made by players) says it here as it does on a flat job.
+function treeLabel(g) { var K = sigKind(g.src); if (K.label) return esc(K.label(g.src)); return esc(g.src && g.src.setTitle ? g.src.setTitle : 'Service job'); }
 function treeHudHTML(g) {
   var G = g.G, show = g.coach || treeOver(g), b = G.bill || { min: 0, usd: 0, total: 0 };
   return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
@@ -524,7 +525,7 @@ function treeFinish(g) {
     if (better(prev, res)) { if (prev && prev.mark) res.mark = 1; d.jobs[s.id] = res; }
   }
   save.x.signal = d;
-  save.log.push({ k: 'service', id: String(s.kind === 'job' ? s.id : g.rig.title), at: Date.now(), s: G.solved ? 1 : 0, p: G.verdict === 'proven' ? 1 : 0, c: res.total, par: g.par, st: res.stars,
+  save.log.push({ k: 'service', id: String(sigKind(s).logId ? sigKind(s).logId(g) : s.kind === 'job' ? s.id : g.rig.title), at: Date.now(), s: G.solved ? 1 : 0, p: G.verdict === 'proven' ? 1 : 0, c: res.total, par: g.par, st: res.stars,
     co: g.coached ? 1 : 0, h: G.hints || 0 });
   if (save.log.length > 400) save.log = save.log.slice(-400);
   g.recLog = save.log.length - 1; g.recAt = save.log[g.recLog].at;
@@ -688,9 +689,9 @@ function treeManualHTML(g, b) {
     var extra = sigOwn(X.parts, String(q.i)), flags = [], mi = T.modOf[b][q.i];
     if (mi >= 0) flags.push('in ' + esc(M[mi].name));
     if (P[q.i].s) flags.push('sealed'); else if (P[q.i].b) flags.push('buried');
-    return '<li class="sig-ref"><p><b>' + esc(q.name) + '</b> <span class="chip">' + esc(sigTypeName(sk, q.type, q.name)) + '</span>' + (flags.length ? ' <span class="muted">' + flags.join(', ') + '</span>' : '') + '</p>' +
-      (extra ? '<p>' + esc(extra) + '</p>' : '') + '<p>' + esc(sigTypeLineFor(sk, q.type, q.name)) + '</p>' +
-      '<p class="muted">Can fail as:</p><ul class="sig-fails">' + (q.modes || []).map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, q.name)) + '.</b> <span class="sig-fail-line">' + esc(sigModeLineFor(sk, m, q.name)) + '</span></li>'; }).join('') + '</ul></li>';
+    return '<li class="sig-ref"><p><b>' + esc(q.name) + '</b> <span class="chip">' + esc(sigTypeName(sk, q.type, P[q.i])) + '</span>' + (flags.length ? ' <span class="muted">' + flags.join(', ') + '</span>' : '') + '</p>' +
+      (extra ? '<p>' + esc(extra) + '</p>' : '') + '<p>' + esc(sigTypeLineFor(sk, q.type, P[q.i])) + '</p>' +
+      '<p class="muted">Can fail as:</p><ul class="sig-fails">' + (q.modes || []).map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, P[q.i])) + '.</b> <span class="sig-fail-line">' + esc(sigModeLineFor(sk, m, P[q.i])) + '</span></li>'; }).join('') + '</ul></li>';
   }
   if (real.length) {
     if (ST) {
@@ -959,7 +960,7 @@ ACT['tree-drawer'] = function (el) {
 ACT['tree-drawer-close'] = function () { var g = app.tree; if (g) { g.drawer = ''; g.manual = false; render(); } };
 ACT['tree-unsel'] = function () { var g = app.tree; if (g) { treeClearPick(g); render(); } };
 ACT['tree-show'] = function () { var g = app.tree; if (g && treeOver(g) && g.cul) { g.view = g.cul.b; render(); } };
-function treeListScreen(g) { if (g && g.src && g.src.kind === 'player') return 'players'; return g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'home'; }
+function treeListScreen(g) { var K = sigKind(g && g.src); if (K.leave) return K.leave; if (g && g.src && g.src.kind === 'player') return 'players'; return g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'home'; }
 ACT['tree-leave'] = function () { var back = treeListScreen(app.tree); app.tree = null; go(back); };
 ACT['tree-again'] = function () { var g = app.tree; if (g) treeStart(g.job, JSON.parse(JSON.stringify(g.src))); };
 ACT['tree-details'] = function () { var g = app.tree; if (g) { g.details = !g.details; render(); } };

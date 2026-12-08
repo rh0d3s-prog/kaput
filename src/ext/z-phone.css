@@ -46,6 +46,16 @@
   .today { gap: .3rem; }
   .today .tcard { padding-block: .35rem; gap: .2rem; }
   .today.has-cont .tcard-next { display: none; }
+  /* The Garage daily's week: six days in three rows put the last row 14px under the tab bar on 360x640. */
+  .gd-past .cards { gap: .35rem; }
+  .gd-past .cards .row { padding-block: .3rem; }
+  /* Settings, Play: three rows of a name, a line and buttons stacked ran 46px over. The buttons go beside the name
+     and the line runs under both. */
+  .set-row:has(.ic-set) { grid-template-columns: minmax(0, 1fr) auto; padding-block: .5rem; }
+  .set-row:has(.ic-set) > div { display: contents; }
+  .set-row:has(.ic-set) > div > b { grid-column: 1; grid-row: 1; align-self: center; }
+  .set-row:has(.ic-set) > div > p { grid-column: 1 / -1; grid-row: 2; }
+  .set-row:has(.ic-set) > .ic-set { grid-column: 2; grid-row: 1; }
 }
 /* The narrowest phones: five tools share 330px, so their names give up their letter spacing to stay whole. */
 @media (max-width: 380px) { .ic-caps .sig-bar .btn.ic .ic-cap { font-size: .64rem; letter-spacing: 0; } }

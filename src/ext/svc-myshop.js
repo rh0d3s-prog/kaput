@@ -11,6 +11,16 @@
 var MS_FLAT = 40;
 var MS_LEVELS = [[0, 'A bench in the shed'], [150, 'A stall at the market'], [600, 'A rented bay'], [1800, 'Your own workshop'], [4500, 'Two bays and a van'], [9000, 'The shop everyone sends to']];
 var MS_PLAQUE = [[1, 'Gold', 'g'], [0.6, 'Silver', 's'], [0.25, 'Bronze', 'b']];
+var msFairCache = {};
+function msFairOf(j) {
+  if (!j || !j.rig || j.tree) return 0;
+  if (!Object.prototype.hasOwnProperty.call(msFairCache, j.id)) {
+    var t = 0;
+    try { var v = KS.validate(j.rig, 200000); t = v && v.ok && v.parBill && v.parBill.fair ? v.parBill.fair.total : 0; } catch (e) { t = 0; }
+    msFairCache[j.id] = t;
+  }
+  return msFairCache[j.id];
+}
 function msTakings() {
   var d = sigData(), sum = 0, n = 0, seen = {};
   shellTradeSets().forEach(function (s) {
@@ -20,7 +30,10 @@ function msTakings() {
       var r = sigGet(d.jobs, j.id);
       if (!shellJobDone(r)) return;
       var pay = function (v) { return typeof v === 'number' && isFinite(v) && v > 0; };
-      var b = pay(r.fair) ? Math.min(100000, Math.floor(r.fair)) : pay(r.bill) ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
+      // A result saved before bills has no fair bill: work out the job's own, once, so a better replay (which saves
+      // it) pays the same and the takings never shrink.
+      var f = pay(r.fair) ? r.fair : msFairOf(j);
+      var b = pay(f) ? Math.min(100000, Math.floor(f)) : pay(r.bill) ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
       sum += b; n++;
     });
   });

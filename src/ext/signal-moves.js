@@ -45,7 +45,9 @@ function sigMoveCount(m) {
 function sigMoveHTML(g) {
   var m = sigMoveOf(g.src);
   if (!m) return '';
-  var M = SIG_MOVES[m], n = sigMoveCount(m), f = sigFindJob(g.src.set, g.src.id), herring = f && f.job && f.job.herring;
+  var M = SIG_MOVES[m], n = sigMoveCount(m), f = sigFindJob(g.src.set, g.src.id), herring = f && f.job && typeof f.job.herring === 'string' ? f.job.herring.replace(/[.\s]+$/, '') : '';
+  // A part's name stands as it is; words from the customer's own sentence (the grammar jobs) are quoted.
+  if (herring && !(g.rig.parts || []).some(function (p) { return p && p.n === herring; })) herring = '"' + herring + '"';
   return '<section class="sig-move" aria-label="The move"><p class="eyebrow">The move this job teaches</p><h3>' + esc(M.name) + '</h3><p>' + esc(M.line) + '</p>' +
     '<dl class="sig-kv"><div><dt>When it works</dt><dd>' + esc(M.works) + '</dd></div><div><dt>The trap</dt><dd>' + esc(M.trap) + '</dd></div></dl>' +
     (herring ? '<p class="muted">Also here: ' + esc(SIG_MOVES.guess.name.toLowerCase()) + '. The customer pointed at ' + esc(herring) + '.</p>' : '') +

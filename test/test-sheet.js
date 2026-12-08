@@ -18,7 +18,7 @@ ok([K.TEMPLATE, K.SPEC, K.PROMPT].every(t => /^[\x20-\x7e\n]*$/.test(t)), 'the t
 {
   const r = K.read(K.TEMPLATE);
   ok(r.ok && r.kind === 'rig' && r.v.par >= 2 && r.v.exact, 'the template is a fair job, par ' + (r.v && r.v.par) + ' ' + says(r));
-  ok(r.rig.skin === 'electric' && r.rig.parts.length === 8 && r.rig.title === 'Garage fridge runs warm' && r.meta.ask.length === 1, 'with its title, parts, shop look and question');
+  ok(r.rig.skin === 'electric' && r.rig.parts.length === 9 && r.rig.title === 'Garage fridge runs warm' && r.meta.ask.length === 1, 'with its title, parts, shop look and question');
   ok(r.rig.manual && /panel feeds the garage outlet/.test(r.rig.manual.system) && /thin extension cord/.test(r.rig.manual.parts[4]), 'its system text and notes become the manual');
   ok(r.meta.how && r.meta.how.h === 'Why a fridge needs a good outlet' && r.meta.scene.length > 20, 'and the scene and how card come along');
   const xs = r.rig.parts.map(p => p.x), cells = new Set(r.rig.parts.map(p => p.x + ',' + p.y));
@@ -125,7 +125,7 @@ bad(T.replace('shop: Appliance repair', 'shop: Underwater basket weaving'), /I d
 bad('{ "kaput": 1, "title": "x" ', /does not parse/, 'broken JSON');
 bad('{ "kaput": 1, "title": "x" }', /no boards/, 'JSON with no boards');
 // An unfair job is refused by the engine's own words.
-bad(T.replace('  Shop light   = light, fed by Garage outlet\n', '').replace('  Fridge light = light, fed by Ext cord\n', '').replace('  Compressor   = motor, fed by Cold control\n', '  Compressor   = wire, fed by Cold control\n'), /./, 'a board with nothing to see is refused');
+bad(T.replace('  Shop light   = light, fed by Garage outlet\n', '').replace(/  Door switch[^\n]*\n  Fridge light[^\n]*\n/, '').replace('  Compressor   = motor, fed by Cold control\n', '  Compressor   = wire, fed by Cold control\n'), /./, 'a board with nothing to see is refused');
 
 /* ---------- hostile and odd input ---------- */
 {

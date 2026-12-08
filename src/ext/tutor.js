@@ -26,10 +26,14 @@ function acadRec(j, d) {
   if (!b) return a;
   return (b.stars > a.stars || (b.stars === a.stars && b.total < a.total)) ? b : a;
 }
-function acadDone(j, d) { var r = acadRec(j, d); return !!r && r.stars > 0; }
+// A lesson is passed by finding the fault (a hunch counts) or signing a sound unit off: a wrong diagnosis, a false
+// alarm or a comeback earns stars elsewhere but does not finish a lesson or unlock its field note.
+var ACAD_PASS = { proven: 1, hunch: 1, cleared: 1, 'cleared-hunch': 1 };
+function acadPassed(r) { return !!r && r.stars > 0 && ACAD_PASS[r.verdict] === 1; }
+function acadDone(j, d) { return acadPassed(acadRec(j, d)); }
 function acadProgress() {
   var d = sigData(), n = 0, stars = 0, js = acadJobs();
-  js.forEach(function (j) { var r = acadRec(j, d); if (r && r.stars > 0) { n++; stars += r.stars; } });
+  js.forEach(function (j) { var r = acadRec(j, d); if (acadPassed(r)) { n++; stars += r.stars; } });
   return { done: n, of: js.length, stars: stars };
 }
 function acadData() {
@@ -71,16 +75,7 @@ function acadAfterStart() {
   if (typeof f !== 'function') return;
   ACT[n] = function (el) { var r = f(el); acadAfterStart(); return r; };
 });
-// Leaving a lesson returns to the Academy itself.
-(function () {
-  var f = ACT['sig-leave'];
-  if (typeof f !== 'function') return;
-  ACT['sig-leave'] = function (el) {
-    var g = app.sig, mine = !!(g && g.src && g.src.kind === 'job' && g.src.set === ACAD_SET), r = f(el);
-    if (mine) go('academy');
-    return r;
-  };
-})();
+// Leaving a lesson returns to the Academy itself: sig-leave goes to jobs-academy, which is the Academy screen.
 function acadStart(i) {
   var j = acadJobs()[i];
   if (j) ACT['sig-job']({ getAttribute: function (k) { return k === 'data-set' ? ACAD_SET : k === 'data-id' ? j.id : null; } });
@@ -150,7 +145,7 @@ function viewHow() {
     '<li><span>Swapping a whole module fixes anything inside it, but it counts as four tests (fewer for a module nested inside another), costs the most on the bill, and never tells you which part it was.</span></li></ol></section>';
   R.fix = '<section class="section"><h2>Naming the fault</h2><ol class="rules">' +
     '<li><span>To fix a part you also say what is wrong with it: it gives nothing, it runs low, it is noisy, it drops out, it pulls its feed down, and so on.</span></li>' +
-    '<li><span>A wrong part costs three tests and one of your three spares. Three wrong fixes and the job is over.</span></li></ol>' +
+    '<li><span>A wrong part costs one of your three spares, and three tests or its place on the bill. Three wrong fixes and the job is over.</span></li></ol>' +
     '<h3>Verdicts</h3><ul class="acad-verdicts">' +
     [['proven', 'no other explanation still fit your readings.'], ['hunch', 'right, but others still fit. You guessed well.'], ['misdiagnosed', 'the right part, named with the wrong fault.'],
       ['repaired', 'a module swap fixed it; you never found the part.'], ['comeback', 'the new part works for now. If it was a victim, the customer comes back.'],
@@ -166,18 +161,18 @@ function viewHow() {
     '<li><span>Comparing what you read with the table is the job. Coach, if you turn it on, dims what your readings have cleared.</span></li>' +
     '<li><span>Call your shot: before each reading, say what you expect. Prove a job at or under par with every call right for a fourth mark.</span></li></ol></section>';
   R.bill = '<section class="section"><h2>Par and the bill</h2><ol class="rules">' +
-    '<li><span>Par is the number of tests that guarantees proof however the readings fall. Your total is your tests, plus three for each wrong fix, plus the cost of any swap, comeback or missed fault.</span></li>' +
+    '<li><span>Par is the number of tests that guarantees proof however the readings fall. Your total is your tests, plus three for each wrong fix, plus the cost of any swap, comeback or missed fault. Shop jobs are scored by the bill instead, against a fair bill.</span></li>' +
     '<li><span>The bill counts labor minutes and parts. A part you fit is charged, right or wrong. The par bill is the cheapest that still guarantees proof.</span></li>' +
     '<li><span>Comebacks: a new part where the trouble shows can die the same way. Then the customer comes back, and you look upstream.</span></li>' +
     '<li><span>Inspections: sometimes nothing is wrong. Check enough to be sure, then sign it off, before the time runs out.</span></li></ol></section>';
   R.play = fitTopics('how-play', [['Academy', 'Fourteen short lessons, one idea each, with a guide the first time and a field note at the end.'],
       ['Today', 'One service job a day, the same for everyone. Automotive adds the Garage daily.'],
-      ['Shops', 'Pick your shop under Work: seventeen of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
+      ['Shops', 'Pick your shop under Work: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
       ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
-      ['Make', 'The block maker: build a job, break a part, and check that it is fair. Share it with players, or copy it as a code.'],
+      ['Make', 'Write a scenario: describe a system and its fault in plain lines, and the checker says whether it is fair. Remix a job you solved by breaking a different part. Share it with players, or copy it as a code.'],
       ['Rated and Sprint', 'Under Work, Challenges: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
       ['Made by players', 'Under Work, Challenges: jobs other players built. Browse, play and vote.'],
-      ['Deep systems', 'A whole car or a PC, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
+      ['Deep systems', 'A whole machine, such as a car, a PC or a furnace, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
       ['At a keyboard', 'Arrow keys move between parts. M measures, S scopes, F flips, O opens a cover, X fixes, H asks for a hint, I looks inside a unit, U goes up, Escape closes what is open, and on the shop pages it steps back up, from a set to its shop to All shops. During a call, 1 to 4 pick a level and 0 means no idea. After a fix, 1 to 4 pick the explanation, and on the result N opens the next job of the set.']
     ].map(function (w, i) { return ['w' + i, w[0], '<p>' + w[1] + '</p>']; }), 'Ways to play');
   // The rules as cards: each section's heading is its title, and Verdicts gets a card of its own.
@@ -276,7 +271,7 @@ AFTER_RENDER.push(function () {
 AFTER_RENDER.push(function () {
   if (app.screen !== 'sigplay') return;
   var g = app.sig, j = g && g.src && g.src.set === ACAD_SET ? acadJob(g.src.id) : null;
-  if (!j || !g.G.solved || g.G.verdict === 'comeback') return;
+  if (!j || !g.G.solved || ACAD_PASS[g.G.verdict] !== 1) return;
   var i = acadIndex(j.id), more = i + 1 < acadJobs().length, h = $app.innerHTML, at = h.indexOf('<section class="result sig-result">');
   if (at < 0) return;
   var a = h.indexOf('<div class="actions">', at);

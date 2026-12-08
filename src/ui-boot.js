@@ -4,7 +4,7 @@ function start() {
   if (started) return;
   started = true;
   var s = location.hash.replace('#', '');
-  app.screen = SCREENS[s] ? s : 'home';
+  app.screen = hasScreen(s) ? s : 'home';
   render();
 }
 (function boot() {

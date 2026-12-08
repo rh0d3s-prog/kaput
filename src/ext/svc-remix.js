@@ -239,6 +239,8 @@ ACT['rx-rename'] = function () {
   if (!st.rig || st.sel < 0 || typeof st.lab !== 'string') return;
   var n = st.lab.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, RX_NAME);
   if (!n) { toast('A part needs a name.'); return; }
+  if (/[=,;|#:]/.test(n)) { toast('A name may not hold = , ; : # or |.'); return; }
+  if (st.rig.parts.some(function (p, i) { return i !== st.sel && String(p.n).toLowerCase() === n.toLowerCase(); })) { toast('There is already a part called ' + n + '.'); return; }
   st.rig.parts[st.sel].n = n; st.lab = null;
   render();
 };
@@ -283,9 +285,9 @@ ACT['rx-text'] = function () {
     if (!back || (!back.ok && back.stage !== 'check')) out = null;
   } catch (e) { out = null; }
   if (!out || !out.text) { toast('This kind of job cannot be written as text yet.'); return; }
-  wsSetText(out.text); wsTab('text');
+  // wsLoad asks before it replaces text the player already has in Write a scenario.
   go('write');
-  toast(st.fault ? 'Your remix as text. Change anything, then check it.' : 'The system as text, with the fault you solved. Change the fault line, then check it.');
+  if (typeof wsLoad === 'function') wsLoad(out.text, st.fault ? 'Your remix as text. Change anything, then check it.' : 'The system as text, with the fault you solved. Change the fault line, then check it.');
 };
 ACT['rx-save'] = function () {
   var st = rxState();
@@ -293,7 +295,9 @@ ACT['rx-save'] = function () {
   var base = rxFindSolved(st.set, st.id), b = base ? rxBase(base.job) : null, names = {}, on = {};
   if (!b) return;
   st.rig.parts.forEach(function (p, i) { if (p.n !== b.rig.parts[i].n) names[i] = p.n; if (p.t === 'switch' && !!p.on !== !!b.rig.parts[i].on) on[i] = p.on ? 1 : 0; });
-  var x = save.x.remix && typeof save.x.remix === 'object' && !Array.isArray(save.x.remix) ? save.x.remix : {}, dr = rxDrafts();
+  var x = save.x.remix && typeof save.x.remix === 'object' && !Array.isArray(save.x.remix) ? save.x.remix : {};
+  // Saving the same remix again replaces its draft instead of adding a copy that pushes other drafts out.
+  var dr = rxDrafts().filter(function (d) { return !(d && d.set === st.set && d.id === st.id && d.title === st.title); });
   dr.unshift({ at: Date.now(), set: st.set, id: st.id, fault: st.fault ? [st.fault[0], st.fault[1]] : null, names: names, on: on, title: st.title, story: st.story });
   x.drafts = dr.slice(0, RX_MAX_DRAFTS);
   save.x.remix = x;

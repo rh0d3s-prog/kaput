@@ -207,17 +207,31 @@ function wsCheckHTML(st) {
     return h + '<div class="actions"><button class="btn tool" data-act="fit-tab" data-view="write" data-tab="text">Fix the text</button></div></div>';
   }
   var v = r.v, tree = r.kind === 'tree', notes = [];
+  if (v.par > 1 && v.suspects0 <= 1) notes.push('<li class="warn"><b>The part is given away.</b> What anyone can see already points at one part, so only its fault is left to find. Hide a lamp behind a switch, or add a branch that still works.</li>');
   if (v.par <= 1) notes.push('<li class="warn"><b>Very easy.</b> What anyone can see nearly gives it away (par ' + v.par + '). Move the fault further from the outputs, or add a branch that still works.</li>');
   if (v.par > 10) notes.push('<li class="warn"><b>Long.</b> Par is ' + v.par + ' tests. Put some parts under a box, or make a unit of them.</li>');
   if (!r.doc.story) notes.push('<li class="warn"><b>No story.</b> Add a "story:" line with what the customer says.</li>');
-  var title = tree ? r.tree.title : r.rig.title;
+  var title = tree ? r.tree.title : r.rig.title, told = wsTellsCulprit(r);
+  if (told) notes.push('<li class="warn"><b>It gives the answer away.</b> The title or story names ' + esc(told) + ', the broken part. Say what the customer notices instead. It cannot be shared until then.</li>');
   return '<div class="ws-check"><p class="bm-ok">' + esc(title) + ' is a fair job.</p>' +
     '<dl class="sig-kv bm-check"><div><dt>What it is</dt><dd>' + (tree ? 'A whole machine: ' + plural(r.tree.boards.length, 'board', 'boards') : 'One board, ' + plural(r.rig.parts.length, 'part', 'parts')) + '</dd></div>' +
     '<div><dt>Par</dt><dd>' + plural(v.par, 'test', 'tests') + '</dd></div>' + (v.parBill ? '<div><dt>Fair bill</dt><dd>' + sigMoney(v.parBill.total) + '</dd></div>' : '') +
     '<div><dt>Suspects at the start</dt><dd>' + (tree ? v.suspects0 : v.suspects0) + '</dd></div></dl>' + (notes.length ? '<ul class="bm-notes">' + notes.join('') + '</ul>' : '') +
     '<div class="actions bm-actions ws-actions"><button class="btn tool" data-act="ws-play">Play it</button><button class="btn" data-act="ws-save">Save it here</button>' +
     '<button class="btn" data-act="ws-code">Copy its code</button><button class="btn" data-act="ws-json">Copy as JSON</button>' +
-    (typeof plyShareButton === 'function' ? (function () { var M = wsMakerJob(); return plyShareButton(M.st, M.A, M.v); })() : '') + '</div></div>';
+    (typeof plyShareButton === 'function' && !told ? (function () { var M = wsMakerJob(); return plyShareButton(M.st, M.A, M.v); })() : '') + '</div></div>';
+}
+// The broken part's name when the title or story says it (a whole word, any case), else ''. Lamps, motors and
+// gauges are left out.
+function wsTellsCulprit(r) {
+  try {
+    var tree = r.kind === 'tree', f = tree ? r.tree.fault : r.rig.fault, p = !f ? null : tree ? r.tree.boards[f[0]].parts[f[1]] : r.rig.parts[f[0]];
+    var n = p && String(p.n || '').trim(), t = ' ' + String((tree ? r.tree.title : r.rig.title) || '') + ' ' + String((tree ? r.tree.story : r.rig.story) || '') + ' ';
+    if (!n || p.t === 'load' || p.t === 'meter') return '';   // what the customer sees may be named: it is the symptom
+    var low = t.toLowerCase(), k = n.toLowerCase(), at = low.indexOf(k);
+    while (at >= 0) { if (!/[a-z0-9]/.test(low.charAt(at - 1)) && !/[a-z0-9]/.test(low.charAt(at + k.length))) return n; at = low.indexOf(k, at + 1); }
+  } catch (e) { /* a shape this check does not know: say nothing */ }
+  return '';
 }
 // What Made by players needs to share a job (src/ext/svc-players.js plyMakerJob): a board, or a whole machine.
 function wsMakerJob() {
@@ -348,21 +362,24 @@ ACT['ws-open'] = function (el) {
 ACT['ws-save'] = function () {
   var st = wsState(), r = wsRes(st);
   if (!r || !r.ok) return;
-  var title = String((r.kind === 'tree' ? r.tree.title : r.rig.title) || 'Untitled scenario').slice(0, 60), list = wsSaved().filter(function (d) { return d.title !== title; });
+  var title = String((r.kind === 'tree' ? r.tree.title : r.rig.title) || 'Untitled scenario').slice(0, 60), all = wsSaved(), list = all.filter(function (d) { return d.title !== title; });
+  var over = all.some(function (d) { return d.title === title && d.text !== st.text; });
   list.unshift({ at: Date.now(), title: title, text: st.text });
+  var dropped = list.length > WS_MAX ? list[list.length - 1].title : '';
   save.x.sheets = { v: 1, list: list.slice(0, WS_MAX) };
   persist();
-  toast('Saved here as "' + title + '".');
+  // Say what the save replaced: an older scenario with the same title, or the oldest one when the list is full.
+  toast('Saved here as "' + title + '".' + (over ? ' It replaces the earlier one with that title.' : '') + (dropped ? ' "' + dropped + '", the oldest, made room.' : ''));
   render();
 };
 ACT['ws-code'] = function () {
   var r = wsRes(wsState()), code = '';
   if (!r || !r.ok) return;
   try { code = r.kind === 'tree' ? window.KaputLevels.encode(r.tree) : KS.encode2(r.rig); } catch (e) { code = ''; }
-  if (!code) { toast('That scenario is too big to make a code from.'); return; }
+  if (!code || (typeof PLY_CODE_MAX === 'number' && code.length > PLY_CODE_MAX)) { toast('That scenario is too big to make a code from. Pass the file on instead.'); return; }
   shareText(code, 'Job code');
   var hint = document.getElementById('copybox-hint');
-  if (hint) hint.textContent = 'Anyone can play it: Made by players, Play a code. A code holds the system and the fault, not the scene or the notes.';
+  if (hint) hint.textContent = 'Anyone can play it: Made by players, Play a code. A code holds the system and the fault, not the shop, the scene or the notes.';
 };
 ACT['ws-json'] = function () {
   var r = wsRes(wsState());
@@ -374,7 +391,7 @@ ACT['ws-play'] = function () {
   if (!r || !r.ok) return;
   try {
     if (r.kind === 'tree') okd = typeof treeStart === 'function' && treeStart({ tree: JSON.parse(JSON.stringify(r.tree)) }, { kind: 'sheet' });
-    else okd = sigStart(JSON.parse(JSON.stringify(r.rig)), { kind: 'sheet' });
+    else okd = sigStart(JSON.parse(JSON.stringify(r.rig)), { kind: 'sheet', scene: r.meta && r.meta.scene || '', ask: r.meta && Array.isArray(r.meta.ask) ? r.meta.ask.slice(0, 12) : [], how: r.meta && r.meta.how || null });
   } catch (e) { okd = false; }
   if (!okd) toast('That scenario could not be opened.');
 };

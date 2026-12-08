@@ -132,7 +132,8 @@
     var lines = text.replace(/\r\n?/g, '\n').split('\n'), cur = null, seenHead = false, n;
     function board(name, at) { var b = { name: name, ins: [], outs: [], parts: [], boxes: [], line: at }; doc.boards.push(b); return b; }
     for (n = 0; n < lines.length; n++) {
-      var raw = lines[n].replace(/\s+#.*$/, '').replace(/^#.*$/, ''), s = raw.trim(), at = n + 1, m;
+      // Only a line that starts with # is a comment (as the format says): a # inside a name or a story is kept.
+      var raw = lines[n].replace(/^\s*#.*$/, ''), s = raw.trim(), at = n + 1, m;
       if (!s) continue;
       if (/^kaput scenario\b/i.test(s)) { seenHead = true; continue; }
       if ((m = /^board\s+(.+?):\s*$/i.exec(s))) { cur = board(m[1].trim(), at); continue; }
@@ -267,6 +268,14 @@
     var B = doc.boards, nB = B.length, byName = {}, boardOf = {}, i, b;
     if (!nB) { err(0, 'There are no parts.'); return { ok: false, errors: errors }; }
     if (nB > L.MAX_BOARDS) err(0, 'Too many boards (' + nB + '). The most is ' + L.MAX_BOARDS + '.');
+    // Said here, so nothing is cut short later without a word.
+    if (doc.title && doc.title.length > S.LIMITS2.title) err(0, 'The title is ' + doc.title.length + ' characters long. The most is ' + S.LIMITS2.title + '.');
+    if (doc.story && doc.story.length > S.LIMITS2.story) err(0, 'The story is ' + doc.story.length + ' characters long. The most is ' + S.LIMITS2.story + ': put the rest in the scene.');
+    for (b = 0; b < nB; b++) {
+      var nParts = B[b].ins.length + B[b].parts.length, nSw = B[b].parts.filter(function (p) { return kindOf(p.kind) === 'switch'; }).length;
+      if (nParts > S.LIMITS2.parts) err(B[b].line, (B[b].name ? 'The board ' + B[b].name : 'The board') + ' has ' + nParts + ' parts. The most is ' + S.LIMITS2.parts + ': make a unit of some of them.');
+      if (nSw > S.LIMITS2.switches) err(B[b].line, (B[b].name ? 'The board ' + B[b].name : 'The board') + ' has ' + nSw + ' switches. The most is ' + S.LIMITS2.switches + '.');
+    }
     // Names: unique in the file, short enough for a tile.
     for (b = 0; b < nB; b++) {
       if (b > 0) { if (!B[b].name) err(B[b].line, 'Every board after the first needs a name: "board Name:".'); else if (own(boardOf, low(B[b].name))) err(B[b].line, 'Two boards are called "' + B[b].name + '".'); else boardOf[low(B[b].name)] = b; }
@@ -414,6 +423,7 @@
     if (nB === 1) {
       var bd0 = boards[0], rig = { v: 2, title: doc.title || 'Untitled', story: doc.story || '', author: '', skin: skin, cols: COLS, rows: ROWS, parts: bd0.parts, modules: bd0.modules || [], fault: fault ? [fault[1], fault[2]] : null };
       if (bd0.manual) rig.manual = bd0.manual;
+      if (doc.ask.length) rig.questions = Math.min(doc.ask.length, S.QUESTIONS_MAX || 12);   // the "ask:" lines, asked on the bench
       if (doc.inspection) rig.inspect = 1;
       if (m2) rig.modes2 = 1;
       if (m3) rig.modes3 = 1;
@@ -544,7 +554,7 @@
     'KAPUT SCENARIO',
     'title: Garage fridge runs warm',
     'shop: Appliance repair',
-    'story: The fridge in the garage runs warm. Its inside light flickers and the compressor stutters. The shop light on the same outlet is steady.',
+    'story: The fridge in the garage runs warm and its compressor stutters. The shop light on the same outlet is steady.',
     'scene: A detached garage in summer. The fridge is plugged into an old outlet through an extension cord.',
     'system: The panel feeds the garage outlet through a breaker. The shop light and the fridge both plug into that outlet. The cold control starts the compressor when the fridge is warm.',
     'how it works: Why a fridge needs a good outlet | A compressor draws a lot of current as it starts. A worn cord or a loose plug that still runs a lamp can starve it.',
@@ -558,7 +568,8 @@
     '  Ext cord     = cord, fed by Garage outlet         -- an old, thin extension cord',
     '  Cold control = switch (on), fed by Ext cord        -- closes when the fridge is warm',
     '  Compressor   = motor, fed by Cold control',
-    '  Fridge light = light, fed by Ext cord',
+    '  Door switch  = switch (off), fed by Ext cord     -- the fridge door is shut',
+    '  Fridge light = light, fed by Door switch',
     '',
     'fault: Ext cord, bad connection',
     ''

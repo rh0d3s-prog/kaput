@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v63', 'A full check of the game. A lucky guess no longer replaces a job you proved, and a job you already proved makes no callback. Medals, ranks and points that land together all show. Academy lessons pass only on a right answer. The manual names faults with the same words as the fix sheet. Small engines, furnace gas parts and kitchen gauges get their own tools and words. Write a scenario keeps a # in a name, says when a story is too long, plays your scene, questions and how-it-works card, and warns when the story names the broken part. Remix asks before it replaces your text.'],
   ['v62', 'An easier start. In the Academy and on your first three jobs the bench is simpler: Briefing, Manual and Hint, a line that says what to do, tests and a number to aim for, and no prices until the lesson on the bill. A win shows Next, Run it again and Leave, with the rest under Details. Today leads a new player with the next lesson. Fixing a part now says plainly what a wrong fix costs. Settings, Play has a Starter bench switch.'],
   ['v61', 'A round of fixes. The day’s job gets one real try: leave it and start again and it is practice. Reloading during a job opens Today. A comeback is kept when you press Escape, and the customer calls back. On shop jobs the warnings talk about the bill, not tests, and Fix shows its minutes. A hint that only says “you have it” no longer costs a star. Next job skips jobs you have solved. Your shop no longer shrinks when you replay a job cheaper. Sprint boards never have two right answers, Today’s run is reachable after a free run, and the brief’s rule about two feeds is right.'],
   ['v60', 'The game has light and depth now: a work lamp over the room, cards and buttons you can feel press, a sunken bench, and parts that sit on it with a lit face and a shadow. Popups float over a dimmed, blurred room. Light and dark themes both.'],
@@ -45,7 +46,7 @@ function alTopics() {
   return [
     ['what', 'What Kaput is',
       '<p>Every job is something broken: a car, a house, a phone, a kitchen, an office. You read what you can see for free, then spend tests to rule causes out.</p>' +
-      '<p>Fix a part when the evidence leaves one explanation. Proof at or under par, no wrong fix and a right explanation give three stars.</p>'],
+      '<p>Fix a part when the evidence leaves one explanation. Proof at or under par (in a shop, a bill at or under the fair bill), no wrong fix and a right explanation give three stars.</p>'],
     ['try', 'What to try',
       '<ol><li>The Academy: fourteen short lessons, one idea each.</li><li>Today’s job, the same for everyone.</li>' +
       '<li>Pick your shop under Work, then its jobs. They climb from grade 1 to grade 4. Automotive adds the Garage daily.</li><li>After a fix, answer the customer: “So what was it?”</li>' +

@@ -92,7 +92,7 @@
       scene: 'Two reading lamps hang over the bench, fed from the same fuse. The left one is dark and the right one glows as it always does. The volts gauge on the fuse panel sits where it always sits. Before you touch a tool, look at what is already lit.',
       note: { h: 'Read before you test', b: 'Every lamp and gauge is a free reading. One that works clears everything that feeds it, so read all of them before you spend a test.' },
       guide: [{ s: 'p6', k: 'look', why: 'The right lamp is lit. So the supply and the fuse that feed it are working, and reading it cost nothing.' },
-        { s: 'p3', k: 'meter', why: 'Only the left side is still in doubt. Pick the left cord.', go: 'Measure it with the meter. One test.' }] },
+        { s: 'p3', k: 'meter', why: 'Only the left side is still in doubt. Test the cord before you fix anything.', go: 'Measure it with the meter. One test.' }] },
     { title: 'One lamp out',
       story: 'The left lamp is dark. The right lamp and the volts gauge look normal.',
       parts: [p('supply', 0, 1, 'Supply'), p('fuse', 1, 1, 'Fuse', [0]), p('meter', 2, 0, 'Volts', [1]), p('wire', 2, 1, 'Left cord', [1]), p('wire', 2, 2, 'Right cord', [1]),

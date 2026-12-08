@@ -90,7 +90,7 @@ function sigStart(rig, src) {
     if (say) { var r2 = {}; for (var rk in rig) if (Object.prototype.hasOwnProperty.call(rig, rk)) r2[rk] = rig[rk]; r2.story = say; rig = r2; }
   }
   app.sig = { drawer: 'brief', rig: rig, src: src, G: KS.newGame(v.C), par: v.par, line: v.line, cul: KS.culprit(v.C), sel: '', fixing: false, mode: -1, swapArm: -1,
-    parBill: v.parBill || null, swapBill: v.swapBill || null, voices: sigVoicesFor(src), scene: sigSceneFor(src), questions: sigQuestionsFor(src),
+    parBill: v.parBill || null, swapBill: v.swapBill || null, voices: sigVoicesFor(src), scene: sigSceneFor(src), questions: sigQuestionsFor(src, rig),
     coach: false, coached: false, hint: null, manual: false, recorded: false, stamped: false,
     call: sigData().call === 1 && sigCallTaught(src), calling: null, callLv: -1, callSh: -1, calls: {} };
   go('sigplay');
@@ -121,13 +121,15 @@ function sigVoicesFor(src) {
 }
 // An authored job can set the scene: job.scene, a short paragraph on what you find when you arrive (kept outside the
 // rig, so it is not bound by the rig's story limit and never travels in a share code).
+// A scenario played from Write a scenario carries its own scene and questions on the src (kind 'sheet').
 function sigSceneFor(src) {
-  var f = src && src.kind === 'job' ? sigFindJob(src.set, src.id) : null, s = f && f.job && f.job.scene;
+  var f = src && src.kind === 'job' ? sigFindJob(src.set, src.id) : null, s = src && src.kind === 'sheet' ? src.scene : f && f.job && f.job.scene;
   return typeof s === 'string' ? s.slice(0, 700) : '';
 }
 // The work order's questions, from the authored job: [{ q, a }], as many as the rig allows asking.
-function sigQuestionsFor(src) {
-  var f = src && src.kind === 'job' ? sigFindJob(src.set, src.id) : null, qs = f && f.job && f.job.questions, n = f && f.job.rig ? KS.questionsOf(f.job.rig) : 0;
+function sigQuestionsFor(src, rig) {
+  var sheet = !!(src && src.kind === 'sheet'), f = src && src.kind === 'job' ? sigFindJob(src.set, src.id) : null;
+  var qs = sheet ? src.ask : f && f.job && f.job.questions, n = sheet ? KS.questionsOf(rig) : f && f.job.rig ? KS.questionsOf(f.job.rig) : 0;
   return Array.isArray(qs) ? qs.slice(0, n).filter(function (x) { return x && typeof x.q === 'string' && typeof x.a === 'string'; }) : [];
 }
 // The work order inside the briefing: questions to ask the customer, and the answers already given.
@@ -300,6 +302,7 @@ function sigBillStars(g) {
 function sigStarsOf(g) { return sigBillScored(g) ? sigBillStars(g) : KS.stars(g.G, g.par); }
 // The better of two saved results: more stars, then (both scored by the bill) the lower bill, else fewer tests.
 function sigBetter(prev, r) {
+  if (prev && r && typeof prev.verdict === 'string' && typeof r.verdict === 'string' && proofOf(prev) !== proofOf(r)) return proofOf(r);
   if (prev && r && prev.fair > 0 && r.fair > 0 && r.stars === prev.stars) return r.bill < prev.bill;
   return better(prev, r);
 }
@@ -1038,6 +1041,7 @@ function sigLeaveTo(g) {
   var s = g && g.src;
   if (sigKind(s).leave) return sigKind(s).leave;
   if (s && s.kind === 'gdaily') return 'garage-daily';
+  if (s && s.kind === 'job' && typeof ACAD_SET === 'string' && s.set === ACAD_SET && SCREENS.academy) return 'academy';   // a lesson goes back to the Academy, in one step
   if (s && s.kind === 'job' && s.set && SCREENS['jobs-' + s.set]) return 'jobs-' + s.set;
   return 'home';
 }

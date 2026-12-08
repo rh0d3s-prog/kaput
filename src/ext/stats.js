@@ -6,7 +6,7 @@
 
   /* ---------- figures ---------- */
   // The log comes back from browser storage, so nothing in it is trusted: numbers are clamped, text is coerced.
-  function num(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? v : 0; }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(v, 1e6) : 0; }
   function str(v) { return typeof v === 'string' ? v : typeof v === 'number' && isFinite(v) ? String(v) : ''; }
   function logRows() { return Array.isArray(save.log) ? save.log.filter(function (r) { return r && typeof r === 'object' && r.k === 'service'; }) : []; }
   function figures(list) {

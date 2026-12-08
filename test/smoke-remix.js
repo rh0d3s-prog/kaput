@@ -136,7 +136,13 @@ SAMPLE.forEach(id => {
   T.expect(/id="rx-label" maxlength="16" value="Left cord"/.test(T.html()), 'the sheet opens on the part\'s real name');
   T.input('rx-label', '<img src=x onerror=1>');
   T.click('rx-rename');
-  T.expect(rx(T).rig.parts[3].n === '<img src=x onerro' .slice(0, 16) && !/<img src=x/.test(T.html()), 'Rename keeps it, cut to 16 and escaped on the page');
+  T.expect(rx(T).rig.parts[3].n === 'Left cord', 'a name holding = is refused (it would break the text form)');
+  T.input('rx-label', '<img src x onerror 1>');
+  T.click('rx-rename');
+  T.expect(rx(T).rig.parts[3].n === '<img src x onerror 1>'.slice(0, 16) && !/<img src x/.test(T.html()), 'Rename keeps it, cut to 16 and escaped on the page');
+  T.input('rx-label', 'right CORD');
+  T.click('rx-rename');
+  T.expect(rx(T).rig.parts[3].n !== 'right CORD', 'a name already on the board is refused, whatever its case');
   T.input('rx-label', '   ');
   T.click('rx-rename');
   T.expect(rx(T).rig.parts[3].n.length > 0, 'an empty name is refused');
@@ -183,7 +189,9 @@ SAMPLE.forEach(id => {
   T.expect(!rx(T).rig && T.html().includes('>Lamps, another way</button>'), 'Another job goes back to the start, where the draft is offered');
   T.click('rx-open', { i: 0 });
   T.expect(rx(T).fault[0] === ff.i && rx(T).fault[1] === ff.m && rx(T).title === 'Lamps, another way' && rx(T).rig.parts[3].n === d.names['3'], 'opening the draft restores it');
-  for (let i = 0; i < 9; i++) T.click('rx-save');
+  T.click('rx-save'); T.click('rx-save');
+  T.expect(T.saved().x.remix.drafts.filter(x => x.title === 'Lamps, another way').length === 1, 'saving the same remix again replaces its draft');
+  for (let i = 0; i < 9; i++) { T.input('rx-title', 'Take ' + i); T.click('rx-save'); }
   T.expect(T.saved().x.remix.drafts.length === 6, 'at most six drafts are kept');
 }
 

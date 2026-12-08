@@ -86,7 +86,7 @@ ACT['set-restore-no'] = function () { if (app.settings) { app.settings.pending =
 ACT['set-erase'] = function () {
   if (app.armed !== 'erase') { app.armed = 'erase'; render(); return; }
   app.armed = '';
-  applyProgress(cleanSave({}));
+  applyProgress(cleanSave({ sound: save.sound, x: { ui: save.x.ui } }));   // progress goes; sound, motion, labels and music stay
   if (app.settings) app.settings.msg = 'Progress erased.';
   render();
 };

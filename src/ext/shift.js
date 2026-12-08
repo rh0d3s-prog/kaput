@@ -57,6 +57,11 @@ function shSync() {
     if (!day[t.k]) { day[t.k] = 1; got += SH_TASK; }
   });
   if (all && tasks.length && !shDay(d, key).f) { d.days[key].f = 1; got += SH_FULL; }
+  // A daily started before midnight and finished after it is saved under the day it started: pay its Job task there.
+  try {
+    var kp = keyParts(key), yk = keyOf(new Date(kp[0], kp[1], kp[2] - 1));
+    if (sigGet(sigData().daily, yk) && !(shHas(d.days, yk) && d.days[yk].j)) { shDay(d, yk).j = 1; got += SH_TASK; }
+  } catch (e) { /* no daily data */ }
   if (got) { d.pts += got; persist(); }
   return got;
 }

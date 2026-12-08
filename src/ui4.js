@@ -91,7 +91,7 @@ function render() {
   var fk = focusKey();
   app.screen = shellBeforeRender(app.screen);      // the first visit opens on #start; keeps the lit tab (src/ext/shell.js)
   $app.className = 'wrap screen-' + app.screen;
-  $app.innerHTML = (SCREENS[app.screen] || SCREENS.home)();
+  $app.innerHTML = (hasScreen(app.screen) ? SCREENS[app.screen] : SCREENS.home)();
   for (var i = 0; i < AFTER_RENDER.length; i++) {
     try { AFTER_RENDER[i](); } catch (e) { /* a decoration must never break the screen */ }
   }
@@ -153,18 +153,34 @@ function fitFill() {
   } catch (e) { /* a layout helper must never break the screen */ }
 }
 window.addEventListener('resize', function () { fitFill(); });
+// A screen name is only ever an own entry of SCREENS: #constructor or #valueOf must not reach Object.prototype.
+function hasScreen(s) { return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SCREENS, s) && typeof SCREENS[s] === 'function'; }
+// A panel left open on one screen must not come back open on the next visit (Back, a link, a tab).
+function dropPanels(to) { if (to === app.screen) return; app.shopPick = false; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
 function go(screen) {
-  if (!SCREENS[screen]) screen = 'home';
+  if (!hasScreen(screen)) screen = 'home';
+  dropPanels(screen);
   app.screen = screen;
   app.armed = '';
   try { if (location.hash.replace('#', '') !== screen && !(screen === 'home' && !location.hash)) location.hash = screen; } catch (e) { /* hash is optional */ }
   render();
   try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
 }
+// Another tab of the game saved: take its progress, so this tab's next save does not write over it (and the day's one
+// real try, save.x.dstart, holds across tabs). A job in progress here stays in memory and is recorded on top.
+window.addEventListener('storage', function (e) {
+  if (!e || e.key !== SAVE_KEY || typeof e.newValue !== 'string') return;
+  var n;
+  try { n = cleanSave(JSON.parse(e.newValue)); } catch (x) { return; }
+  Object.keys(save).forEach(function (k) { delete save[k]; });
+  Object.keys(n).forEach(function (k) { save[k] = n[k]; });
+  try { render(); } catch (x) { /* the next action draws it */ }
+});
 window.addEventListener('hashchange', function () {
   var s = location.hash.replace('#', '') || 'home';
   if (s === app.screen) return;
-  if (!SCREENS[s]) s = 'home';
+  if (!hasScreen(s)) s = 'home';
+  dropPanels(s);
   app.screen = s;
   app.armed = '';
   render();

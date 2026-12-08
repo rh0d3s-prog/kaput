@@ -3,7 +3,7 @@
 'use strict';
 const { boot } = require('./harness.js');
 
-const EXT = 'window.__m = { takings: msTakings, level: msLevel, plaque: msPlaque, LEVELS: MS_LEVELS, ids: function (shop) { var o = []; shellShopSets(shop).forEach(function (s) { (s.jobs || []).forEach(function (j) { o.push(j.id); }); }); return o; } };';
+const EXT = 'window.__m = { fairOf: function (id) { var f = null; sigSets().forEach(function (s) { (s.jobs || []).forEach(function (j) { if (j.id === id) f = j; }); }); return msFairOf(f); }, takings: msTakings, level: msLevel, plaque: msPlaque, LEVELS: MS_LEVELS, ids: function (shop) { var o = []; shellShopSets(shop).forEach(function (s) { (s.jobs || []).forEach(function (j) { o.push(j.id); }); }); return o; } };';
 const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id: 'logic' }, shell: { seen: 1 } }, x) }) });
 
 {
@@ -18,8 +18,11 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   ids.forEach((id, i) => { jobs[id] = i === 0 ? { stars: 3, total: 2, verdict: 'proven', bill: 60, fair: 60 } : i === 1 ? { stars: 2, total: 3, verdict: 'hunch' } : i === 2 ? { stars: 0, total: 9, verdict: 'failed', bill: 500, fair: 60 } : { stars: 1, total: 4, verdict: 'proven', bill: 100, fair: 60 }; });
   jobs['not-a-job'] = { stars: 3, bill: 9999 };
   const F = boot({ hash: '#myshop', store: store({ signal: { jobs } }), ext: EXT });
-  const want = 60 + 40 + (ids.length - 3) * 60;
-  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'fair bills of solved jobs add up (not the bill paid); no bill counts forty; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
+  // A result saved before bills (ids[1]) counts its job's own fair bill, the same a replay would save (2026-12-08 QA).
+  const own = F.sandbox.__m.fairOf(ids[1]);
+  F.expect(own > 0, 'a job with no bill on record has a fair bill of its own: ' + own);
+  const want = 60 + own + (ids.length - 3) * 60;
+  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'fair bills of solved jobs add up (not the bill paid); no bill counts its own fair bill; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
   // A cheaper replay is the better result: it must not shrink the shop (2026-12-08).
   const jobs2 = JSON.parse(JSON.stringify(jobs)); jobs2[ids[3]] = { stars: 3, total: 2, verdict: 'proven', bill: 40, fair: 60 };
   const F2 = boot({ hash: '#myshop', store: store({ signal: { jobs: jobs2 } }), ext: EXT });

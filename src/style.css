@@ -56,6 +56,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body {
+  margin: 0;   /* full-height screens (100dvh) would otherwise scroll by the default 8px top and bottom */
   background: var(--paper);
   color: var(--ink);
   font: 400 16px/1.5 var(--f-body);

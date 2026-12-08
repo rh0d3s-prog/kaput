@@ -208,7 +208,7 @@
     job('car-dim', [7, 2, 'short'], 'Slow to crank, dim dash', 'Cranking is slow and the dash lights are dim. Once it starts it runs fine, but the cooling fan sounds slow.',
       [['Cranking', 'dim'], ['Dash lights', 'dim'], ['Cooling fan', 'dim']]),
     // 3. Two levels: the A/C request runs the fan at full speed, which clears the whole fan power side at once.
-    job('car-fan', [6, 4, 'drift'], 'Runs hot in traffic', 'The engine runs hot in traffic. The cooling fan does come on, but it only ever turns slowly.',
+    job('car-fan', [6, 4, 'drift'], 'Slow fan, runs hot', 'The engine runs hot in traffic. The cooling fan does come on, but it only ever turns slowly.',
       [['Cooling fan', 'dim']]),
     // 4. One level: the relay output splits the starting system into its control side and its power side.
     job('car-slow', [1, 9, 'weak'], 'Slow crank, every time', 'Cranking is slow every time, warm or cold. The dash lights are bright, and once it fires it runs fine.',

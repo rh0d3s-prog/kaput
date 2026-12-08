@@ -225,6 +225,17 @@ var SIG_MORE_KINDS = {
         weak: ['Voltage drop', 'Loses one step on the way through: a long run, a thin cord, a loose or corroded contact.', 'was dropping voltage'] } }]
   ],
   car: [
+    // Small engines: what the engine and its exhausts show is how it runs, not a voltage.
+    [/\bengine\b/i, { tool: ['tachometer', 'rev trace'], levels: ['not running', 'running rough and slow', 'running normally', 'racing'],
+      modes: { dead: ['Seized', 'Will not turn, whatever reaches it.', 'had seized'],
+        short: ['Seized and dragging', 'Will not turn and drags down what feeds it: everything else on that feed gets one step less.', 'had seized and was dragging'] },
+      types: { load: ['Engine', 'What all of this is for: you can hear and see roughly how it runs for free, how fast and smooth or rough.'] } }, ['load']],
+    [/\bexhausts?\b/i, { tool: ['exhaust thermometer', 'exhaust pulse trace'], levels: ['cold', 'barely warm', 'hot', 'too hot'],
+      modes: { dead: ['Blocked', 'Lets nothing out, so that side cannot fire.', 'was blocked'],
+        short: ['Leaking back', 'Lets nothing out and drags down what feeds it: everything else on that feed gets one step less.', 'was leaking back'] },
+      types: { load: ['Exhaust', 'Where the burnt gas leaves: you can feel and hear roughly how that side fires, for free.'] } }, ['load']],
+    [/\bprimer bulb\b/i, { tool: SIG_FUEL.tool, levels: SIG_FUEL.levels, modes: SIG_FUEL.modes,
+      types: { meter: ['Primer bulb', 'A clear bulb on the fuel line: you can see roughly whether fuel reaches it, for free.'] } }],
     [/\bbreaker\b/i, { modes: { dead: ['Tripped', 'Passes nothing on until it is reset.', 'had tripped'] } }],
     [/./, { modes: { dead: ['Blown', 'Passes nothing on: the link inside has melted.', 'had blown'] } }, ['fuse']],
     [/\bbattery\b/i, { modes: { weak: ['Run down', 'Gives one step less than a full charge.', 'was run down'] } }, ['supply']],
@@ -272,6 +283,14 @@ var SIG_MORE_KINDS = {
       modes: { dead: ['Stuck shut', 'Lets no hot water through, whatever the thermostat asks.', 'was stuck shut'] } }]
   ],
   hvac: [
+    // The gas side of a furnace is measured in gas pressure, not volts.
+    [/\b(gas line|manifold|gas gauge|gas valve)\b/i, {
+      tool: ['manometer', 'gas pressure log'],
+      levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],
+      modes: { dead: ['Blocked', 'Lets no gas through.', 'was blocked'], weak: ['Low pressure', 'Passes one step less gas: a partly shut cock or a dirty line.', 'had low pressure'] },
+      types: { supply: ['Gas supply', 'Where the gas starts: a normal, steady pressure for the parts after it.'], wire: ['Gas line', sigCarry('gas')],
+        meter: ['Gas gauge', 'A pressure gauge on the gas line: you can read roughly what reaches it, for free.'],
+        and: ['Gas valve', 'Needs both gas and power from the board: if either is missing it passes no gas. Otherwise it passes the weaker of the two.'] } }],
     [/\b(hose)\b/i, { tool: ['manometer', 'draft log'], types: { wire: ['Pressure hose', sigWire('suction')] } }],
     [/\b(burners|flame rod)\b/i, {
       tool: ['flame signal meter', 'flame log'],
@@ -359,6 +378,9 @@ var SIG_MORE_KINDS = {
     [/./, { modes: { high: ['Storming', 'Sends one step more traffic than it should, as a broadcast storm does.', 'was storming'] } }]
   ],
   kitchen: [
+    [/\b(thermometer|pan gauge)\b/i, { tool: ['thermometer', 'temperature log'], types: { meter: ['Thermometer', 'Shows roughly the heat where it sits, for free.'] } }, ['meter']],
+    [/\bfreezer\b/i, { types: { supply: ['Freezer', 'Where the food starts, frozen hard. It hands on what it holds, as it is.'] } }, ['supply']],
+    [/\bkettle\b/i, { types: { supply: ['Kettle', 'Where the hot water starts: water at the right heat for the parts after it.'] } }, ['supply']],
     [/\b(gas meter|service pipe|kitchen pipe|hob pipe|hob jet|gas valve|gas governor)\b|^gas$/i, {
       tool: ['manometer', 'gas pressure log'],
       levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],

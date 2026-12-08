@@ -9,7 +9,7 @@
    Only flat jobs from a set (src.kind 'job'), not the Academy's lessons. At most BK_MAX wait, oldest first.
    Saved in save.x.back = { list: [{ set, id, day, v }], closed }. */
 var BK_MAX = 5, BK_PAY = 10, BK_KEY = /^\d{4}-\d{2}-\d{2}$/;
-var BK_WHY = { hunch: 'never proven', misdiagnosed: 'not fixed', failed: 'not fixed', comeback: 'it failed again', missed: 'called wrong', 'false-alarm': 'called wrong' };
+var BK_WHY = { hunch: 'never proven', misdiagnosed: 'wrong diagnosis', failed: 'not fixed', comeback: 'it failed again', missed: 'called wrong', 'false-alarm': 'called wrong' };
 function bkHas(k) { return Object.prototype.hasOwnProperty.call(BK_WHY, k); }
 function bkData() {
   var raw = save.x.back, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, seen = {}, list = [];
@@ -44,6 +44,9 @@ function bkWatch(g) {
     }
     persist();
   } else if (bkHas(v) && i < 0) {
+    // A job already proven before is not a customer coming back: replaying it loosely must not farm callback points.
+    var best = typeof sigGet === 'function' && typeof sigData === 'function' ? sigGet(sigData().jobs, s.id) : null;
+    if (proofOf(best)) return;
     d.list.push({ set: s.set, id: s.id, day: today, v: v });
     if (d.list.length > BK_MAX) d.list = d.list.slice(-BK_MAX);
     save.x.back = d;

@@ -151,7 +151,7 @@
 
     // 5. The selector. The fault hides in normal use and shows only with the supply off, which is how the job starts.
     job('lg-backup', [['Exit light', 'dark'], ['Charge gauge', 'steady']], { title: 'Exit light fails its test',
-      story: 'In the monthly test I switched the stairwell breaker off and the exit light went out. It is meant to stay lit from its battery. The charge gauge reads normal, but the battery is the only part I know of in there.',
+      story: 'In the monthly test I switched the stairwell breaker off and the exit light went out. It is meant to stay lit from its battery. The charge gauge reads normal, but the battery is all I know of in there.',
       parts: [p('supply', 0, 0, 'Building supply'), p('supply', 0, 2, 'Battery'), p('switch', 1, 0, 'Breaker', [0], { on: 0 }), p('fuse', 1, 2, 'Battery fuse', [1]),
         p('not', 2, 1, 'Supply sense', [2]), p('meter', 2, 2, 'Charge gauge', [3]), p('sel', 3, 1, 'Changeover', [2, 3, 4]), p('load', 4, 1, 'Exit light', [6])],
       modules: [], fault: [6, 'deaf3'],
@@ -231,7 +231,7 @@
 
     // 10. A four-input AND. Reading at the gate tests a sensor and its wire together.
     job('lg-press', [['Motor', 'dark'], ['Guard lamp', 'steady']], { title: 'Press will not run',
-      story: 'The press motor will not run this morning. The guard is down and the guard lamp is lit, the oil is up, the die is clamped and the key is turned. I think the key switch is worn, it has felt loose for months.',
+      story: 'The press motor will not run this morning. The guard is down and the guard lamp is lit, the oil is up, the die is clamped and the key is on. I think the key switch is worn: it feels loose.',
       parts: [p('supply', 0, 2, 'Control power'), p('switch', 1, 0, 'Guard', [0], { on: 1 }), p('switch', 1, 1, 'Oil pressure', [0], { on: 1 }),
         p('switch', 1, 3, 'Die clamp', [0], { on: 1 }), p('switch', 1, 4, 'Key switch', [0], { on: 1 }),
         p('wire', 2, 0, 'Guard lead', [1]), p('wire', 2, 1, 'Oil lead', [2]), p('wire', 2, 3, 'Clamp lead', [3]), p('wire', 2, 4, 'Key lead', [4]),

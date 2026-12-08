@@ -25,8 +25,13 @@ function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function onoff(v) { return v ? 'ON' : 'OFF'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 function starStr(n) { return '★★★'.slice(0, n) + '<i>' + '★★★'.slice(0, 3 - n) + '</i>'; }
-// A better result: more stars, or as many for a lower total.
-function better(prev, r) { return !prev || r.stars > prev.stars || (r.stars === prev.stars && r.total < prev.total); }
+// A better result: more stars, or as many for a lower total. Where results carry a verdict, a proven one always beats
+// one that is not, so a lucky guess never replaces a proof (sets, medals and Record count proofs).
+function proofOf(r) { return !!r && (r.verdict === 'proven' || r.verdict === 'cleared'); }
+function better(prev, r) {
+  if (prev && r && typeof prev.verdict === 'string' && typeof r.verdict === 'string' && proofOf(prev) !== proofOf(r)) return proofOf(r);
+  return !prev || r.stars > prev.stars || (r.stars === prev.stars && r.total < prev.total);
+}
 // FNV-1a over a string's UTF-16 code units: the seed of every dated and run job. The same function as
 // KaputBlocks.hashStr (src/blocks.js); daily jobs pinned in test/fixtures depend on it never changing.
 function hashStr(s) {
@@ -60,6 +65,10 @@ var save = (function () {
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
 function toast(msg) {
+  // One finish can earn a medal, a rank and callback points in the same moment: keep all of them on screen.
+  var now = Date.now();
+  if (app.toast && msg && now - (app.toastAt || 0) < 400 && app.toast.indexOf(msg) < 0) msg = app.toast + ' ' + msg;
+  app.toastAt = now;
   app.toast = msg;
   clearTimeout(app.toastT);
   showToast();
