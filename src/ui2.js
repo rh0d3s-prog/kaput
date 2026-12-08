@@ -27,11 +27,16 @@ function backBtn() {
   var b = backOf(String(app.screen || ''));
   return b ? '<button class="top-back" data-act="go" data-to="' + esc(b[0]) + '" aria-label="Back to ' + esc(b[1]) + '" title="Back to ' + esc(b[1]) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button>' : '';
 }
-function topBar() {
+// The speaker: sound and music on or off in one press. In the top bar, and on the play screens that have none
+// (the bench's ticket row, a Sprint run's foot), so it is always within reach.
+function sndBtn(cls) {
   var on = !!save.sound;
+  return '<button class="top-snd' + (cls ? ' ' + cls : '') + '" data-act="sound" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Sound ' + (on ? 'on' : 'off') + '" title="Sound ' + (on ? 'on' : 'off') + '">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/>' + (on ? '<path d="M15.500 9.500a3.500 3.500 0 0 1 0 5M17.800 7a7 7 0 0 1 0 10"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + '</svg></button>';
+}
+function topBar() {
   return '<div class="top">' + backBtn() + '<button class="logo" data-act="go" data-to="home" aria-label="Kaput, today">KAPUT</button>' + shellTabs() +
-    '<div class="top-tools"><button class="top-snd" data-act="sound" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Sound ' + (on ? 'on' : 'off') + '" title="Sound ' + (on ? 'on' : 'off') + '">' +
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/>' + (on ? '<path d="M15.500 9.500a3.500 3.500 0 0 1 0 5M17.800 7a7 7 0 0 1 0 10"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + '</svg></button></div></div>';
+    '<div class="top-tools">' + sndBtn() + '</div></div>';
 }
 /* A picture for a card, by where it leads (24 x 24 line paths, drawn in the current color). A card with no entry
    simply has none. Shown on section cards only (src/ext/home.css). */
@@ -102,14 +107,15 @@ function fitTile(act, attrs, num, title, meta, tip) {
 }
 /* Reading material as topics: a grid of cards, each a title and the start of its text. A card opens the whole text
    in a popup (fitSheet: x, a click outside or Escape closes it). Nothing on the screen expands, moves or scrolls in
-   a box. topics: [[key, title, bodyHTML]]; the open one is app.fitTopic[view]. */
+   a box. topics: [[key, title, bodyHTML, teaseHTML?]]; the open one is app.fitTopic[view]. A topic may bring its own
+   tease (Shop basics does, src/ext/shop-primers.js); without one it is the start of the text. */
 function fitTopics(view, topics, label) {
   var open = (app.fitTopic || {})[view], h = '<div class="fit-topic-grid" role="group" aria-label="' + esc(label) + '">', shown = null;
   topics.forEach(function (t) {
     if (t[0] === open) shown = t;
     // A card: the title and the start of the text. The whole text opens in a popup.
     var plain = String(t[2]).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), cut = plain.search(/[.:] /);
-    var tease = cut > 0 && cut < 110 ? plain.slice(0, cut + 1) : plain.slice(0, 100).replace(/\s\S*$/, '') + '…';
+    var tease = typeof t[3] === 'string' && t[3] ? t[3] : cut > 0 && cut < 110 ? plain.slice(0, cut + 1) : plain.slice(0, 100).replace(/\s\S*$/, '') + '…';
     h += '<button class="fit-topic" data-act="fit-topic" data-view="' + esc(view) + '" data-tab="' + esc(t[0]) + '" aria-haspopup="dialog"><b>' + t[1] + '</b><span>' + tease + '</span></button>';
   });
   h += '</div>';

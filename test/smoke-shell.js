@@ -111,7 +111,7 @@ function controls(html) {
   }
   return out;
 }
-const SAFE = /^(go|acad-lesson|sig-random|sig-job|sig-daily|shell-sub|start-learn|start-job|start-trade|sig-manual|sig-back)$/;
+const SAFE = /^(go|acad-lesson|sig-random|sig-job|sig-daily|run-start|shell-sub|start-learn|start-job|start-trade|sig-manual|sig-back)$/;
 const reached = new Set(), views = [];
 // #trades is a section too (src/ext/home.js SHELL_GROUPS.trades), one step from Work's All trades card: its area
 // sub-tabs count like any section's sub-tabs. Checked here that it really is one step from Work, and that every trade

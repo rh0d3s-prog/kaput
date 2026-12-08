@@ -1,0 +1,321 @@
+/* svc-run: full jobs, grades 4 and 5 (docs/design-full-jobs.md; engine src/run.js, KaputRun; jobs src/runs/*.js).
+   You do the whole job on the clock: start steps on their lanes, look and test, buy new stock, wait. Judged on the
+   shop's own goal (Taste, Comfort, the customer, fees), then money.
+   Screens: #full-<shop> (a shop's full jobs, a card on the shop's page), #runplay (one job, state app.run).
+   Saved: save.x.full = { jobs: { id: { stars, q, money, verdict, n } } }: the best result per job (stars, then q,
+   then less money), and n, how many times it was finished. */
+var KR = window.KaputRun;
+var RUN_VERDICT = { served: 'Done right', lucky: 'Got lucky', late: 'Not finished', short: 'Done, with slips' };
+var RUN_PAR = {};                 // par per job id, worked out once a session (it takes a moment)
+
+/* ---------- saved data ---------- */
+function runRec(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  function n(v, lo, hi) { v = Number(v); return v >= lo && v <= hi ? Math.floor(v) : lo; }
+  return { stars: n(r.stars, 0, 3), q: n(r.q, -99999, 99999), money: n(r.money, 0, 99999), verdict: RUN_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'short', n: n(r.n, 0, 1e6) };
+}
+function runData() {
+  var x = save.x.full, out = { jobs: {} };
+  if (!x || typeof x !== 'object' || !x.jobs || typeof x.jobs !== 'object' || Array.isArray(x.jobs)) return out;
+  Object.keys(x.jobs).forEach(function (id) { if (badKey(id) || id.length > 60 || !KR || !KR.find(id)) return; var r = runRec(x.jobs[id]); if (r) out.jobs[id] = r; });
+  return out;
+}
+function runBest(a, b) {       // is result a better than b?
+  if (!b) return true;
+  if (a.stars !== b.stars) return a.stars > b.stars;
+  if (a.q !== b.q) return a.q > b.q;
+  return a.money < b.money;
+}
+function runShops() {
+  var out = [];
+  if (!KR) return out;
+  SHELL_SHOPS.forEach(function (p) { if (KR.jobs(p.id).length) out.push(p.id); });
+  return out;
+}
+
+/* ---------- a shop's full jobs ---------- */
+function runListView(shop) {
+  return function () {
+    var p = shellShopOf(shop), d = runData(), jobs = KR ? KR.jobs(shop) : [];
+    if (!p) return SCREENS.trades();
+    var C0 = jobs[0] && jobs[0].C, h = topBar() + '<div class="shell-sec run-list" data-sec="work"><header class="section"><h1>' + esc(p.name) + ': full jobs</h1>' +
+      '<p class="lede">The whole job, start to finish, on the clock. Judged on ' + esc(C0 ? C0.goal.name.toLowerCase() : 'the result') + ' first, then what you spend.</p></header><div class="cards fit-fill">';
+    jobs.forEach(function (j) {
+      var r = d.jobs[j.id] || null;
+      h += '<button class="row" data-act="run-start" data-id="' + esc(j.id) + '"><span class="row-title">' + esc(j.C.title) + '</span><span class="row-desc">' + esc(j.C.story) + '</span>' +
+        '<span class="row-meta">' + (r ? '<span class="stars">' + starStr(r.stars) + '</span> ' : '') + shellGrade(j) + esc(plural(j.C.steps.length, 'step', 'steps')) + '</span></button>';
+    });
+    return h + '</div></div>';
+  };
+}
+if (KR && typeof SHELL_SHOPS !== 'undefined') {
+  runShops().forEach(function (id) {
+    var p = shellShopOf(id);
+    SCREENS['full-' + id] = runListView(id);
+    if (typeof SHELL_OWNER !== 'undefined') SHELL_OWNER['full-' + id] = 'work';
+    BACK_TO['full-' + id] = ['shop-' + id, p.name];
+    ROW_ICON['full-' + id] = 'M12 12m-8.500 0a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0-17 0M12 7v5l3.500 2';
+    HOME_ROWS.push({ section: 'trades', group: p.name, order: 40, html: function () {
+      var d = runData(), jobs = KR.jobs(id), n = 0;
+      jobs.forEach(function (j) { var r = d.jobs[j.id]; if (r && r.stars > 0) n++; });
+      return rowButton('full-' + id, 'Full jobs', 'The whole job on the clock: grades 4 and 5.', n ? n + '/' + jobs.length + ' done' : plural(jobs.length, 'job', 'jobs'));
+    } });
+  });
+}
+
+// Today: your shop's next full job not yet done, where the shop has no deep system (shell.js gives that slot first).
+function runTodayCard() {
+  var shop = typeof shellShop === 'function' ? shellShop() : '';
+  if (!shop || !KR) return '';
+  var d = runData(), jobs = KR.jobs(shop), done = 0, nx = null;
+  jobs.forEach(function (j) { var r = d.jobs[j.id]; if (r && r.stars > 0) done++; else if (!nx) nx = j; });
+  if (!jobs.length) return '';
+  var j = nx || jobs[jobs.length - 1];
+  return '<section class="tcard tcard-rig tcard-full"><div class="tcard-body"><p class="eyebrow">Full job · grade ' + j.C.grade + ' · ' + done + '/' + jobs.length + ' done</p><h2>' + esc(j.C.title) + '</h2>' +
+    '<p class="tcard-line">' + esc(j.C.story) + '</p><div class="actions"><button class="btn small" data-act="run-start" data-id="' + esc(j.id) + '">' + (nx ? 'Start it' : 'Play again') + '</button>' +
+    '<button class="btn small quiet" data-act="go" data-to="full-' + esc(shop) + '">All full jobs</button></div></div></section>';
+}
+
+/* ---------- play ---------- */
+function runStart(id, h) {
+  var j = KR && KR.find(id);
+  if (!j) { toast('That job is not here.'); return false; }
+  var C = j.C, n = C.cases.length;
+  if (!(h >= 0 && h < n)) h = Math.floor(Math.random() * n);
+  app.run = { id: id, C: C, G: KR.newGame(C, h), sheet: '', cardPg: 0, last: [], hint: '', recorded: false, res: null, master: null };
+  go('runplay');
+  return true;
+}
+ACT['run-start'] = function (el) { var id = el && el.getAttribute('data-id'); if (typeof id === 'string') runStart(id); };
+function runLive() { var r = app.run; return r && r.G && !r.G.over ? r : null; }
+function runSpan(C, n) { return KR.span(C, n); }
+function runLanes(C, on) { return on.length ? on.map(function (l) { return C.lanes[l].name; }).join(' and ') : 'nothing: it takes care of itself'; }
+
+// Apply an action, keep what was seen, and finish the job when it is over.
+function runDo(a) {
+  var r = runLive();
+  if (!r) return;
+  var res = KR.act(r.G, a);
+  if (!res.ok) { toast(res.why || 'Not now.'); return; }
+  if (res.seen && res.seen.length) r.last = res.seen.slice();
+  else if (a.k === 'wait') r.last = [];
+  r.hint = '';
+  if (r.G.over) runFinish(r);
+  render();
+}
+ACT['run-step'] = function (el) { var s = Number(el && el.getAttribute('data-s')); if (s >= 0) runDo({ k: 'start', s: s }); };
+ACT['run-check'] = function (el) { var c = Number(el && el.getAttribute('data-c')); if (c >= 0) { var r = runLive(); if (r) r.sheet = ''; runDo({ k: 'check', c: c }); } };
+ACT['run-fresh'] = function (el) {
+  var s = Number(el && el.getAttribute('data-s')), r = runLive();
+  if (!r || !(s >= 0 && s < r.C.stock.length)) return;
+  r.sheet = '';
+  toast('Bought new: ' + r.C.stock[s].name + ', $' + r.C.stock[s].fresh + '.');
+  runDo({ k: 'fresh', s: s });
+};
+ACT['run-wait'] = function () { runDo({ k: 'wait' }); };
+// Wait until something under way finishes (or the clock runs out).
+ACT['run-skip'] = function () {
+  var r = runLive();
+  if (!r || !KR.anyRunning(r.G)) return;
+  var G = r.G, before = G.en.join() + '|' + G.cd.join(), seen = [], guard = 0;
+  while (!G.over && guard++ < 40) {
+    var res = KR.act(G, { k: 'wait' });
+    if (!res.ok) break;
+    if (res.seen && res.seen.length) seen = seen.concat(res.seen);
+    if (G.en.join() + '|' + G.cd.join() !== before || !KR.anyRunning(G)) break;
+  }
+  r.last = seen; r.hint = '';
+  if (G.over) runFinish(r);
+  render();
+};
+ACT['run-sheet'] = function (el) {
+  var r = app.run, s = el && el.getAttribute('data-s');
+  if (!r || ['card', 'stock', 'checks', 'how', 'master', 'lost'].indexOf(s) < 0) return;
+  r.sheet = s; r.cardPg = 0;
+  if (s === 'master' && !r.master) r.master = KR.master(r.C, r.G.h);
+  render();
+};
+ACT['run-close'] = function () { if (app.run && app.run.sheet) { app.run.sheet = ''; render(); } };
+ACT['run-card-pg'] = function (el) { var r = app.run, p = Number(el && el.getAttribute('data-p')); if (r && p >= 0 && p <= 9 && p === Math.floor(p)) { r.cardPg = p; render(); } };
+var RUN_PER = 4;          // steps on one page of the card, so the card never scrolls on a phone
+function runTabs(tabs, cur) {
+  return '<div class="man-tabs">' + tabs.map(function (t, i) { return '<button class="man-tab" data-act="run-card-pg" data-p="' + i + '" aria-pressed="' + (i === cur) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+}
+ACT['run-hint'] = function () {
+  var r = runLive();
+  if (!r || r.C.grade >= 5) return;
+  var b = KR.best(r.G);
+  if (!b) { toast('No hint now.'); return; }
+  r.G.hints++;
+  r.hint = runActName(r.C, b.a);
+  render();
+};
+ACT['run-leave'] = function () {
+  var r = app.run, shop = r && r.C.shop;
+  app.run = null;
+  go(shop && SCREENS['full-' + shop] ? 'full-' + shop : 'work');
+};
+ACT['run-again'] = function () { var r = app.run; if (r) runStart(r.id); };
+function runActName(C, a) {
+  if (a.k === 'start') return 'Start: ' + C.steps[a.s].name + '.';
+  if (a.k === 'check') return C.checks[a.c].name + '.';
+  if (a.k === 'fresh') return 'Buy new ' + C.stock[a.s].name.toLowerCase() + '.';
+  return 'Wait.';
+}
+
+/* ---------- the result ---------- */
+function runParOf(r) {
+  if (!RUN_PAR.hasOwnProperty(r.id)) { var p = KR.par(r.C); RUN_PAR[r.id] = p.exact ? p.value : null; }
+  return RUN_PAR[r.id];
+}
+function runFinish(r) {
+  if (r.recorded) return;
+  r.recorded = true;
+  var C = r.C, res = KR.result(r.G), par = runParOf(r), sure = res.sure;
+  var stars = par === null ? (res.finished ? 2 : 0) : KR.stars(C, sure, par, r.G.hints > 0);
+  var verdict = !res.finished ? 'late' : res.lucky ? 'lucky' : res.sureLosses.length ? 'short' : 'served';
+  var sp = KR.split(C, sure);
+  r.res = { res: res, par: par, stars: stars, verdict: verdict };
+  var rec = { stars: stars, q: C.goal.money ? -sp.money : sp.q, money: res.money, verdict: verdict, n: 1 };
+  if (!save.x.full || typeof save.x.full !== 'object' || Array.isArray(save.x.full)) save.x.full = {};
+  if (!save.x.full.jobs || typeof save.x.full.jobs !== 'object' || Array.isArray(save.x.full.jobs)) save.x.full.jobs = {};
+  var old = runRec(save.x.full.jobs[r.id]);
+  rec.n = (old ? old.n : 0) + 1;
+  if (old && !runBest(rec, old)) { old.n = rec.n; rec = old; }
+  save.x.full.jobs[r.id] = rec;
+  persist();
+}
+function runScore(C, v) {
+  var s = KR.split(C, v);
+  return C.goal.money ? '$' + s.money + ' lost' : esc(C.goal.name) + ' ' + s.q + '/' + C.goal.max + (s.money ? ', $' + s.money + ' extra' : '');
+}
+function runResultHTML(r) {
+  var C = r.C, o = r.res, res = o.res, h = '<div class="run-result" role="status">';
+  h += '<p class="run-verdict"><span class="stars">' + starStr(o.stars) + '</span> <b>' + esc(RUN_VERDICT[o.verdict]) + '</b></p>';
+  h += '<p class="run-big">' + (C.goal.money ? esc(C.goal.name) + ' <b>$' + KR.split(C, res.sure).money + '</b>' : esc(C.goal.name) + ' <b>' + KR.split(C, res.sure).q + '</b>/' + C.goal.max) +
+    ' <span class="muted">· spent $' + res.money + ' on top of $' + C.base + '</span></p>';
+  h += '<p><span class="eyebrow">It was</span> ' + esc(KR.caseName(C, r.G.h)) + '.</p>';
+  if (o.verdict === 'lucky') h += '<p class="run-note">Not ruled out: <b>' + esc(KR.caseName(C, res.sureCase).toLowerCase()) + '</b>. Scored as if so; on the day, ' + runScore(C, res.value) + '.</p>';
+  var ls = res.sureLosses, lost = ls.reduce(function (a, l) { return a + l.loss; }, 0);
+  h += '<p class="muted">' + (ls.length ? (C.goal.money ? '$' + lost + ' lost' : lost + ' points lost') + ' in ' + plural(ls.length, 'place', 'places') + '. ' : 'Nothing lost on the way. ') +
+    (o.par !== null ? 'The best a careful worker can be sure of: ' + runScore(C, o.par) + '.' : '') + '</p>';
+  h += '<div class="actions"><button class="btn small tool" data-act="run-again">Again</button>' + (ls.length ? '<button class="btn small" data-act="run-sheet" data-s="lost">Where it went</button>' : '') +
+    '<button class="btn small" data-act="run-sheet" data-s="master">Master\'s way</button>' +
+    (C.how ? '<button class="btn small" data-act="run-sheet" data-s="how">How it works</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
+/* ---------- drawing ---------- */
+// The timeline: a row per lane (and one for steps that need no lane), a column per tick, steps and checks as blocks.
+function runBoardHTML(r, G) {
+  var C = r.C, n = C.ticks, rows = C.lanes.map(function (l, i) { return { name: l.name, lane: i, blocks: [] }; }), free = { name: 'On its own', lane: -1, blocks: [] };
+  C.steps.forEach(function (st, i) {
+    if (G.st[i] < 0) return;
+    var end = G.en[i] >= 0 ? G.en[i] : Math.max(G.t, G.st[i] + st.dur), b = { a: G.st[i], b: end, name: st.name, cls: G.en[i] >= 0 ? 'done' : G.t - G.st[i] >= st.dur ? 'long' : 'run' };
+    if (st.on.length) st.on.forEach(function (l) { rows[l].blocks.push(b); }); else free.blocks.push(b);
+  });
+  C.checks.forEach(function (ck, c) {
+    if (G.ck[c] < 0 || !ck.on.length) return;
+    var b = { a: G.ck[c], b: G.cd[c] ? G.ck[c] + ck.dur : G.ck[c] + ck.dur, name: ck.name, cls: 'check' };
+    ck.on.forEach(function (l) { rows[l].blocks.push(b); });
+  });
+  if (C.steps.some(function (st) { return !st.on.length; })) rows.push(free);
+  var h = '<div class="run-board" style="--n:' + n + '" role="img" aria-label="Timeline: ' + esc(KR.clock(C, G.t)) + ' now">';
+  h += '<span class="run-lane run-axis"></span>';
+  for (var t = 0; t < n; t++) h += '<span class="run-tick' + (t === G.t ? ' now' : '') + (t < G.t ? ' past' : '') + '" style="grid-column:' + (t + 2) + '">' + (t % 2 === 0 ? esc(KR.clock(C, t).replace(/ (am|pm)$/, '')) : '') + '</span>';
+  rows.forEach(function (row, ri) {
+    var gr = ri + 2;
+    h += '<span class="run-lane" style="grid-row:' + gr + '">' + esc(row.name) + '</span>';
+    h += '<span class="run-track" style="grid-row:' + gr + ';grid-column:2 / span ' + n + '"></span>';
+    row.blocks.forEach(function (b) {
+      var a = Math.min(b.a, n - 1), e = Math.min(Math.max(b.b, b.a + 1), n);
+      h += '<span class="run-blk ' + b.cls + '" style="grid-row:' + gr + ';grid-column:' + (a + 2) + ' / ' + (e + 2) + '" title="' + esc(b.name) + '">' + esc(b.name) + '</span>';
+    });
+  });
+  C.rules.forEach(function (ru) { if (ru.k === 'by' && ru.t < n) h += '<span class="run-due" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (ru.t + 2) + '" title="' + esc(runRuleText(C, ru)) + '"><i>Due</i></span>'; });
+  h += '<span class="run-now" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (Math.min(G.t, n - 1) + 2) + '" aria-hidden="true"></span>';
+  return h + '</div>';
+}
+function runStepBtns(r, G) {
+  var C = r.C, out = '';
+  C.steps.forEach(function (st, i) {
+    if (G.st[i] >= 0 || st.after.some(function (j) { return G.en[j] < 0; })) return;
+    var ok = KR.stepReady(G, i);
+    out += '<button class="btn small run-go" data-act="run-step" data-s="' + i + '"' + (ok ? '' : ' disabled title="' + esc(KR.whyNot(G, i)) + '"') + '><b>' + esc(st.name) + '</b><span>' +
+      esc(runSpan(C, st.dur)) + (st.on.length ? ' · ' + esc(st.on.map(function (l) { return C.lanes[l].name; }).join(', ')) : '') + (st.opt ? ' · optional' : '') + '</span></button>';
+  });
+  return out || '<p class="muted">Nothing to start until something under way is done.</p>';
+}
+function runCardSheet(r) {
+  var C = r.C, n = Math.ceil(C.steps.length / RUN_PER), tabs = [];
+  for (var i = 0; i < n; i++) tabs.push(n === 1 ? 'Steps' : 'Steps ' + (i * RUN_PER + 1) + '–' + Math.min(C.steps.length, i * RUN_PER + RUN_PER));
+  tabs.push('Timing');
+  var pg = Math.min(r.cardPg, n), body = runTabs(tabs, pg);
+  if (pg < n) body += '<ol class="run-card" start="' + (pg * RUN_PER + 1) + '">' + C.steps.slice(pg * RUN_PER, pg * RUN_PER + RUN_PER).map(function (st) {
+    var need = st.after.map(function (j) { return C.steps[j].name; }), uses = st.uses.map(function (k) { return C.stock[k].name; });
+    return '<li><b>' + esc(st.name) + '</b>' + (st.opt ? ' <span class="chip">optional</span>' : '') + '<br><span class="muted">' + esc(runSpan(C, st.dur)) + ', ' + esc(runLanes(C, st.on)) +
+      (need.length ? '. After: ' + esc(need.join(', ')) : '') + (uses.length ? '. Uses: ' + esc(uses.join(', ')) : '') + '.</span></li>';
+  }).join('') + '</ol>';
+  else body += '<ul class="run-card">' + C.rules.map(function (ru) { return '<li>' + esc(runRuleText(C, ru)) + '</li>'; }).join('') + '</ul><p class="muted">Clock: ' + esc(KR.clock(C, 0)) + ' to ' + esc(KR.clock(C, C.ticks)) + '. The job is over when every step is done, or when the clock runs out.</p>';
+  return fitSheet('run-close', esc(C.words.card), body, 'run-sheet');
+}
+function runRuleText(C, ru) {
+  var a = C.steps[ru.a].name, b = ru.b >= 0 ? C.steps[ru.b].name : '';
+  if (ru.k === 'gap') return ru.max === 0 ? b + ' the moment ' + a.toLowerCase() + ' is done.' : b + ' no more than ' + runSpan(C, ru.max) + ' after ' + a.toLowerCase() + ' is done.';
+  if (ru.k === 'together') return a + ' and ' + b.toLowerCase() + ' done ' + (ru.max === 0 ? 'at the same time.' : 'within ' + runSpan(C, ru.max) + ' of each other.');
+  if (ru.k === 'by') return a + ' done by ' + KR.clock(C, ru.t) + '.';
+  return a + ' before ' + b.toLowerCase() + '.';
+}
+function runStockSheet(r, G) {
+  var C = r.C, live = !G.over, body = '<ul class="run-items">' + C.stock.map(function (k, s) {
+    var rep = (G.rep >> s) & 1;
+    return '<li><b>' + esc(k.name) + '</b> <span class="muted">$' + k.cost + (k.line ? ' · ' + esc(k.line) : '') + '</span>' +
+      (rep ? ' <span class="chip">New</span>' : live ? ' <button class="btn small" data-act="run-fresh" data-s="' + s + '">Buy new, $' + k.fresh + '</button>' : '') + '</li>';
+  }).join('') + '</ul>';
+  return fitSheet('run-close', esc(C.words.stock), body, 'run-sheet');
+}
+function runChecksSheet(r, G) {
+  var C = r.C, body = '<ul class="run-items">' + C.checks.map(function (ck, c) {
+    var cost = (ck.dur ? runSpan(C, ck.dur) + (ck.on.length ? ' of ' + ck.on.map(function (l) { return C.lanes[l].name.toLowerCase(); }).join(' and ') : '') : 'a moment') + (ck.cost ? ', $' + ck.cost : '');
+    var state = G.cd[c] ? '<br><span class="run-read">' + esc(G.seen[c]) + '</span>' : G.ck[c] >= 0 ? ' <span class="chip">Under way</span>' :
+      !G.over ? ' <button class="btn small" data-act="run-check" data-c="' + c + '"' + (KR.checkReady(G, c) ? '' : ' disabled title="Busy"') + '>Do it</button>' : '';
+    return '<li><b>' + esc(ck.name) + '</b> <span class="muted">' + esc(cost) + (ck.line ? ' · ' + esc(ck.line) : '') + '</span>' + state + '</li>';
+  }).join('') + '</ul>';
+  return fitSheet('run-close', esc(C.words.checks), body, 'run-sheet');
+}
+function runMasterSheet(r) {
+  var C = r.C, M = r.master, rs = KR.result(M), lines = [];
+  M.log.forEach(function (e) {
+    if (e.k === 'wait') return;
+    lines.push('<li><span class="run-at">' + esc(KR.clock(C, e.t)) + '</span> ' + (e.k === 'start' ? esc(C.steps[e.s].name) : e.k === 'fresh' ? 'Buy new ' + esc(C.stock[e.s].name.toLowerCase()) : esc(C.checks[e.c].name) + ': <i>' + esc(M.seen[e.c]) + '</i>') + '</li>');
+  });
+  var pg = r.cardPg ? 1 : 0, body = runTabs(['Timeline', 'Step by step'], pg) + '<p class="muted">The same day, worked by someone who plans for every case: ' + runScore(C, rs.value) + ', done at ' + esc(KR.clock(C, M.t)) + '.</p>' +
+    (pg === 0 ? runBoardHTML({ C: C }, M) : '<ol class="run-card run-master">' + lines.join('') + '</ol>');
+  return fitSheet('run-close', 'The master\'s way', body, 'run-sheet run-sheet-wide');
+}
+SCREENS.runplay = function () {
+  var r = app.run;
+  if (!r || !r.G) return SCREENS.home();
+  var C = r.C, G = r.G, over = G.over, grade = '<span class="chip">Grade ' + C.grade + '</span>';
+  var h = topBar() + '<div class="run-play th th-' + esc(C.shop) + (over ? ' is-over' : '') + '"><div class="ticket run-ticket"><div class="ticket-top"><button class="link" data-act="run-leave">← Leave</button><span>Full job</span>' + grade + '</div>' +
+    '<h1>' + esc(C.title) + '</h1><p class="complaint">' + esc(C.story) + '</p>' +
+    '<p class="run-status"><b class="run-clock">' + esc(KR.clock(C, G.t)) + '</b><span>Judged on <b>' + esc(C.goal.name) + '</b></span><span>Spent <b>$' + G.money + '</b></span></p></div>';
+  h += runBoardHTML(r, G);
+  if (over) h += runResultHTML(r);
+  else {
+    var run = KR.anyRunning(G);
+    h += '<div class="run-ctl"><p class="eyebrow">Start now</p><div class="run-steps">' + runStepBtns(r, G) + '</div>' +
+      (r.last.length ? '<p class="run-read" role="status">' + r.last.map(esc).join(' ') + '</p>' : '') + (r.hint ? '<p class="run-hint" role="status">Hint: ' + esc(r.hint) + '</p>' : '') +
+      '<div class="actions run-tools"><button class="btn small tool" data-act="run-wait">Wait ' + esc(runSpan(C, 1)) + '</button>' +
+      (run ? '<button class="btn small" data-act="run-skip">Until done</button>' : '') +
+      '<button class="btn small" data-act="run-sheet" data-s="checks">' + esc(C.words.checks) + '</button><button class="btn small" data-act="run-sheet" data-s="stock">' + esc(C.words.stock) + '</button>' +
+      '<button class="btn small" data-act="run-sheet" data-s="card">' + esc(C.words.card) + '</button>' + (C.grade < 5 ? '<button class="btn small quiet" data-act="run-hint" title="Caps this job at two stars">Hint</button>' : '') + '</div></div>';
+  }
+  if (r.sheet === 'card') h += runCardSheet(r);
+  else if (r.sheet === 'stock') h += runStockSheet(r, G);
+  else if (r.sheet === 'checks') h += runChecksSheet(r, G);
+  else if (r.sheet === 'master' && r.master) h += runMasterSheet(r);
+  else if (r.sheet === 'lost' && G.over) h += fitSheet('run-close', 'Where it went', '<ul class="run-losses">' + r.res.res.sureLosses.map(function (l) { return '<li><b>−' + (C.goal.money ? '$' : '') + l.loss + '</b> ' + esc(l.why) + '</li>'; }).join('') + '</ul>', 'run-sheet');
+  else if (r.sheet === 'how' && C.how) h += fitSheet('run-close', esc(C.how[0]), '<p>' + esc(C.how[1]) + '</p>', 'run-sheet');
+  return h + '</div>';
+};

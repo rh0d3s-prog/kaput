@@ -164,8 +164,10 @@ function viewToday() {
   h += '</section>';
   }
   if (typeof triCard === 'function') h += lead ? triCard().replace('Triage: tap the part', 'Tap the part').replace(/class="btn( small)? tool"/g, 'class="btn$1"') : triCard();   // one bright button: the lesson's
-  // The job of the week, until it is done (src/ext/svc-week.js); then fresh boards from players, while some wait for testers (src/ext/svc-players.js).
-  h += gd + ((typeof wkCard === 'function' && wkCard()) || (!lead && typeof plyTodayCard === 'function' && plyTodayCard()) || shellDeepCard());
+  // The job of the week, until it is done (src/ext/svc-week.js); then fresh boards from players, while some wait for testers (src/ext/svc-players.js);
+  // then the big system, else your shop's next full job (src/ext/svc-run.js).
+  h += gd + ((typeof wkCard === 'function' && wkCard()) || (!lead && typeof plyTodayCard === 'function' && plyTodayCard()) || shellDeepCard() ||
+    (!lead && typeof runTodayCard === 'function' ? runTodayCard() : ''));
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">' + (lead ? 'Cars, kitchens, plumbing and more: your jobs come from it.' : 'Work and Today lead with its jobs.') + '</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
@@ -227,9 +229,11 @@ function shellShopView(id) {
     shellGroups('trades').forEach(function (gr) { if (gr.name === p.name) rows = gr.rows.map(shellCard).join(''); });
     var mine = shellShop() === id, nx = shellShopNext(id);
     return topBar() + '<div class="shell-sec" data-sec="work"><div class="th-hero">' + thArt(id) + '<header class="shell-head"><h1 class="shell-title">' + shellIcon(id) + esc(p.name) + '</h1>' + (mine ? '<span class="chip">Your shop</span>' : '') + shellShopDone(id) + '</header>' +
-      '<p class="muted shell-blurb">' + esc(p.blurb) + '</p></div><div class="cards fit-fill">' + rows + '</div>' +
+      '<p class="muted shell-blurb">' + esc(p.blurb) + '</p></div>' + (typeof shpStripHTML === 'function' ? shpStripHTML(id) : '') + '<div class="cards fit-fill">' + rows + '</div>' +
       '<div class="actions">' + (nx ? '<button class="btn' + (mine ? ' tool' : '') + '" data-act="sig-job" data-set="' + esc(nx.set) + '" data-id="' + esc(nx.id) + '">' + (nx.first ? 'Start: ' : 'Next: ') + esc(nx.title) + '</button>' : '') +
-      (mine ? '' : '<button class="btn tool" data-act="shop-set" data-shop="' + esc(id) + '">Make it my shop</button>') + '</div></div>';
+      (mine ? '' : '<button class="btn tool" data-act="shop-set" data-shop="' + esc(id) + '">Make it my shop</button>') +
+      (ACT['primer-open'] ? '<button class="btn" data-act="primer-open" data-shop="' + esc(id) + '">How it works</button>' : '') + '</div></div>' +
+      (typeof shpWalkSheet === 'function' ? shpWalkSheet() : '');
   };
 }
 // A shop's progress as a chip: "3/32 done" once a job in it is solved.
@@ -360,12 +364,12 @@ var SHELL_SHOPS = [
   { id: 'grammar', name: 'Grammar and editing', blurb: 'Sentences that say the wrong thing.', sets: ['grammar'] },
   { id: 'garden', name: 'Gardening and plants', blurb: 'Lawns, beds, irrigation and sick plants.', sets: ['garden'] },
   { id: 'engines', name: 'Small engines', blurb: 'Mowers, trimmers, chainsaws, generators.', sets: ['engines'] },
-  { id: 'bikes', name: 'Bicycles', blurb: 'Shifting, brakes, chains, hubs and creaks.', sets: ['bikes'] },
-  { id: 'motorcycles', name: 'Motorcycles', blurb: 'Charging, starting, wiring, fuel and the clutch.', sets: ['motos'] },
-  { id: 'electronics', name: 'Phones and electronics', blurb: 'The repair counter: phones, chargers, screens.', sets: ['phone'] },
+  { id: 'bikes', name: 'Bicycles', blurb: 'Shifting, brakes, chains, hubs and creaks.', sets: ['bikes', 'bikecheck'] },
+  { id: 'motorcycles', name: 'Motorcycles', blurb: 'Charging, starting, wiring, fuel and the clutch.', sets: ['motos', 'motobuy'] },
+  { id: 'electronics', name: 'Phones and electronics', blurb: 'The repair counter: phones, chargers, screens.', sets: ['phone', 'tradein'] },
   { id: 'logic', name: 'Logic and controls', blurb: 'Permits, alarms, changeovers and voters: how inputs decide an output.', sets: ['logic'] },
-  { id: 'aviation', name: 'Aviation', blurb: 'Inspections on the flight line.', sets: ['flight'] },
-  { id: 'field', name: 'Field calls', blurb: 'A bit of everything, out on call.', sets: ['field'] }
+  { id: 'aviation', name: 'Aviation', blurb: 'Inspections on the flight line.', sets: ['flight', 'annual'] },
+  { id: 'field', name: 'Field calls', blurb: 'A bit of everything, out on call.', sets: ['field', 'movein'] }
 ];
 /* Categories: a level above shops, for the day there are too many shops for one page (the owner, 2026-12-03: plan it
    in, even if it is not shown yet). Nothing on screen uses them today. Every shop has exactly one; a new shop must be

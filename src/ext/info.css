@@ -22,6 +22,11 @@ header.section:has(> .info-btn) > :not(h1):not(.info-btn) { flex: 1 1 100%; }
 .top-back svg { stroke-width: 2.6; }
 .top-snd { color: var(--ink-2); }
 .top-snd[aria-pressed="true"] { color: var(--ink); }
+/* the same speaker on the play screens: the bench's ticket row and a Sprint run's foot */
+.top-snd.play-snd { width: 32px; height: 32px; }
+.top-snd.play-snd svg { width: 20px; height: 20px; }
+.ticket-top > .play-snd { margin: -4px -4px -4px 0; }
+.tri-foot > .play-snd { margin-left: auto; }
 .top:has(.top-back) { justify-content: flex-start; }
 .top:has(.top-back) .top-tools { margin-left: auto; }
 @media (min-width: 900px) { .top:has(.top-back) .tabs { margin-left: auto; } }

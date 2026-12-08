@@ -1,0 +1,89 @@
+/* Full jobs: Yard and garden (grades 4 and 5; docs/design-full-jobs.md, engine src/run.js). Judged on the harvest.
+   Ids are stable: saved results are keyed by them. */
+(function (root) {
+  'use strict';
+  var R = (typeof module !== 'undefined' && module.exports) ? require('../run.js') : root.KaputRun;
+
+  // Real procedure: home tomato transplanting: harden seedlings off for about a week, work finished compost into the
+  // bed, plant after the last frost (deep, watered in), cage and mulch at planting so later stakes do not cut roots.
+  R.add({
+    id: 'fj-gd-tomato', shop: 'garden', grade: 4,
+    title: 'Plant out the tomato bed',
+    story: 'Twelve tomato seedlings from the windowsill go into a new bed this spring. The owner wants a summer of tomatoes, planted early enough to ripen.',
+    scene: 'A sunny back yard with a new raised bed and a tiller rented for the job. The seedlings are on the windowsill, ready to go outside. The compost came free from the town pile last week. An old neighbor says the frosts hang on some years.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { unit: 'day' }, ticks: 13,
+    words: { card: 'Planting plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'sky', name: 'The weather' }, { id: 'tiller', name: 'Rented tiller' }, { id: 'you', name: 'Your hands' }],
+    stock: [
+      { id: 'compost', name: 'Town compost', cost: 0, fresh: 45, line: 'A trailer load from the town pile, free.' },
+      { id: 'plants', name: 'Tomato seedlings', cost: 0, fresh: 30, line: 'Grown from seed on the windowsill.' }
+    ],
+    steps: [
+      { id: 'frost', name: 'Wait out the frosts', on: ['sky'], dur: 7, line: 'Around here the last frost is usually a week off.' },
+      { id: 'harden', name: 'Harden off the seedlings', on: [], dur: 7, line: 'Out in the day, in at night, a little longer each day.' },
+      { id: 'till', name: 'Till in the compost', on: ['tiller', 'you'], dur: 1, uses: ['compost'], line: 'You walk the tiller up and down the bed.' },
+      { id: 'plant', name: 'Plant the tomatoes', on: ['you'], dur: 1, after: ['till', 'harden'], uses: ['plants'], line: 'Deep, up to the first leaves, and watered in.' },
+      { id: 'cage', name: 'Cage and mulch', on: ['you'], dur: 1, after: ['plant'], line: 'A wire cage over each plant, straw on the soil.' }
+    ],
+    rules: [
+      { k: 'first', a: 'frost', b: 'plant', loss: 4, why: 'A frost on new transplants blackens the leaves and sets them back for weeks.' },
+      { k: 'gap', a: 'harden', b: 'plant', max: 1, loss: 2, why: 'Hardened seedlings left in their small pots dry out and get root-bound. They go in the ground within a day.' },
+      { k: 'gap', a: 'plant', b: 'cage', max: 0, loss: 1, why: 'Cages pushed in later cut through the new roots, and bare soil dries out in the sun.' },
+      { k: 'by', a: 'cage', t: 11, loss: 2, why: 'Tomatoes need a long summer. Planted later than this, the last of the fruit does not ripen before fall.' }
+    ],
+    faults: [
+      { id: 'hot', name: 'The compost was not finished', k: 'bad', stock: 'compost', loss: 3, why: 'Half-rotted compost is still breaking down. It is hot and full of ammonia, and it burns young roots. Bagged, finished compost would have been fine.' },
+      { id: 'snap', name: 'A late cold snap', k: 'slow', lane: 'sky', add: 2, why: 'A cold spell after a warm week kept the nights at freezing for two more days.' }
+    ],
+    checks: [
+      { id: 'look', name: 'Look at the compost', dur: 0, cost: 0, line: 'A glance at the heap by the bed.', reads: { '': 'Dark and crumbly on top.', hot: 'Dark and crumbly on top.' } },
+      { id: 'dig', name: 'Dig into the compost', dur: 1, cost: 0, line: 'Dig a foot in with a fork and push a compost thermometer in.', reads: { '': 'Cool, about the same as the air. Smells of earth.', hot: 'Steaming a foot down, and a sharp smell of ammonia.' } },
+      { id: 'soil', name: 'Soil thermometer at dawn', on: [], dur: 1, cost: 0, line: 'Leave it in the bed overnight and read it at first light.', reads: { '': 'Cool, but well above freezing.', snap: 'Barely above freezing, frost on the lid.' } }
+    ],
+    how: ['Hardening off, and the frost date', 'Seedlings grown indoors have soft leaves. A few days of sun and wind toughen them, and then they need to go straight in. So you count back from the day you plant, and that day is set by the last frost. A soil thermometer at dawn tells you more than the calendar. And compost that is still hot is still rotting: it burns roots, so dig in and feel before you use it.']
+  });
+
+  // Real procedure: a market-garden bed on drip: flush the drip line after winter, till in compost, direct-sow bush
+  // beans and soak them, set out pepper transplants and water them in the same day, before hot dry weather.
+  R.add({
+    id: 'fj-gd-beans', shop: 'garden', grade: 5,
+    title: 'Beans and peppers before the dry spell',
+    story: 'A market garden bed: sow the bush beans and set out the pepper plants, all watered in before a hot, dry week starts on day 10.',
+    scene: 'A plot on the drip line, with one zone for the whole bed. The bean seed was saved from last year and kept in the barn. The compost is from the farm\'s own pile, turned last month. The drip zone sat all winter. Last week someone sowed a test tray with the seed in the bed soil.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { unit: 'day' }, ticks: 10,
+    words: { card: 'Planting plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'drip', name: 'Drip zone' }, { id: 'tiller', name: 'Walk-behind tiller' }, { id: 'you', name: 'Your hands' }],
+    stock: [
+      { id: 'compost', name: 'Farm compost', cost: 0, fresh: 40, line: 'From the pile behind the barn.' },
+      { id: 'seed', name: 'Bean seed', cost: 0, fresh: 9, line: 'Saved from last year, in a jar in the barn.' },
+      { id: 'peppers', name: 'Pepper plants', cost: 18, fresh: 20 }
+    ],
+    steps: [
+      { id: 'flush', name: 'Flush the drip line', on: ['drip'], dur: 1, line: 'Open the ends and let the zone run clear.' },
+      { id: 'dig', name: 'Till compost into the bed', on: ['tiller', 'you'], dur: 2, uses: ['compost'], line: 'You walk the tiller up and down the bed.' },
+      { id: 'sow', name: 'Sow the beans', on: ['you'], dur: 1, after: ['dig'], uses: ['seed'] },
+      { id: 'soak', name: 'Soak the bean rows', on: ['drip'], dur: 2, after: ['sow', 'flush'], line: 'A long, slow soak so the seed takes up water.' },
+      { id: 'plant', name: 'Set out the peppers', on: ['you'], dur: 1, after: ['dig'], uses: ['peppers'] },
+      { id: 'wet', name: 'Water in the peppers', on: ['drip'], dur: 1, after: ['plant', 'flush'] }
+    ],
+    rules: [
+      { k: 'gap', a: 'sow', b: 'soak', max: 0, loss: 2, why: 'Bean seed in dry soil takes up the first dew, starts to sprout and dries out. It needs a full soak the day it is sown.' },
+      { k: 'gap', a: 'plant', b: 'wet', max: 0, loss: 2, why: 'Transplants lose their fine roots in dry soil within a day; they wilt and stall for weeks.' },
+      { k: 'by', a: 'soak', t: 9, loss: 3, why: 'From day 10 it is hot and dry for a week. Beans not up and rooted by then mostly fail.' },
+      { k: 'by', a: 'wet', t: 9, loss: 2, why: 'Peppers set out in the heat wave scorch before their roots take hold.' }
+    ],
+    faults: [
+      { id: 'hot', name: 'The compost pile was still hot', k: 'bad', stock: 'compost', loss: 3, why: 'The pile had not finished breaking down. Hot compost is full of ammonia and burns seed and roots. Bagged compost would have been fine.' },
+      { id: 'old', name: 'The bean seed had gone weak', k: 'bad', stock: 'seed', loss: 3, why: 'The jar sat in a damp, warm barn. Seed kept warm and damp loses its life: few beans come up.' },
+      { id: 'clog', name: 'The drip filter was clogged', k: 'slow', lane: 'drip', add: 1, why: 'A winter of sitting left silt in the screen filter. The zone gives half its flow, so every watering takes longer.' }
+    ],
+    cases: [[], ['hot'], ['old'], ['clog'], ['clog', 'hot'], ['clog', 'old']],
+    checks: [
+      { id: 'tray', name: 'Look at the test tray', dur: 0, cost: 0, line: 'Ten beans sown last week in soil from the bed.', reads: { '': 'Nine of ten are up, green and strong.', hot: 'Three of ten are up, yellow and weak.', old: 'Three of ten are up, yellow and weak.' } },
+      { id: 'pile', name: 'Dig into the pile', dur: 1, cost: 0, line: 'A fork a foot into the heap and a compost thermometer.', reads: { '': 'Cool and earthy all the way in.', hot: 'Steaming a foot down, with a sharp smell of ammonia.' } }
+    ],
+    how: ['One zone, two jobs', 'A drip zone waters one thing at a time, and both the sown beans and the new peppers need it the day they go in. So the order of the hand work is set by the water: whatever goes in, the zone must be free for it. A clogged filter makes every watering longer and changes that order. A test tray tells you something in the bed is wrong, but not what: hot compost and weak seed both give a thin, yellow tray.']
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

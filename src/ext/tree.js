@@ -787,7 +787,7 @@ function viewTreePlay() {
   var cls = (g.sel && !over ? ' has-sel' : '') + (over ? ' is-done' : '') + (g.drawer === 'log' ? ' log-open' : '');
   var h = '<div class="play sig-play tree-play skin-' + g.rig.skin + cls + '"><div class="play-main"><div class="sheetstack"><div class="ticket sig-ticket"><div class="ticket-top">' +
     '<button class="link" data-act="tree-leave">← Leave</button><span>' + treeLabel(g) + '</span>' +
-    '<label class="coach" for="tree-coach"><input type="checkbox" id="tree-coach"' + (g.coach ? ' checked' : '') + (over ? ' disabled' : '') + '> Coach</label></div>' +
+    '<label class="coach" for="tree-coach"><input type="checkbox" id="tree-coach"' + (g.coach ? ' checked' : '') + (over ? ' disabled' : '') + '> Coach</label>' + sndBtn('play-snd') + '</div>' +
     '<h1>' + esc(g.rig.title) + '</h1>' + (g.rig.story ? '<p class="complaint sig-complaint">' + esc(g.rig.story) + '</p>' : '') +
     '<p class="sig-verdict">' + (over ? 'Verdict: <b>' + esc(SIG_VERDICT[G.verdict] || SIG_VERDICT.failed) + '</b>' : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
     '<div class="actions sig-bar">' + (over ? '' : '<button class="btn small" data-act="tree-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + frSusButton(g, 'tree-drawer')) +

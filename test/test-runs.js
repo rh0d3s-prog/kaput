@@ -1,0 +1,63 @@
+/* Every authored full job (src/runs/*.js, docs/design-full-jobs.md): valid and fair (validate: an exact par, a blind
+   plan worse than par, timing that matters), quick enough for a browser, written to the house rules (nothing on the
+   bench names the answer), and every shop has a grade 4 and a grade 5, judged on one goal per shop. */
+'use strict';
+const R = require('../src/run.js');
+const fs = require('fs'), path = require('path');
+const dir = path.join(__dirname, '..', 'src', 'runs');
+fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().forEach(f => require(path.join(dir, f)));
+let fails = 0, checks = 0;
+function ok(c, msg) { checks++; if (!c) { fails++; if (fails <= 40) console.log('  FAIL: ' + msg); } }
+
+// The shops (src/ext/shell.js SHELL_SHOPS) and the goal each is judged on.
+const GOALS = { auto: 'Customer', plumbing: 'Customer', electrical: 'Safety', cooking: 'Taste', hvac: 'Comfort', appliance: 'Customer', baking: 'Taste',
+  computers: 'Customer', clinical: 'Patient', money: 'Fees', grammar: 'Clarity', garden: 'Harvest', engines: 'Customer', bikes: 'Ride', motorcycles: 'Customer',
+  electronics: 'Customer', logic: 'Uptime', aviation: 'Safety', field: 'Customer' };
+const jobs = R.jobs();
+ok(jobs.length >= 2, 'there are full jobs');
+// Each shop has its own two-letter id prefix (fj-xx-), so an id names its shop.
+const PREFIX = {};
+for (const j of jobs) {
+  const m = /^fj-([a-z]{2})-/.exec(j.id), p = m ? m[1] : '?';
+  ok(!!m, j.id + ': id is fj-<two letters>-<name>');
+  ok(!PREFIX[p] || PREFIX[p] === j.C.shop, j.id + ': prefix ' + p + ' is also used by ' + PREFIX[p]);
+  PREFIX[p] = PREFIX[p] || j.C.shop;
+}
+for (const j of jobs) {
+  const tag = j.id, C = j.C, t0 = Date.now(), v = R.validate(j.spec), ms = Date.now() - t0;
+  ok(v.ok, tag + ': ' + v.errors.join('; '));
+  // A guard against a runaway search, not a speed target: a loaded machine took 6.6 s for the outboard.
+  ok(ms < 10000, tag + ': validates in ' + ms + ' ms (under 10 s)');
+  ok(/^fj-[a-z0-9-]+$/.test(j.id), tag + ': id starts fj-');
+  ok(GOALS.hasOwnProperty(C.shop), tag + ': a real shop (' + C.shop + ')');
+  ok(C.goal.name === GOALS[C.shop], tag + ': judged on ' + GOALS[C.shop] + ' (says ' + C.goal.name + ')');
+  ok(C.goal.money === (C.shop === 'money'), tag + ': only money jobs are judged on money alone');
+  ok(C.grade === 4 || C.grade === 5, tag + ': grade 4 or 5');
+  ok(C.title.length <= 40, tag + ': title at most 40 letters');
+  ok(C.story.length <= 180, tag + ': story at most 180 letters, so the ticket fits 360x640 (' + C.story.length + ')');
+  ok(C.scene.length >= 60, tag + ': a scene');
+  ok(C.how && C.how[0] && C.how[1].length > 80, tag + ': a how-it-works card');
+  ok(C.steps.length >= 4, tag + ': at least four steps');
+  ok(C.rules.length >= 2, tag + ': at least two timing rules');
+  ok(C.lanes.some(l => l.id === 'you'), tag + ': a lane for your hands (id you)');
+  ok(C.steps.some(st => st.on.length >= 2), tag + ': a step that holds two lanes at once (do this while doing that)');
+  if (C.grade === 5) ok(C.cases.some(c => c.length >= 2), tag + ': grade 5 has a case with two problems at once');
+  else ok(C.cases.length >= 3, tag + ': grade 4 has at least three cases');
+  // nothing names the answer
+  const names = C.faults.map(f => f.name.toLowerCase().replace(/^the /, ''));
+  for (const ck of C.checks) [ck.normal].concat(Object.values(ck.reads)).forEach(t => names.forEach(n => ok(t.toLowerCase().indexOf(n) < 0, tag + ': the check ' + ck.id + ' does not read out "' + n + '"')));
+  names.forEach(n => ok(C.story.toLowerCase().indexOf(n) < 0 && C.title.toLowerCase().indexOf(n) < 0, tag + ': the story does not name "' + n + '"'));
+  // every fault can be met, and a check reads each fault or the play shows it (a slow lane shows when a step runs late)
+  C.faults.forEach((F, f) => {
+    const read = C.checks.some(ck => ck.reads[f] !== undefined && ck.reads[f] !== ck.normal);
+    ok(read || F.k === 'slow', tag + ': a check can tell ' + F.id + ' from normal');
+  });
+  if (v.ok) C.cases.forEach((c, h) => { const G = R.master(C, h); ok(R.result(G).sure >= v.par, tag + ': the master is sure of par in case ' + h); });
+}
+for (const shop of Object.keys(GOALS)) {
+  const mine = jobs.filter(j => j.shop === shop);
+  ok(mine.some(j => j.grade === 4), shop + ': a grade 4 full job');
+  ok(mine.some(j => j.grade === 5), shop + ': a grade 5 full job');
+}
+console.log('test-runs: ' + jobs.length + ' full jobs, ' + checks + ' checks' + (fails ? ', ' + fails + ' failed' : ', all passed'));
+process.exit(fails ? 1 : 0);

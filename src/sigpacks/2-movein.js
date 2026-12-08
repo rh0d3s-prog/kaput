@@ -1,0 +1,147 @@
+/* Signal set: Move-in checks. A home inspector goes through a house before a family buys it: the wiring, the water and
+   the heating and cooling, each in its own skin, as Field jobs (2-field.js) span trades. Some houses are sound. The
+   Field calls shop's second set. Every job is an inspection (rig.inspect = 1) with a time limit: every switch, tap and
+   thermostat call starts off, and anything not worked can hide a fault.
+   Each job is { id, skin, says, rig, scene, move, grade, how }, as in src/sigpacks/4-inspect.js. Job ids are stable. */
+(function (root) {
+  'use strict';
+  var SC = (typeof module !== 'undefined' && module.exports) ? require('../signal-content.js') : root.KaputSignalContent;
+  function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
+  var SCENES = {
+    'mi-house': 'A small ranch house, empty and freshly painted, with the buyers due to close at the end of the month. The inspector has the morning. A tester plugged into the kitchen counter outlet shows its lights. The porch light, the bathroom fan and the disposal are all switched off, as the sellers left them.',
+    'mi-fan': 'A split-level house where the sellers redid the bathroom themselves last year: new tile, new vanity, new fan. The buyers love the bathroom most of all. A tester plugged into the kitchen counter outlet shows its lights. Every switch in the house is off, and the windows are closed against the rain.',
+    'mi-taps': 'A two-story house from the 1960s with the original plumbing in the walls. A pressure gauge screwed onto the laundry tap shows the house supply. The kitchen and the upstairs bathroom each have their own branch from the main. Every tap is closed, and nobody has lived here for two months.',
+    'mi-spigot': 'A brick house in a cold town, inspected on a spring morning after a hard winter. A pressure gauge on the laundry tap shows the house supply. The kitchen faucet and the outside spigot share a branch that runs along the back wall. Every tap is closed, inside and out.',
+    'mi-garage': 'A house with a detached garage at the end of a long yard, fed by a cable buried under the lawn. A previous owner added a workshop light out there. A tester plugged into the kitchen counter outlet shows its lights. The garage light is switched off, and the run under the lawn cannot be seen anywhere along its length.',
+    'mi-hvac': 'A house inspected on a mild spring day, when neither the heat nor the air conditioning is needed. The furnace and the outdoor unit are both about eight years old, with service stickers on each. The thermostat display is lit. Both the heat call and the cool call are off, so neither side has run today.'
+  };
+  var MOVES = { 'mi-house': 'every', 'mi-fan': 'every', 'mi-taps': 'compare', 'mi-spigot': 'neighbor', 'mi-garage': 'walk', 'mi-hvac': 'every' };
+  // Planned grade: inspections against the clock, some houses sound.
+  var GRADES = { 'mi-house': 2, 'mi-fan': 2, 'mi-taps': 3, 'mi-spigot': 3, 'mi-garage': 3, 'mi-hvac': 3 };
+  // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
+  var HOW = {
+    'mi-house': ['What a home inspector checks on the wiring',
+      'The service feeds the main breaker, and branch circuits run from the panel to the rooms: here the kitchen counter outlets through a GFCI, and the porch light, the bathroom fan and the disposal, each behind its own wall switch.\n\n' +
+      'This house was sound. A tester lit in the kitchen proved the service, the main breaker and the kitchen circuit, and nothing more. Each switch had to be turned on and its load seen working: the porch light lit, the fan running, the disposal turning. Only then was nothing left that could still be wrong.\n\n' +
+      'An inspector also presses the test button on every GFCI outlet and checks that it cuts the power and resets.'],
+    'mi-fan': ['Why a new fan can still be wired poorly',
+      'A bathroom fan hangs off its wall switch through a lead in the ceiling. It clears steam after a shower, so mold and peeling paint do not follow.\n\n' +
+      'The fan lead had a bad connection where it was joined in the ceiling, so the fan kept stopping and starting. With the switch off nothing showed it, and the new fan looked perfect. An inspector switches each fan on and listens for a steady run, then checks with a tissue that it really pulls air. A fan that stutters with a good switch points at the connection between them.\n\n' +
+      'Joints in a ceiling belong in a covered junction box, with every wire held tight under its connector.'],
+    'mi-taps': ['How two taps check each other',
+      'The main feeds the house through the main valve, and the gauge on the laundry tap shows the house pressure. The kitchen and the upstairs bathroom each have their own branch pipe and their own tap.\n\n' +
+      'The bathroom branch was choked inside with years of scale, so the bathroom tap ran low while the kitchen ran full. With every tap closed nothing showed it, and the gauge read normal because it sits before the branches. An inspector opens each tap in turn and compares them. The good one clears the main and the valve they share, and points at the branch that runs low.\n\n' +
+      'Old galvanized steel pipe scales up from the inside over decades. Low flow upstairs in an old house is a common finding.'],
+    'mi-spigot': ['How a frozen spigot shows on the kitchen tap',
+      'The kitchen faucet and the outside spigot share a branch along the back wall. The spigot pipe runs out through the wall to the hose bib, with its own valve at the outside end.\n\n' +
+      'The spigot pipe had split inside the wall when water froze in it over the winter. With water running, it drained the shared branch, so the kitchen faucet ran low and almost nothing reached the hose bib. A new kitchen faucet would not have helped. An inspector reads the low kitchen tap as a clue that something on the same branch is drawing the water away, and checks the spigot and the wall behind it.\n\n' +
+      'Disconnect hoses before a freeze. A hose left on holds water in the pipe even with a frost-free spigot.'],
+    'mi-garage': ['How an inspector walks a long run',
+      'The garage breaker feeds the cable that runs under the lawn to the garage. In the garage it meets a junction box, and the garage lead takes it from there through the wall switch to the light.\n\n' +
+      'The buried cable had been nicked by a spade years ago, and the damage had let water in, so it lost voltage along its length. The garage light came on, but dim. An inspector reads the voltage at each point along the way from the panel: at the breaker, at the garage end of the run, at the junction box. The fault sits between the last good reading and the first low one.\n\n' +
+      'Cable buried under a lawn has to be the right type and deep enough. Dig with care near a line from the house to an outbuilding.'],
+    'mi-hvac': ['Why a mild day still needs both calls',
+      'The thermostat calls for heat or for cooling. A heat call opens the gas valve so the burners light, and the blower moves the warm air. A cool call pulls in the contactor, which runs the compressor in the outdoor unit.\n\n' +
+      'This house was sound. On a mild day neither side was running, so nothing showed whether either worked. An inspector calls for heat and checks warm air at the vents, then calls for cooling and checks the outdoor unit runs and the vents blow cool. Only then was nothing left that could still be wrong.\n\n' +
+      'Many inspectors will not run the air conditioning when it is below about 60 degrees outside, because it can harm the compressor. The report says so.']
+  };
+  function job(id, skin, says, rig) {
+    rig.skin = skin; rig.inspect = 1;
+    return { id: id, skin: skin, says: says, rig: rig, scene: SCENES[id], move: MOVES[id], grade: GRADES[id], how: { h: HOW[id][0], b: HOW[id][1] } };
+  }
+  var DONE = 'Sign it off only when nothing is left that could still be wrong.';
+  // The wiring of the house: the service, the main breaker, the kitchen outlet with a tester in it, and three loads on
+  // their wall switches.
+  function house() {
+    return [p('supply', 0, 2, 'Service'), p('fuse', 1, 2, 'Main breaker', [0]), p('wire', 2, 0, 'Kitchen GFCI', [1]), p('load', 3, 0, 'Counter outlet', [2]),
+      p('switch', 2, 1, 'Porch switch', [1], { on: 0 }), p('wire', 3, 1, 'Porch lead', [4]), p('load', 4, 1, 'Porch light', [5]),
+      p('switch', 2, 2, 'Fan switch', [1], { on: 0 }), p('wire', 3, 2, 'Fan lead', [7]), p('load', 4, 2, 'Bath fan', [8]),
+      p('switch', 2, 3, 'Sink switch', [1], { on: 0 }), p('load', 3, 3, 'Disposal motor', [10])];
+  }
+  var MANUAL = {
+    system: 'The service feeds the main breaker, and every circuit runs from there. The kitchen counter outlet is fed through a GFCI, and a plug-in tester shows what reaches it. The porch light and the bathroom fan each hang off their wall switch through their own lead, and the disposal hangs off the switch by the sink. With a switch off, nothing after it shows anything, healthy or not.',
+    modules: {},
+    parts: { 0: 'Service: the utility supply, normal and steady.', 1: 'Main breaker: protects every circuit.', 2: 'Kitchen GFCI: protects the counter outlets.', 3: 'Counter outlet: with a plug-in tester.',
+      4: 'Porch switch: by the front door.', 5: 'Porch lead: porch switch to the porch light.', 6: 'Porch light: bright at normal level.',
+      7: 'Fan switch: by the bathroom door.', 8: 'Fan lead: fan switch to the fan in the ceiling.', 9: 'Bath fan: runs steadily at normal level.',
+      10: 'Sink switch: by the kitchen sink.', 11: 'Disposal motor: runs at normal level.' },
+    notes: ['Tip: one lit outlet proves its own circuit and nothing more. Work every switch before you sign.', DONE]
+  };
+  function man() { return JSON.parse(JSON.stringify(MANUAL)); }
+
+  SC.addSet({ id: 'movein', shop: 'field', area: 'Field calls', title: 'Move-in checks', blurb: 'Home inspections before a family buys: the wiring, the water, the heating and cooling. Some houses are sound. Work every switch, tap and call before you sign, against the clock.', jobs: [
+    job('mi-house', 'electric', [['Counter outlet', 'steady']], { title: 'Inspect the ranch house',
+      story: 'An empty ranch house before closing. The tester in the counter outlet lights up. Please go through the wiring for the buyers.',
+      parts: house(), modules: [], fault: null, limit: { min: 30 }, manual: man() }),
+    job('mi-fan', 'electric', [['Counter outlet', 'steady']], { title: 'Inspect the split-level',
+      story: 'The sellers redid the bathroom last year. The tester in the counter outlet lights up. Please check the wiring before we buy.',
+      parts: house(), modules: [], fault: [8, 'gappy'], limit: { min: 30 }, manual: man() }),
+
+    // Two branches off one main: the tap that runs full shows what full looks like.
+    job('mi-taps', 'plumbing', [['House gauge', 'steady']], { title: 'Inspect the 1960s house',
+      story: 'A 1960s house with its original pipes. The house gauge on the laundry tap reads normal. Please check the plumbing before we buy.',
+      parts: [p('supply', 0, 2, 'City main'), p('switch', 1, 2, 'Main valve', [0], { on: 1 }), p('wire', 2, 2, 'House pipe', [1]), p('meter', 3, 1, 'House gauge', [2]),
+        p('wire', 3, 2, 'Kitchen branch', [2]), p('switch', 4, 2, 'Kitchen tap', [4], { on: 0 }), p('load', 5, 2, 'Kitchen faucet', [5]),
+        p('wire', 3, 3, 'Bath branch', [2]), p('switch', 4, 3, 'Bath tap', [7], { on: 0 }), p('load', 5, 3, 'Bath faucet', [8]),
+        p('switch', 3, 4, 'Toilet stop', [2], { on: 0 }), p('load', 4, 4, 'Toilet', [10])],
+      modules: [], fault: [7, 'weak'], limit: { min: 30 },
+      manual: {
+        system: 'The city main feeds the house through the main valve, and the house gauge reads the house pipe. The kitchen and the upstairs bathroom each have their own branch and their own tap. The toilet fills through its stop valve. With a tap closed, nothing after it shows anything, healthy or not.',
+        modules: {},
+        parts: { 0: 'City main: normal, steady pressure.', 1: 'Main valve: where the water enters the house.', 2: 'House pipe: feeds every branch.', 3: 'House gauge: on the laundry tap.',
+          4: 'Kitchen branch: house pipe to the kitchen.', 5: 'Kitchen tap: opens the kitchen faucet.', 6: 'Kitchen faucet: runs full at normal flow.',
+          7: 'Bath branch: house pipe up to the bathroom.', 8: 'Bath tap: opens the bathroom faucet.', 9: 'Bath faucet: runs full at normal flow.',
+          10: 'Toilet stop: the valve behind the toilet.', 11: 'Toilet: fills at normal flow.' },
+        notes: ['Tip: two taps on one main are each other\'s reference. Open each and compare.', DONE] } }),
+
+    // The spigot pipe hangs off the branch the kitchen uses: whatever drains it shows at the kitchen.
+    job('mi-spigot', 'plumbing', [['House gauge', 'steady']], { title: 'Inspect the brick house',
+      story: 'A brick house after a hard winter. The house gauge on the laundry tap reads normal. Please check the plumbing before we buy.',
+      parts: [p('supply', 0, 2, 'City main'), p('switch', 1, 2, 'Main valve', [0], { on: 1 }), p('wire', 2, 2, 'House pipe', [1]), p('meter', 3, 1, 'House gauge', [2]),
+        p('wire', 3, 2, 'Back branch', [2]), p('switch', 4, 1, 'Kitchen tap', [4], { on: 0 }), p('load', 5, 1, 'Kitchen faucet', [5]),
+        p('wire', 4, 3, 'Spigot pipe', [4]), p('switch', 5, 3, 'Spigot valve', [7], { on: 0 }), p('load', 6, 3, 'Hose bib', [8]),
+        p('switch', 3, 4, 'Toilet stop', [2], { on: 0 }), p('load', 4, 4, 'Toilet', [10])],
+      modules: [], fault: [7, 'short'], limit: { min: 30 },
+      manual: {
+        system: 'The city main feeds the house through the main valve, and the house gauge reads the house pipe. The back branch runs along the back wall to the kitchen tap and on through the wall to the spigot valve and the hose bib. The toilet fills through its stop valve. With a tap closed, nothing after it shows anything, healthy or not.',
+        modules: {},
+        parts: { 0: 'City main: normal, steady pressure.', 1: 'Main valve: where the water enters the house.', 2: 'House pipe: feeds every branch.', 3: 'House gauge: on the laundry tap.',
+          4: 'Back branch: house pipe along the back wall.', 5: 'Kitchen tap: opens the kitchen faucet.', 6: 'Kitchen faucet: runs full at normal flow.',
+          7: 'Spigot pipe: back branch out through the wall.', 8: 'Spigot valve: the outside valve.', 9: 'Hose bib: the outside outlet, runs full at normal flow.',
+          10: 'Toilet stop: the valve behind the toilet.', 11: 'Toilet: fills at normal flow.' },
+        notes: ['Tip: taps on one branch share what reaches it. When one runs low and its neighbor runs dry, look at what they share.', DONE] } }),
+
+    // Healthy: heat and cooling both off on a mild day, each checked by calling for it.
+    job('mi-hvac', 'hvac', [['Thermostat', 'steady']], { title: 'Inspect the heating and cooling',
+      story: 'A mild spring day, so nothing is running. The thermostat display is lit. Please check the furnace and the air conditioning before we buy.',
+      parts: [p('supply', 0, 2, 'Power'), p('meter', 1, 0, 'Thermostat', [0]), p('switch', 1, 1, 'Heat call', [0], { on: 0 }), p('switch', 1, 3, 'Cool call', [0], { on: 0 }),
+        p('wire', 2, 1, 'Heat line', [2]), p('switch', 3, 1, 'Gas valve', [4], { on: 1 }), p('load', 4, 1, 'Burners', [5]),
+        p('or', 3, 2, 'Fan relay', [4, 9]), p('load', 4, 2, 'Blower', [7]),
+        p('buffer', 2, 3, 'Contactor', [3]), p('load', 3, 3, 'Compressor', [9])],
+      modules: [], fault: null, limit: { min: 32 },
+      manual: {
+        system: 'Power reaches the thermostat and both calls. A heat call feeds the heat line to the gas valve and the burners. A cool call pulls in the contactor, which runs the compressor at full level. The fan relay runs the blower on either call. With both calls off, nothing after them shows anything, healthy or not.',
+        modules: {},
+        parts: { 0: 'Power: the furnace supply, on target and steady.', 1: 'Thermostat: the display on the wall.', 2: 'Heat call: the thermostat asking for heat.',
+          3: 'Cool call: the thermostat asking for cooling.', 4: 'Heat line: heat call to the furnace controls.', 5: 'Gas valve: lets gas to the burners.', 6: 'Burners: heat on target.',
+          7: 'Fan relay: runs the blower on either call.', 8: 'Blower: moves air through the house.', 9: 'Contactor: runs the compressor at full level.', 10: 'Compressor: in the outdoor unit.' },
+        notes: ['Tip: a lit thermostat proves the thermostat. Call for heat and for cooling, and see each one work.', DONE] } }),
+
+    // A long run with points to read along the way: walk the meter out from the panel.
+    job('mi-garage', 'electric', [['Counter outlet', 'steady']], { title: 'Inspect the house and garage',
+      story: 'A house with a detached garage at the end of the yard. The tester in the counter outlet lights up. Please check all the wiring, garage too.',
+      parts: [p('supply', 0, 2, 'Service'), p('fuse', 1, 2, 'Main breaker', [0]), p('wire', 2, 1, 'Kitchen GFCI', [1]), p('load', 3, 1, 'Counter outlet', [2]),
+        p('fuse', 2, 2, 'Garage breaker', [1]), p('wire', 3, 2, 'Buried cable', [4]), p('wire', 4, 2, 'Junction box', [5]), p('switch', 5, 2, 'Garage switch', [6], { on: 0 }),
+        p('wire', 6, 2, 'Garage lead', [7]), p('load', 7, 2, 'Garage light', [8]),
+        p('switch', 2, 3, 'Porch switch', [1], { on: 0 }), p('load', 3, 3, 'Porch light', [10])],
+      modules: [], fault: [5, 'weak'], limit: { min: 30 },
+      manual: {
+        system: 'The service feeds the main breaker, and every circuit runs from there. The kitchen counter outlet is fed through a GFCI, and a plug-in tester shows what reaches it. The garage breaker feeds a run under the lawn to a junction box in the garage, then the garage switch and lead to the light. The porch light hangs off its own switch. With a switch off, nothing after it shows anything, healthy or not.',
+        modules: {},
+        parts: { 0: 'Service: the utility supply, normal and steady.', 1: 'Main breaker: protects every circuit.', 2: 'Kitchen GFCI: protects the counter outlets.', 3: 'Counter outlet: with a plug-in tester.',
+          4: 'Garage breaker: protects the garage circuit.', 5: 'Buried cable: the run under the lawn to the garage.', 6: 'Junction box: where the run meets the garage wiring.',
+          7: 'Garage switch: inside the garage door.', 8: 'Garage lead: garage switch to the light.', 9: 'Garage light: the workshop light, bright at normal level.',
+          10: 'Porch switch: by the front door.', 11: 'Porch light: bright at normal level.' },
+        notes: ['Tip: on a long run, read each point along the way from the source. The trouble sits between the last good reading and the first poor one.', DONE] } })
+  ] });
+})(typeof window !== 'undefined' ? window : globalThis);

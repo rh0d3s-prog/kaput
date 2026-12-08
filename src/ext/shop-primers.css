@@ -1,0 +1,13 @@
+/* Shop basics (#primers, src/ext/shop-primers.js) */
+.pr-sec { display: flex; flex-direction: column; gap: .6rem; }
+.pr-blurb, .pr-note { margin: 0; }
+.pr-dl { margin: 0; display: grid; gap: .45rem; }
+.pr-dl > div { display: grid; grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr); gap: .1rem .7rem; align-items: baseline; }
+.pr-dl dt { font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.pr-dl dd { margin: 0; font-size: .95rem; line-height: 1.4; }
+.pr-rules { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+@media (max-width: 520px) {
+  .pr-dl > div { grid-template-columns: 1fr; }
+  .pr-dl dd { font-size: .9rem; }
+  .pr-note { display: none; }
+}

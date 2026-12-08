@@ -54,6 +54,7 @@ function thShopFor() {
   else if (sc === 'sigplay' || sc === 'treeplay') {
     g = sc === 'sigplay' ? app.sig : app.tree;
     if (g && g.src && g.src.kind === 'job' && g.src.set !== ACAD_SET) id = thShopOfSet(g.src.set);
+    else if (g && g.src && typeof g.src.shop === 'string') id = g.src.shop;   // a shop's daily or walk-in (src/ext/workshop.js)
   } else if (sc === 'work' || sc === 'home') id = shellShop();
   return shellShopOf(id) ? id : '';
 }

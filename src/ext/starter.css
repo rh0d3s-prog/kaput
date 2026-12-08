@@ -2,6 +2,8 @@
 /* The goal line shows on every size, phones included, where the ordinary verdict line is hidden. */
 .sig-play.st-on .sig-verdict.st-goal { display: block; font: 500 .82rem/1.35 var(--f-body, inherit); letter-spacing: 0; color: var(--ink); }
 @media (max-width: 899px) { .sig-play.st-on .sig-verdict.st-goal { font-size: .78rem; } }
+/* A short phone with a board five rows tall (three branches) was 11px over with this note at three lines: set tighter. */
+@media (max-width: 520px) and (max-height: 700px) { .sig-play.st-on .sig-verdict.st-goal { font-size: .72rem; line-height: 1.12; } }
 /* Until the bill is taught, a button quotes tests only, never dollars or minutes. */
 .sig-play.st-nobill .sig-price, .sig-play.st-nobill .ic-money { display: none; }
 /* Without the bill the HUD has three boxes (four with Coach): one column for each box that shows, none left empty. */

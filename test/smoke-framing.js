@@ -24,7 +24,7 @@ for (const s of SC.sets()) for (const jb of s.jobs) if (!SC.isTreeJob(jb) && s.i
 T.expect(flat.length >= 40, 'there are written flat jobs to play (' + flat.length + ')');
 
 /* ---------- every written job: the question after the par line ---------- */
-let asked = 0, none = 0, wrongTried = 0, rightTried = 0;
+let asked = 0, none = 0, healthy = 0, wrongTried = 0, rightTried = 0;
 flat.forEach(({ s, jb }, idx) => {
   const v = S.validate(jb.rig, 200000), cul = S.culprit(v.C);
   T.hash('#jobs-' + s.id);
@@ -32,7 +32,7 @@ flat.forEach(({ s, jb }, idx) => {
   if (/id="sig-call" checked/.test(T.html())) T.change('sig-call', { checked: false });
   v.line.forEach(a => doAct(T, a));
   doAct(T, cul ? { k: 'fix', p: cul.p, mode: cul.mode } : { k: 'signoff' });
-  if (!cul) { T.expect(!T.asking(), jb.id + ': a healthy inspection is not asked what it was'); T.click('sig-leave'); return; }
+  if (!cul) { healthy++; T.expect(!T.asking(), jb.id + ': a healthy inspection is not asked what it was'); T.click('sig-leave'); return; }
   const peek = T.sandbox.__frPeek();
   if (!peek) { none++; T.expect(T.html().includes('data-act="sig-details"'), jb.id + ': with no question, the result shows at once'); T.click('sig-leave'); return; }
   asked++;
@@ -41,6 +41,8 @@ flat.forEach(({ s, jb }, idx) => {
   T.expect(h.includes('So what was it?'), jb.id + ': the customer asks');
   T.expect(!h.includes('data-act="sig-details"') && !h.includes('class="sig-faultline"'), jb.id + ': nothing about the fault shows before the answer');
   T.expect(h.includes('Explain it right for the third star'), jb.id + ': a proven job at par waits for its third star');
+  // Plain words: the question names the fault the player found and what they saw; the options are sentences, not chains.
+  T.expect(h.includes('You found it: <b>') && h.includes('How did one lead to the other?') && !h.includes('fr-arrow'), jb.id + ': the question says what was found, in sentences');
   T.sane('question ' + jb.id);
   const recBefore = T.saved().x.signal.jobs[jb.id];
   T.expect(recBefore && recBefore.stars === 2, jb.id + ': saved with two stars while it waits');
@@ -54,7 +56,8 @@ flat.forEach(({ s, jb }, idx) => {
   } else {
     wrongTried++;
     T.expect(rec.stars === 2, jb.id + ': a wrong answer keeps two stars');
-    T.expect(h2.includes('Not quite.'), jb.id + ': the result shows the right chain');
+    T.expect(h2.includes('Not quite.') && h2.includes('<b>What happened:</b>'), jb.id + ': the result shows what really happened');
+    T.expect(/was fine\. |, not (more|less)\. /.test(h2), jb.id + ': a wrong pick is told why it was wrong');
   }
   T.expect(h2.includes('data-act="sig-details"') && h2.includes('data-act="fr-card"'), jb.id + ': then the result, with its details and the how-it-works card');
   T.expect(!T.asking(), jb.id + ': one try only');
@@ -64,7 +67,8 @@ flat.forEach(({ s, jb }, idx) => {
   T.sane('result ' + jb.id);
   T.click('sig-leave');
 });
-T.expect(asked >= flat.length - 12, 'most written jobs ask what it was (' + asked + ' asked, ' + none + ' with no question)');
+// A healthy inspection has nothing to explain, so the slack is for faulty jobs only.
+T.expect(asked >= flat.length - healthy - 7, 'most written jobs ask what it was (' + asked + ' asked, ' + none + ' with no question, ' + healthy + ' healthy)');
 console.log('  framing: ' + asked + ' jobs asked, ' + none + ' with no visible symptom to explain; ' + rightTried + ' right, ' + wrongTried + ' wrong');
 
 /* ---------- deep systems: the same question on the level screen ---------- */

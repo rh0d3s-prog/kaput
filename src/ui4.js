@@ -156,7 +156,7 @@ window.addEventListener('resize', function () { fitFill(); });
 // A screen name is only ever an own entry of SCREENS: #constructor or #valueOf must not reach Object.prototype.
 function hasScreen(s) { return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SCREENS, s) && typeof SCREENS[s] === 'function'; }
 // A panel left open on one screen must not come back open on the next visit (Back, a link, a tab).
-function dropPanels(to) { if (to === app.screen) return; app.shopPick = false; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
+function dropPanels(to) { if (to === app.screen) return; app.shopPick = false; app.shpWalk = ''; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
 function go(screen) {
   if (!hasScreen(screen)) screen = 'home';
   dropPanels(screen);

@@ -1,0 +1,95 @@
+/* Full jobs: Appliance repair (grades 4 and 5; docs/design-full-jobs.md, engine src/run.js). Judged on the customer:
+   right first time, on time. Ids are stable: saved results are keyed by them. */
+(function (root) {
+  'use strict';
+  var R = (typeof module !== 'undefined' && module.exports) ? require('../run.js') : root.KaputRun;
+
+  // Real procedure: a dishwasher replacement: water and power off, pull the old unit, set and connect the new one,
+  // run the sink hot first, watch the first fill for leaks, a test cycle, then level and fit the kick plate.
+  R.add({
+    id: 'fj-ap-dish', shop: 'appliance', grade: 4,
+    title: 'Dishwasher swap before lunch',
+    story: 'Take out a dead dishwasher, fit the new one the customer bought, and prove it with a test cycle. Guests come at noon and the kitchen must be clear.',
+    scene: 'A galley kitchen in an old house. The supply line is from the loose bin in the van, not a sealed bag. The city dug up the street main last week, and the customer has a pot of coffee on for you.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 20, unit: 'min', start: 440 }, ticks: 14,
+    words: { card: 'Job card', stock: 'Van stock', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'dw', name: 'New dishwasher' }, { id: 'water', name: 'Water supply' }],
+    stock: [
+      { id: 'line', name: 'Braided supply line', cost: 12, fresh: 15, line: 'From the loose bin in the van.' }
+    ],
+    steps: [
+      { id: 'off', name: 'Shut off water and power', on: ['you'], dur: 1, opt: true, line: 'The valve under the sink and the breaker, then a tester on the wires.' },
+      { id: 'pull', name: 'Pull out the old one', on: ['you'], dur: 2, line: 'Unscrew it from the counter, unhook it, slide it out.' },
+      { id: 'haul', name: 'Haul the old one out', on: ['you'], dur: 1, after: ['pull'], line: 'On the dolly, out to the van.' },
+      { id: 'lift', name: 'Set the new one in', on: ['you', 'dw'], dur: 1, after: ['pull'], line: 'Slid in square under the counter, the hoses fed through.' },
+      { id: 'hook', name: 'Connect water, drain, power', on: ['you', 'dw'], dur: 2, after: ['lift'], uses: ['line'], line: 'The supply line, the drain hose to the sink, the wires in the box.' },
+      { id: 'hot', name: 'Run the sink tap until hot', on: ['you'], dur: 1, line: 'Draws the cold water out of the pipe.' },
+      { id: 'fill', name: 'Start the first fill', on: ['dw', 'water'], dur: 1, after: ['hook', 'hot'], line: 'It fills while you get down on the floor.' },
+      { id: 'drip', name: 'Look under it for drips', on: ['you'], dur: 1, after: ['fill'], line: 'A torch on every fitting while the water is in it.' },
+      { id: 'cycle', name: 'Let the test cycle run', on: ['dw', 'water'], dur: 2, after: ['drip'], line: 'A quick wash and drain. It looks after itself.' },
+      { id: 'trim', name: 'Fit the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'Level it, screw it to the counter, plate on.' }
+    ],
+    rules: [
+      { k: 'first', a: 'off', b: 'pull', loss: 3, why: 'The old one is plumbed to the hot line and wired to the house. Pulled live, it sprays hot water and leaves bare wire under the sink.' },
+      { k: 'gap', a: 'hot', b: 'fill', max: 0, loss: 2, why: 'The first fill draws from the pipe under the sink. Run the tap just before, or the machine fills cold and the test cycle runs long and dirty.' },
+      { k: 'gap', a: 'fill', b: 'drip', max: 0, loss: 3, why: 'A weeping fitting shows in the first minutes of a fill. Look later and the water has soaked into the floor where you cannot see it.' },
+      { k: 'by', a: 'trim', t: 14, loss: 3, why: 'The guests come at noon, and the customer wants the kitchen clear.' }
+    ],
+    faults: [
+      { id: 'crack', name: 'The supply line had a cracked nut', k: 'bad', stock: 'line', loss: 5, why: 'A hairline crack in a nut weeps only under pressure. It drips behind the kick plate for weeks and softens the floor: the customer calls back.' },
+      { id: 'lowp', name: 'The house water pressure was low', k: 'slow', lane: 'water', add: 1, why: 'A street valve left half shut after the work on the main lets water in slowly, so the fill and the whole cycle take longer.' }
+    ],
+    checks: [
+      { id: 'look', name: 'Look the line over', dur: 0, cost: 0, line: 'Turn it in the light.', reads: { '': 'Braid tight, nuts clean and shiny.', crack: 'Braid tight, nuts clean and shiny.' } },
+      { id: 'bucket', name: 'Pressure-test the line', on: ['you'], dur: 1, cost: 0, line: 'On the sink tap, into a bucket, the far end capped.', reads: { '': 'Dry at both nuts after a full minute.', crack: 'A bead of water grows at one nut.' } },
+      { id: 'tap', name: 'Open the kitchen tap full', dur: 0, cost: 0, line: 'Cold, full on, into the sink.', reads: { '': 'A hard, steady stream.', lowp: 'A thin stream that surges and sags.' } }
+    ],
+    how: ['Why you watch the first fill', 'A dishwasher fitting holds water only while the machine is filling or draining. Most leaks on a new install are at the supply nut or the drain clamp, and they show in the first fill. Later the water runs along the floor under the machine and soaks in, and the first sign is a soft floor weeks later. A line from a loose bin may have been dropped or overtightened before; pressure-test it before it goes in.']
+  });
+
+  // Real procedure: a washer drain pump swap and a dryer thermal fuse swap with a vent cleaning, each proved under load:
+  // the pump watched at the drain-out of a spin, the dryer's exhaust read at the outside hood on high heat.
+  R.add({
+    id: 'fj-ap-laundry', shop: 'appliance', grade: 5,
+    title: 'Washer and dryer in one visit',
+    story: 'The washer will not drain and the dryer tumbles cold. Fit a new drain pump and a new thermal fuse, prove both machines, and be out by 11:30.',
+    scene: 'A basement laundry. The pump and the fuse came from the parts counter this morning in plain boxes. The dryer vent runs twenty feet to the outside wall. The customer says the washer has always been slow to fill.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 540 }, ticks: 11,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'washer', name: 'Washer' }, { id: 'dryer', name: 'Dryer' }],
+    stock: [
+      { id: 'pump', name: 'Drain pump', cost: 45, fresh: 60, line: 'From the counter, in a plain box.' },
+      { id: 'fuse', name: 'Thermal fuse', cost: 8, fresh: 12, line: 'From the counter, in a plain bag.' }
+    ],
+    steps: [
+      { id: 'pump', name: 'Fit the new drain pump', on: ['you'], dur: 2, uses: ['pump'], line: 'Front panel off, old pump out, new one in.' },
+      { id: 'wash', name: 'Run a wash and spin', on: ['washer'], dur: 3, after: ['pump'], line: 'A short cycle with a towel load.' },
+      { id: 'leak', name: 'Watch the pump drain out', on: ['you'], dur: 1, after: ['wash'], line: 'A torch on the pump as the spin pumps out.' },
+      { id: 'vent', name: 'Brush out the dryer vent', on: ['you'], dur: 2, line: 'A brush on a drill, from the wall end in.' },
+      { id: 'fuse', name: 'Fit the new thermal fuse', on: ['you', 'dryer'], dur: 1, uses: ['fuse'], line: 'Back panel off, two screws and two spade plugs.' },
+      { id: 'heat', name: 'Run the dryer on high', on: ['dryer'], dur: 2, after: ['fuse'], line: 'The wet towels from the washer would do, but any load will.' },
+      { id: 'hood', name: 'Read the air at the hood', on: ['you'], dur: 1, after: ['heat'], line: 'A thermometer in the outside vent hood.' },
+      { id: 'ticket', name: 'Show the customer', on: ['you'], dur: 1, after: ['leak', 'hood'], line: 'Both machines, the old parts, the bill.' }
+    ],
+    rules: [
+      { k: 'first', a: 'vent', b: 'heat', loss: 4, why: 'Run full heat into a packed vent and the new fuse opens the same way the old one did. A clear vent first, or it is a callback.' },
+      { k: 'gap', a: 'wash', b: 'leak', max: 0, loss: 3, why: 'A new pump leaks only while it pumps. Miss the drain-out and the drip shows next week as a wet floor.' },
+      { k: 'gap', a: 'heat', b: 'hood', max: 0, loss: 2, why: 'At the end of the run the heat cycles off. Read the hood while it is still on high, or the reading tells you nothing.' },
+      { k: 'by', a: 'ticket', t: 11, loss: 3, why: 'The customer leaves for work at 11:45.' }
+    ],
+    faults: [
+      { id: 'pump', name: 'The new pump was a poor copy', k: 'bad', stock: 'pump', loss: 5, why: 'A copy pump with a weak magnet hums and stalls on a full drum of water. It drains the test load and fails on the first real one.' },
+      { id: 'fuse', name: 'The fuse was the wrong rating', k: 'bad', stock: 'fuse', loss: 4, why: 'A fuse rated lower than the old one opens on a normal hot run. The dryer is cold again within a week.' },
+      { id: 'slow', name: 'The house water pressure was low', k: 'slow', lane: 'washer', add: 2, why: 'A street valve left half shut after work on the main lets water in at a trickle, so every fill, and the whole cycle, takes longer.' }
+    ],
+    cases: [[], ['slow'], ['pump'], ['fuse'], ['slow', 'pump'], ['slow', 'fuse']],
+    checks: [
+      { id: 'look', name: 'Look the new parts over', dur: 0, cost: 0, line: 'Both boxes open on the bench.', reads: { '': 'Both boxes sealed at the factory.', pump: 'One box was opened and taped shut again; both parts look clean.', fuse: 'One box was opened and taped shut again; both parts look clean.' } },
+      { id: 'spin', name: 'Bench-run the pump', on: ['you'], dur: 1, cost: 0, line: 'On a test cord, with a cup of water in it.', reads: { '': 'Spins up at once and pushes the water out.', pump: 'Hums, stalls, then spins weakly.' } },
+      { id: 'stamp', name: 'Match the fuse to the old one', on: ['you'], dur: 1, cost: 0, line: 'Pull the old one and read both stamps under a lens.', reads: { '': 'The same numbers on both.', fuse: 'The new one has a lower number stamped.' } }
+    ],
+    how: ['Why you watch both machines at the end', 'A repair is proved when the part does its work under load. A drain pump proves itself at the drain-out of a spin, and a dryer heat circuit proves itself at the hood while the heat is on. Both are short moments at the end of a run, so the order of work is set by when each run ends: start the slow one first, and do not be busy elsewhere when either one finishes.']
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

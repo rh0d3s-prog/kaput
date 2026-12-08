@@ -15,6 +15,7 @@ function sigVerdictName(g, v) { var w = KS.verdictWord ? KS.verdictWord(g.rig.sk
 var SIG_DAY_LEVEL = [2, 0, 0, 1, 1, 2, 2];          // by getDay(): Mon and Tue easy, Wed and Thu medium, Fri to Sun hard
 /* SIG_KINDS: a feature's own kind of service job, by g.src.kind (src/ext/svc-rated.js). All optional:
      label(src) text for the ticket;  logId(g) the id in save.log;  leave  the screen Leave and Escape go to
+     leave may also be a function of g.src returning the screen
      coach: false  the Coach box is disabled;  hints: false  no hint button, H refused;  again: false  no Run it again
      budget(g)  the most tests the job allows, or null: an action that would pass it is refused, a fix or swap never is
      wrongEnds: true  a wrong fix or swap ends the job there (verdict failed)
@@ -621,7 +622,7 @@ function sigBrokenHTML(g) {
   if (mode === 'short') {
     var f = (P[c.p].i || [])[0], sibs = [];
     P.forEach(function (q, j) { if (j !== c.p && (q.i || []).indexOf(f) >= 0) sibs.push(esc(q.n)); });
-    t += ', dragging ' + (f >= 0 ? esc(P[f].n) : 'its feed') + ' down' + (sibs.length ? ', so ' + sigAnd(sibs) + ' got one step less' : '');
+    t += ', dragging ' + (f >= 0 ? esc(P[f].n) : 'its feed') + ' down' + (sibs.length ? ', so ' + sigAnd(sibs) + ' got less too' : '');
   }
   var T = C.hyps[C.trueH].sig, sym = [];
   C.free.forEach(function (i) {
@@ -791,7 +792,7 @@ function viewSigPlay() {
   var h = '<div class="play sig-play skin-' + skin + cls + '"><div class="play-main"><div class="sheetstack"><div class="ticket sig-ticket"><div class="ticket-top">' +
     '<button class="link" data-act="sig-leave">← Leave</button><span>' + sigLabel(g.src) + '</span>' +
     (sigCallTaught(g.src) && !(starter && !g.call) ? '<label class="coach" for="sig-call" title="Say what you expect before each reading"><input type="checkbox" id="sig-call"' + (g.call ? ' checked' : '') + (done ? ' disabled' : '') + '> Call your shot</label>' : '') +
-    '<label class="coach" for="sig-coach" title="Coach crosses off every cause your readings rule out"><input type="checkbox" id="sig-coach"' + (g.coach ? ' checked' : '') + (done || K.coach === false ? ' disabled' : '') + '> Coach</label></div>' +
+    '<label class="coach" for="sig-coach" title="Coach crosses off every cause your readings rule out"><input type="checkbox" id="sig-coach"' + (g.coach ? ' checked' : '') + (done || K.coach === false ? ' disabled' : '') + '> Coach</label>' + sndBtn('play-snd') + '</div>' +
     (K.banner ? K.banner(g) || '' : '') + '<h1>' + esc(rig.title) + '</h1>' + (rig.story ? '<p class="complaint sig-complaint">' + esc(rig.story) + '</p>' : '') +
     '<p class="sig-verdict' + (starter && !done && !G.C.inspect ? ' st-goal' : '') + '">' + (done ? 'Verdict: <b>' + esc(sigVerdictName(g, G.verdict || 'failed')) + '</b>' : G.C.inspect ? 'Verdict: open. ' + esc(KS.signoffWord(rig.skin) || 'Sign it off') + ' when you are sure nothing is wrong, or find the fault.' : starter ? esc(stVerdictLine(g)) : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
     // The starter bench (src/ext/starter.js) waits with Suspects and the Bench log until the job is over.
@@ -1046,6 +1047,7 @@ ACT['sig-back'] = function () { go(app.sig ? 'sigplay' : 'home'); };
 // daily, random jobs and the job of the week start). Never the old every-set list (#service).
 function sigLeaveTo(g) {
   var s = g && g.src;
+  if (typeof sigKind(s).leave === 'function') return sigKind(s).leave(s);
   if (sigKind(s).leave) return sigKind(s).leave;
   if (s && s.kind === 'gdaily') return 'garage-daily';
   if (s && s.kind === 'job' && typeof ACAD_SET === 'string' && s.set === ACAD_SET && SCREENS.academy) return 'academy';   // a lesson goes back to the Academy, in one step
@@ -1074,7 +1076,7 @@ ACT['sig-again'] = function () {
   var g = app.sig;
   if (!g || sigKind(g.src).again === false) return;
   var src = JSON.parse(JSON.stringify(g.src));
-  if (src.kind === 'daily' || src.kind === 'gdaily') src.practice = true;
+  if (src.kind === 'daily' || src.kind === 'gdaily' || src.kind === 'shpday') src.practice = true;
   sigStart(g.rig, src);
 };
 // A sheet kept in the markup while closed: hidden, and not counted as an open panel (no data-dismissible).

@@ -23,8 +23,11 @@ for (const j of set.jobs) {
   const C = v.C, cu = S.culprit(C);
   const G = S.newGame(C); let n = 0;
   while (G.H.length > 1 && n++ < 40) { const a = S.suggest(G); if (!a) break; S.act(G, a); }
-  S.act(G, { k: 'fix', p: cu.p, mode: cu.mode });
-  const P = S.replay(C, v.line.concat([{ k: 'fix', p: cu.p, mode: cu.mode }]));
+  // A healthy inspection has no culprit: the last step is the signoff.
+  const end = cu ? { k: 'fix', p: cu.p, mode: cu.mode } : { k: 'signoff' };
+  for (let m = 0; cu && m < C.nM && !S.canFix(G, cu.p); m++) if (S.canOpen(G, m)) S.act(G, { k: 'open', m });
+  S.act(G, end);
+  const P = S.replay(C, v.line.concat([end]));
   const h0 = S.hypsLeft(S.newGame(C)).map(h => h.none ? 'healthy' : j.rig.parts[h.p].n + ':' + S.MODES[h.mode]);
   console.log(j.id, 'par', v.par, 'exact', v.exact, ms + 'ms', 'bill', v.parBill && (v.parBill.min + 'min $' + v.parBill.usd), 'greedy', G.tests, G.verdict, 'line', P.tests, P.verdict, '|', v.line.map(a => a.k + (a.p !== undefined ? ':' + j.rig.parts[a.p].n : '')).join(', '));
   console.log('    suspects ' + h0.length + ': ' + h0.join('; '));

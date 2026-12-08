@@ -1,0 +1,252 @@
+/* workshop: things to do in every shop, the way Automotive has its Garage daily and its random garage jobs.
+   The owner, 2026-12-08: most shops had one set of jobs and a page that felt pointless; "look at automotive and build
+   each shop its own version of things to do in the shop". Every shop's page (#shop-<id>, src/ext/shell.js) now has a
+   strip of three things beside its sets:
+     Daily      one job a day for each shop, the same for everyone, harder toward the weekend (Automotive keeps its
+                Garage daily, src/ext/gdaily.js). One real try a day (sigDayGate); later runs are practice.
+     Walk-in    a customer off the street: a fresh job on demand, Small, Medium or Big.
+     Sprint     Sprint's rounds (src/ext/triage.js) on boards in this shop's parts, with its mastery.
+   The jobs are built from Sprint's board maker (src/ext/tri-boards.js: sbRig, sbBreak, sbDress), so every board is
+   wired in the shop's own names and words and checked by the engine (KS.validate: fair, exact par). The board then
+   goes to the bench whole: every reading has to be taken, nothing is shown in advance. The complaint is the
+   customer's (sbSay): the devices that are not as they should be, never a part in between. Automotive's walk-ins are
+   the Garage's own random cars (KaputBlocks.generateSystem). Nothing here touches a pinned daily.
+   Saved: save.x.shpday = { <shop>: { <day key>: { stars, total, par, verdict } } }, the last SHP_KEEP days a shop. */
+var SHP_DAY_STEP = [4, 2, 2, 3, 3, 4, 4];          // by getDay(), Sunday first: Mon and Tue small, Wed and Thu medium, Fri to Sun big
+var SHP_SIZES = { s: { name: 'Small', step: 2, line: 'A few parts, one thing wrong.' }, m: { name: 'Medium', step: 3, line: 'More branches, and one part held in by another.' },
+  l: { name: 'Big', step: 4, line: 'Three branches, two that meet, and faults that only run weak.' } };
+var SHP_KEEP = 30, SHP_TRIES = 30;
+var shpCache = {};
+function shpShop(id) { return typeof id === 'string' && sbShopOk(id) && !!shellShopOf(id) ? id : ''; }
+function shpName(id) { var p = shellShopOf(id); return p ? p.name : 'Shop'; }
+function shpPlain(s) { return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); }
+/* Real places a shop is called to, each with the things a customer there actually uses (owner, 2026-12-08: build off
+   real-world examples). A job picks one by its seed: the devices at the ends of the board are that place's, one name
+   each, and the complaint says where. [where, four devices]. Two lines of eleven letters fit under a part. */
+var SHP_SCENES = {
+  auto: [['Family hatchback', ['Headlamps', 'Wipers', 'Heater blower', 'Horn']], ['Delivery van', ['Tail lamps', 'Reversing alarm', 'Wipers', 'Dash lights']], ['Pickup truck', ['Fog lamps', 'Winch', 'Horn', 'Cab light']]],
+  plumbing: [['Upstairs bathroom', ['Basin tap', 'Shower', 'Toilet cistern', 'Bath tap']], ['Kitchen', ['Kitchen tap', 'Dishwasher', 'Fridge water line', 'Washing machine']], ['Garden and garage', ['Hose bib', 'Utility sink', 'Sprinkler', 'Outside tap']]],
+  electrical: [['Kitchen circuits', ['Counter outlet', 'Microwave', 'Pendant lights', 'Fridge outlet']], ['Main bedroom', ['Ceiling light', 'Bedside outlet', 'Ceiling fan', 'Closet light']], ['Garage', ['Door opener', 'Shop lights', 'Freezer outlet', 'Porch light']]],
+  cooking: [['Sunday roast', ['Roast chicken', 'Gravy', 'Roast potatoes', 'Green beans']], ['Weeknight stir-fry', ['Rice', 'Stir-fry', 'Dumplings', 'Noodles']], ['Soup kitchen', ['Tomato soup', 'Chili', 'Bread rolls', 'Lentil stew']]],
+  hvac: [['Two-storey house', ['Upstairs vent', 'Downstairs vent', 'Bathroom fan', 'Basement vent']], ['Rooftop unit', ['Office supply', 'Lobby supply', 'Server room', 'Break room']], ['Heat pump', ['Living room head', 'Bedroom head', 'Defrost coil', 'Backup heat strip']]],
+  appliance: [['Front-load washer', ['Drum motor', 'Drain pump', 'Door lock', 'Water inlet']], ['Dishwasher', ['Wash pump', 'Heater', 'Drain pump', 'Detergent cup']], ['Electric range', ['Bake element', 'Broil element', 'Cooktop burner', 'Oven light']]],
+  baking: [['Morning bakery', ['Sourdough', 'Baguettes', 'Croissants', 'Bagels']], ['Birthday order', ['Sponge cake', 'Buttercream', 'Cupcakes', 'Cookies']], ['Pie stall', ['Apple pie', 'Quiche', 'Tart shells', 'Pasties']]],
+  computers: [['Home office', ['Laptop', 'Printer', 'Video call', 'NAS drive']], ['Small shop', ['Card reader', 'Till', 'Stock PC', 'Guest Wi-Fi']], ['Family house', ['Smart TV', 'Game console', 'Tablet', 'Doorbell camera']]],
+  clinical: [['Clinic visit', ['Pulse', 'Breathing', 'Reflexes', 'Balance']], ['Sports check', ['Knee reflex', 'Grip strength', 'Balance', 'Heart rate']], ['School screening', ['Hearing', 'Eyesight', 'Breathing', 'Pulse']]],
+  money: [['Corner café', ['Payroll', 'Supplier bills', 'Card takings', 'Tax return']], ['Household', ['Rent', 'Utilities', 'Savings', 'Phone bill']], ['Small charity', ['Donations', 'Grants', 'Expenses', 'Annual report']]],
+  grammar: [['Newsletter', ['Headline', 'Lead story', 'Captions', 'Sign-off']], ['Job application', ['Cover letter', 'CV', 'References', 'Email']], ['Recipe book', ['Method', 'Ingredients', 'Intro', 'Index']]],
+  garden: [['Vegetable plot', ['Tomatoes', 'Lettuce', 'Beans', 'Courgettes']], ['Front garden', ['Front lawn', 'Side strip', 'Flower bed', 'Hedge']], ['Greenhouse', ['Seed trays', 'Chillies', 'Cucumbers', 'Misting line']]],
+  engines: [['Ride-on mower', ['Starter', 'Blade engage', 'Headlight', 'Hour meter']], ['Portable generator', ['Main outlet', 'Idle control', 'Fuel pump', 'Low-oil light']], ['Chainsaw', ['Ignition', 'Chain oiler', 'Primer', 'Carburettor']]],
+  bikes: [['Commuter bike', ['Rear derailleur', 'Front brake', 'Rear brake', 'Dynamo light']], ['E-bike', ['Motor assist', 'Display', 'Rear light', 'Throttle']], ['Road bike', ['Front derailleur', 'Rear derailleur', 'Rear brake', 'Front brake']]],
+  motorcycles: [['Commuter scooter', ['Headlamp', 'Starter', 'Horn', 'Indicators']], ['Touring bike', ['Heated grips', 'Sat-nav socket', 'Tail lamp', 'Fuel pump']], ['Dirt bike', ['Kill switch', 'Starter', 'Headlamp', 'Cooling fan']]],
+  electronics: [['Smartphone', ['Screen', 'Speaker', 'Camera', 'Charging']], ['Tablet', ['Touchscreen', 'Wi-Fi', 'Speaker', 'Camera']], ['Bluetooth speaker', ['Speaker', 'Power light', 'Bluetooth', 'Charging']]],
+  logic: [['Machine guard', ['Press motor', 'Warning lamp', 'Conveyor', 'Siren']], ['Car park barrier', ['Barrier motor', 'Green light', 'Ticket printer', 'Buzzer']], ['Greenhouse vents', ['Vent motor', 'Heater', 'Fan', 'Alarm lamp']]],
+  aviation: [['Light aircraft', ['Nav lights', 'Fuel pump', 'Strobe', 'Pitot heat']], ['Regional turboprop', ['Landing light', 'Cabin fan', 'Standby pump', 'Beacon']], ['Helicopter', ['Searchlight', 'Fuel boost pump', 'Anti-collision light', 'Intercom']]],
+  field: [['Village hall', ['Hall lights', 'Water heater', 'Fan', 'Fire door lock']], ['Farm shop', ['Chiller', 'Till', 'Yard light', 'Water pump']], ['Narrowboat', ['Bilge pump', 'Nav lights', 'Fridge', 'Radio']]]
+};
+// Puts a place on a board: its devices on the loads (in a seeded order, one each), and returns the place's name.
+function shpPlace(shop, tag, rig) {
+  var L = SHP_SCENES[shop] || SHP_SCENES.field, R = sbRng(hashStr('kaput-shop-place-' + shop + '-' + tag)), sc = L[sbInt(R, L.length)], names = sbShuffle(R, sc[1].slice()), k = 0;
+  rig.parts.forEach(function (p) { if (p.t === 'load' && k < names.length) p.n = names[k++]; });
+  return sc[0];
+}
+// sbSay says "is" of one device: a plural name (Noodles, Nav lights) takes "are".
+function shpVerbs(rig, say) {
+  rig.parts.forEach(function (p) { if (p.t === 'load' && /[^s]s$/.test(p.n)) say = say.split(p.n + ' is ').join(p.n + ' are '); });
+  return say;
+}
+function shpLc(s) { return s.length > 1 && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+// A job for a shop: a Sprint board in the shop's dress, broken fairly, at least par 2 (3 from step 4), told in the
+// customer's words. The same shop, tag and step give the same job. { rig, par, step } or { none: true }.
+function shpBuild(shop, tag, step) {
+  var key = shop + '|' + tag + '|' + step, keep = tag.indexOf('day-') === 0;
+  if (keep && shpCache[key]) return shpCache[key];
+  var dress = sbDress(shop), minPar = step >= 4 ? 3 : 2, out = null, lim = (KS.LIMITS2 && KS.LIMITS2.story) || 200;
+  for (var t = 0; t < SHP_TRIES && !out; t++) {
+    try {
+      var R = sbRng(hashStr('kaput-shop-' + shop + '-' + tag + '-' + step + '-' + t)), rig = sbRig(R, step, { dress: dress }), v = sbBreak(R, rig, step);
+      if (!v || !v.C || !(v.par >= minPar)) continue;
+      delete rig.sbTrunk; delete rig.sbHot;
+      var where = shpPlace(shop, tag + '-' + t, rig), say = shpVerbs(rig, shpPlain(sbSay({ rig: rig, G: KS.newGame(v.C) })));
+      if (!say) continue;
+      rig.title = where.slice(0, 60);                        // the place; the complaint is the story (one line each on a phone)
+      while (say.length > lim && say.lastIndexOf('. ') > 0) say = say.slice(0, say.lastIndexOf('. ') + 1);
+      rig.story = say.slice(0, lim);
+      var v2 = KS.validate(rig, 200000);
+      if (!v2.ok) continue;
+      out = { rig: rig, par: v2.par, step: step };
+    } catch (e) { /* try the next seed */ }
+  }
+  out = out || { none: true };
+  if (keep) shpCache[key] = out;
+  return out;
+}
+/* A checkup, as Automotive's Before you buy: the customer wants the system looked over. A third of them are healthy
+   and the job is to sign them off; the rest have one part failing. A time limit of half as long again as the
+   engine's quickest sure check (rig.limit, needMin), as the generator's inspections have. */
+var SHP_CHECK = {
+  auto: 'In for a check before a long trip.', plumbing: 'The house is being sold and the buyer wants the plumbing checked.',
+  electrical: 'An insurance check on the wiring.', cooking: 'The health inspector is due: go down the line before service.',
+  hvac: 'The yearly service before winter.', appliance: 'A used machine, checked over before it is sold on.',
+  baking: 'A trial bake before the big order.', computers: 'A small office wants its network checked before a busy week.',
+  clinical: 'A routine check-up, made up for practice.', money: 'The year-end check of the books.',
+  grammar: 'A last read before it goes to print.', garden: 'A look round the garden before summer.',
+  engines: 'A mower ready for the season?', bikes: 'A safety check before a long ride.', motorcycles: 'A check before a long ride.',
+  electronics: 'A used phone, checked before it is sold on.', logic: 'A safety test of the controls.', aviation: 'The preflight inspection.',
+  field: 'A routine check on a call.' };
+function shpCheck(shop, tag) {
+  var dress = sbDress(shop), out = null;
+  for (var t = 0; t < SHP_TRIES && !out; t++) {
+    try {
+      var R = sbRng(hashStr('kaput-shop-check-' + shop + '-' + tag + '-' + t)), step = R() < 0.5 ? 3 : 4, rig = sbRig(R, step, { dress: dress }), healthy = R() < 1 / 3;
+      delete rig.sbTrunk; delete rig.sbHot;
+      var where = shpPlace(shop, tag + '-' + t, rig);
+      rig.inspect = 1;
+      if (!healthy && !sbBreak(R, rig, step)) continue;
+      var v = KS.validate(rig, 200000);
+      if (!v.ok || !(v.par >= 2) || !(v.needMin > 0)) continue;
+      rig.limit = { min: Math.max(1, Math.min(KS.LIMIT_MAX, Math.ceil(v.needMin * 1.5))) };
+      rig.title = 'Checkup: ' + shpLc(where);
+      rig.story = (SHP_CHECK[shop] || SHP_CHECK.field) + ' Find anything that is failing and fix it, or sign it off.';
+      v = KS.validate(rig, 200000);
+      if (!v.ok) continue;
+      out = { rig: rig, par: v.par, healthy: healthy };
+    } catch (e) { /* try the next seed */ }
+  }
+  return out || { none: true };
+}
+function shpDayStep(key) { var p = keyParts(key); return SHP_DAY_STEP[new Date(p[0], p[1], p[2]).getDay()] || 3; }
+function shpDay(shop, key) { return shpBuild(shop, 'day-' + key, shpDayStep(key)); }
+// Step 4 is the largest: a step 5 board (two parts a branch) is 11px over a 360x640 phone on the starter bench.
+function shpSizeOf(step) { return step >= 4 ? 'Big' : step >= 3 ? 'Medium' : 'Small'; }
+
+/* ---------- saved results ---------- */
+function shpData() {
+  var x = save.x.shpday, out = {};
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+  Object.keys(x).forEach(function (s) {
+    if (!shpShop(s) || !x[s] || typeof x[s] !== 'object' || Array.isArray(x[s])) return;
+    var days = {}, n = function (v) { v = Number(v); return v >= 0 && v < 1e6 ? Math.floor(v) : 0; };
+    Object.keys(x[s]).filter(function (k) { return !badKey(k) && /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort().slice(-SHP_KEEP).forEach(function (k) {
+      var r = x[s][k];
+      if (!r || typeof r !== 'object') return;
+      days[k] = { stars: Math.min(3, n(r.stars)), total: n(r.total), par: n(r.par), verdict: SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed' };
+    });
+    out[s] = days;
+  });
+  return out;
+}
+function shpToday(shop) { var D = shpData()[shop]; return D && D[todayKey()] ? D[todayKey()] : null; }
+function shpRecord(g, res) {
+  var s = g.src, D = shpData();
+  if (!shpShop(s.shop) || !/^\d{4}-\d{2}-\d{2}$/.test(String(s.key))) return;
+  D[s.shop] = D[s.shop] || {};
+  if (D[s.shop][s.key]) return;                               // the first finish of the day counts
+  D[s.shop][s.key] = { stars: res.stars, total: res.total, par: res.par, verdict: res.verdict };
+  save.x.shpday = D;
+}
+// Days in a row this shop's daily was solved, ending today (or yesterday while today is open).
+function shpStreak(shop) {
+  var D = shpData()[shop] || {}, ok = function (r) { return !!r && r.stars > 0; }, k = todayKey(), n = 0;
+  if (!ok(D[k])) k = gdShift(k, -1);
+  while (ok(D[k]) && n < 400) { n++; k = gdShift(k, -1); }
+  return n;
+}
+
+/* ---------- the kinds of job ---------- */
+SIG_KINDS.shpday = {
+  label: function (s) { return shpName(s.shop) + ' daily · ' + s.key + (s.practice ? ' · practice' : ''); },
+  logId: function (g) { return shpName(g.src.shop) + ' daily ' + g.src.key; },
+  leave: function (s) { return shpShop(s && s.shop) ? 'shop-' + s.shop : 'home'; },
+  finish: function (g, res) { if (!g.src.practice) shpRecord(g, res); }
+};
+SIG_KINDS.shpwalk = {
+  label: function (s) { return shpName(s.shop) + ' walk-in · ' + (SHP_SIZES[s.size] ? SHP_SIZES[s.size].name : 'Small'); },
+  logId: function (g) { return shpName(g.src.shop) + ' walk-in'; },
+  leave: function (s) { return shpShop(s && s.shop) ? 'shop-' + s.shop : 'home'; },
+  buttons: function (g) { return '<button class="btn tool" data-act="shp-walk-go" data-shop="' + esc(g.src.shop) + '" data-size="' + esc(g.src.size) + '">Next walk-in</button>'; }
+};
+
+SIG_KINDS.shpcheck = {
+  label: function (s) { return shpName(s.shop) + ' checkup'; },
+  logId: function (g) { return shpName(g.src.shop) + ' checkup'; },
+  leave: function (s) { return shpShop(s && s.shop) ? 'shop-' + s.shop : 'home'; },
+  buttons: function (g) { return '<button class="btn tool" data-act="shp-check" data-shop="' + esc(g.src.shop) + '">Next checkup</button>'; }
+};
+
+/* ---------- acts ---------- */
+ACT['shp-check'] = function (el) {
+  var shop = shpShop(el && el.getAttribute('data-shop'));
+  if (!shop) return;
+  var seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0, d = shpCheck(shop, String(seed));
+  if (!d || d.none) { toast('Nothing came in for a check on that roll. Try again.'); return; }
+  sigStart(d.rig, { kind: 'shpcheck', shop: shop, seed: seed });
+};
+ACT['shp-day'] = function (el) {
+  var shop = shpShop(el && el.getAttribute('data-shop')), key = todayKey();
+  if (!shop) return;
+  if (shop === 'auto') { go('garage-daily'); return; }
+  var d = shpDay(shop, key);
+  if (!d || d.none) { toast('No job came in today. Try a walk-in.'); return; }
+  var practice = sigDayGate('shpday-' + shop, key, !!shpToday(shop));
+  sigStart(JSON.parse(JSON.stringify(d.rig)), { kind: 'shpday', shop: shop, key: key, practice: practice });
+};
+ACT['shp-walk'] = function (el) { var shop = shpShop(el && el.getAttribute('data-shop')); if (shop) { app.shpWalk = shop; render(); } };
+ACT['shp-walk-close'] = function () { if (app.shpWalk) { app.shpWalk = ''; render(); } };
+ACT['shp-walk-go'] = function (el) {
+  var shop = shpShop(el && el.getAttribute('data-shop')), size = el && el.getAttribute('data-size');
+  if (!shop || !SHP_SIZES.hasOwnProperty(size)) return;
+  app.shpWalk = '';
+  var seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+  if (shop === 'auto' && window.KaputBlocks) {
+    var lv = { s: 1, m: 2, l: 3 }[size], R = window.KaputBlocks.generateSystem('car', seed, lv);
+    if (R && R.ok) { sigStart(R.rig, { kind: 'shpwalk', shop: shop, size: size, seed: seed }); return; }
+  }
+  var d = shpBuild(shop, 'walk-' + seed, SHP_SIZES[size].step);
+  if (!d || d.none) { toast('Nobody walked in on that roll. Try again.'); render(); return; }
+  sigStart(d.rig, { kind: 'shpwalk', shop: shop, size: size, seed: seed });
+};
+// Sprint on this shop's boards: the run is dressed in it, whether or not it is the player's own shop.
+ACT['shp-sprint'] = function (el) {
+  var shop = shpShop(el && el.getAttribute('data-shop'));
+  if (!shop) return;
+  var r = app.tri;
+  if (r && !r.active) app.tri = null;
+  app.triVisit = shop; app.triDress = 'mine'; app.triType = 'tri';
+  go('sprint');
+};
+// A visit lasts while Sprint is on screen (or a run is going).
+AFTER_RENDER.push(function () { if (app.triVisit && app.screen !== 'sprint' && !(app.tri && app.tri.active)) app.triVisit = ''; });
+
+/* ---------- on the shop's page ---------- */
+// Four tiles under the shop's heading: the day's job, a walk-in, a checkup, Sprint here.
+function shpStripHTML(shop) {
+  if (!shpShop(shop)) return '';
+  var day, rec, dsub;
+  if (shop === 'auto') {
+    rec = typeof gdData === 'function' ? gdData().days[todayKey()] : null;
+    dsub = rec ? starStr(rec.stars) : 'Garage car';
+    day = '<button class="shp-tile" data-act="go" data-to="garage-daily"><span class="shp-t">Daily</span><span class="shp-m">' + dsub + '</span></button>';
+  } else {
+    rec = shpToday(shop);
+    var st = shpStreak(shop);
+    dsub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' + (st > 1 ? ' · ' + st + ' days' : '') : shpSizeOf(shpDayStep(todayKey())) + ' today';
+    day = '<button class="shp-tile" data-act="shp-day" data-shop="' + esc(shop) + '" title="One job a day for everyone in this shop. The first try counts."><span class="shp-t">' + 'Daily' + '</span><span class="shp-m">' + dsub + '</span></button>';
+  }
+  var n = 0;
+  try { n = (triData().shops || {})[shop] || 0; } catch (e) { n = 0; }
+  var t = typeof triTier === 'function' ? triTier(n) : { name: '' };
+  return '<div class="shp-strip" role="group" aria-label="In the shop">' + day +
+    '<button class="shp-tile" data-act="shp-walk" data-shop="' + esc(shop) + '" title="A new customer, a new job, as often as you like."><span class="shp-t">Walk-in</span><span class="shp-m">A new job</span></button>' +
+    '<button class="shp-tile" data-act="shp-check" data-shop="' + esc(shop) + '" title="Look a system over against the clock: fix what is failing, or sign it off."><span class="shp-t">Checkup</span><span class="shp-m">Timed</span></button>' +
+    '<button class="shp-tile" data-act="shp-sprint" data-shop="' + esc(shop) + '" title="Sprint on boards in this shop’s parts."><span class="shp-t">Sprint</span><span class="shp-m">' + (t.name || (n + ' right')) + '</span></button></div>';
+}
+function shpWalkSheet() {
+  var shop = shpShop(app.shpWalk);
+  if (!shop) return '';
+  var body = '<p class="muted">Someone walks into ' + esc(shpName(shop)) + ' with a problem. A new job every time.</p><div class="shp-sizes">' +
+    Object.keys(SHP_SIZES).map(function (k) {
+      return '<button class="row" data-act="shp-walk-go" data-shop="' + esc(shop) + '" data-size="' + k + '"><span class="row-title">' + SHP_SIZES[k].name + '</span><span class="row-desc">' + SHP_SIZES[k].line + '</span></button>';
+    }).join('') + '</div>';
+  return fitSheet('shp-walk-close', 'Walk-in', body, 'shp-walk-sheet');
+}

@@ -129,11 +129,7 @@ ACT['gd-random'] = function () {
   if (!R || !R.ok) { toast('No car came in on that roll. Try again.'); return; }
   sigStart(R.rig, { kind: 'random', level: 2, seed: seed });
 };
-HOME_ROWS.push({ section: 'trades', group: 'Automotive', order: 5, html: function () {
-  var r = gdData().days[todayKey()];
-  return rowButton('garage-daily', 'Garage daily', 'One car a day, the same for everyone.', todayKey() < GD_FIRST ? 'From Dec 1' : r ? starStr(r.stars) : 'Today');
-} });
-// On Work only when your shop is Automotive (src/ext/shell.js); it is always listed under All shops, Automotive.
+// On the Automotive page it is the first tile of the shop's strip (src/ext/workshop.js). On Work only when your shop is Automotive (src/ext/shell.js); it is always listed under All shops, Automotive.
 HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 9, when: function () { return typeof shellShop === 'function' && shellShop() === 'auto'; }, html: function () {
   var D = gdData(), t = todayKey(), r = D.days[t];
   return rowButton('garage-daily', 'Garage daily', 'One car a day, the same for everyone.', t < GD_FIRST ? 'From Dec 1' : r ? starStr(r.stars) : 'Today');

@@ -57,7 +57,7 @@ function frModelFlat(g) {
   var G = g.G, C = G.C, P = g.rig.parts, c = g.cul;
   if (!c || C.trueH < 0) return null;
   return { n: C.n, sk: g.rig.skin, nCfg: C.nCfg || 1, cfg0: C.cfg0, T: C.hyps[C.trueH].sig, H: C.healthy, free: C.free,
-    name: function (k) { return P[k].n; }, type: function (k) { return P[k].t; }, ins: function (k) { return P[k].i || []; },
+    name: function (k) { return P[k].n; }, part: function (k) { return P[k]; }, type: function (k) { return P[k].t; }, ins: function (k) { return P[k].i || []; },
     cul: c.p, mode: c.mode, hyps: C.hyps.map(function (h) { return { k: h.p, m: h.m }; }), alibi: G.alibi };
 }
 function frModelTree(g) {
@@ -66,7 +66,7 @@ function frModelTree(g) {
   var cn = T.nodeOf[c.b][c.p];
   if (!(cn >= 0)) return null;
   return { n: T.nN, sk: g.rig.skin, nCfg: T.nCfg || 1, cfg0: T.cfg0, T: T.hyps[T.trueH].sig, H: T.healthy, free: T.freeOf[0],
-    name: function (k) { return T.nodes[k].part.n; }, ins: function (k) { return T.nodes[k].ins || []; },
+    name: function (k) { return T.nodes[k].part.n; }, part: function (k) { return T.nodes[k].part; }, ins: function (k) { return T.nodes[k].ins || []; },
     // A unit, a port and a way in are where a board meets the level above: never a link worth naming.
     type: function (k) { var t = T.nodes[k].t; return t === 'box' || t === 'port' || t === 'in' ? 'switch' : t; },
     cul: cn, mode: c.mode, hyps: T.hyps.map(function (h) { return { k: h.n, m: h.m }; }), alibi: G.alibi };
@@ -98,45 +98,63 @@ function frChainsOf(M, title) {
     while (at !== cul && at !== undefined) { path.unshift(at); at = from[at]; }
     for (i = 0; i < path.length - 1 && mid < 0; i++) if (off(path[i])) mid = path[i];
   }
-  // Every link is "Part: reading", so the words never have to agree with a plural name.
+  /* Plain words. The player already found the fault, so the question never asks which part it was: it states the fault
+     and what they saw, and asks only how one led to the other. Each option is one short sentence about the part in
+     between, and each wrong one is wrong for one reason the player can see on the board (it went the other way; that
+     part is not on the way to what you saw), which the answer then says in so many words. */
   function name(k) { return '<b>' + esc(M.name(k)) + '</b>'; }
-  function gets(k, l) { return name(k) + ': ' + esc(sigWords('meter', l, sk, M.name(k))); }
-  function shows(k, coarse) { return name(k) + ': ' + esc(sigWords('free', coarse, sk)); }
-  // The fault as "Part: what happened" too: "Diodes: putting out noise", never "Diodes was".
-  function what(m) { return esc(String(sigModePastFor(sk, m, M.name(cul))).replace(/^(was|were|had|has) /, '')); }
-  var cause = name(cul) + ': ' + what(mode);
-  // Every chain ends on what the player saw: a wrong one is wrong about how it got there.
-  var symTrue = syms.slice(0, 2).map(function (k) { return shows(k, KS.coarse(T[base + k])); }).join('; ');
-  function chain(links) { return links.join(' <span class="fr-arrow" aria-label="so">→</span> '); }
-  var opts = [{ html: chain(mid >= 0 ? [cause, gets(mid, lv(T[base + mid])), symTrue] : [cause, symTrue]), right: true }];
-  // A wrong middle: a part the fault never reaches, said to be off. Upstream first (the feed), which is where a
-  // short really does show, so the player has to know which kind of fault this was.
-  var other = -1, ups = {};
+  // How much a part got, against what it gets when healthy, with the reading in brackets: "got less than it should
+  // (low airflow)". Nothing, less or more, in the same words in every shop.
+  function got(k, l, hl) {
+    var w = esc(sigWords('meter', l, sk, M.name(k)));
+    return l === 0 ? 'got nothing at all' + (/^nothing/i.test(w) ? '' : ' (' + w + ')') : hl === 0 ? 'should have been off but was not (' + w + ')' : l < hl ?'got less than it should (' + w + ')' : 'got more than it should (' + w + ')';
+  }
+  // What the player saw, without the "steady" that only matters when it is not.
+  function saw(k) { var c = KS.coarse(T[base + k]); return name(k) + ' ' + esc(c & 1 ? sigWords('free', c, sk) : KS.sayLevel(sk, c >> 1)); }
+  var symK = syms.slice(0, 2), symNames = sigAnd(symK.map(name));
+  // The fault in the same words the result uses: the part itself, where there is one, picks them ("had failed open").
+  var cause = name(cul) + ' ' + esc(sigModePastFor(sk, mode, M.part ? M.part(cul) : M.name(cul)));
+  function via(k, l, hl) {
+    var pulled = mode === 'short' && k === mid && l < hl;
+    return name(k) + (pulled ? ' was dragged down with it (' + esc(sigWords('meter', l, sk, M.name(k))) + ')' : ' ' + got(k, l, hl)) + ', and passed that on to ' + symNames + '.';
+  }
+  var tl = mid >= 0 ? lv(T[base + mid]) : 0, hl = mid >= 0 ? lv(Hh[base + mid]) : 0;
+  var rightHtml = mid >= 0 ? via(mid, tl, hl) : 'It hit ' + symNames + ' directly. Nothing in between changed.';
+  var opts = [{ html: rightHtml, right: true, why: '' }];
+  // Which way the fault pushed things: down (less) or up (more), read from the middle or else from the symptom.
+  var s0 = symK[0], dir = mid >= 0 ? tl - hl : lv(T[base + s0]) - lv(Hh[base + s0]);
+  // A wrong middle: a part the fault never reaches, said to have changed the same way. A part off to the side first:
+  // one upstream of the fault might change in the real world (a clogged filter does slow the blower), even where the
+  // model keeps it steady, and an answer that real sense says is right must never be marked wrong.
+  var ups = {}, decoys = [];
   (function up(k, d) { M.ins(k).forEach(function (x) { if (x >= 0 && x < n && !ups[x] && d < 8) { ups[x] = 1; up(x, d + 1); } }); })(cul, 0);
   function quiet(k) { return k !== cul && k !== mid && !reach[k] && !out(k) && M.type(k) !== 'switch' && lv(T[base + k]) === lv(Hh[base + k]) && lv(T[base + k]) > 0; }
-  for (j = 0; j < n && other < 0; j++) if (ups[j] && quiet(j)) other = j;
-  for (j = 0; j < n && other < 0; j++) if (quiet(j)) other = j;
-  if (other >= 0) opts.push({ html: chain([cause, gets(other, lv(T[base + other]) - 1), symTrue]), right: false });
+  for (j = 0; j < n && decoys.length < 2; j++) if (!ups[j] && quiet(j)) decoys.push(j);
+  for (j = 0; j < n && !decoys.length; j++) if (quiet(j)) decoys.push(j);
+  // With a middle there is a wrong direction too, so one decoy is enough.
+  decoys.slice(0, mid >= 0 ? 1 : 2).forEach(function (k) {
+    var l = lv(T[base + k]), dl = dir > 0 ? Math.min(3, l + 1) : Math.max(0, l - 1);
+    if (dl === l) return;
+    opts.push({ html: via(k, dl, l), right: false,
+      why: name(k) + ' was fine. ' + (!ups[k] ? 'It is not on the way from ' + name(cul) + ' to ' + symNames + ', so the fault never reached it.'
+        : mode === 'short' && mid >= 0 ? 'This fault only drags down the part right before it, ' + name(mid) + ', not anything further back.'
+        : 'It comes before ' + name(cul) + ', and a fault passes forward, not back.') });
+  });
   // A wrong direction: the middle the other way from what happened.
   if (mid >= 0) {
-    var tl = lv(T[base + mid]), hl = lv(Hh[base + mid]), wl = tl < hl ? Math.min(3, hl + 1) : Math.max(0, hl - 1);
+    var wl = tl < hl ? Math.min(3, hl + 1) : Math.max(0, hl - 1);
     if (wl === hl) wl = tl < hl ? hl : Math.max(0, hl - 1);
-    if (wl !== tl) opts.push({ html: chain([cause, gets(mid, wl), symTrue]), right: false });
-  }
-  // A wrong cause on the same evidence: another part that fit at the start.
-  if (opts.length < 3) {
-    var alt = -1;
-    for (j = 0; j < M.hyps.length && alt < 0; j++) {
-      var hj = M.hyps[j], al = M.alibi[j];
-      if (hj.k >= 0 && hj.k !== cul && al && al.step > 0) alt = j;
-    }
-    if (alt >= 0) opts.push({ html: chain([name(M.hyps[alt].k) + ': ' + what(KS.MODES[M.hyps[alt].m]), symTrue]), right: false });
+    if (wl !== tl && wl !== hl) opts.push({ html: via(mid, wl, hl), right: false,
+      why: name(mid) + ' got ' + (tl < hl ? 'less' : 'more') + ', not ' + (tl < hl ? 'more' : 'less') + '. ' + (tl < hl ? 'This kind of fault takes away; it does not add.' : 'This kind of fault adds; it does not take away.') });
   }
   var seen = {}, list = [];
   opts.forEach(function (o) { if (!seen[o.html]) { seen[o.html] = 1; list.push(o); } });
   if (list.length < 2) return null;
   var r = hashStr(title + ':' + cul + ':' + M.mode) % list.length;
-  return list.slice(list.length - r).concat(list.slice(0, list.length - r));
+  list = list.slice(list.length - r).concat(list.slice(0, list.length - r));
+  // The fault and what was seen, for the question and the answer.
+  list.cause = cause; list.saw = sigAnd(symK.map(saw));
+  return list;
 }
 // The job on the screen: a deep system (app.tree) or a flat one (app.sig).
 function frCur() { return app.screen === 'treeplay' ? app.tree : app.sig; }
@@ -159,7 +177,7 @@ function frOnFinish(g, res) {
   if (frWantsExplain(g)) {
     var opts = frChains(g);
     if (opts) {
-      g.ex = { opts: opts, pick: -1, ok: false, skip: false, gate: frGates(g) && res.stars === 3 };
+      g.ex = { opts: opts, cause: opts.cause, saw: opts.saw, pick: -1, ok: false, skip: false, gate: frGates(g) && res.stars === 3 };
       if (g.ex.gate) res.stars = 2;
     }
   }
@@ -208,8 +226,8 @@ function frRestoreStar(g) {
 }
 function frAskHTML(g) {
   var h = '<div class="fr-head"><h2 class="fr-q">“So what was it?”</h2><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip (no third star)' : 'Skip') + '</button></div>' +
-    '<p class="muted fr-sub">The customer asks. Pick the chain of cause and effect that fits what you found. ' +
-    (g.ex.gate ? 'Explain it right for the third star. One try.' : 'One try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
+    '<p class="fr-sub">You found it: ' + g.ex.cause + '. You saw ' + g.ex.saw + '. How did one lead to the other?</p>' +
+    '<p class="muted fr-sub">' + (g.ex.gate ? 'Explain it right for the third star. One try.' : 'One try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
   g.ex.opts.forEach(function (o, i) { h += '<button class="btn fr-opt" data-act="fr-ex" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + o.html + '</span></button>'; });
   return h + '</div>';
 }
@@ -217,9 +235,12 @@ function frAskHTML(g) {
 function frAfterHTML(g) {
   var h = '';
   if (g.ex && !g.ex.skip) {
-    var right = '';
+    var right = '', picked = g.ex.opts[g.ex.pick];
     g.ex.opts.forEach(function (o) { if (o.right) right = o.html; });
-    h += g.ex.ok ? '<p class="fr-exline ok"><b>You explained it.</b> ' + right + '</p>' : '<p class="fr-exline miss"><b>Not quite.</b> What happened: ' + right + '</p>';
+    // The whole story in one go: the fault, then how it reached what was seen. A wrong pick first hears why it was wrong.
+    var story = g.ex.cause ? g.ex.cause + '. ' + right : right;
+    h += g.ex.ok ? '<p class="fr-exline ok"><b>You explained it.</b> ' + story + '</p>'
+      : '<p class="fr-exline miss"><b>Not quite.</b> ' + (picked && picked.why ? picked.why + ' ' : '') + '<br><b>What happened:</b> ' + story + '</p>';
   }
   var gain = g.frGain || {}, bits = [];
   FR_SKILLS.forEach(function (s) { if (gain[s.id]) bits.push(s.name + ' +' + gain[s.id]); });

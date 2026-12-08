@@ -71,8 +71,9 @@ function triShopName(id) { var p = typeof shellShopOf === 'function' ? shellShop
 // The shops a run can be dressed in: the ones the game has jobs for, in its own order.
 function triShops() { var out = []; try { out = shellShops().filter(sbShopOk); } catch (e) { out = []; } return out.length ? out : ['field']; }
 // 'mine' (the player's own shop) or 'all'. With no shop picked there is only Every shop.
-function triDress() { var mine = ''; try { mine = shellShop(); } catch (e) { mine = ''; } return app.triDress === 'all' || !sbShopOk(mine) ? 'all' : 'mine'; }
-function triMine() { try { var m = shellShop(); return sbShopOk(m) ? m : ''; } catch (e) { return ''; } }
+function triDress() { return app.triDress === 'all' || !triMine() ? 'all' : 'mine'; }
+// The player's own shop, or the shop whose page opened Sprint (app.triVisit, src/ext/workshop.js).
+function triMine() { if (app.triVisit && sbShopOk(app.triVisit)) return app.triVisit; try { var m = shellShop(); return sbShopOk(m) ? m : ''; } catch (e) { return ''; } }
 // Jobs solved so far, of any kind that keeps a record by id.
 function triSolved() {
   var jobs = sigData().jobs, n = 0;
@@ -262,7 +263,7 @@ function triRunHTML(r) {
     '<p class="tri-ask" role="status">' + (r.lock ? told : TRI_TYPES[ty].ask) + '</p>' +
     '<p class="tri-say"><b>' + esc(triShopName(b.shop)) + '</b> ' + sbSay(b) + '</p>' +
     '<div class="bench tri-bench">' + board + '</div>' +
-    '<div class="actions tri-foot">' + foot + '<button class="btn small quiet" data-act="tri-end">End run</button></div></div>';
+    '<div class="actions tri-foot">' + foot + '<button class="btn small quiet" data-act="tri-end">End run</button>' + sndBtn('play-snd') + '</div></div>';
 }function triShare(r) {
   return 'Kaput Sprint, ' + TRI_TYPES[triType(r.type)].name + (r.daily ? ', ' + r.daily : '') + '\n' + r.score + ' points\n' + plural(r.right, 'board', 'boards') + ' right, ' + plural(r.wrong, 'wrong tap', 'wrong taps') + ', best streak ' + r.top + ', step ' + r.topStep + ' of ' + TRI_STEPS;
 }
@@ -295,7 +296,7 @@ ACT['tri-review'] = function (el) {
 };// Which shop a run is dressed in, that shop's mastery, and what its parts do.
 function triDressHTML(d) {
   var mine = triMine(), dr = triDress(), h = '<div class="tri-dress"><div class="tri-types" role="group" aria-label="Boards from">';
-  if (mine) h += '<button class="chip-btn' + (dr === 'mine' ? ' on' : '') + '" data-act="tri-dress" data-d="mine" aria-pressed="' + (dr === 'mine') + '">Your shop</button>';
+  if (mine) h += '<button class="chip-btn' + (dr === 'mine' ? ' on' : '') + '" data-act="tri-dress" data-d="mine" aria-pressed="' + (dr === 'mine') + '">' + (app.triVisit ? esc(triShopName(mine)) : 'Your shop') + '</button>';
   h += '<button class="chip-btn' + (dr === 'all' ? ' on' : '') + '" data-act="tri-dress" data-d="all" aria-pressed="' + (dr === 'all') + '">Every shop</button>' +
     '<button class="chip-btn tri-partsb" data-act="tri-parts" aria-label="What the parts do">The parts</button></div>';
   var shops = triShops(), got = { g: 0, s: 0, b: 0 }, any = 0;
@@ -350,7 +351,7 @@ function triCard() {
 // is forgotten once the player is elsewhere, so Sprint always opens on its first screen. A run still going is kept
 // (triArm banks it when it notices).
 AFTER_RENDER.push(function () { var r = app.tri; if (app.screen !== 'sprint' && r && !r.active) app.tri = null; });
-ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; go('sprint'); };
+ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; app.triVisit = ''; go('sprint'); };
 SCREENS.sprint = viewSprint;
 BACK_TO.sprint = ['work', 'Work'];
 ROW_ICON.sprint = 'M13 3L5 13.500h6L10 21l8-10.500h-6z';
