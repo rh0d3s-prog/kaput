@@ -169,7 +169,7 @@ function viewHow() {
       ['Today', 'One service job a day, the same for everyone. Automotive adds the Garage daily.'],
       ['Shops', 'Pick your shop under Work: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
       ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
-      ['Make', 'Write a scenario: describe a system and its fault in plain lines, and the checker says whether it is fair. Remix a job you solved by breaking a different part. Share it with players, or copy it as a code.'],
+      ['Build', 'Build a job of your own: put parts on a board, break one, and the game checks it is fair. Or remix a job you solved. Share it with players, or copy it as a code.'],
       ['Rated and Sprint', 'Under Work, Challenges: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
       ['Made by players', 'Under Work, Challenges: jobs other players built. Browse, play and vote.'],
       ['Deep systems', 'A whole machine, such as a car, a PC or a furnace, as boards inside boards. Read the ports of a unit, then look inside where they point.'],

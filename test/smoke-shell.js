@@ -42,7 +42,7 @@ T.expect(/data-to="start"><span class="row-title">About</.test(T.index()), 'the 
 /* ---------- sections and the tab bar ---------- */
 console.log('sections');
 T = boot({ hash: '#home', ext: SHOW });
-const TABS = { home: 'Today', learn: 'Learn', work: 'Work', make: 'Make', you: 'You' };
+const TABS = { home: 'Today', learn: 'Learn', work: 'Work', make: 'Build', you: 'You' };
 Object.keys(TABS).forEach(s => {
   T.click('go', { to: s }); T.sane('section ' + s);
   T.expect(lit(T) === s && (T.html().match(/aria-current="page"/g) || []).length === 1, s + ': its tab is marked, and only it');
@@ -75,7 +75,7 @@ T.click('go', { to: 'work' }); T.click('shop-pick'); T.click('shop-set', { shop:
 T.click('go', { to: 'home' });
 let h = T.html();
 T.expect(h.indexOf('tcard-job') >= 0 && h.indexOf('tcard-job') < h.indexOf('tcard-rig') && h.indexOf('tcard-rig') < h.indexOf('tcard-streak') && h.indexOf('tcard-streak') < h.indexOf('tcard-next'), 'Today: service job, the whole car, streak, next step, in that order');
-T.expect(/Today’s job/.test(h) && /data-act="sig-daily">Play today’s job/.test(h) && /tcard-deep[\s\S]*(data-to="jobs-car">Open it|>Take the job)/.test(h), 'the daily job can be played from Today, and the whole car opened');
+T.expect(/Today’s job/.test(h) && /data-act="sig-daily">(Play today’s job|Back to the job|Practice run)/.test(h) && /tcard-deep[\s\S]*(data-to="jobs-car">Open it|>Take the job)/.test(h), 'the daily job can be played from Today, and the whole car opened');
 T.expect(!/blueprint/i.test(h), 'no blueprint wording on Today');
 T.expect((h.match(/class="row[ "]/g) || []).length === 0, 'Today holds no index rows');
 T.expect(/Learn the basics[\s\S]*data-act="acad-lesson" data-i="0">Start lesson 1/.test(h), 'a new player is pointed at the first Academy lesson');

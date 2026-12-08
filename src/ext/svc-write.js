@@ -5,7 +5,8 @@
    Three steps, as tabs, each one screen:
      1 Start   what a scenario file is; copy the template, the whole-machine example or the AI prompt; read the format
                (topic cards that open as popups); your saved scenarios
-     2 Text    a box to paste into, Open a file (read on this device, never sent anywhere), and on a computer a file
+     2 Build   the Board view (src/ext/svc-wsboard.js, the default: tap parts, break one, always a next step) or the
+               Text view: a box to paste into, Open a file (read on this device, never sent anywhere), and on a computer a file
                dropped on the box
      3 Check   what the reader and the fairness check say, in plain words with the line; when it is fair: par, bill,
                Play it, Copy its code, Copy as JSON, Save it here, Share with players
@@ -58,9 +59,9 @@ function wsWay(attrs, title, line, tag) {
 }
 function wsStartHTML() {
   var saved = wsSaved(), h = '<div class="ws-start">' +
-    '<p class="ws-intro">A scenario is a few lines of text: a title, a story, one line for each part, and the fault. The game lays the board out and checks it is fair.</p>' +
+    '<p class="ws-intro">A scenario is a small system with one broken part. Put parts on a board, break one, and the game checks it is a fair job. Or write it as text.</p>' +
     '<div class="ws-ways">' +
-    wsWay('data-act="ws-scratch"', 'Start from scratch', 'An empty scenario. Add parts one at a time.') +
+    wsWay('data-act="ws-scratch"', 'Build on the board', 'Add parts one at a time and watch the board grow.') +
     wsWay('for="ws-file"', 'Open a file', 'A text or JSON file on this device.', 'label') +
     wsWay('data-act="ws-paste"', 'Paste text', 'Something you or an AI wrote elsewhere.') +
     wsWay('data-act="ws-try" data-k="template"', 'Example: one board', 'A fridge on a bad cord. Change it to yours.') +
@@ -133,7 +134,13 @@ function wsLastPart(text) {
 function wsDropLast(text) {
   var last = wsLastPart(text);
   if (!last) return { ok: false, why: 'There is no part to take out.' };
-  var L = String(text).split('\n'), name = last.name, esc2 = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return wsDropPart(text, last.name, last.at);
+}
+// Takes out the part called name (its line at, when known). Refused the same way when another line still names it.
+function wsDropPart(text, name, at) {
+  var L = String(text).split('\n'), esc2 = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), last = { at: at, name: name };
+  if (!(at >= 0)) { var re0 = new RegExp('^\\s+' + esc2 + '\\s*=', 'i'); last.at = -1; L.forEach(function (ln, i) { if (last.at < 0 && re0.test(ln)) last.at = i; }); }
+  if (last.at < 0) return { ok: false, why: 'There is no part called ' + name + '.' };
   var word = new RegExp('(^|[\\s,=>:])' + esc2 + '(\\s*(,|$|\\(|-|=)|\\s+(and|or)\\b)', 'i');
   var used = L.some(function (ln, i) {
     if (i === last.at || !/^\s+\S/.test(ln)) return false;
@@ -188,14 +195,16 @@ function wsSheetHTML(st) {
   return '';
 }
 function wsTextHTML(st) {
-  return '<div class="ws-text"><div class="actions ws-help"><span class="muted">Write a line for me:</span><button class="btn small" data-act="ws-sheet" data-k="about">Title and story</button>' +
+  if (typeof wbBoardHTML === 'function' && wbView(st) === 'board') return wbBoardHTML(st);
+  var side = typeof wbSideHTML === 'function';
+  return (side ? '<div class="wb-split">' : '') + '<div class="ws-text"><div class="actions ws-help">' + (side ? wbToggle(st) : '') + '<span class="muted">Write a line for me:</span><button class="btn small" data-act="ws-sheet" data-k="about">Title and story</button>' +
     '<button class="btn small" data-act="ws-sheet" data-k="part">Add a part</button><button class="btn small" data-act="ws-sheet" data-k="fault">Set the fault</button><button class="btn small quiet" data-act="ws-sheet" data-k="format">Format</button></div>' +
     '<label for="ws-text">Your scenario, as text or JSON</label>' +
     '<textarea id="ws-text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="KAPUT SCENARIO&#10;title: ...&#10;parts:&#10;  Panel = power source">' + esc(st.text) + '</textarea>' +
     '<p class="muted ws-note">A file is read on this device. It is not sent anywhere.</p>' +
     '<div class="actions"><button class="btn tool" data-act="ws-check"' + (st.text.trim() ? '' : ' disabled') + '>Check it</button>' +
     '<label class="btn ws-filebtn" for="ws-file">Open a file</label>' +
-    '<button class="btn quiet" data-act="ws-clear"' + (st.text ? '' : ' disabled') + '>Clear</button></div></div>';
+    '<button class="btn quiet" data-act="ws-clear"' + (st.text ? '' : ' disabled') + '>Clear</button></div></div>' + (side ? wbSideHTML(st) + '</div>' : '');
 }
 function wsCheckHTML(st) {
   var r = wsRes(st);
@@ -241,23 +250,25 @@ function wsMakerJob() {
   return { st: { fault: r.rig.fault || [0, 0], title: r.rig.title, story: r.rig.story }, A: { ok: true, rig: r.rig }, v: r.v };
 }
 function viewWrite() {
-  var st = wsState(), r = st.res, tabs = [['start', '1 Start'], ['text', '2 Your text'], ['check', '3 Check and play' + (r ? ' <span class="bm-dot' + (r.ok ? ' ok' : '') + '" aria-hidden="true">' + (r.ok ? '✓' : '!') + '</span>' : '')]];
+  var st = wsState(), r = st.res, tabs = [['start', '1 Start'], ['text', '2 Build'], ['check', '3 Check and play' + (r ? ' <span class="bm-dot' + (r.ok ? ' ok' : '') + '" aria-hidden="true">' + (r.ok ? '✓' : '!') + '</span>' : '')]];
   var cur = fitCur('write', ['start', 'text', 'check'], 'start');
-  var h = topBar() + '<div class="ws-shop"><header class="section fit-head"><h1>Write a scenario</h1>' +
-    '<p class="lede fit-lede">Describe any system in a few lines of text, by hand or with an AI, and the game turns it into a job.</p></header>' +
+  var h = topBar() + '<div class="ws-shop"><header class="section fit-head"><h1>Build a scenario</h1>' +
+    '<p class="lede fit-lede">Build any system on the board, or write it as text, by hand or with an AI. The game turns it into a job.</p></header>' +
     fitTabs('write', tabs, cur, 'Steps') +
     fitPanel('write', 'start', wsStartHTML(), cur) + fitPanel('write', 'text', wsTextHTML(st), cur) + fitPanel('write', 'check', cur === 'check' ? wsCheckHTML(st) : '', cur) +
     // One file input for the whole screen: Open a file on the start step and on the text step are both its labels.
     '<input id="ws-file" class="sr-only" type="file" accept=".txt,.json,.kaput,.md,text/plain,application/json"></div>';
   if (st.sheet === 'replace' ? !st.pending : st.sheet === 'format' ? cur === 'check' : (['about', 'part', 'fault'].indexOf(st.sheet) < 0 || cur !== 'text')) st.sheet = '';
+  if (cur !== 'text' || st.sheet) st.wbSel = -1;
   if (st.sheet) h += wsSheetHTML(st);
+  else if (st.wbSel >= 0 && typeof wbPicked === 'function' && wbPicked(st)) h += wbPartSheet(st);
   else if (cur === 'check' && typeof plyShareSheet === 'function') { var M = wsMakerJob(); if (M.A) h += plyShareSheet(M.st, M.A, M.v); }
   return h;
 }
 SCREENS.write = viewWrite;
 HOME_ROWS.push({ section: 'make', order: 41, html: function () {
   var n = wsSaved().length;
-  return rowButton('write', 'Write a scenario', 'Describe a system in text, by hand or with an AI, and play it.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
+  return rowButton('write', 'Build a scenario', 'Put parts on a board, break one, and play it. Or write it as text, alone or with an AI.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
 } });
 SIG_KINDS.sheet = { label: function () { return 'Your scenario'; }, logId: function () { return 'Scenario playtest'; }, leave: 'write' };
 
@@ -266,6 +277,7 @@ function wsTab(t) { app.fitTab = app.fitTab || {}; app.fitTab.write = t; }
 ON_INPUT['ws-text'] = function (t) {
   var st = wsState(), had = !!st.text.trim();
   wsSetText(t.value);
+  if (typeof wbLiveSoon === 'function') wbLiveSoon();
   if (had !== !!st.text.trim()) { var b = document.querySelector('[data-act="ws-check"]'), c = document.querySelector('[data-act="ws-clear"]'); if (b) b.disabled = !st.text.trim(); if (c) c.disabled = !st.text; }
 };
 ACT['ws-check'] = function () { var st = wsState(); if (!st.text.trim()) return; st.res = null; wsRes(st); wsTab('check'); render(); };
@@ -286,8 +298,8 @@ ACT['ws-replace-yes'] = function () {
   wsSetText(p.text); wsTab('text'); render();
   if (p.note) toast(p.note);
 };
-ACT['ws-scratch'] = function () { wsLoad(WS_BLANK, 'An empty scenario. Use the buttons above the text to add its lines.'); };
-ACT['ws-paste'] = function () { wsTab('text'); render(); var t = document.getElementById('ws-text'); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } };
+ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(WS_BLANK, 'An empty board. Add the first part.'); };
+ACT['ws-paste'] = function () { wsState().view = 'text'; wsTab('text'); render(); var t = document.getElementById('ws-text'); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } };
 ACT['ws-try'] = function (el) { wsLoad(el && el.getAttribute('data-k') === 'example' ? WSK.EXAMPLE : WSK.TEMPLATE, 'An example. Change it to your system, then check it.'); };
 ACT['ws-sheet'] = function (el) {
   var st = wsState(), k = el && el.getAttribute('data-k'), f = wsForm(st);
@@ -297,6 +309,7 @@ ACT['ws-sheet'] = function (el) {
   if (k === 'about') {
     ['title', 'shop', 'story'].forEach(function (key) { var m = new RegExp('^' + key + ':[ \\t]*(.*)$', 'im').exec(st.text); f[key] = m ? wsClean(m[1], key === 'story' ? 200 : 40) : ''; });
   }
+  if (k === 'part' && !wsNames(st.text).length) { f.kind = 'power source'; f.a = ''; f.b = ''; }
   if (k === 'fault') { var m = /^fault:[ \t]*([^,\n]*),?[ \t]*(.*)$/im.exec(st.text), names = wsNames(st.text); f.fp = m && names.indexOf(m[1].trim()) >= 0 ? m[1].trim() : (names[names.length - 1] || ''); }
   st.sheet = k;
   render();

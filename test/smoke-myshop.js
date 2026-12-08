@@ -1,5 +1,5 @@
 /* Your shop (src/ext/svc-myshop.js): takings from the bills of solved set jobs, the shop's size, a plaque per trade;
-   worked out from saved results, nothing stored; damaged results read defensively. Build first. */
+   worked out from saved results and the most each job has paid (save.x.paid); damaged results read defensively. Build first. */
 'use strict';
 const { boot } = require('./harness.js');
 
@@ -21,12 +21,16 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   // A result saved before bills (ids[1]) counts its job's own fair bill, the same a replay would save (2026-12-08 QA).
   const own = F.sandbox.__m.fairOf(ids[1]);
   F.expect(own > 0, 'a job with no bill on record has a fair bill of its own: ' + own);
-  const want = 60 + own + (ids.length - 3) * 60;
-  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'fair bills of solved jobs add up (not the bill paid); no bill counts its own fair bill; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
-  // A cheaper replay is the better result: it must not shrink the shop (2026-12-08).
-  const jobs2 = JSON.parse(JSON.stringify(jobs)); jobs2[ids[3]] = { stars: 3, total: 2, verdict: 'proven', bill: 40, fair: 60 };
-  const F2 = boot({ hash: '#myshop', store: store({ signal: { jobs: jobs2 } }), ext: EXT });
-  F2.expect(F2.sandbox.__m.takings().sum === want, 'a cheaper replay leaves the takings as they were: ' + F2.sandbox.__m.takings().sum);
+  const want = 60 + own + (ids.length - 3) * 100;
+  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'each solved job counts the larger of its bill and its fair bill; no bill counts its own fair bill; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
+  // A cheaper replay is the better result and replaces the saved bill: the most a job ever counted is kept in
+  // save.x.paid, so the shop never shrinks (2026-12-08).
+  const saved = F.saved(), jobs2 = JSON.parse(JSON.stringify(jobs)); jobs2[ids[3]] = { stars: 3, total: 2, verdict: 'proven', bill: 40, fair: 60 };
+  saved.x.signal.jobs = jobs2;
+  const F2 = boot({ hash: '#myshop', store: { 'kaput.v1': JSON.stringify(saved) }, ext: EXT });
+  F2.expect(!!saved.x.paid && F2.sandbox.__m.takings().sum === want, 'a cheaper replay leaves the takings as they were: ' + F2.sandbox.__m.takings().sum);
+  const F3 = boot({ hash: '#myshop', store: store({ signal: { jobs: jobs2 }, paid: { [ids[3]]: 'x', __proto__: null } }), ext: EXT });
+  F3.expect(F3.sandbox.__m.takings().sum === want - 40, 'without a record of what was paid, a job counts its fair bill when its bill is lower; a bad record is ignored: ' + F3.sandbox.__m.takings().sum);
   const q = F.sandbox.__m.plaque('logic');
   F.expect(q.cls === 's' && q.name === 'Silver' && /class="shop-tile th-logic on ms-s"/.test(F.html()) && new RegExp('Silver · ' + (ids.length - 1) + '/' + ids.length).test(F.html()), 'most of a shop done: a silver plaque');
   F.sane('your shop, in work');

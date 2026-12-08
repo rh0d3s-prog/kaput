@@ -1,16 +1,23 @@
 /* Your shop (#myshop, on You): what the work has built.
 
-   Takings are what the set jobs a player has solved pay: each job's fair bill (the same on every replay), else the
-   bill of its best result, else, for a job with no bill on record such as a deep system, a flat MS_FLAT call-out. Not
-   the bill paid: a cheaper replay is the better result, and it must not shrink the shop. They only ever grow, and they set the size of the
-   shop: from a bench in the shed to the shop everyone sends to. Under it, one plaque per trade: bronze at a quarter of
-   that shop's jobs solved, silver at three fifths, gold when every one is done.
+   Takings are what the set jobs a player has solved paid: for each job the most it has ever counted, the larger of
+   its best result's bill and its fair bill (a result saved before bills uses the job's own fair bill, msFairOf), or for
+   a job with no bill at all such as a deep system a flat MS_FLAT call-out. That most is kept per job in save.x.paid, so a cheaper replay (the better result, which replaces the
+   saved bill) never shrinks the shop, and no player sees less than v60 (bill) or v61 (fair bill) showed them. They
+   only ever grow, and they set the size of the shop: from a bench in the shed to the shop everyone sends to. Under
+   it, one plaque per trade: bronze at a quarter of that shop's jobs solved, silver at three fifths, gold when every
+   one is done.
 
-   Everything here is worked out from the results already saved (save.x.signal.jobs): nothing new is stored, nothing
-   is spent, and no job, star or score changes. */
+   Worked out from the results saved (save.x.signal.jobs) and save.x.paid: nothing is spent, and no job, star or
+   score changes. */
 var MS_FLAT = 40;
 var MS_LEVELS = [[0, 'A bench in the shed'], [150, 'A stall at the market'], [600, 'A rented bay'], [1800, 'Your own workshop'], [4500, 'Two bays and a van'], [9000, 'The shop everyone sends to']];
 var MS_PLAQUE = [[1, 'Gold', 'g'], [0.6, 'Silver', 's'], [0.25, 'Bronze', 'b']];
+function msPaid() {
+  var m = save.x.paid;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) m = save.x.paid = {};
+  return m;
+}
 var msFairCache = {};
 function msFairOf(j) {
   if (!j || !j.rig || j.tree) return 0;
@@ -22,21 +29,22 @@ function msFairOf(j) {
   return msFairCache[j.id];
 }
 function msTakings() {
-  var d = sigData(), sum = 0, n = 0, seen = {};
+  var d = sigData(), sum = 0, n = 0, seen = {}, paid = msPaid(), grew = false;
+  var pay = function (v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.min(100000, Math.floor(v)) : 0; };
   shellTradeSets().forEach(function (s) {
     (s.jobs || []).forEach(function (j) {
       if (!j || typeof j.id !== 'string' || badKey(j.id) || seen['$' + j.id]) return;
       seen['$' + j.id] = 1;
       var r = sigGet(d.jobs, j.id);
       if (!shellJobDone(r)) return;
-      var pay = function (v) { return typeof v === 'number' && isFinite(v) && v > 0; };
-      // A result saved before bills has no fair bill: work out the job's own, once, so a better replay (which saves
-      // it) pays the same and the takings never shrink.
-      var f = pay(r.fair) ? r.fair : msFairOf(j);
-      var b = pay(f) ? Math.min(100000, Math.floor(f)) : pay(r.bill) ? Math.min(100000, Math.floor(r.bill)) : MS_FLAT;
+      // A result saved before bills has no fair bill: the job's own is worked out, once (msFairOf), so a better
+      // replay (which saves it) pays the same. The most a job ever counted is kept, so the takings never shrink.
+      var b = Math.max(pay(r.bill), pay(r.fair) || pay(msFairOf(j))) || MS_FLAT, kept = pay(paid[j.id]);
+      if (b > kept) { paid[j.id] = b; grew = true; } else b = kept;
       sum += b; n++;
     });
   });
+  if (grew) persist();
   return { sum: sum, jobs: n };
 }
 function msLevel(sum) {

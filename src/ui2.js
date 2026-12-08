@@ -14,7 +14,7 @@ function countWord(n) {
 var BACK_TO = {
   academy: ['learn', 'Learn'], guide: ['learn', 'Learn'], rules: ['learn', 'Learn'], 'service-guide': ['learn', 'Learn'], fieldmanual: ['learn', 'Learn'],
   trades: ['work', 'Work'], service: ['work', 'Work'], 'svc-rated': ['work', 'Work'], players: ['work', 'Work'], 'garage-daily': ['home', 'Today'],
-  write: ['make', 'Make'], remix: ['make', 'Make'],
+  write: ['make', 'Build'], remix: ['make', 'Build'],
   record: ['you', 'You'], skills: ['you', 'You'], achievements: ['you', 'You'], playtest: ['you', 'You'], settings: ['you', 'You'], alpha: ['you', 'You']
 };
 function backOf(screen) {

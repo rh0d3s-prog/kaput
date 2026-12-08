@@ -32,6 +32,7 @@ function treeOnOff(v) { return v ? 'on' : 'off'; }
 function treeStart(job, src) {
   var tree = job && job.tree, v = null;
   if (!tree || !KL) return false;
+  if (typeof sigSettle === 'function') sigSettle();            // a comeback pending on the flat bench is recorded first
   if (KL.oneLevel(tree)) return sigStart(KL.toRig(tree), src);        // one board: the ordinary job screen plays it
   try { v = KL.validate(tree, 200000); } catch (e) { v = null; }
   if (!v || !v.ok || !v.T) { toast('That system does not hold together. ' + ((v && v.errors && v.errors[0]) || '')); return false; }

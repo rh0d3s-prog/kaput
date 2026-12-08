@@ -79,7 +79,14 @@ function sigDailyFor(key) {
   sigDailyCache[key] = { key: key, level: level, rig: rig, par: v.par, say: say || rig.story };
   return sigDailyCache[key];
 }
+// A comeback still pending on the bench is recorded (and becomes a callback) before anything replaces it: Leave and
+// Escape do it themselves, but the tab bar or the browser's Back leave it there for the next job to overwrite.
+function sigSettle() {
+  var g = app.sig;
+  if (g && sigPending(g)) { sigFinish(g, true); if (typeof bkWatch === 'function') bkWatch(g); }
+}
 function sigStart(rig, src) {
+  sigSettle();
   var v = KS.validate(rig, 200000);
   if (!v.ok) { toast('That job does not hold together. ' + (v.errors[0] || '')); return false; }
   // A generated job's story is the generator's checklist ("Something is off: check ..."): tell it in the customer's
@@ -835,7 +842,7 @@ function viewService() {
   if (rec) {
     h += '<p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. <span class="stars">' + starStr(rec.stars) + '</span>' + (rec.mark ? ' ' + sigMarkHTML(true) : '') + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="sig-share-daily">Share result</button><button class="btn" data-act="sig-daily">Practice run</button></div>';
-  } else h += '<p>' + esc(day.say || day.rig.story) + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
+  } else h += '<p>' + esc(day.say || day.rig.story) + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">' + sigDayBtn('Play today’s job') + '</button></div>';
   h += '</section><section class="section"><h2>Random job</h2><p class="muted">A generated system at the level you pick.</p><div class="actions">' +
     LEVELS.map(function (l, i) { return '<button class="btn" data-act="sig-random" data-level="' + i + '">' + l + '</button>'; }).join('') + '</div></section>' +
     '<section class="section sig-inspect-row"><h2>Inspections</h2><p class="muted">Is anything wrong at all? Some of these are healthy. Check enough to be sure, then sign it off or find the fault, before the time runs out.</p><div class="actions">' +
@@ -1088,8 +1095,19 @@ function sigDayGate(kind, key, practice) {
   m[kind] = key; persist();
   return false;
 }
+// The day's real try still on the bench (left by Escape or a tab, the job kept): go back to it, never start over.
+function sigDayLive(kind, key) {
+  var g = app.sig;
+  return !!(g && g.src && g.src.kind === kind && g.src.key === key && !g.src.practice && !(g.G.solved || g.G.failed));
+}
+// The words on a button that starts today's job: back to a live try, practice once the try is spent, else play.
+function sigDayBtn(play) {
+  var key = todayKey();
+  return sigDayLive('daily', key) ? 'Back to the job' : sigDayStarted('daily', key) ? 'Practice run' : play;
+}
 ACT['sig-daily'] = function () {
   var key = todayKey(), d = sigDailyFor(key);
+  if (sigDayLive('daily', key)) { go('sigplay'); return; }
   sigStart(d.rig, { kind: 'daily', key: key, practice: sigDayGate('daily', key, !!sigGet(sigData().daily, key)) });
 };
 ACT['sig-random'] = function (el) {

@@ -346,6 +346,10 @@ function triCard() {
 }
 // From Today's card: Triage's first screen, where the card's button is. A finished run left in memory would open on
 // its end screen instead, whose only button starts a free run: the day's run could not be reached from Today.
+// The same for every other way in (the shift's Sprint task, the Challenges row on Work, the address): a finished run
+// is forgotten once the player is elsewhere, so Sprint always opens on its first screen. A run still going is kept
+// (triArm banks it when it notices).
+AFTER_RENDER.push(function () { var r = app.tri; if (app.screen !== 'sprint' && r && !r.active) app.tri = null; });
 ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; go('sprint'); };
 SCREENS.sprint = viewSprint;
 BACK_TO.sprint = ['work', 'Work'];

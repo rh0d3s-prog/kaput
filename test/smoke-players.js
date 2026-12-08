@@ -9,7 +9,7 @@ const vm = require('vm');
 const { boot } = require('./harness.js');
 const S = require('../src/signal.js');
 
-const ext = 'window.__app = function () { return app; }; window.__render = render; window.__treeFinish = treeFinish;';
+const ext = 'window.__app = function () { return app; }; window.__render = render; window.__treeFinish = treeFinish; window.__save = function () { return save; };';
 const flush = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
 const outside = U => U.handlers.click({ target: { closest: () => null } });
 const escape = U => U.key('Escape', { preventDefault() { this.defaultPrevented = true; } });
@@ -17,69 +17,12 @@ const toastText = U => (U.els.toast && U.els.toast.textContent) || '';
 const app = U => U.sandbox.__app();
 const NOW = Date.now(), DAY = 864e5;
 
-/* ---------- the fake runtime ---------- */
-function makeCloud() {
-  const store = new Map(), clients = [];
-  const people = { u_alice: 'Alice Ames', u_bob: 'Bob Brook', u_carol: 'Carol Cho', u_owner: 'Olive Owner' };
-  const collOf = p => p.split('/')[0];
-  function snap(coll, lim) {
-    const docs = [...store.keys()].filter(p => p.split('/').length === 2 && collOf(p) === coll).sort().slice(0, lim).map(p => {
-      const body = store.get(p);
-      return { id: p.split('/')[1], exists: true, data: () => JSON.parse(body), metadata: { fromCache: false, hasPendingWrites: false } };
-    });
-    return { docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false, hasPendingWrites: false } };
-  }
-  function fire(coll) { Promise.resolve().then(() => clients.forEach(c => c.subs.filter(s => s.coll === coll && !s.dead).forEach(s => s.next(snap(coll, s.lim))))); }
-  function put(path, body) { store.set(path, typeof body === 'string' ? body : JSON.stringify(body)); fire(collOf(path)); }
-  function client(uid, opts) {
-    opts = opts || {};
-    const c = { uid, subs: [], writes: 0 };
-    clients.push(c);
-    function query(coll, lim) {
-      return {
-        where() { return query(coll, lim); }, orderBy() { return query(coll, lim); }, limit: n => query(coll, n),
-        get: () => Promise.resolve(snap(coll, lim || 1000)),
-        onSnapshot(next, err) {
-          const s = { coll, lim: lim || 1000, next, err, dead: false };
-          c.subs.push(s);
-          if (!opts.silent) Promise.resolve().then(() => { if (!s.dead) next(snap(coll, s.lim)); });
-          return () => { s.dead = true; };
-        }
-      };
-    }
-    const db = {
-      collection(path) { if (path.split('/').length % 2 !== 1) throw new TypeError('a collection path has an odd number of segments'); return Object.assign(query(path, 0), { path, doc: id => db.doc(path + '/' + id) }); },
-      doc(path) {
-        const seg = path.split('/');
-        if (seg.length % 2 !== 0 || seg.some(x => !/^[A-Za-z0-9_.~:@+-]+$/.test(x))) throw new TypeError('bad document path');
-        const allowed = () => ['shelf', 'plays'].includes(seg[0]) && (seg[1] === uid || opts.owner);
-        return {
-          id: seg[seg.length - 1], path,
-          get: () => Promise.resolve(store.has(path) ? { id: seg[1], exists: true, data: () => JSON.parse(store.get(path)), metadata: {} } : { id: seg[1], exists: false, data: () => undefined, metadata: {} }),
-          set(body) {
-            c.writes++;
-            if (opts.failWrites) return Promise.reject({ code: opts.failWrites, message: 'refused' });
-            if (!allowed() || !body || typeof body !== 'object' || Array.isArray(body)) return Promise.reject({ code: 'invalid_argument', message: 'not allowed' });
-            put(path, JSON.stringify(body));
-            return Promise.resolve();
-          },
-          delete() { if (!allowed()) return Promise.reject({ code: 'invalid_argument', message: 'no' }); store.delete(path); fire(seg[0]); return Promise.resolve(); }
-        };
-      }
-    };
-    const user = {
-      id: () => Promise.resolve(uid), isOwner: () => Promise.resolve(!!opts.owner), canEdit: () => Promise.resolve(!!opts.owner), can: () => Promise.resolve(null),
-      profiles: ids => Promise.resolve(Object.fromEntries([].concat(ids).map(i => [i, { id: i, name: people[i] || '', avatarUrl: 'data:,', color: '#888', email: null, isMe: i === uid, guest: false, roles: null }])))
-    };
-    c.claude = { use: name => Promise.resolve(name === 'db' ? (opts.noDb ? null : db) : name === 'user' ? (opts.noDb ? null : user) : null) };
-    return c;
-  }
-  return { store, put, client, get: p => (store.has(p) ? JSON.parse(store.get(p)) : null), clients };
-}
+const { makeCloud } = require('./fake-cloud.js');
 
 /* ---------- helpers ---------- */
 async function viewer(cloud, uid, opts) {
   const c = cloud.client(uid, opts), U = boot({ globals: { claude: c.claude }, ext });
+  if (!(opts && opts.rookie)) U.sandbox.__save().x.signal = { proven: 5 };   // the maker licence (docs/design-players.md)
   await flush();
   return U;
 }
@@ -112,7 +55,11 @@ function allTiles(U) {
   for (let k = 0; k < 20 && /data-act="ply-page" data-d="-1">/.test(U.html()); k++) U.click('ply-page', { d: -1 });
   return out;
 }
-const browse = U => { U.hash('#players'); U.click('fit-tab', { view: 'players', tab: 'browse' }); };
+const browse = (U, lane) => { U.hash('#players'); U.click('fit-tab', { view: 'players', tab: lane || 'popular' }); };
+// Share the made job: the sheet, a label, Yes.
+const share = (U, tag) => { U.click('ply-share'); U.click('ply-tag', { v: tag || 'real' }); U.click('ply-share-yes'); };
+// Every board in both lanes, every page.
+const bothLanes = U => { const out = []; for (const lane of ['fresh', 'popular']) { browse(U, lane); out.push(...allTiles(U)); } return out; };
 // A real fair job from Write a scenario (src/ext/svc-write.js): a car's headlights, par 2 to 10.
 function makeFair(U, title) {
   const text = ['KAPUT SCENARIO', 'title: ' + title, 'shop: Automotive', 'story: Both headlights are out. The dash lights work.', 'parts:', '  Battery = power source',
@@ -133,12 +80,12 @@ function aggregates(cloud) {
     let r; try { r = JSON.parse(body).r; } catch (e) { continue; }
     if (!r || typeof r !== 'object') continue;
     for (const k of Object.keys(r)) {
-      const e = r[k]; if (!e || typeof e !== 'object') continue;
-      const a = agg[k] = agg[k] || { plays: 0, up: 0, down: 0, trend: 0 };
-      a.plays++; if (e.v === 1) a.up++; if (e.v === -1) a.down++; if (e.at >= Date.now() - 7 * DAY) a.trend++;
+      const e = r[k]; if (!e || typeof e !== 'object' || k.split('/')[0] === p.slice(6)) continue;   // a maker's own plays do not count
+      const a = agg[k] = agg[k] || { plays: 0, up: 0, down: 0, trend: 0, proven: 0 };
+      a.plays++; if (e.v === 1) a.up++; if (e.v === -1) a.down++; if (e.at >= Date.now() - 7 * DAY) a.trend++; if (e.p === 1) a.proven++;
     }
   }
-  return k => agg[k] || { plays: 0, up: 0, down: 0, trend: 0 };
+  return k => agg[k] || { plays: 0, up: 0, down: 0, trend: 0, proven: 0 };
 }
 function shelfJob(cloud, key) {
   const [a, id] = key.split('/'), d = cloud.get('shelf/' + a);
@@ -154,9 +101,9 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     U.expect(/data-to="players"><span class="row-title">Made by players<\/span>[\s\S]*?row-meta">Play from a code</.test(U.index()), how + ': the Work card offers Play from a code');
     U.expect(U.where('data-to="players"') === 'work/Challenges', how + ': the card sits in Work, Challenges');
     U.hash('#players');
-    U.expect(/id="fp-players-code" data-panel="code">/.test(U.html()) && /id="fp-players-browse" data-panel="browse" hidden>/.test(U.html()), how + ': #players opens on Play a code');
+    U.expect(/id="fp-players-code" data-panel="code">/.test(U.html()) && /id="fp-players-popular" data-panel="popular" hidden>/.test(U.html()), how + ': #players opens on Play a code');
     U.sane(how + ': play a code');
-    U.click('fit-tab', { view: 'players', tab: 'browse' });
+    U.click('fit-tab', { view: 'players', tab: 'fresh' });
     U.expect(/There is no shared list on this page yet\. A job still travels as a code/.test(U.html()), how + ': Browse says why the shared list is not here');
     U.sane(how + ': browse');
     U.click('fit-tab', { view: 'players', tab: 'mine' });
@@ -171,7 +118,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     U.hash('#players');
     U.click('fit-tab', { view: 'players', tab: 'code' });
     const tries = [['', /Paste a job code first/], ['hello there', /not a job code\. A job code starts with KSG1\. or KSL1\./], ['KSG1.AAAA', /damaged\. Copy it again/],
-      ['KSG1.' + 'A'.repeat(13000), /too long to be a job/], ['KSL1.e30', /damaged|does not hold together/], ['<script>alert(1)</script>', /not a job code/]];
+      ['KSG1.' + 'A'.repeat(70000), /too long to be a job/], ['KSL1.e30', /damaged|does not hold together/], ['<script>alert(1)</script>', /not a job code/]];
     for (const [code, re] of tries) {
       U.input('ply-code', code);
       U.click('ply-code-play');
@@ -222,8 +169,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     U.expect(/row-meta">Shared jobs</.test(U.index()), 'slow: the Work card waits quietly');
     const V = await viewer(cloud, 'u_busy', { failWrites: 'resource_exhausted' });
     makeFair(V, 'Busy lights');
-    V.click('ply-share');
-    V.click('ply-share-yes');
+    share(V);
     await flush();
     V.expect(/Too many changes at once/.test(toastText(V)), 'a refused write says so in a short toast');
     browse(V);
@@ -235,7 +181,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   const A = await viewer(cloud, 'u_alice');
   A.expect(/data-to="players"[\s\S]*?row-meta">0 jobs shared</.test(A.index()), 'the Work card counts the shared jobs');
   browse(A);
-  A.expect(/Nothing is shared yet\./.test(A.html()) && /data-act="go" data-to="write">Write a scenario</.test(A.html()), 'an empty list points to Write a scenario');
+  A.expect(/Nothing is shared yet\./.test(A.html()) && /data-act="go" data-to="write">Build a scenario</.test(A.html()), 'an empty list points to Write a scenario');
   A.sane('browse, nothing shared');
   A.click('fit-tab', { view: 'players', tab: 'mine' });
   A.expect(/You have not shared a job yet/.test(A.html()) && /data-to="write"/.test(A.html()), 'Your jobs, empty, points to Write a scenario');
@@ -256,12 +202,12 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   A.expect(!/ply-share-no/.test(A.html()), 'by a click outside');
   A.click('ply-share'); escape(A);
   A.expect(!/ply-share-no/.test(A.html()) && cloud.store.size === 0, 'and by Escape, sharing nothing');
-  A.click('ply-share'); A.click('ply-share-yes');
+  share(A);
   await flush();
   let shelf = cloud.get('shelf/u_alice');
   A.expect(shelf && shelf.v === 1 && shelf.jobs.length === 1 && /^[a-z0-9]{8}$/.test(shelf.jobs[0].id) && /^KSG1\./.test(shelf.jobs[0].code) && shelf.jobs[0].par === par &&
     shelf.jobs[0].skin === 'car' && typeof shelf.jobs[0].rating === 'number' && shelf.jobs[0].title === 'Dim headlights <b>now</b>', 'shelf/u_alice holds the job, with its code, par, trade and rating');
-  A.expect(/Shared\. It is in Made by players\./.test(toastText(A)), 'a toast says it is shared');
+  A.expect(/Shared\. It is in Fresh, Board ID [A-Z0-9]{4}-[A-Z0-9]{4}\./.test(toastText(A)), 'a toast says it is shared');
   const keyA = 'u_alice/' + shelf.jobs[0].id, idA = shelf.jobs[0].id;
   // The same job again replaces it rather than doubling it.
   A.click('ply-share');
@@ -270,7 +216,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   await flush();
   shelf = cloud.get('shelf/u_alice');
   A.expect(shelf.jobs.length === 1 && shelf.jobs[0].id === idA, 'the same code replaces the job, keeping its id');
-  browse(A);
+  browse(A, 'fresh');
   A.expect(tiles(A).join() === keyA && /by you</.test(A.html()) && !/<b>now<\/b>/.test(A.html()), 'Alice sees her job in Browse, by you, escaped');
   A.sane('browse, one job');
 
@@ -281,18 +227,16 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   cloud.put('plays/u_dave', { v: 1, r: { 'u_carol/xxxxxx01': { s: 1, p: 0, t: 6, st: 1, v: -1, at: NOW - DAY } } });
   const keyX = 'u_carol/xxxxxx01', keyY = 'u_carol/yyyyyy01';
   const B = await viewer(cloud, 'u_bob');
-  browse(B);
+  browse(B, 'fresh');
   await flush();
   B.expect(tiles(B).length === 3 && /by Alice Ames</.test(B.html()) && /by Carol Cho</.test(B.html()), 'Bob sees three jobs, with names resolved when drawn');
-  B.change('ply-sort', { value: 'played' });
-  B.expect(tiles(B)[0] === keyX, 'Most played: the job with a play comes first');
-  B.change('ply-sort', { value: 'top' });
-  B.expect(tiles(B)[2] === keyX, 'Top rated: the job with a thumbs down comes last');
+  B.expect(tiles(B).join() === [keyY, keyA, keyX].join(), 'Fresh: the least played first, then the oldest');
+  B.expect(!/id="ply-sort"/.test(B.html()) && /data-act="ply-surprise" data-lane="fresh"/.test(B.html()), 'Fresh has no sort, and has Surprise');
   // The details sheet.
   B.click('ply-open', { key: keyA });
   h = B.html();
-  B.expect(/data-dismissible="ply-close"/.test(h) && /class="complaint">[^<]{10,}</.test(h) && /<span class="chip">Car<\/span>/.test(h) && /<span class="chip">Rated \d+<\/span>/.test(h) &&
-    new RegExp('<dt>Par</dt><dd>' + par + '</dd>').test(h) && /<dt>Made by<\/dt><dd>Alice Ames<\/dd>/.test(h) && /data-act="ply-play"/.test(h) && !/ply-remove/.test(h),
+  B.expect(/data-dismissible="ply-close"/.test(h) && /class="complaint">[^<]{10,}</.test(h) && /<span class="chip">Car<\/span>/.test(h) && /<span class="chip">True to life<\/span>/.test(h) &&
+    new RegExp('<dt>Par</dt><dd>' + par + '</dd>').test(h) && /data-act="ply-maker" data-id="u_alice">Alice Ames<\/button> · Board ID <b class="ply-bid">[A-Z0-9]{4}-[A-Z0-9]{4}<\/b>/.test(h) && /data-act="ply-play"/.test(h) && !/ply-remove/.test(h),
     'details: the story, trade, difficulty, rating, par, stats, author and Play; no Remove for a player');
   B.sane('details sheet');
   B.click('ply-close');
@@ -311,29 +255,24 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   await flush();
   let pb = cloud.get('plays/u_bob');
   B.expect(pb && pb.v === 1 && pb.r[keyA] && pb.r[keyA].s === 1 && pb.r[keyA].p === 1 && pb.r[keyA].st >= 1 && pb.r[keyA].v === 0 && pb.r[keyA].at > 0, 'the play record is written: solved, proven, stars, no vote');
-  B.expect(/data-act="ply-vote" data-key="[^"]+" data-v="1" aria-pressed="false"/.test(B.html()) && /1 player has tried it\./.test(B.html()), 'after the job: thumbs, and how many have tried it');
+  B.expect(/data-act="ply-vote" data-key="[^"]+" data-v="1" aria-pressed="false"/.test(B.html()) && /You tested a fresh board: 1 of 3 testers so far\./.test(B.html()), 'after the job: thumbs, and the testers so far');
   B.sane('shared job result');
   const C = await viewer(cloud, 'u_carol');
   browse(C);
   C.click('ply-open', { key: keyA }); C.click('ply-play', { key: keyA });
   C.expect(solve(C) === 'proven', 'Carol proves it too');
   await flush();
-  browse(B);
-  B.change('ply-sort', { value: 'played' });
-  B.expect(tiles(B)[0] === keyA, 'Most played updates: two plays put it first');
+  browse(B, 'fresh');
+  B.expect(tiles(B).join() === [keyY, keyX, keyA].join(), 'Fresh updates: two plays put it last');
   // Votes: up, then down, then off.
   B.hash('#sigplay');
   B.click('ply-vote', { key: keyA, v: 1 });
   await flush();
   B.expect(cloud.get('plays/u_bob').r[keyA].v === 1 && /data-v="1" aria-pressed="true"/.test(B.html()), 'thumbs up is written and shown pressed');
-  browse(B); B.change('ply-sort', { value: 'top' });
-  B.expect(tiles(B)[0] === keyA, 'Top rated updates: thumbs up puts it first');
   B.hash('#sigplay');
   B.click('ply-vote', { key: keyA, v: -1 });
   await flush();
   B.expect(cloud.get('plays/u_bob').r[keyA].v === -1, 'thumbs down replaces it');
-  browse(B);
-  B.expect(tiles(B).join() === [keyY, keyA, keyX].join(), 'Top rated: down puts it below the unvoted job, above the one with fewer plays');
   B.hash('#sigplay');
   B.click('ply-vote', { key: keyA, v: -1 });
   await flush();
@@ -341,7 +280,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(pb.r[keyA].v === 0 && pb.r[keyA].p === 1, 'pressing it again takes the vote back, keeping the result');
   B.click('sig-leave');
   B.expect(app(B).screen === 'players', 'Leave goes back to Made by players');
-  B.expect(/aria-label="Your stars: \d of 3"/.test(B.html()), 'the tile shows Bob his stars');
+  B.expect(/aria-label="Stars: \d of 3"/.test(B.html()), 'the tile shows Bob his stars');
 
   /* ---------- forty more jobs: search, filters, every sort, paging ---------- */
   const SKINS = ['car', 'electric', 'plumbing', 'network'];
@@ -364,31 +303,46 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.click('ply-clear');
   const allJobs = [];
   for (const [p, body] of cloud.store) if (p.startsWith('shelf/')) JSON.parse(body).jobs.forEach(j => allJobs.push(Object.assign({ key: p.slice(6) + '/' + j.id }, j)));
-  B.expect(allJobs.length === 43 && total(B) === 43 && /<span class="chip">1–6 of 43<\/span>/.test(B.html()), 'all 43 jobs, six to a page');
-  B.sane('browse, 43 jobs');
-  const ag = aggregates(cloud), meta = key => { const j = shelfJob(cloud, key), x = ag(key); return { j, x, top: (x.up + 1) / (x.up + x.down + 2) }; };
-  const ORDER = { top: k => meta(k).top, played: k => ag(k).plays, trending: k => ag(k).trend, new: k => meta(k).j.at, hard: k => meta(k).j.rating, easy: k => meta(k).j.rating };
+  const ag = aggregates(cloud), popular = k => ag(k).plays >= 3;
+  const nPop = allJobs.filter(j => popular(j.key)).length, nFresh = 43 - nPop;
+  B.expect(allJobs.length === 43 && nPop >= 13 && nFresh >= 1, 'the fake list has both lanes (' + nPop + ' popular, ' + nFresh + ' fresh)');
+  B.expect(total(B) === nPop && new RegExp('<span class="chip">1–6 of ' + nPop + '</span>').test(B.html()), 'Popular: the boards three players have tried, six to a page');
+  B.sane('popular, 43 jobs');
+  browse(B, 'fresh');
+  B.expect(total(B) === nFresh && /New boards\. Each needs 3 players/.test(B.html()), 'Fresh: the rest, with what Fresh means');
+  const fresh = allTiles(B), fp = fresh.map(k => ag(k).plays);
+  B.expect(fresh.every(k => !popular(k)) && fp.every((n, i) => !i || fp[i - 1] <= n), 'Fresh: the least played first');
+  B.sane('fresh, 43 jobs');
+  browse(B);
+  // The page's difficulty: the proven rate once five have played, else the rating.
+  const rateOf = k => ag(k).plays >= 5 ? ag(k).proven / ag(k).plays : null;
+  const hardOf = k => { const r = rateOf(k), j = shelfJob(cloud, k); return r !== null ? 1 - r : j.rating === null || j.rating === undefined ? null : Math.max(0, Math.min(1, (j.rating - 400) / 2000)); };
+  const diffOf = k => { const r = rateOf(k), j = shelfJob(cloud, k); if (r !== null) return r >= 0.5 ? 'easy' : r >= 0.25 ? 'medium' : r >= 0.08 ? 'hard' : 'expert'; const x = j.rating; return x === null || x === undefined ? '' : x < 1000 ? 'easy' : x < 1300 ? 'medium' : 'hard'; };
+  const sunk = k => { const x = ag(k), n = x.up + x.down; return popular(k) && n >= 5 && x.up < n / 4 ? 1 : 0; };
+  const meta = key => { const j = shelfJob(cloud, key), x = ag(key); return { j, x, top: (x.up + 1) / (x.up + x.down + 2) }; };
+  const ORDER = { top: k => meta(k).top, played: k => ag(k).plays, trending: k => ag(k).trend, new: k => meta(k).j.pub || meta(k).j.at, hard: hardOf, easy: hardOf };
   for (const sort of Object.keys(ORDER)) {
     B.change('ply-sort', { value: sort });
-    const keys = allTiles(B), vals = keys.map(ORDER[sort]);
-    let ok = keys.length === 43 && new Set(keys).size === 43;
+    const keys = allTiles(B), vals = keys.map(ORDER[sort]), sk = keys.map(sunk);
+    let ok = keys.length === nPop && new Set(keys).size === nPop;
     for (let i = 1; i < vals.length && ok; i++) {
       const a = vals[i - 1], b = vals[i];
-      if (sort === 'hard' || sort === 'easy') { if (a === null && b !== null) ok = false; else if (a !== null && b !== null) ok = sort === 'hard' ? a >= b : a <= b; }
+      if (sk[i - 1] !== sk[i]) { ok = sk[i - 1] < sk[i]; continue; }          // sunk boards go last
+      if (sort === 'hard' || sort === 'easy') { if (a === null && b !== null) ok = false; else if (a !== null && b !== null) ok = sort === 'hard' ? a >= b - 1e-12 : a <= b + 1e-12; }
       else ok = a >= b - 1e-12;
     }
-    B.expect(ok, 'sort ' + sort + ': every page in order, each job once');
+    B.expect(ok, 'sort ' + sort + ': every page in order, sunk boards last, each job once');
   }
   B.change('ply-sort', { value: 'top' });
   B.click('ply-page', { d: 1 });
-  B.expect(/<span class="chip">7–12 of 43<\/span>/.test(B.html()) && /data-act="ply-page" data-d="-1">Earlier/.test(B.html()), 'Later shows the next page, and Earlier is on');
+  B.expect(new RegExp('<span class="chip">7–12 of ' + nPop + '</span>').test(B.html()) && /data-act="ply-page" data-d="-1">Earlier/.test(B.html()), 'Later shows the next page, and Earlier is on');
   B.click('ply-page', { d: -1 });
-  B.expect(/1–6 of 43/.test(B.html()) && /data-act="ply-page" data-d="-1" disabled>Earlier/.test(B.html()), 'Earlier goes back; on the first page it is off');
+  B.expect(new RegExp('1–6 of ' + nPop).test(B.html()) && /data-act="ply-page" data-d="-1" disabled>Earlier/.test(B.html()), 'Earlier goes back; on the first page it is off');
   for (let k = 0; k < 9; k++) B.click('ply-page', { d: 1 });
-  B.expect(/<span class="chip">43–43 of 43<\/span>/.test(B.html()) && /data-d="1" disabled>Later/.test(B.html()), 'the last page holds the rest; Later stops there');
-  // Search: title, story and the maker's name, in any case.
+  B.expect(/data-d="1" disabled>Later/.test(B.html()), 'the last page; Later stops there');
+  // Search: title, story, the maker's name or a label, in any case, across both lanes.
   B.input('ply-q', 'FAKE JOB 1');
-  B.expect(total(B) === 11 && B.html().includes('value="FAKE JOB 1"'), 'search by title, any case (11)');
+  B.expect(total(B) === 11 && B.html().includes('value="FAKE JOB 1"'), 'search by title, any case, both lanes (11)');
   B.input('ply-q', 'zebra');
   B.expect(total(B) === 8, 'search by story (8)');
   B.input('ply-q', 'carol cho');
@@ -397,12 +351,12 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(/Nothing matches\./.test(B.html()) && /data-act="ply-clear">Clear filters</.test(B.html()), 'no match: Nothing matches, with Clear filters');
   B.sane('nothing matches');
   B.click('ply-clear');
-  B.expect(total(B) === 43 && !B.html().includes('value="nothing'), 'Clear filters clears the search too');
+  B.expect(total(B) === nPop && !B.html().includes('value="nothing'), 'Clear filters clears the search too');
   // The filters sheet.
   B.click('ply-filters');
   h = B.html();
   B.expect(/data-dismissible="ply-filters-close"/.test(h) && ['', 'car', 'electric', 'plumbing', 'network'].every(s => h.includes('data-k="skin" data-v="' + s + '"')) && !/data-v="process"/.test(h) &&
-    /data-k="diff" data-v="hard"/.test(h) && /data-k="status" data-v="new"/.test(h), 'the filters sheet: trades present, difficulty, status');
+    /data-k="diff" data-v="expert"/.test(h) && /data-k="status" data-v="unproven"/.test(h) && /data-k="tag" data-v="herring"/.test(h), 'the filters sheet: trades present, labels, difficulty, status');
   B.sane('filters sheet');
   B.click('ply-filters-close');
   B.expect(!/ply-filters-close/.test(B.html()), 'the filters sheet closes by its x');
@@ -410,35 +364,39 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(!/ply-filters-close/.test(B.html()), 'by a click outside');
   B.click('ply-filters'); escape(B);
   B.expect(!/ply-filters-close/.test(B.html()), 'and by Escape');
-  const count = f => allJobs.filter(f).length, diffOf = r => r === null || r === undefined ? '' : r < 1000 ? 'easy' : r < 1300 ? 'medium' : 'hard';
+  const count = (f, lane) => allJobs.filter(j => (lane === 'fresh' ? !popular(j.key) : popular(j.key)) && f(j)).length;
   B.click('ply-f', { k: 'skin', v: 'plumbing' });
   B.expect(total(B) === count(j => j.skin === 'plumbing') && /Filters · 1/.test(B.html()) && /<span class="chip">Plumbing<\/span> <button class="link" data-act="ply-clear">/.test(B.html()), 'filter by trade');
   B.click('ply-f', { k: 'skin', v: '' });
-  for (const d of ['easy', 'medium', 'hard']) {
+  for (const d of ['easy', 'medium', 'hard', 'expert']) {
     B.click('ply-f', { k: 'diff', v: d });
-    B.expect(total(B) === count(j => diffOf(j.rating) === d), 'filter by difficulty: ' + d + ' (' + count(j => diffOf(j.rating) === d) + ')');
+    const n = count(j => diffOf(j.key) === d);
+    B.expect(n ? total(B) === n : /Nothing matches\./.test(B.html()), 'filter by difficulty: ' + d + ' (' + n + ')');
   }
   B.click('ply-f', { k: 'diff', v: 'all' });
+  B.click('ply-f', { k: 'status', v: 'unproven' });
+  B.expect(total(B) === count(j => !ag(j.key).proven) || (!count(j => !ag(j.key).proven) && /Nothing matches/.test(B.html())), 'status Nobody proved');
+  browse(B, 'fresh');
   B.click('ply-f', { k: 'status', v: 'solved' });
-  B.expect(tiles(B).join() === keyA, 'status Solved: the job Bob proved');
+  B.expect(tiles(B).join() === keyA, 'status Solved: the job Bob proved, still fresh');
   B.click('ply-f', { k: 'status', v: 'open' });
   B.expect(/Nothing matches\./.test(B.html()), 'status Not solved: none');
   B.click('ply-f', { k: 'status', v: 'new' });
-  B.expect(total(B) === 42, 'status New to you: the other 42');
+  B.expect(total(B) === count(j => j.key !== keyA, 'fresh'), 'status New to you: the other fresh ones');
   B.click('ply-f', { k: 'skin', v: 'car' }); B.click('ply-f', { k: 'diff', v: 'hard' });
-  B.expect(total(B) === count(j => j.skin === 'car' && diffOf(j.rating) === 'hard' && j.key !== keyA) && /Filters · 3/.test(B.html()), 'filters combine');
+  const nc = count(j => j.skin === 'car' && diffOf(j.key) === 'hard' && j.key !== keyA, 'fresh');
+  B.expect((nc ? total(B) === nc : /Nothing matches/.test(B.html())) && /Filters · 3/.test(B.html()), 'filters combine');
   B.expect(B.saved().x.players.skin === 'car' && B.saved().x.players.diff === 'hard' && B.saved().x.players.status === 'new', 'the filters are remembered in save.x.players');
   B.click('ply-clear');
   // Every tab, with a full list.
-  for (const tab of ['browse', 'mine', 'code']) { B.click('fit-tab', { view: 'players', tab }); B.sane('43 jobs, tab ' + tab); }
-  B.click('fit-tab', { view: 'players', tab: 'browse' });
-
+  for (const tab of ['fresh', 'popular', 'leaders', 'mine', 'code']) { B.click('fit-tab', { view: 'players', tab }); B.sane('43 jobs, tab ' + tab); }
+  B.click('fit-tab', { view: 'players', tab: 'popular' });
   /* ---------- Your jobs and Unpublish ---------- */
   A.hash('#players');
   A.click('fit-tab', { view: 'players', tab: 'mine' });
   await flush();
   h = A.html();
-  A.expect(/1 of 12 shared\./.test(h) && /class="link ply-mine-t" data-act="ply-open" data-key="[^"]+">Dim headlights &lt;b&gt;now&lt;\/b&gt;/.test(h) && /2 plays · 100% proven · 👍 0 👎 0/.test(h) && /data-act="ply-unpub"/.test(h), 'Your jobs: the job with its stats and Unpublish');
+  A.expect(/1 of 12 shared/.test(h) && /class="link ply-mine-t" data-act="ply-open" data-key="[^"]+">Dim headlights &lt;b&gt;now&lt;\/b&gt;/.test(h) && /Fresh · 2\/3<\/span> 2 players · 100% proven · 👍 0 👎 0 · \d+ pts/.test(h) && /data-act="ply-unpub"/.test(h), 'Your jobs: the job with its stats and Unpublish');
   A.sane('your jobs');
   A.click('ply-unpub', { key: keyA });
   A.expect(/data-dismissible="ply-unpub-no"/.test(A.html()) && /Unpublish this job\?/.test(A.html()), 'Unpublish asks first, in a sheet');
@@ -463,14 +421,14 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   await flush();
   O.expect(cloud.get('shelf/u_carol').jobs.map(j => j.id).join() === 'yyyyyy01', 'removing it rewrites that shelf without the job');
   browse(B);
-  B.expect(!tiles(B).includes(keyX) && total(B) === 42, 'and it is gone for everyone');
+  { const all = bothLanes(B); B.expect(!all.includes(keyX) && all.length === 42, 'and it is gone for everyone'); }
 
   // Unpublish for real.
   A.click('ply-unpub', { key: keyA }); A.click('ply-unpub-yes', { key: keyA });
   await flush();
   A.expect(cloud.get('shelf/u_alice').jobs.length === 0 && /You have not shared a job yet/.test(A.html()), 'Unpublish takes the job off her shelf');
   browse(B);
-  B.expect(!tiles(B).includes(keyA) && total(B) === 41, 'Bob no longer finds it');
+  { const all = bothLanes(B); B.expect(!all.includes(keyA) && all.length === 41, 'Bob no longer finds it'); }
   B.expect(cloud.get('plays/u_bob').r[keyA].p === 1, 'and his result stays in his record');
 
   /* ---------- a hostile shelf never breaks a screen and never shows unescaped ---------- */
@@ -501,17 +459,19 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(app(B).screen === 'players' && /damaged/.test(toastText(B)), 'hostile shelf: Play on a broken code says so and stays');
   B.click('ply-close');
   B.input('ply-q', '');
-  B.expect(!/bad code chars|duplicate id|From a later version|proto doc/.test(B.html()) && (total(B) === 41 + 2 + 12), 'hostile shelf: bad jobs, other versions and bad doc ids are skipped; 12 at most per shelf (' + total(B) + ')');
+  { const all = bothLanes(B); B.expect(!/bad code chars|duplicate id|From a later version|proto doc/.test(B.html()) && all.length === 41 + 2 + 12, 'hostile shelf: bad jobs, other versions and bad doc ids are skipped; 12 at most per shelf (' + all.length + ')'); }
+  browse(B);
   B.input('ply-q', 'many');
   B.expect(total(B) === 12, 'hostile shelf: a shelf of 5000 shows 12');
   B.click('ply-clear');
   for (const sort of Object.keys(ORDER)) { B.change('ply-sort', { value: sort }); B.sane('hostile, sort ' + sort); }
-  for (const tab of ['browse', 'mine', 'code']) { B.click('fit-tab', { view: 'players', tab }); B.sane('hostile, tab ' + tab); }
-  B.expect(/row-meta">\d+ jobs shared</.test(B.index()), 'hostile shelf: the Work card still counts');
+  for (const tab of ['fresh', 'popular', 'leaders', 'mine', 'code']) { B.click('fit-tab', { view: 'players', tab }); B.sane('hostile, tab ' + tab); }
+  B.click('fit-tab', { view: 'players', tab: 'popular' });
+  B.expect(/row-meta">\d+ (fresh to test|jobs shared)</.test(B.index()), 'hostile shelf: the Work card still counts');
   B.change('ply-sort', { value: 'top' });
 
   /* ---------- the 12-job cap ---------- */
-  cloud.put('shelf/u_alice', { v: 1, jobs: Array.from({ length: 12 }, (x, i) => ({ id: 'cap' + String(i).padStart(5, '0'), code: 'KSG1.cap' + i, title: 'Cap ' + i, story: '', skin: 'car', par: 3, rating: 900, at: NOW })) });
+  cloud.put('shelf/u_alice', { v: 1, jobs: Array.from({ length: 12 }, (x, i) => ({ id: 'cap' + String(i).padStart(5, '0'), code: 'KSG1.cap' + i, title: 'Cap ' + i, story: '', skin: 'car', par: 3, rating: 900, at: NOW - 2 * DAY })) });
   await flush();
   makeFair(A, 'One too many');
   A.click('ply-share');
@@ -520,7 +480,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   await flush();
   A.expect(/You already share 12 jobs/.test(toastText(A)) && cloud.get('shelf/u_alice').jobs.length === 12, 'and sharing anyway is refused: still 12');
   A.hash('#players'); A.click('fit-tab', { view: 'players', tab: 'mine' });
-  A.expect(/12 of 12 shared\./.test(A.html()) && /<span class="chip">1–6 of 12<\/span>/.test(A.html()), 'Your jobs pages twelve jobs');
+  A.expect(/12 of 12 shared/.test(A.html()) && /<span class="chip">1–6 of 12<\/span>/.test(A.html()), 'Your jobs pages twelve jobs');
   A.sane('your jobs, full');
 
   /* ---------- a deep system on the shelf: played on the level screen, recorded when it ends ---------- */
@@ -529,7 +489,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   await flush();
   browse(B);
   B.click('ply-open', { key: 'u_carol/deep0001' });
-  B.expect(/<span class="chip">Deep system<\/span>/.test(B.html()), 'a deep system says so in its details');
+  B.expect(/<span class="chip">Whole machine · \d+ boards[^<]*<\/span>/.test(B.html()), 'a deep system says so in its details, with its boards');
   B.click('ply-play', { key: 'u_carol/deep0001' });
   B.expect(app(B).screen === 'treeplay', 'it plays on the level screen');
   const tg = app(B).tree;
@@ -554,6 +514,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   W.click('ply-share');
   W.expect(/<dt>What<\/dt><dd>A whole machine, 2 boards<\/dd>/.test(W.html()), 'the share sheet says it is a whole machine');
   W.sane('share sheet, machine');
+  W.click('ply-tag', { v: 'big' });
   W.click('ply-share-yes');
   await flush();
   const wj = (cloud.get('shelf/u_wendy') || { jobs: [] }).jobs;

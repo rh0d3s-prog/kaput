@@ -4,7 +4,7 @@
    hostile text is never drawn as markup; damaged saved data does no harm; Build from blocks is gone. Build first. */
 'use strict';
 const H = require('./harness.js'), K = require('../src/sheet.js');
-const ext = 'window.__ws = { read: wsReadFile, state: wsState, saved: wsSaved, kinds: SIG_KINDS, screens: SCREENS };';
+const ext = 'window.__ws = { read: wsReadFile, state: wsState, saved: wsSaved, kinds: SIG_KINDS, screens: SCREENS, pv: wbPreview };';
 function FakeReader() { this.result = null; }
 FakeReader.prototype.readAsText = function (f) { this.result = f.__text; if (f.__fail) { if (this.onerror) this.onerror(); } else if (this.onload) this.onload(); };
 const tab = (T, t) => T.click('fit-tab', { view: 'write', tab: t });
@@ -13,17 +13,17 @@ const outside = T => T.handlers.click({ target: { closest: () => null } });
 const escape = T => T.key('Escape', { preventDefault() { this.defaultPrevented = true; } });
 
 let T = H.boot({ hash: 'make', ext, globals: { FileReader: FakeReader } });
-T.expect(/data-to="write"[^>]*>\s*<span class="row-title">Write a scenario</.test(T.html()) && !/data-to="blockmaker"/.test(T.html()), 'Make offers Write a scenario, and no longer Build from blocks');
+T.expect(/data-to="write"[^>]*>\s*<span class="row-title">Build a scenario</.test(T.html()) && !/data-to="blockmaker"/.test(T.html()), 'Make offers Build a scenario, and no longer Build from blocks');
 T.expect((T.html().match(/class="row"/g) || []).length <= 6, 'Make holds at most six cards');
 T.expect(typeof T.sandbox.__ws.screens.write === 'function' && T.sandbox.__ws.screens.blockmaker === undefined, 'the #write screen exists and #blockmaker does not');
 
 /* ---------- step 1: start ---------- */
 T.hash('#write');
 let h = T.html();
-T.expect(/screen-write/.test(T.els.app.className) && /<h1>Write a scenario<\/h1>/.test(h), 'the screen opens');
-T.expect(/data-act="ws-scratch"><b>Start from scratch</.test(h) && /<label class="btn ws-way" for="ws-file"><b>Open a file</.test(h) && /data-act="ws-paste"><b>Paste text</.test(h) &&
+T.expect(/screen-write/.test(T.els.app.className) && /<h1>Build a scenario<\/h1>/.test(h), 'the screen opens');
+T.expect(/data-act="ws-scratch"><b>Build on the board</.test(h) && /<label class="btn ws-way" for="ws-file"><b>Open a file</.test(h) && /data-act="ws-paste"><b>Paste text</.test(h) &&
   /data-act="ws-try" data-k="template"><b>Example: one board</.test(h) && /data-act="ws-try" data-k="example"><b>Example: a machine</.test(h) && /data-act="ws-copy" data-k="prompt"><b>Have an AI write it</.test(h),
-  'the start offers six ways in: from scratch, a file, pasted text, two examples, an AI prompt');
+  'the start offers six ways in: on the board, a file, pasted text, two examples, an AI prompt');
 T.expect(/data-act="ws-copy" data-k="template">Copy the template</.test(h) && /data-k="example">Copy the machine example</.test(h) && (h.match(/id="ws-file"/g) || []).length === 1, 'the template and the example can still be copied, and there is one file input');
 T.expect(!/<details/.test(h) && !/class="fit-topic"/.test(h), 'nothing expands in place');
 T.sane('write start');
@@ -114,7 +114,9 @@ tab(T, 'text'); T.click('ws-clear'); tab(T, 'start');
 
 /* ---------- step 2 and 3: the template, checked and played ---------- */
 T.click('ws-try', { k: 'template' });
-T.expect(T.sandbox.__ws.state().text === K.TEMPLATE && /<textarea id="ws-text"[^>]*>KAPUT SCENARIO/.test(T.html()), 'Try the template puts it in the text box');
+T.expect(/class="wb-next"/.test(T.html()) && /data-act="wb-sel"/.test(T.html()) && !/<textarea id="ws-text"/.test(T.html()), 'an example opens on the board view, drawn');
+T.click('wb-view', { v: 'text' });
+T.expect(T.sandbox.__ws.state().text === K.TEMPLATE && /id="wb-live"/.test(T.html()) && /<textarea id="ws-text"[^>]*>KAPUT SCENARIO/.test(T.html()), 'Try the template puts it in the text box');
 T.expect(/It is not sent anywhere/.test(T.html()) && /<input id="ws-file" class="sr-only" type="file"/.test(T.html()) && /for="ws-file">Open a file</.test(T.html()), 'the text step says a file stays on the device, and has Open a file');
 T.sane('write text');
 T.click('ws-check');
@@ -159,6 +161,62 @@ T.input('ws-text', '');
 tab(T, 'check');
 T.expect(/Nothing to check yet/.test(T.html()), 'with no text there is nothing to check');
 
+/* ---------- the board view: the same text, edited by tapping ---------- */
+{
+  const st = () => T.sandbox.__ws.state(), idx = n => T.sandbox.__ws.pv(st()).rig.parts.findIndex(p => p.n === n);
+  T.input('ws-text', K.TEMPLATE);
+  T.click('wb-view', { v: 'board' });
+  h = T.html();
+  T.expect(/data-act="wb-view" data-v="board" aria-pressed="true"/.test(h) && /class="bm-board wb-board/.test(h) && /A fair job, par \d+\./.test(h), 'the board view draws the text and says it is a fair job');
+  T.sane('board view');
+  for (const close of [U => U.click('wb-unpick'), outside, escape]) {
+    T.click('wb-sel', { s: 'p' + idx('Cold control') });
+    T.expect(/data-dismissible="wb-unpick"/.test(T.html()) && /data-act="wb-fault"/.test(T.html()) && /data-act="wb-switch">Start it off</.test(T.html()), 'tapping a part opens its sheet: ways to fail, and where a switch starts');
+    T.sane('part sheet');
+    const before = st().text; close(T);
+    T.expect(!/data-dismissible=/.test(T.html()) && st().text === before, 'and it closes without writing anything');
+  }
+  T.click('wb-sel', { s: 'p' + idx('Cold control') });
+  const fair = /data-act="wb-fault" data-m="(\d+)" aria-pressed/.exec(T.html());
+  T.expect(!!fair, 'some way of failing is fair');
+  T.click('wb-fault', { m: fair[1] });
+  T.expect(/\nfault: Cold control, [a-z ]+\n/.test(st().text) && !/data-dismissible=/.test(T.html()) && /is the fault now/.test(toastText(T)), 'choosing it writes the fault line and closes the sheet');
+  const unfair = (() => { T.click('wb-sel', { s: 'p' + idx('Cold control') }); return /data-act="wb-fault" data-m="(\d+)" aria-disabled="true"/.exec(T.html()); })();
+  if (unfair) { const t0 = st().text; T.click('wb-fault', { m: unfair[1] }); T.expect(st().text === t0 && /not be a fair job/.test(toastText(T)), 'a way that is not fair is refused, with the reason'); }
+  T.input('wb-label', 'Thermostat'); T.click('wb-rename');
+  T.expect(/\n  Thermostat\s*= switch \(on\), fed by Ext cord/.test(st().text) && /fed by Thermostat\b/.test(st().text) && /\nfault: Thermostat, /.test(st().text) && /\nstory: The fridge/.test(st().text), 'Rename changes the part, what it feeds and the fault line, and leaves the story');
+  T.input('wb-label', 'Ext cord'); T.click('wb-rename');
+  T.expect(/already a part called Ext cord/.test(toastText(T)), 'a name already used is refused');
+  T.click('wb-switch');
+  T.expect(/\n  Thermostat\s*= switch \(off\)/.test(st().text), 'Start it off writes (off) on its line');
+  T.click('wb-unpick');
+  T.click('wb-sel', { s: 'p' + idx('Ext cord') }); T.click('wb-drop');
+  T.expect(/Ext cord feeds another part/.test(toastText(T)) && /\n  Ext cord/.test(st().text), 'a part that feeds another is not taken out');
+  T.click('wb-unpick');
+  T.click('wb-sel', { s: 'p' + idx('Shop light') }); T.click('wb-drop');
+  T.expect(!/Shop light =/.test(st().text) && /Took out Shop light/.test(toastText(T)), 'a part at the end is taken out');
+  T.click('wb-sel', { s: 'p' + idx('Panel') }); T.click('wb-after');
+  T.expect(/data-dismissible="ws-sheet-close"/.test(T.html()) && /<option value="Panel" selected>/.test(T.html()), 'Add a part after it opens Add a part, fed by that part');
+  T.click('ws-sheet-close');
+  const show = t => { T.input('ws-text', t); T.click('wb-view', { v: 'board' }); };
+  // From nothing: the next step is always said.
+  show('KAPUT SCENARIO\nparts:\n');
+  T.expect(/Start with where it comes from/.test(T.html()) && /Your board is empty/.test(T.html()), 'an empty board says where to start');
+  T.click('ws-sheet', { k: 'part' });
+  T.expect(/<option value="power source" selected>/.test(T.html()), 'and the first part offered is a supply');
+  T.click('ws-sheet-close');
+  show('KAPUT SCENARIO\nparts:\n  Panel = power source\n  Wire = wire, fed by Panel\n  Lamp = light, fed by Wire\n');
+  T.expect(/Tap the part you want to be the fault/.test(T.html()), 'with parts and a light, it asks for the fault');
+  show('KAPUT SCENARIO\nparts:\n  <b>X</b> = power source\n  Lamp = light, fed by <b>X</b>\n  Lamp2 = flux, fed by Lamp\n');
+  T.expect(!/<b>X<\/b>/.test(T.html()) && /One line needs fixing/.test(T.html()), 'a line the builder refuses is named, and markup stays text');
+  T.sane('board view, refused');
+  show(K.EXAMPLE);
+  T.expect(/A whole machine of 2 boards/.test(T.html()), 'a whole machine is edited as text, and the board view says so');
+  show(K.toJSON(K.parse(K.TEMPLATE).doc));
+  T.expect(/This scenario is JSON/.test(T.html()) && !/data-act="ws-sheet" data-k="part"/.test(T.html()), 'and so is JSON');
+  T.click('wb-view', { v: 'text' });
+}
+
 /* ---------- a whole machine ---------- */
 T.input('ws-text', K.EXAMPLE);
 T.click('ws-check');
@@ -195,7 +253,7 @@ T.expect(!/<img src=x/.test(T.html()) && /&lt;img src=x/.test(T.html()), 'in the
 /* ---------- damaged saved data ---------- */
 for (const bad of [{ sheets: 'x' }, { sheets: { list: 'no' } }, { sheets: { list: [null, 5, { text: 7 }, { title: { a: 1 }, text: K.TEMPLATE }, { title: '<b>t</b>', text: 'y'.repeat(70000) }] } }, { sheets: { v: 9, list: [{ title: '<b>bold</b>', text: K.TEMPLATE }] } }]) {
   const U = H.boot({ hash: 'write', ext, store: { 'kaput.v1': JSON.stringify({ x: bad }) } });
-  U.expect(/<h1>Write a scenario<\/h1>/.test(U.html()) && !/<b>bold<\/b>|<b>t<\/b>/.test(U.html()), 'damaged saved scenarios do no harm: ' + JSON.stringify(bad).slice(0, 50));
+  U.expect(/<h1>Build a scenario<\/h1>/.test(U.html()) && !/<b>bold<\/b>|<b>t<\/b>/.test(U.html()), 'damaged saved scenarios do no harm: ' + JSON.stringify(bad).slice(0, 50));
   U.sane('write, damaged save');
 }
 T.done('write');

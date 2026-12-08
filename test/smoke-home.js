@@ -10,7 +10,7 @@ T.expect(titles.length >= 14 && new Set(titles).size === titles.length, 'every r
 const want = {
   academy: 'learn/Path', guide: 'learn/Reference', 'service-guide': 'learn/Reference', rules: 'learn/Reference',
   'jobs-field': 'work/Jobs', trades: 'work/Jobs',
-  'svc-rated': 'work/Challenges', sprint: 'work/Challenges', write: 'make/Make', remix: 'make/Make',
+  'svc-rated': 'work/Challenges', sprint: 'work/Challenges', write: 'make/Build', remix: 'make/Build',
   record: 'you/Record', achievements: 'you/Record', settings: 'you/Settings', start: 'you/Settings'
 };
 Object.keys(want).forEach(to => T.expect(T.where('data-to="' + to + '"') === want[to], to + ' sits in ' + want[to] + ' (found ' + T.where('data-to="' + to + '"') + ')'));
@@ -47,7 +47,7 @@ const X = boot({ hash: '#home', ext: [L(5, 'Old five'), L(12, 'Old twelve'), L(3
   'HOME_ROWS.push({ section: "make", order: 99, html: function () { return rowButton("rules", "No group", "x", ""); } });',
   'HOME_ROWS.push({ section: "you", when: function () { return false; }, html: function () { return rowButton("rules", "Hidden row", "x", ""); } });',
   'HOME_ROWS.push({ section: "you", when: function () { throw new Error("x"); }, html: function () { return rowButton("rules", "Throwing row", "x", ""); } });'].join('\n') });
-const places = { 'Old five': 'learn/Path', 'Old twelve': 'you/Dailies', 'Old thirty-five': 'work/Challenges', 'Old forty-five': 'make/Make', 'Old seventy': 'you/Record', 'Old ninety': 'you/Settings', 'New group': 'make/Odd shelf', 'No group': 'make/Make' };
+const places = { 'Old five': 'learn/Path', 'Old twelve': 'you/Dailies', 'Old thirty-five': 'work/Challenges', 'Old forty-five': 'make/Build', 'Old seventy': 'you/Record', 'Old ninety': 'you/Settings', 'New group': 'make/Odd shelf', 'No group': 'make/Build' };
 Object.keys(places).forEach(t => X.expect(X.where('>' + t + '<') === places[t], '"' + t + '" lands in ' + places[t] + ' (found ' + X.where('>' + t + '<') + ')'));
 X.expect(!X.index().includes('Hidden row') && !X.index().includes('Throwing row'), 'a row whose when() is false or throws is not shown');
 X.click('go', { to: 'make' }); X.sane('make with an extra group');
@@ -55,6 +55,6 @@ X.click('go', { to: 'make' }); X.sane('make with an extra group');
 {
   const mk = X.html(), tabMode = mk.includes('data-act="shell-sub"');
   const at = g => tabMode ? mk.indexOf('data-act="shell-sub" data-sec="make" data-sub="' + g + '"') : mk.indexOf('<h2>' + g + '</h2>');
-  X.expect(at('Make') >= 0 && at('Odd shelf') > at('Make'), 'a new group comes after the known ones (' + (tabMode ? 'sub-tabs' : 'headings') + ')');
+  X.expect(at('Build') >= 0 && at('Odd shelf') > at('Build'), 'a new group comes after the known ones (' + (tabMode ? 'sub-tabs' : 'headings') + ')');
 }
 X.done('home');

@@ -98,12 +98,13 @@ function tdBeats(type, b) {
     { h: 'Nothing, and fine', cap: nm(o) + ' gives ' + up(chip[0]) + ', and that is right: it is off. A ' + esc(D.not.toLowerCase()) + ', and a part waiting on a second feed or a dashed line, can do the same. <b>The parts</b> lists them.', opt: { sel: 'p' + o, cleared: tdMask(P, keepOff) } },
     { h: 'How to find it', cap: 'Walk back from the complaint. The fault is where right turns to wrong: fed properly, gives the wrong thing. Take the first wrong reading from the supply, not the one nearest the device.', opt: { sym: sym, cleared: tdMask(P, path) } },
     { h: 'This one', cap: nm(b.cul) + ' is fed ' + up(chip[2]) + ' and gives ' + up(chip[0]) + ': tap it. If every reading on the way is right, the device itself has failed.', opt: { sym: sym, culprit: b.cul, culpritCls: 'fixed', cleared: tdMask(P, path) } },
-    { h: 'Harder boards', cap: 'One fault explains everything that is wrong. If ' + tdA(D.or, 'part that takes either feed') + ' gives nothing, both sides are dead: find the part both depend on. ' + tdUp1(tdA(D.and, 'part that needs both feeds')) + ' or ' + tdA(D.relay, 'relay') + ' needs only one.', opt: {} }
+    { h: 'Harder boards', cap: 'One fault explains all that is wrong. If ' + tdA(D.or, 'part that takes either feed') + ' gives nothing, both sides are dead: find the part both depend on. If ' + tdA(D.and, 'part that needs both feeds') + ' or ' + tdA(D.relay, 'relay') + ' gives nothing, one dead feed is enough.', opt: {} }
   ];
 }
 // "an interlock", "a sign-off": a shop's name for a part, lower case, with its article.
 // (An "AND gate" keeps its capitals.)
-function tdA(name, plain) { var w = String(name || plain); if (!/[A-Z]{2}/.test(w)) w = w.toLowerCase(); return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + esc(w); }
+// A shop whose name for the part is "Needs both" gets the plain words: "a needs both gives nothing" does not read.
+function tdA(name, plain) { var w = String(name && !/^needs both$/i.test(name) ? name : plain); if (!/[A-Z]{2}/.test(w)) w = w.toLowerCase(); return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + esc(w); }
 function tdUp1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function tdShop() { return triDress() === 'mine' ? triMine() : 'field'; }
 function tdMoving() { return typeof fxMotionOK === 'function' && fxMotionOK(); }

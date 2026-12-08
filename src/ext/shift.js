@@ -30,6 +30,8 @@ function shData() {
     try { Object.keys(sigData().daily).forEach(function (k) { if (SH_KEY.test(k)) { n++; shDay(d, k).j = 1; } }); } catch (e) { n = 0; }
     d.pts += SH_TASK * Math.min(n, 4000);
   }
+  // rk: the rank last announced. A save from before it existed takes the rank it holds now, without a toast.
+  d.rk = typeof r.rk === 'number' && r.rk >= 0 && r.rk < SH_RANKS.length ? Math.floor(r.rk) : shRank(d.pts).i;
   save.x.shift = d;
   return d;
 }
@@ -69,6 +71,13 @@ function shSync() {
 function shWatch(g) {
   if (!g || !g.recorded || g.shSeen) return;
   g.shSeen = 1;
+  // Today's job solved as practice because its one real try was spent (left, or lost to a reload): the day's result
+  // stays unrecorded, but the shift's Job task is done, so a slip does not end the streak.
+  if (g.G && g.G.solved && g.src && g.src.kind === 'daily' && g.src.practice && g.src.key === todayKey() && typeof sigDayStarted === 'function' && sigDayStarted('daily', g.src.key)) {
+    var dd = shData(), dj = shDay(dd, g.src.key);
+    if (!dj.j) { dj.j = 1; dd.pts += SH_TASK; persist(); }
+    return;
+  }
   if (!(g.G && g.G.solved && g.src && g.src.kind === 'job')) return;
   var d = shData(), day = shDay(d, todayKey());
   if (day.s) return;
@@ -76,22 +85,26 @@ function shWatch(g) {
   persist();
 }
 AFTER_RENDER.push(function () {
-  var before = shRank(shData().pts).name;
+  shData();                                    // reads rk before anything is paid in this render
   shWatch(app.sig); shWatch(app.tree);
   shSync();
-  var now = shRank(shData().pts).name;
-  if (now !== before) { toast('Rank: ' + now + '.'); sfx.chime(); }
+  var r = shAnnounce();
+  if (r) toast(r.trim());
 });
-// Points paid from outside the shift's own tasks (the job of the week, a callback closed). They land after the
-// rank check above has run, so a rank they reach is announced here, in the payer's own toast (one toast replaces
-// another): returns ' Rank: <name>.' when the rank changed, else ''.
+// A rank is announced once, by whichever payment reaches it: compared with the rank last announced (save.x.shift.rk),
+// never with the points at the start of one payer, so points paid by several hooks in one render (the shop task,
+// then the job of the week) still announce the rank they reach. Returns ' Rank: <name>.' or ''.
+function shAnnounce() {
+  var d = shData(), k = shRank(d.pts);
+  if (k.i <= d.rk) { d.rk = k.i; return ''; }
+  d.rk = k.i; persist(); sfx.chime();
+  return ' Rank: ' + k.name + '.';
+}
+// Points paid from outside the shift's own tasks (the job of the week, a callback closed), announced in the payer's
+// own toast (one toast replaces another).
 function shPay(n) {
-  var d = shData(), before = shRank(d.pts).name;
-  d.pts += n;
-  var now = shRank(d.pts).name;
-  if (now === before) return '';
-  sfx.chime();
-  return ' Rank: ' + now + '.';
+  shData().pts += n;
+  return shAnnounce();
 }
 function shRank(pts) {
   var i = 0;

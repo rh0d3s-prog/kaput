@@ -11,7 +11,7 @@ var SHELL_MAX = 6;                                     // cards in one view; pas
 var SHELL_GROUPS = {
   learn: ['Path', 'Reference'],
   work: ['Jobs', 'Random', 'Challenges'],
-  make: ['Make'],
+  make: ['Build'],
   you: ['Record', 'Dailies', 'Settings'],
   // #trades (All shops): every set of jobs, by shop. Not a tab of its own: Work opens it with its All shops card.
   // src/ext/shell.js replaces this list with its shop names (SHELL_SHOPS).
@@ -25,7 +25,7 @@ function shellPlace(r) {
   if (o <= 10) return { section: 'learn', group: 'Path', order: o };
   if (o <= 15) return { section: 'you', group: 'Dailies', order: o };
   if (o <= 39) return { section: 'work', group: 'Challenges', order: o };
-  if (o <= 59) return { section: 'make', group: 'Make', order: o };
+  if (o <= 59) return { section: 'make', group: 'Build', order: o };
   if (o <= 79) return { section: 'you', group: 'Record', order: o };
   return { section: 'you', group: 'Settings', order: o };
 }

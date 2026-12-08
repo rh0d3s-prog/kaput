@@ -49,3 +49,40 @@
   .ply-bar select { max-width: 7.2rem; }
   .ply-mine-b .btn { padding-left: .45rem; padding-right: .45rem; }
 }
+
+/* Lanes, leaders, labels (docs/design-players.md) */
+.ply-bar { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.ply-bar-fresh { grid-template-columns: minmax(0, 1fr) auto auto; }
+.ply-lede { margin: 0; font-size: .85rem; }
+.ply-n { display: inline-block; min-width: 1.2em; padding: 0 .3em; margin-left: .2em; border-radius: 1em; background: var(--hot); color: var(--paper); font: 700 .7rem/1.4 var(--f-data); text-align: center; }
+.chip.ply-fresh { border-style: dashed; }
+.chip.ply-hid { color: var(--hot); border-color: var(--hot); }
+.ply-tile.is-hidden { opacity: .6; border-style: dashed; }
+.ply-by { margin: 0; font-size: .88rem; }
+.ply-bid { font-family: var(--f-data); letter-spacing: .06em; }
+.ply-otab, .ply-lbseg, .ply-tags { flex-wrap: wrap; }
+.ply-lb { margin: 0; padding-left: 2rem; display: grid; gap: .1rem; max-width: 36rem; font-variant-numeric: tabular-nums; }
+.ply-lb li { padding: .2rem 0; border-bottom: 1px solid var(--rule); }
+.ply-lb li > :last-child { float: right; font: 500 .8rem/1.6 var(--f-data); color: var(--ink-2); }
+.ply-lb li.is-me { font-weight: 700; }
+.ply-lb .link { font-weight: inherit; }
+.ply-you { margin: 0; font-size: .88rem; }
+.ply-mk { max-width: none; }
+@media (max-width: 520px) {
+  .ply-bar { gap: .3rem; grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ply-bar input[type=search] { grid-column: 1 / -1; min-height: 36px; }
+  .ply-bar-fresh input[type=search] { grid-column: auto; }
+  .ply-bar-fresh { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ply-bar select { max-width: none; width: 100%; }
+  .ply-bar .btn.small { padding-left: .45rem; padding-right: .45rem; }
+  .ply-lede { font-size: .78rem; }
+  .ply-lb li { padding: .12rem 0; }
+}
+/* Today: the fresh-boards card takes the whole-car card's place (src/ext/shell.js), so on a phone it gives way as that
+   card does (src/ext/z-phone.css). */
+@media (max-width: 520px) {
+  .today:has(.tcard-ply) .tcard-next:not(.tcard-back) { display: none; }
+  .today:has(.tcard-back) .tcard-ply, .today.has-cont .tcard-ply { display: none; }
+  .today:not(.has-gd) .tcard-ply { order: 1; }
+  .tcard-ply .muted, .tcard-ply .btn.quiet { display: none; }
+}

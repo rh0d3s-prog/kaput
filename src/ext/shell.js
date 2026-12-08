@@ -2,13 +2,13 @@
      Today  #home    today's service job, the Garage daily, the whole car, the shift (src/ext/shift.js), what is in progress, one next step
      Learn  #learn   Academy (src/ext/tutor.js); then Field notes, How to troubleshoot, How it works
      Work   #work    your shop's jobs, random jobs, challenges (Rated, Sprint)
-     Make   #make    the block maker
+     Build  #make    Build a scenario, Remix a job, Your shared jobs (the id stays make)
      You    #you     record, achievements, settings, About (the start screen again)
    The cards of Learn, Work, Make and You come from HOME_ROWS (placed by src/ext/home.js). Every screen belongs to a
    section so its tab stays lit (SHELL_OWNER); a screen with no owner (sigplay, treeplay, manual, anything new) keeps
    the tab it was opened from. During a live job the tab bar steps aside on phones to keep the board large.
    Saved: save.x.shell = { seen: 1 } once the start screen has been shown. */
-var SHELL_LABEL = { today: 'Today', learn: 'Learn', work: 'Work', make: 'Make', you: 'You', trades: 'All shops' };
+var SHELL_LABEL = { today: 'Today', learn: 'Learn', work: 'Work', make: 'Build', you: 'You', trades: 'All shops' };
 var SHELL_TABS = [
   { sec: 'today', to: 'home', icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
   { sec: 'learn', to: 'learn', icon: '<path d="M3 6c3-1.3 6-1.3 9 0v13c-3-1.3-6-1.3-9 0zM21 6c-3-1.3-6-1.3-9 0v13c3-1.3 6-1.3 9 0z"/>' },
@@ -36,15 +36,17 @@ function shellHasProgress() {
 }
 // Called by render() before a screen is drawn: may swap the very first screen for #start, and keeps the lit tab.
 function shellBeforeRender(screen) {
+  // A job lives only in memory: a reload (or an old link) on a play screen with nothing on the bench opens Today,
+  // not the old every-set list the play views fall back to. Done first, so a first visit by such a link still gets
+  // the start screen below, as a first visit with no address does.
+  var dropped = false;
+  if ((screen === 'sigplay' && !app.sig) || (screen === 'treeplay' && !app.tree)) {
+    screen = 'home'; dropped = true;
+    try { if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the hash is optional */ }
+  }
   if (!shellBooted) {
     shellBooted = true;
-    if (screen === 'home' && !shellHash0 && !shellData().seen && !shellHasProgress()) screen = 'start';
-  }
-  // A job lives only in memory: a reload (or an old link) on a play screen with nothing on the bench opens Today,
-  // not the old every-set list the play views fall back to.
-  if ((screen === 'sigplay' && !app.sig) || (screen === 'treeplay' && !app.tree)) {
-    screen = 'home';
-    try { if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the hash is optional */ }
+    if (screen === 'home' && (!shellHash0 || dropped) && !shellData().seen && !shellHasProgress()) screen = 'start';
   }
   if (SHELL_OWNER.hasOwnProperty(screen)) app.shellSec = SHELL_OWNER[screen];
   else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'work';
@@ -147,7 +149,7 @@ function viewToday() {
       '<div class="actions"><button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button><button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
     h += '<section class="tcard tcard-small tcard-daymini"><p class="eyebrow">Today’s job</p><p class="tcard-title">' + esc(day.rig.title) + '</p>' +
       (srec ? '<p class="muted"><b>' + SIG_VERDICT[srec.verdict] + '</b> <span class="stars">' + starStr(srec.stars) + '</span></p><div class="actions"><button class="btn small" data-act="sig-share-daily">Share result</button></div>'
-        : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">Play it</button></div>') + '</section>';
+        : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">' + sigDayBtn('Play it') + '</button></div>') + '</section>';
   } else {
   h += '<section class="tcard tcard-job"><p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
@@ -157,12 +159,13 @@ function viewToday() {
       '<div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button><button class="btn small" data-act="sig-daily">Practice run</button></div>' +
       (typeof shTomorrowHTML === 'function' ? shTomorrowHTML() : '');
   } else {
-    h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
+    h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">' + sigDayBtn('Play today’s job') + '</button></div>';
   }
   h += '</section>';
   }
   if (typeof triCard === 'function') h += lead ? triCard().replace('Triage: tap the part', 'Tap the part').replace(/class="btn( small)? tool"/g, 'class="btn$1"') : triCard();   // one bright button: the lesson's
-  h += gd + ((typeof wkCard === 'function' && wkCard()) || shellDeepCard());   // the job of the week, until it is done (src/ext/svc-week.js)
+  // The job of the week, until it is done (src/ext/svc-week.js); then fresh boards from players, while some wait for testers (src/ext/svc-players.js).
+  h += gd + ((typeof wkCard === 'function' && wkCard()) || (!lead && typeof plyTodayCard === 'function' && plyTodayCard()) || shellDeepCard());
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">' + (lead ? 'Cars, kitchens, plumbing and more: your jobs come from it.' : 'Work and Today lead with its jobs.') + '</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';

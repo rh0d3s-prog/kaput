@@ -28,6 +28,39 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   expect(T.sandbox.__t.some(m => /already started/.test(m)), 'the player is told the replay is practice');
   T.click('sig-again');
   expect(X.app.sig.src.practice === true, 'Run it again on the daily is practice');
+  T.hash('#home');
+  expect(/data-act="sig-daily">Practice run</.test(T.html()), 'once the try is spent, Today says Practice run');
+}
+// 1b. The day's real try still on the bench is resumed, never replaced; a practice solve after a spent try keeps the
+// shift's Job task (the streak); the day's own result stays unrecorded.
+{
+  const T = H.boot({ hash: '#home', store: store({}), ext: EXT }), X = T.sandbox.__x;
+  T.click('sig-daily');
+  const g = X.app.sig;
+  T.hash('#home');
+  expect(/data-act="sig-daily">Back to the job</.test(T.html()), 'with the real try on the bench, Today says Back to the job');
+  T.click('sig-daily');
+  expect(X.app.sig === g && !g.src.practice, 'Play today’s job goes back to the real try on the bench, not a practice run');
+  T.click('sig-leave'); T.click('sig-daily');
+  const p = X.app.sig, v = S.validate(p.rig, 200000);
+  v.line.forEach(a => {
+    if (a.k === 'open') { T.click('sig-sel', { s: 'm' + a.m }); T.click('sig-open'); }
+    else if (a.k === 'fix') { T.click('sig-sel', { s: 'p' + a.p }); T.click('sig-fix'); if (T.has('sig-mode')) T.click('sig-mode', { mode: a.mode }); T.click('sig-fix-yes'); }
+    else { if (p.sel !== 'p' + a.p) T.click('sig-sel', { s: 'p' + a.p }); T.click('sig-' + a.k); }
+  });
+  const cul = S.culprit(p.G.C);                                // the line proves the fault; then it is fixed
+  if (p.sel !== 'p' + cul.p) T.click('sig-sel', { s: 'p' + cul.p });
+  T.click('sig-fix'); if (T.has('sig-mode')) T.click('sig-mode', { mode: cul.mode }); T.click('sig-fix-yes');
+  T.hash('#home');
+  const sv = X.save();
+  expect(p.G.solved && p.src.practice, 'the practice run was solved');
+  expect(!(sv.x.signal && sv.x.signal.daily && sv.x.signal.daily[K]), 'a practice run saves no result for the day');
+  expect(!!(sv.x.shift && sv.x.shift.days && sv.x.shift.days[K] && sv.x.shift.days[K].j), 'but the shift’s Job task is done, so the streak holds');
+}
+// 1c. A first visit by an old play address gets the start screen, as a first visit with no address does.
+{
+  const T = H.boot({ hash: '#sigplay', starter: true, ext: EXT });
+  expect(T.sandbox.__x.app.screen === 'start', 'a first visit to #sigplay opens the start screen: ' + T.sandbox.__x.app.screen);
 }
 // 2. A comeback still pending: Leave and Escape both record it, and both make it a callback.
 {
@@ -57,6 +90,17 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
     expect(rec && rec.verdict === 'comeback', how + ': the comeback is recorded');
     expect(!!(sv.x.back && sv.x.back.list.some(b => b.id === hit.id && b.v === 'comeback')), how + ': the comeback becomes a callback');
     expect(!/<h1>Service jobs<\/h1>/.test(T.html()), how + ': never the old every-set list');
+  }
+  // By the tab bar, then another job: the comeback is still recorded, and called back.
+  if (hit) {
+    const T = H.boot({ hash: '#jobs-' + hit.set, ext: EXT }), X = T.sandbox.__x;
+    T.click('sig-job', { set: hit.set, id: hit.id });
+    T.click('sig-sel', { s: 'p' + hit.p }); T.click('sig-fix');
+    if (T.has('sig-mode')) T.click('sig-mode', { mode: hit.mode });
+    T.click('sig-fix-yes');
+    T.click('go', { to: 'home' }); T.click('sig-daily');
+    const sv = X.save(), rec = sv.x.signal && sv.x.signal.jobs && sv.x.signal.jobs[hit.id];
+    expect(rec && rec.verdict === 'comeback' && !!(sv.x.back && sv.x.back.list.some(b => b.id === hit.id)), 'tab away and start another job: the comeback is recorded and called back');
   }
 }
 // 3. On a job scored by the bill, a wrong fix is told in the bill, not in tests; the Fix button quotes its minutes.
@@ -99,6 +143,18 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
     X.app.tree = null;
   }
 }
+// 5b. The shop task crosses a rank and the week bonus lands in the same render: the rank is announced once.
+{
+  const T = H.boot({ hash: '#home', store: store({ shift: { seeded: 1, pts: 45, days: {} } }), ext: EXT }), X = T.sandbox.__x, w = X.wkNow();
+  if (w && !w.done) {
+    X.app.sig = null;
+    X.app.tree = { recorded: true, G: { solved: true, failed: false, tests: 3 }, src: { kind: 'job', set: w.set, id: w.id }, rig: { title: 'x' } };
+    T.hash('#work');
+    const ranks = T.sandbox.__t.filter(m => /Rank: /.test(m));
+    expect(ranks.length === 1, 'one rank announced when two payers in one render cross it: ' + JSON.stringify(T.sandbox.__t));
+    X.app.tree = null;
+  }
+}
 // 6. Sprint: after a free run, Today's card still leads to the run of the day.
 {
   const L = H.boot({ hash: '#sprint', ext: EXT }), X = L.sandbox.__x;
@@ -108,6 +164,11 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   expect(L.has('tri-open'), "Today's Sprint card opens Sprint by its own act");
   L.click('tri-open');
   expect(/data-daily="1"/.test(L.html()), "after a free run, Today's card still reaches Today's run");
+  // Every other way in too (the shift's Sprint task, the Challenges row, the address): a finished run is forgotten
+  // once the player is elsewhere.
+  L.click('tri-start'); L.click('tri-end');
+  L.hash('#work'); L.click('go', { to: 'sprint' });
+  expect(/data-daily="1"/.test(L.html()) && !X.app.tri, 'after a free run, any way back into Sprint reaches its first screen');
 }
 // 7. Sprint boards: a part that runs weak keeps its reading, and so do the parts that feed it.
 {

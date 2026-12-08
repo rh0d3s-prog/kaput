@@ -118,6 +118,7 @@ window.KaputGarageDaily = { card: gdCardHTML };
 ACT['gd-play'] = function (el) {
   var key = el && el.getAttribute('data-key'), today = todayKey(), d = key ? gdCache[key] : null;
   if (!d || d.none || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+  if (sigDayLive('gdaily', key)) { go('sigplay'); return; }   // the day's try still on the bench: back to it
   var practice = key !== today || !!gdData().days[key];
   practice = sigDayGate('gdaily', key, practice);   // one real try a day, even when it is left (src/ext/signal.js)
   sigStart(JSON.parse(JSON.stringify(d.rig)), { kind: 'gdaily', key: key, practice: practice });
