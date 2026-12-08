@@ -99,7 +99,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     const cloud = makeCloud(), U = how === 'no claude' ? boot({ ext }) : await viewer(cloud, 'u_alice', { noDb: true });
     await flush();
     U.expect(/data-to="players"><span class="row-title">Made by players<\/span>[\s\S]*?row-meta">Play from a code</.test(U.index()), how + ': the Work card offers Play from a code');
-    U.expect(U.where('data-to="players"') === 'work/Challenges', how + ': the card sits in Work, Challenges');
+    U.expect(U.where('data-to="players"') === 'work/Jobs', how + ': the card sits in Work, with the jobs');
     U.hash('#players');
     U.expect(/id="fp-players-code" data-panel="code">/.test(U.html()) && /id="fp-players-popular" data-panel="popular" hidden>/.test(U.html()), how + ': #players opens on Play a code');
     U.sane(how + ': play a code');
@@ -173,7 +173,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     await flush();
     V.expect(/Too many changes at once/.test(toastText(V)), 'a refused write says so in a short toast');
     browse(V);
-    V.expect(/Nothing is shared yet/.test(V.html()), 'and the refused job is not shown as shared');
+    V.expect(/No player boards yet/.test(V.html()), 'and the refused job is not shown as shared');
   }
 
   /* ---------- sharing a scenario written in Make ---------- */
@@ -181,7 +181,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   const A = await viewer(cloud, 'u_alice');
   A.expect(/data-to="players"[\s\S]*?row-meta">0 jobs shared</.test(A.index()), 'the Work card counts the shared jobs');
   browse(A);
-  A.expect(/Nothing is shared yet\./.test(A.html()) && /data-act="go" data-to="write">Build a scenario</.test(A.html()), 'an empty list points to Write a scenario');
+  A.expect(/No player boards yet\./.test(A.html()) && /data-act="go" data-to="write">Build a scenario</.test(A.html()), 'an empty list points to Write a scenario');
   A.sane('browse, nothing shared');
   A.click('fit-tab', { view: 'players', tab: 'mine' });
   A.expect(/You have not shared a job yet/.test(A.html()) && /data-to="write"/.test(A.html()), 'Your jobs, empty, points to Write a scenario');
@@ -193,8 +193,8 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   A.expect(/data-act="ws-json">Copy as JSON<\/button><button class="btn" data-act="ply-share">Share with players</.test(A.html()), 'Share with players sits with the other actions, on');
   A.click('ply-share');
   let h = A.html();
-  A.expect(/data-dismissible="ply-share-no"/.test(h) && /<dt>Title<\/dt><dd>Dim headlights &lt;b&gt;now&lt;\/b&gt;<\/dd>/.test(h) && /<dt>Kind<\/dt><dd>Car<\/dd>/.test(h) &&
-    new RegExp('<dt>Par</dt><dd>' + par + '</dd>').test(h) && /Everyone who opens this page will see it, with your name\./.test(h), 'the sheet shows title, shop, par and who will see it');
+  A.expect(/data-dismissible="ply-share-no"/.test(h) && /<dt>Title<\/dt><dd>Dim headlights &lt;b&gt;now&lt;\/b&gt;<\/dd>/.test(h) && /id="ply-share-shop"[\s\S]*?value="auto" selected/.test(h) &&
+    new RegExp('<dt>Par</dt><dd>' + par + '</dd>').test(h) && /Everyone who opens this page will see it, with your name, here and on the Automotive page\./.test(h), 'the sheet shows title, shop, par and who will see it');
   A.sane('share sheet');
   A.click('ply-share-no');
   A.expect(!/ply-share-no/.test(A.html()), 'the share sheet closes by its x');
@@ -235,7 +235,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   // The details sheet.
   B.click('ply-open', { key: keyA });
   h = B.html();
-  B.expect(/data-dismissible="ply-close"/.test(h) && /class="complaint">[^<]{10,}</.test(h) && /<span class="chip">Car<\/span>/.test(h) && /<span class="chip">True to life<\/span>/.test(h) &&
+  B.expect(/data-dismissible="ply-close"/.test(h) && /class="complaint">[^<]{10,}</.test(h) && /<span class="chip">Automotive<\/span>/.test(h) && /<span class="chip">True to life<\/span>/.test(h) &&
     new RegExp('<dt>Par</dt><dd>' + par + '</dd>').test(h) && /data-act="ply-maker" data-id="u_alice">Alice Ames<\/button> · Board ID <b class="ply-bid">[A-Z0-9]{4}-[A-Z0-9]{4}<\/b>/.test(h) && /data-act="ply-play"/.test(h) && !/ply-remove/.test(h),
     'details: the story, trade, difficulty, rating, par, stats, author and Play; no Remove for a player');
   B.sane('details sheet');
@@ -355,8 +355,8 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   // The filters sheet.
   B.click('ply-filters');
   h = B.html();
-  B.expect(/data-dismissible="ply-filters-close"/.test(h) && ['', 'car', 'electric', 'plumbing', 'network'].every(s => h.includes('data-k="skin" data-v="' + s + '"')) && !/data-v="process"/.test(h) &&
-    /data-k="diff" data-v="expert"/.test(h) && /data-k="status" data-v="unproven"/.test(h) && /data-k="tag" data-v="herring"/.test(h), 'the filters sheet: trades present, labels, difficulty, status');
+  B.expect(/data-dismissible="ply-filters-close"/.test(h) && ['', 'auto', 'electrical', 'plumbing', 'computers'].every(s => /id="ply-fs-shop"[^]*?<\/select>/.exec(h)[0].includes('value="' + s + '"')) && !/value="money"/.test(h) &&
+    /id="ply-fs-diff"[^]*?value="expert"/.test(h) && /id="ply-fs-status"[^]*?value="unproven"/.test(h) && /id="ply-fs-tag"[^]*?value="herring"/.test(h) && /id="ply-fs-rate"/.test(h) && /id="ply-fs-len"/.test(h), 'the filters sheet: trades present, labels, difficulty, status');
   B.sane('filters sheet');
   B.click('ply-filters-close');
   B.expect(!/ply-filters-close/.test(B.html()), 'the filters sheet closes by its x');
@@ -365,9 +365,9 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.click('ply-filters'); escape(B);
   B.expect(!/ply-filters-close/.test(B.html()), 'and by Escape');
   const count = (f, lane) => allJobs.filter(j => (lane === 'fresh' ? !popular(j.key) : popular(j.key)) && f(j)).length;
-  B.click('ply-f', { k: 'skin', v: 'plumbing' });
-  B.expect(total(B) === count(j => j.skin === 'plumbing') && /Filters · 1/.test(B.html()) && /<span class="chip">Plumbing<\/span> <button class="link" data-act="ply-clear">/.test(B.html()), 'filter by trade');
-  B.click('ply-f', { k: 'skin', v: '' });
+  B.click('ply-f', { k: 'shop', v: 'plumbing' });
+  B.expect(total(B) === count(j => j.skin === 'plumbing') && /Filters · 1/.test(B.html()) && /<span class="chip">Home plumbing<\/span> <button class="link" data-act="ply-clear">/.test(B.html()), 'filter by trade');
+  B.click('ply-f', { k: 'shop', v: '' });
   for (const d of ['easy', 'medium', 'hard', 'expert']) {
     B.click('ply-f', { k: 'diff', v: d });
     const n = count(j => diffOf(j.key) === d);
@@ -383,10 +383,10 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(/Nothing matches\./.test(B.html()), 'status Not solved: none');
   B.click('ply-f', { k: 'status', v: 'new' });
   B.expect(total(B) === count(j => j.key !== keyA, 'fresh'), 'status New to you: the other fresh ones');
-  B.click('ply-f', { k: 'skin', v: 'car' }); B.click('ply-f', { k: 'diff', v: 'hard' });
+  B.click('ply-f', { k: 'shop', v: 'auto' }); B.click('ply-f', { k: 'diff', v: 'hard' });
   const nc = count(j => j.skin === 'car' && diffOf(j.key) === 'hard' && j.key !== keyA, 'fresh');
   B.expect((nc ? total(B) === nc : /Nothing matches/.test(B.html())) && /Filters · 3/.test(B.html()), 'filters combine');
-  B.expect(B.saved().x.players.skin === 'car' && B.saved().x.players.diff === 'hard' && B.saved().x.players.status === 'new', 'the filters are remembered in save.x.players');
+  B.expect(B.saved().x.players.shop === 'auto' && B.saved().x.players.diff === 'hard' && B.saved().x.players.status === 'new', 'the filters are remembered in save.x.players');
   B.click('ply-clear');
   // Every tab, with a full list.
   for (const tab of ['fresh', 'popular', 'leaders', 'mine', 'code']) { B.click('fit-tab', { view: 'players', tab }); B.sane('43 jobs, tab ' + tab); }
@@ -453,7 +453,7 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(tiles(B).join() === 'u_evil/evil0001' && /&lt;script&gt;alert\(1\)/.test(B.html()) && !/<script/.test(B.html()), 'hostile shelf: the job with a script title shows as text, cut short');
   B.click('ply-open', { key: 'u_evil/evil0001' });
   h = B.html();
-  B.expect(/This code does not make a playable job\./.test(h) && /data-act="ply-play" data-key="u_evil\/evil0001" disabled>/.test(h) && !/<script/.test(h) && /<span class="chip">Electric<\/span>/.test(h), 'hostile shelf: a broken code cannot be played; a bad trade falls back');
+  B.expect(/This code does not make a playable job\./.test(h) && /data-act="ply-play" data-key="u_evil\/evil0001" disabled>/.test(h) && !/<script/.test(h) && /<span class="chip">Home electrical<\/span>/.test(h), 'hostile shelf: a broken code cannot be played; a bad trade falls back');
   B.sane('hostile details');
   B.click('ply-play', { key: 'u_evil/evil0001' });
   B.expect(app(B).screen === 'players' && /damaged/.test(toastText(B)), 'hostile shelf: Play on a broken code says so and stays');

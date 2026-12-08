@@ -53,20 +53,30 @@ function wsTopics() {
 /* Step 1 is a choice of ways in (the owner: the template alone was not enough; let people start from scratch or
    bring a file in right here). Each way is one tile: a title and a line. */
 var WS_BLANK = 'KAPUT SCENARIO\ntitle: \nshop: \nstory: \n\nparts:\n\nfault: \n';
-function wsWay(attrs, title, line, tag) {
+function wsWay(attrs, title, line, tag, kick) {
   tag = tag || 'button';
-  return '<' + tag + ' class="btn ws-way" ' + attrs + '><b>' + title + '</b><span>' + line + '</span></' + tag + '>';
+  return '<' + tag + ' class="btn ws-way" ' + attrs + '>' + (kick ? '<i class="ws-kick">' + kick + '</i>' : '') + '<b>' + title + '</b><span>' + line + '</span></' + tag + '>';
+}
+/* Three ways in, the owner (2026-12-08): from scratch, from a template for each shop, or an imported design. The
+   shop templates are src/starters.js: a working system in that shop's words, nothing broken yet. */
+var WST = window.KaputStarters;
+function wsMyShop() { var id = typeof shellShop === 'function' ? shellShop() : ''; return id && WST && WST.get(id) ? id : ''; }
+function wsShopName(id) { var p = typeof shellShopOf === 'function' ? shellShopOf(id) : null; return p ? p.name : id; }
+function wsStarterIds() {
+  var ids = WST ? WST.ids() : [], order = typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS.map(function (p) { return p.id; }) : [];
+  return order.filter(function (id) { return ids.indexOf(id) >= 0; }).concat(ids.filter(function (id) { return order.indexOf(id) < 0; }));
 }
 function wsStartHTML() {
-  var saved = wsSaved(), h = '<div class="ws-start">' +
-    '<p class="ws-intro">A scenario is a small system with one broken part. Put parts on a board, break one, and the game checks it is a fair job. Or write it as text.</p>' +
+  var saved = wsSaved(), mine = wsMyShop(), n = wsStarterIds().length, h = '<div class="ws-start">' +
+    '<p class="ws-intro">A scenario is a small system with one broken part. Start from nothing, from a working system in your shop, or bring one in. Then break a part, and the game checks it is a fair job.</p>' +
     '<div class="ws-ways">' +
-    wsWay('data-act="ws-scratch"', 'Build on the board', 'Add parts one at a time and watch the board grow.') +
-    wsWay('for="ws-file"', 'Open a file', 'A text or JSON file on this device.', 'label') +
-    wsWay('data-act="ws-paste"', 'Paste text', 'Something you or an AI wrote elsewhere.') +
-    wsWay('data-act="ws-try" data-k="template"', 'Example: one board', 'A fridge on a bad cord. Change it to yours.') +
-    wsWay('data-act="ws-try" data-k="example"', 'Example: a machine', 'A pump with a unit inside it.') +
-    wsWay('data-act="ws-copy" data-k="prompt"', 'Have an AI write it', 'Copy a prompt for any AI assistant.') +
+    wsWay('data-act="ws-scratch"', 'Empty board', 'Add parts one at a time and watch the board grow.', '', 'From scratch') +
+    (mine ? wsWay('data-act="ws-starter" data-shop="' + esc(mine) + '"', esc(wsShopName(mine)), esc(WST.get(mine).name) + ', working. Break a part to make the job.', '', 'Your shop')
+      : wsWay('data-act="ws-try" data-k="template"', 'A finished job', 'A fridge on a bad cord, ready to play. Pull it apart.', '', 'Example')) +
+    wsWay('data-act="ws-sheet" data-k="shops"', 'Every shop', 'A working system for each of the ' + n + ' shops, and two finished examples.', '', 'Templates') +
+    wsWay('for="ws-file"', 'Open a file', 'A text or JSON file on this device.', 'label', 'Bring one in') +
+    wsWay('data-act="ws-sheet" data-k="import"', 'Paste it', 'A scenario as text or JSON, or a job code.', '', 'Bring one in') +
+    wsWay('data-act="ws-copy" data-k="prompt"', 'Have an AI write it', 'Copy a prompt for any AI assistant.', '', 'Bring one in') +
     '</div>' +
     '<div class="actions ws-get"><span class="muted">To write somewhere else:</span><button class="btn small quiet" data-act="ws-copy" data-k="template">Copy the template</button>' +
     '<button class="btn small quiet" data-act="ws-copy" data-k="example">Copy the machine example</button>' +
@@ -164,6 +174,21 @@ function wsSheetHTML(st) {
     return fitSheet('ws-sheet-close', 'Replace your text?', '<p>The text box already holds a scenario. This puts another in its place.</p>' +
       '<div class="actions"><button class="btn tool" data-act="ws-replace-yes">Replace it</button><button class="btn" data-act="ws-sheet-close">Keep mine</button></div>', 'ws-sheet');
   }
+  if (st.sheet === 'shops') {
+    var tiles = wsStarterIds().map(function (id) {
+      return '<button class="shop-tile th-' + esc(id) + '" data-act="ws-starter" data-shop="' + esc(id) + '" aria-label="' + esc(wsShopName(id) + ': ' + WST.get(id).name) + '">' +
+        (typeof shellIcon === 'function' ? shellIcon(id) : '') + '<span class="shop-tile-n">' + esc(wsShopName(id)) + '</span><span class="shop-tile-m">' + esc(WST.get(id).name) + '</span></button>';
+    }).join('');
+    return fitSheet('ws-sheet-close', 'Start from a template', '<p class="muted ws-note">Each one works. Change any part, then break one and say what the customer notices.</p>' +
+      '<div class="shop-tiles ws-tiles">' + tiles + '</div>' +
+      '<div class="actions ws-ex"><span class="muted">Finished examples:</span><button class="btn small" data-act="ws-try" data-k="template">A fridge on a bad cord</button>' +
+      '<button class="btn small" data-act="ws-try" data-k="example">A pump with a unit inside</button></div>', 'ws-sheet ws-shops');
+  }
+  if (st.sheet === 'import') {
+    return fitSheet('ws-sheet-close', 'Bring one in', '<p class="muted ws-note">A scenario as text or JSON, from you or an AI, or a job code from Made by players or Remix a job. It is read on this device.</p>' +
+      '<div class="field"><label for="ws-imp">Paste it here</label><textarea id="ws-imp" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="KAPUT SCENARIO ... or KSG1.…">' + esc(typeof st.imp === 'string' ? st.imp : '') + '</textarea></div>' +
+      '<div class="actions"><button class="btn tool" data-act="ws-imp-go">Open it</button><label class="btn ws-filebtn" for="ws-file">Open a file instead</label></div>', 'ws-sheet ws-imp-sheet');
+  }
   if (st.sheet === 'format') {
     // The format, one topic a page (never a scrolling box of prose).
     var T = wsTopics(), n = T.length, i = Math.max(0, Math.min(n - 1, st.fpage | 0));
@@ -213,12 +238,13 @@ function wsCheckHTML(st) {
     var E = r.errors || [], h = '<div class="ws-check"><p class="ws-bad"><b>' + (r.stage === 'check' ? 'It reads, but it is not a fair job yet.' : 'Not readable yet.') + '</b> ' + plural(E.length, 'thing', 'things') + ' to fix:</p><ol class="ws-errs">';
     E.slice(0, WS_ERRS).forEach(function (e) { h += '<li>' + (e.line ? '<span class="ws-line">Line ' + (e.line | 0) + '</span> ' : '') + esc(String(e.msg).slice(0, 400)) + '</li>'; });
     h += '</ol>' + (E.length > WS_ERRS ? '<p class="muted">And ' + (E.length - WS_ERRS) + ' more. Fix these first.</p>' : '');
-    return h + '<div class="actions"><button class="btn tool" data-act="fit-tab" data-view="write" data-tab="text">Fix the text</button></div></div>';
+    return h + '<div class="actions"><button class="btn tool" data-act="fit-tab" data-view="write" data-tab="text">Fix the text</button><button class="btn" data-act="ws-ai-fix">Copy the fixes for your AI</button></div></div>';
   }
   var v = r.v, tree = r.kind === 'tree', notes = [];
   if (v.par > 1 && v.suspects0 <= 1) notes.push('<li class="warn"><b>The part is given away.</b> What anyone can see already points at one part, so only its fault is left to find. Hide a lamp behind a switch, or add a branch that still works.</li>');
   if (v.par <= 1) notes.push('<li class="warn"><b>Very easy.</b> What anyone can see nearly gives it away (par ' + v.par + '). Move the fault further from the outputs, or add a branch that still works.</li>');
   if (v.par > 10) notes.push('<li class="warn"><b>Long.</b> Par is ' + v.par + ' tests. Put some parts under a box, or make a unit of them.</li>');
+  (Array.isArray(r.doc.notes) ? r.doc.notes : []).slice(0, 3).forEach(function (n) { notes.push('<li class="warn"><b>Moved.</b> ' + esc(String(n).slice(0, 300)) + '</li>'); });
   if (!r.doc.story) notes.push('<li class="warn"><b>No story.</b> Add a "story:" line with what the customer says.</li>');
   var title = tree ? r.tree.title : r.rig.title, told = wsTellsCulprit(r);
   if (told) notes.push('<li class="warn"><b>It gives the answer away.</b> The title or story names ' + esc(told) + ', the broken part. Say what the customer notices instead. It cannot be shared until then.</li>');
@@ -258,7 +284,7 @@ function viewWrite() {
     fitPanel('write', 'start', wsStartHTML(), cur) + fitPanel('write', 'text', wsTextHTML(st), cur) + fitPanel('write', 'check', cur === 'check' ? wsCheckHTML(st) : '', cur) +
     // One file input for the whole screen: Open a file on the start step and on the text step are both its labels.
     '<input id="ws-file" class="sr-only" type="file" accept=".txt,.json,.kaput,.md,text/plain,application/json"></div>';
-  if (st.sheet === 'replace' ? !st.pending : st.sheet === 'format' ? cur === 'check' : (['about', 'part', 'fault'].indexOf(st.sheet) < 0 || cur !== 'text')) st.sheet = '';
+  if (st.sheet === 'replace' ? !st.pending : st.sheet === 'format' ? cur === 'check' : (st.sheet === 'shops' || st.sheet === 'import') ? cur !== 'start' : (['about', 'part', 'fault'].indexOf(st.sheet) < 0 || cur !== 'text')) st.sheet = '';
   if (cur !== 'text' || st.sheet) st.wbSel = -1;
   if (st.sheet) h += wsSheetHTML(st);
   else if (st.wbSel >= 0 && typeof wbPicked === 'function' && wbPicked(st)) h += wbPartSheet(st);
@@ -268,8 +294,29 @@ function viewWrite() {
 SCREENS.write = viewWrite;
 HOME_ROWS.push({ section: 'make', order: 41, html: function () {
   var n = wsSaved().length;
-  return rowButton('write', 'Build a scenario', 'Put parts on a board, break one, and play it. Or write it as text, alone or with an AI.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
+  return rowButton('write', 'Build a scenario', 'Start fresh on an empty board, or open one you saved.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
 } });
+// Two more ways in, straight from the Build section: a shop's template, and something brought in.
+ROW_ICON['write-tpl'] = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z';
+ROW_ICON['write-imp'] = 'M12 4v11M7 10l5 5 5-5M4 15v5h16v-5';
+function wsRow(k, title, desc, meta) {
+  return '<button class="row" data-act="ws-go" data-k="' + k + '"><span class="row-title">' + title + '</span><span class="row-desc">' + desc + '</span><span class="row-meta">' + meta + '</span>' + rowIcon(k === 'shops' ? 'write-tpl' : 'write-imp') + '</button>';
+}
+HOME_ROWS.push({ section: 'make', order: 41.2, when: function () { return !!WST; }, html: function () {
+  var mine = wsMyShop();
+  return wsRow('shops', 'Start from a template', 'A working system for each shop. Break a part, and it is a job.', mine ? esc(wsShopName(mine)) + ' and more' : plural(wsStarterIds().length, 'shop', 'shops'));
+} });
+HOME_ROWS.push({ section: 'make', order: 41.4, html: function () {
+  return wsRow('import', 'Bring one in', 'A scenario file, text from an AI, or a job code someone sent you.', 'File, text or code');
+} });
+ACT['ws-go'] = function (el) {
+  var k = el && el.getAttribute('data-k');
+  if (k !== 'shops' && k !== 'import') return;
+  var st = wsState();
+  st.sheet = k; st.pending = null; wsTab('start');
+  go('write');
+  if (k === 'import') wsFocus('ws-imp');
+};
 SIG_KINDS.sheet = { label: function () { return 'Your scenario'; }, logId: function () { return 'Scenario playtest'; }, leave: 'write' };
 
 /* ---------- actions ---------- */
@@ -293,17 +340,54 @@ function wsLoad(text, note) {
 }
 ACT['ws-replace-yes'] = function () {
   var st = wsState(), p = st.pending;
-  st.pending = null; st.sheet = '';
+  st.pending = null; st.sheet = ''; st.imp = '';
   if (!p || typeof p.text !== 'string') { render(); return; }
   wsSetText(p.text); wsTab('text'); render();
   if (p.note) toast(p.note);
 };
 ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(WS_BLANK, 'An empty board. Add the first part.'); };
 ACT['ws-paste'] = function () { wsState().view = 'text'; wsTab('text'); render(); var t = document.getElementById('ws-text'); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } };
+function wsFocus(id) { var t = document.getElementById(id); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } }
+// A shop's template: a working system, opened on the board so the next step (break a part) is in front of the player.
+ACT['ws-starter'] = function (el) {
+  var id = el && el.getAttribute('data-shop'), s = WST && WST.get(id);
+  if (!s) return;
+  wsState().view = 'board';
+  wsLoad(s.text, wsShopName(id) + ': ' + s.name + '. It works. Tap a part to break it.');
+};
+// What a player brings in: a job code becomes the text of its scenario; anything else goes in as it is.
+function wsFromCode(text) {
+  var code = String(text || '').replace(/\s+/g, ''), m = /^KS([GL])1\.[A-Za-z0-9_-]+$/.exec(code);
+  if (!m) return null;
+  if (typeof PLY_CODE_MAX === 'number' && code.length > PLY_CODE_MAX) return { why: 'That code is too long to be a job.' };
+  var job = null;
+  try {
+    if (m[1] === 'G') job = KS.sanitize2(KS.decode2(code));
+    else {
+      var t = window.KaputLevels.decode(code);
+      job = t && window.KaputLevels.oneLevel(t) ? KS.sanitize2(window.KaputLevels.toRig(t)) : t;
+    }
+  } catch (e) { job = null; }
+  if (!job) return { why: 'That code is damaged. Copy it again from where you found it.' };
+  try { return { text: WSK.write(job, {}).text }; } catch (e) { return { why: 'That code could not be turned into a scenario.' }; }
+}
+ON_INPUT['ws-imp'] = function (t) { wsState().imp = String(t.value || '').slice(0, WSK.MAX_TEXT + 10); };
+ACT['ws-imp-go'] = function () {
+  var st = wsState(), t = typeof st.imp === 'string' ? st.imp : '';
+  if (!t.trim()) { toast('Paste a scenario or a job code first.'); return; }
+  var c = wsFromCode(t);
+  if (c && c.why) { toast(c.why); return; }
+  var txt = c ? c.text : t;
+  if (!st.text.trim() || st.text === txt) st.imp = '';   // else Replace it clears it, and Keep mine keeps it for another try
+  st.sheet = '';
+  st.view = c || !wsIsJSON(t) ? 'board' : 'text';
+  wsLoad(txt, c ? 'Opened the job code. Its broken part is outlined. Change anything.' : 'Brought in. Check it when it is ready.');
+};
 ACT['ws-try'] = function (el) { wsLoad(el && el.getAttribute('data-k') === 'example' ? WSK.EXAMPLE : WSK.TEMPLATE, 'An example. Change it to your system, then check it.'); };
 ACT['ws-sheet'] = function (el) {
   var st = wsState(), k = el && el.getAttribute('data-k'), f = wsForm(st);
-  if (['about', 'part', 'fault', 'format'].indexOf(k) < 0) return;
+  if (['about', 'part', 'fault', 'format', 'shops', 'import'].indexOf(k) < 0) return;
+  if (k === 'shops' || k === 'import') { st.sheet = k; wsTab('start'); render(); if (k === 'import') wsFocus('ws-imp'); return; }
   if (k === 'format') { st.sheet = k; render(); return; }
   if (wsIsJSON(st.text)) { toast('These write lines of the text form. Your scenario is JSON, so edit it by hand.'); return; }
   if (k === 'about') {
@@ -393,6 +477,15 @@ ACT['ws-code'] = function () {
   shareText(code, 'Job code');
   var hint = document.getElementById('copybox-hint');
   if (hint) hint.textContent = 'Anyone can play it: Made by players, Play a code. A code holds the system and the fault, not the shop, the scene or the notes.';
+};
+// When an AI wrote it: the reader's words as a message to send back, so the AI can fix its own scenario.
+ACT['ws-ai-fix'] = function () {
+  var r = wsRes(wsState());
+  if (!r || r.ok) return;
+  var lines = (r.errors || []).slice(0, 12).map(function (e) { return '- ' + (e.line ? 'Line ' + (e.line | 0) + ': ' : '') + String(e.msg).slice(0, 400); });
+  shareText('Kaput could not use the scenario yet. Fix these, keep everything else the same, and send the whole scenario again in one code block:\n' + lines.join('\n'), 'The fixes, for your AI');
+  var hint = document.getElementById('copybox-hint');
+  if (hint) hint.textContent = 'Paste this into the same chat with your AI. Bring its new answer back with Bring one in.';
 };
 ACT['ws-json'] = function () {
   var r = wsRes(wsState());

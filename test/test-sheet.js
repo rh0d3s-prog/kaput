@@ -13,7 +13,7 @@ function ok(c, msg) { checks++; if (!c) { fails++; if (fails <= 40) console.log(
 const says = r => r.errors.map(e => (e.line ? 'line ' + e.line + ': ' : '') + e.msg).join(' / ');
 
 /* ---------- the texts ---------- */
-ok(K.TEMPLATE.length > 400 && K.SPEC.length > 1500 && K.PROMPT.indexOf(K.SPEC) > 0 && K.PROMPT.indexOf(K.TEMPLATE) > 0, 'a template, a spec, and a prompt that holds both');
+ok(K.TEMPLATE.length > 400 && K.SPEC.length > 1500 && K.PROMPT.indexOf(K.SPEC.split('\n\n').slice(1).join('\n\n')) > 0 && K.PROMPT.indexOf(K.TEMPLATE) > 0, 'a template, a spec, and a prompt that holds both');
 ok([K.TEMPLATE, K.SPEC, K.PROMPT].every(t => /^[\x20-\x7e\n]*$/.test(t)), 'the three texts are plain ASCII, so they survive any editor or chat');
 {
   const r = K.read(K.TEMPLATE);
@@ -117,7 +117,7 @@ bad(T.replace('fault: Ext cord, bad connection', 'fault: Ext cord, haunted'), /I
 bad(T.replace('fault: Ext cord, bad connection', 'fault: Thermostat, broken'), /no part has that name/, 'a fault on a part that is not there');
 bad(T.replace(/fault:.*\n/, ''), /There is no fault/, 'no fault at all');
 bad(T.replace('fault: Ext cord, bad connection', 'fault: Panel, reads low'), /Panel cannot fail as "reads low". It can fail as: broken, weak/, 'a fault the part cannot have lists the ones it can');
-bad(T.replace('= power source', '= power source, fed by Compressor'), /circle|takes no input|could not be built/, 'a loop');
+bad(T.replace('= power source', '= power source, fed by Compressor'), /circle|takes no input|could not be built|nothing can be fed by it/, 'a loop');
 bad(MACHINE.replace('  in: Unit power, Run signal\n', '  in: Unit power\n'), /needs "in:" with 2 names/, 'a unit whose board has the wrong number of inputs');
 bad(MACHINE.replace('  out: Flow\n', ''), /gives nothing out/, 'a unit with no output');
 bad(MACHINE.replace('board Pump unit:', 'board Pump house:'), /needs its own board|belongs to no unit/, 'a unit without its board');

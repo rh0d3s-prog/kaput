@@ -2,18 +2,18 @@
      Today  #home    today's service job, the Garage daily, the whole car, the shift (src/ext/shift.js), what is in progress, one next step
      Learn  #learn   Academy (src/ext/tutor.js); then Field notes, How to troubleshoot, How it works
      Work   #work    your shop's jobs, random jobs, challenges (Rated, Sprint)
-     Build  #make    Build a scenario, Remix a job, Your shared jobs (the id stays make)
+     Community #make Play: Made by players, Your shared jobs; Build: Build a scenario, Remix a job (the id stays make)
      You    #you     record, achievements, settings, About (the start screen again)
    The cards of Learn, Work, Make and You come from HOME_ROWS (placed by src/ext/home.js). Every screen belongs to a
    section so its tab stays lit (SHELL_OWNER); a screen with no owner (sigplay, treeplay, manual, anything new) keeps
    the tab it was opened from. During a live job the tab bar steps aside on phones to keep the board large.
    Saved: save.x.shell = { seen: 1 } once the start screen has been shown. */
-var SHELL_LABEL = { today: 'Today', learn: 'Learn', work: 'Work', make: 'Build', you: 'You', trades: 'All shops' };
+var SHELL_LABEL = { today: 'Today', learn: 'Learn', work: 'Work', make: 'Community', you: 'You', trades: 'All shops' };
 var SHELL_TABS = [
   { sec: 'today', to: 'home', icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
   { sec: 'learn', to: 'learn', icon: '<path d="M3 6c3-1.3 6-1.3 9 0v13c-3-1.3-6-1.3-9 0zM21 6c-3-1.3-6-1.3-9 0v13c3-1.3 6-1.3 9 0z"/>' },
   { sec: 'work', to: 'work', icon: '<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>' },
-  { sec: 'make', to: 'make', icon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>' },
+  { sec: 'make', to: 'make', icon: '<circle cx="9" cy="8.5" r="3"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 6a3 3 0 0 1 0 5.5M17.5 14.5c1.9.6 3.1 2.1 3.5 4.5"/>' },
   { sec: 'you', to: 'you', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>' }
 ];
 var SHELL_OWNER = {
@@ -167,7 +167,7 @@ function viewToday() {
   // The job of the week, until it is done (src/ext/svc-week.js); then fresh boards from players, while some wait for testers (src/ext/svc-players.js);
   // then the big system, else your shop's next full job (src/ext/svc-run.js).
   h += gd + ((typeof wkCard === 'function' && wkCard()) || (!lead && typeof plyTodayCard === 'function' && plyTodayCard()) || shellDeepCard() ||
-    (!lead && typeof runTodayCard === 'function' ? runTodayCard() : ''));
+    (!lead && typeof pjTodayCard === 'function' ? pjTodayCard() : '') || (!lead && typeof runTodayCard === 'function' ? runTodayCard() : ''));
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
   if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">' + (lead ? 'Cars, kitchens, plumbing and more: your jobs come from it.' : 'Work and Today lead with its jobs.') + '</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';

@@ -11,16 +11,19 @@ var SHELL_MAX = 6;                                     // cards in one view; pas
 var SHELL_GROUPS = {
   learn: ['Path', 'Reference'],
   work: ['Jobs', 'Random', 'Challenges'],
-  make: ['Build'],
+  make: ['Play', 'Build'],          // Community (the id stays make): what players made, then building your own
   you: ['Record', 'Dailies', 'Settings'],
   // #trades (All shops): every set of jobs, by shop. Not a tab of its own: Work opens it with its All shops card.
   // src/ext/shell.js replaces this list with its shop names (SHELL_SHOPS).
   trades: ['Vehicles', 'Field calls', 'Around the house', 'Machines and tech', 'Office and money', 'Kitchen']
 };
+// A row that names no group goes to its section's first group, or the one named here.
+var SHELL_GROUP_DEFAULT = { make: 'Build' };
 function shellPlace(r) {
   var o = Number(r && r.order) || 0;
   if (r && SHELL_GROUPS.hasOwnProperty(r.section)) {
-    return { section: r.section, group: typeof r.group === 'string' && r.group ? r.group : SHELL_GROUPS[r.section][0], order: o };
+    var dg = SHELL_GROUP_DEFAULT.hasOwnProperty(r.section) ? SHELL_GROUP_DEFAULT[r.section] : SHELL_GROUPS[r.section][0];
+    return { section: r.section, group: typeof r.group === 'string' && r.group ? r.group : dg, order: o };
   }
   if (o <= 10) return { section: 'learn', group: 'Path', order: o };
   if (o <= 15) return { section: 'you', group: 'Dailies', order: o };

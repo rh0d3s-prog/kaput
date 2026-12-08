@@ -35,7 +35,11 @@ const EXT = 'window.__x = { app: app, better: better, sigBetter: sigBetter, toas
   expect(r.ok && r.rig.parts.some(p => p.n === 'Cord #2') && r.rig.title === 'Fridge #2 runs warm', 'a # inside a name or a title is kept');
   expect(K.read('# a note\n' + K.TEMPLATE).ok, 'a line that starts with # is still a note');
   const long = K.read(K.TEMPLATE.replace(/^story: .*$/m, 'story: ' + 'The fridge runs warm. '.repeat(12)));
-  expect(!long.ok && long.errors.some(e => /story is \d+ characters/.test(e.msg)), 'a story over 200 characters is said, not cut');
+  // Since 2026-12-08 (AI answers run long) the whole sentences past 200 open the scene: nothing is lost, and it is said.
+  expect(long.ok && long.doc.story.length <= 200 && /^The fridge runs warm\./.test(long.doc.scene) && (long.doc.story + ' ' + long.doc.scene.slice(0, long.doc.scene.indexOf(' A detached'))).replace(/\s+/g, ' ').trim() === ('The fridge runs warm. '.repeat(12)).trim() &&
+    long.doc.notes.some(n => /story was \d+ characters/.test(n)), 'a story over 200 characters keeps every sentence, moves the last ones to the scene, and says so');
+  const oneLong = K.read(K.TEMPLATE.replace(/^story: .*$/m, 'story: ' + 'very '.repeat(50) + 'warm'));
+  expect(!oneLong.ok && oneLong.errors.some(e => /story is \d+ characters/.test(e.msg)), 'a story that is one sentence over 200 is said, not cut');
   const big = K.read(K.TEMPLATE.replace('fault:', Array.from({ length: 20 }, (_, i) => '  Lamp ' + i + ' = light, fed by Garage outlet').join('\n') + '\nfault:'));
   expect(!big.ok && big.errors.some(e => /has \d+ parts\. The most is 24/.test(e.msg)), 'a board over 24 parts names the limit');
   expect(r.rig.questions === 1 && S.questionsOf(r.rig) === 1, 'the ask line makes a question the bench can ask');

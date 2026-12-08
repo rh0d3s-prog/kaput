@@ -11,6 +11,11 @@
 .ws-way b { font: 700 1rem/1.15 var(--f-head, inherit); text-transform: uppercase; letter-spacing: .03em; }
 .ws-way span { font: 400 .82rem/1.25 var(--f-body, inherit); color: var(--muted, inherit); opacity: .85; }
 .ws-way:first-child { border-color: var(--hot); }
+.ws-kick { font: 600 .66rem/1.1 var(--f-data, inherit); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--hot); opacity: .9; }
+.ws-shops .ws-tiles { margin: .3rem 0 .5rem; }
+.ws-ex { align-items: center; gap: .35rem; }
+.ws-ex .muted { font-size: .82rem; }
+.ws-imp-sheet textarea { width: 100%; resize: none; font: 500 .85rem/1.4 var(--f-data); white-space: pre; }
 .ws-get { align-items: center; gap: .35rem; }
 .ws-get .muted { font-size: .82rem; }
 .ws-help { align-items: center; gap: .3rem; }

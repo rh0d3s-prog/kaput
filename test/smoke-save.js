@@ -37,7 +37,8 @@ function sweep(label, save) {
   T.expect(s.x && typeof s.x === 'object' && !Array.isArray(s.x) && Array.isArray(s.log) && s.log.length === 0 && s.sound === true, 'x, log and sound of the wrong type become their defaults');
   sweep('x is a list', { x: [1, 2] });
   sweep('feature data of the wrong type', { x: { signal: 's', ach: [], gdaily: 5, academy: 'a', bmaker: { drafts: 'd' }, sheets: { list: 'd' }, remix: { drafts: 'd' }, ui: 'u', shell: [], srated: 'r', srush: [1, 2],
-    rush: 'r', rated: 7, badges: [], drill: null, duel: 'd', maker: 'm', tourMaker: [], dailyRun: 3, train: 't', full: 'f' } });
+    rush: 'r', rated: 7, badges: [], drill: null, duel: 'd', maker: 'm', tourMaker: [], dailyRun: 3, train: 't', full: 'f', proj: 'p' } });
+  sweep('project records of the wrong shape', { x: { proj: { cur: { motorcycles: { kind: 'mc-barn-find', seed: 'x', sys: 'all', spent: '<b>', used: -1, done: 'y' }, auto: { kind: 'au-classic', seed: 7, sys: [{ open: 1, way: 'orig', bench: 1 }] } }, best: { 'mc-barn-find': { stars: 'many' } }, mine: [{ id: 'my-1', shop: 'bikes' }, 'x'] } } });
   sweep('training data of the wrong shape', '{"x": {"train": {"__proto__": {"lv": 1}, "clean": {"__proto__": 5, "g-lamp": "x"}, "sg": [1], "lv": {"auto": "max", "__proto__": 4}, "lvAt": null}}}');
   sweep('full job records of the wrong shape', { x: { full: { jobs: { 'fj-ck-steak': { stars: 'many', q: '<b>', verdict: 'constructor', n: -1 }, nope: 3 } } } });
   sweep('service job records of the wrong shape', { x: { signal: { jobs: { L01: 'x', 'g-lamp': { stars: 'many', total: -4, verdict: '<b>x</b>' }, nope: [3] }, daily: { '2026-11-29': null, bad: { stars: 99 } }, played: 'lots', call: 'yes' } } });

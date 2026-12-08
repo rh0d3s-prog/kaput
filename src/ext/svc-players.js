@@ -2,14 +2,16 @@
    everyone who opens the page. Named svc-players so it loads after signal.js (SIG_KINDS) and before tree.js; functions
    are shared through the one UI closure. The design and its reasons: docs/design-players.md.
    The database (claude.use('db'), shared by every viewer) holds two collections, one doc per person:
-     shelf/<authorId> = { v: 1, jobs: [ { id, code, title, story, skin, par, rating, at, pub, tags } ] }   at most 12
+     shelf/<authorId> = { v: 1, jobs: [ { id, code, title, story, skin, par, rating, at, pub, tags, shop } ], series }   at most 12
        id [a-z0-9]{6,10} (shown as the Board ID); code a KSG1 or KSL1 share code, at most 12000 characters. title,
        story, skin, par and rating are copies for the list: on play the code is the truth (decoded, sanitized and
-       validated again). at the last change, pub the first share (kept on update), tags one or two of PLY_TAGS.
+       validated again). at the last change, pub the first share (kept on update), tags one or two of PLY_TAGS, shop
+       the shop page it is listed on (an id of SHELL_SHOPS; a board without one goes to the shop of its kind).
+       series: the maker's series, runs of shared boards played in a row (src/ext/svc-plyseries.js).
      plays/<playerId> = { v: 1, r: { '<authorId>/<jobId>': { s, p, t, st, v, at, fa, pa, r } } }          newest 300
        s solved 0|1, p proven 0|1, t total, st stars 0-3 (the best result is kept), v vote -1|0|1, at last play,
        fa first play, pa first proof (0 when never), r 1 when this player reported the board.
-   tags, pub, fa, pa and r are optional, so a page from before them reads these docs and writes its own.
+   tags, pub, shop, series, fa, pa and r are optional, so a page from before them reads these docs and writes its own.
    Everything read from the database is untrusted: every field is checked, clamped and escaped, and keys such as
    __proto__ are ignored. Everything shown is worked out here from the whole of both collections, read up to 200 docs
    each: the page assumes tens of authors and hundreds of players. A maker's own plays and votes on their own board do
@@ -23,7 +25,7 @@
    Sharing asks for a fair job (par 2 to 10), a story, the maker licence (PLY_LICENCE jobs proven; the owner is
    exempt), one or two labels, at most PLY_DAY_NEW new boards a day, and a code nobody else shares.
    The UI state lives in app.ply; the sort, filters and the Surprise run are kept in
-   save.x.players = { v, sort, skin, diff, status, tag, run: { cur, best } }.
+   save.x.players = { v, sort, shop, diff, status, tag, size, rate, len, run: { cur, best } }.
    Shared jobs and pasted codes are played as kind 'player' (SIG_KINDS below); a deep system plays on the tree screen,
    which calls plyFinish and plyVoteHTML for this kind. Without a database the page still plays a pasted code. */
 var PLY_MAX_JOBS = 12, PLY_MAX_PLAYS = 300, PLY_READ = 200, PLY_PAGE = 6, PLY_CODE_MAX = 64000, PLY_WAIT_MS = 10000, PLY_WEEK = 7 * 864e5;
@@ -37,11 +39,17 @@ var PLY_STATUS = [['all', 'All'], ['new', 'New to you'], ['solved', 'Solved'], [
 var PLY_TAGS = [['first', 'Good first job'], ['teach', 'Teaches a trick'], ['herring', 'Red herrings'], ['tricky', 'Tricky'], ['real', 'True to life'], ['puzzle', 'Puzzle'], ['quick', 'Quick fix'], ['big', 'Big board']];
 var PLY_SIZES = [['all', 'All'], ['board', 'One board'], ['machine', 'Whole machine']];
 var PLY_BOARDS = [['makers', 'Makers'], ['fixers', 'Fixers'], ['testers', 'Testers']];
+// Rating: from the thumbs, once PLY_RATE_MIN players have voted. Length: from par.
+var PLY_RATE_MIN = 3, PLY_RATES = [['all', 'Any'], ['liked', 'Liked: 70% up'], ['loved', 'Loved: 90% up']];
+var PLY_LENS = [['all', 'Any'], ['quick', 'Quick: par 4 or less'], ['medium', 'Medium: par 5 to 8'], ['long', 'Long: par 9 or more']];
+// The shop a board without its own is listed in, by its kind of system (the shop names of src/sheet.js SKIN_SHOP).
+var PLY_SKIN_SHOP = { car: 'auto', plumbing: 'plumbing', electric: 'electrical', kitchen: 'cooking', hvac: 'hvac', network: 'computers', clinic: 'clinical',
+  process: 'money', garden: 'garden', bike: 'bikes', phone: 'electronics', aircraft: 'aviation' };
 /* PLY: the connection. state: 'wait' (asking for the database), 'off' (none here), 'load' (subscribed, waiting for
    the store), 'on', 'slow' (no answer in 10 s), 'error' (a listener died). shelf and plays hold the raw docs by id;
    myShelf and myPlays are this viewer's own docs, read from them and changed here first, then written one at a time. */
 var PLY = { db: null, user: null, me: null, owner: false, state: 'wait', shelf: {}, plays: {}, got: { shelf: false, plays: false }, fresh: { shelf: false, plays: false },
-  unsub: [], gen: 0, names: {}, shapes: {}, myShelf: null, myPlays: null, busy: {}, dirty: {}, last: {}, readOnly: false, model: null, checks: {} };
+  unsub: [], gen: 0, names: {}, shapes: {}, myShelf: null, mySeries: null, myPlays: null, busy: {}, dirty: {}, last: {}, readOnly: false, model: null, checks: {} };
 
 /* ---------- reading untrusted data ---------- */
 function plyOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
@@ -52,6 +60,9 @@ function plyStr(x, n) { return typeof x === 'string' ? x.slice(0, n * 2).replace
 function plyIdOk(id) { return typeof id === 'string' && /^[A-Za-z0-9_.~:@+-]{1,200}$/.test(id) && id !== '.' && id !== '..' && !badKey(id); }
 function plyKeyOk(k) { var m = typeof k === 'string' ? /^([^/]{1,200})\/([a-z0-9]{6,10})$/.exec(k) : null; return !!m && plyIdOk(m[1]); }
 function plySkinOk(s) { return typeof s === 'string' && /^[a-z]{1,16}$/.test(s) && plyOwn(SKIN_LABEL, s); }
+function plyShopOk(id) { return typeof id === 'string' && /^[a-z0-9-]{1,20}$/.test(id) && typeof shellShopOf === 'function' && !!shellShopOf(id); }
+function plyShopName(id) { var p = typeof shellShopOf === 'function' ? shellShopOf(id) : null; return p ? p.name : 'Field calls'; }
+function plySkinShop(skin) { return plyOwn(PLY_SKIN_SHOP, skin) && plyShopOk(PLY_SKIN_SHOP[skin]) ? PLY_SKIN_SHOP[skin] : 'field'; }
 function plyTagOk(t) { return typeof t === 'string' && PLY_TAGS.some(function (x) { return x[0] === t; }); }
 function plyTags(x) {
   var out = [];
@@ -65,7 +76,7 @@ function plyJob(j) {
   if (!id || !code) return null;
   var par = plyNum(j.par, 0, 999), rating = plyNum(j.rating, 400, 2400), at = plyNum(j.at, 0, 1e13), pub = plyNum(j.pub, 0, 1e13);
   return { id: id, code: code, title: plyStr(j.title, 60) || 'Untitled job', story: plyStr(j.story, 300), skin: plySkinOk(j.skin) ? j.skin : 'electric',
-    par: par === null ? null : Math.round(par), rating: rating === null ? null : Math.round(rating), at: at || 0, pub: pub || at || 0, tags: plyTags(j.tags) };
+    par: par === null ? null : Math.round(par), rating: rating === null ? null : Math.round(rating), at: at || 0, pub: pub || at || 0, tags: plyTags(j.tags), shop: plyShopOk(j.shop) ? j.shop : '' };
 }
 // The jobs of one shelf doc: at most 12, each id once. A doc of another version is not read.
 function plyShelfJobs(body) {
@@ -77,7 +88,20 @@ function plyShelfJobs(body) {
   }
   return out;
 }
-function plyJobOut(j) { return { id: j.id, code: j.code, title: j.title, story: j.story, skin: j.skin, par: j.par, rating: j.rating, at: j.at, pub: j.pub || j.at, tags: (j.tags || []).slice(0, 2) }; }
+function plyJobOut(j) {
+  var o = { id: j.id, code: j.code, title: j.title, story: j.story, skin: j.skin, par: j.par, rating: j.rating, at: j.at, pub: j.pub || j.at, tags: (j.tags || []).slice(0, 2) };
+  if (plyShopOk(j.shop)) o.shop = j.shop;
+  return o;
+}
+// A shelf doc as it is written: the jobs, and the maker's series when there are any, so a write that changes only the
+// jobs never drops them.
+function plyShelfDoc(jobs, series) {
+  var d = { v: 1, jobs: jobs };
+  if (series && series.length && typeof plySerOut === 'function') d.series = series.map(plySerOut);
+  return d;
+}
+// A board's shop: its own, else the one of its kind.
+function plyShopOf(j) { return j && plyShopOk(j.shop) ? j.shop : plySkinShop(j && j.skin); }
 function plyEntry(e) {
   if (!plyObj(e)) return null;
   var st = plyNum(e.st, 0, 3), t = plyNum(e.t, 0, 1e6), at = plyNum(e.at, 0, 1e13), fa = plyNum(e.fa, 0, 1e13), pa = plyNum(e.pa, 0, 1e13);
@@ -202,15 +226,19 @@ function plyFail(e) {
 // This viewer's own docs, from the latest snapshot, unless a write of ours is on its way.
 function plyMine() {
   if (!PLY.me) return;
-  if (PLY.got.shelf && !PLY.busy.shelf && !PLY.dirty.shelf) PLY.myShelf = plyShelfJobs(plyOwn(PLY.shelf, PLY.me) ? PLY.shelf[PLY.me] : null);
+  if (PLY.got.shelf && !PLY.busy.shelf && !PLY.dirty.shelf) {
+    var raw = plyOwn(PLY.shelf, PLY.me) ? PLY.shelf[PLY.me] : null;
+    PLY.myShelf = plyShelfJobs(raw);
+    PLY.mySeries = typeof plySerList === 'function' ? plySerList(raw) : [];
+  }
   if (PLY.got.plays && !PLY.busy.plays && !PLY.dirty.plays) PLY.myPlays = plyPlayMap(plyOwn(PLY.plays, PLY.me) ? PLY.plays[PLY.me] : null);
   PLY.model = null;
 }
-var PLY_REDRAW = { players: 1, work: 1, write: 1, remix: 1, home: 1 };
+var PLY_REDRAW = { players: 1, work: 1, write: 1, remix: 1, home: 1, make: 1 };
 function plyRedraw() {
   if (!started) return;
   var g = app.screen === 'sigplay' ? app.sig : app.screen === 'treeplay' ? app.tree : null;
-  if (PLY_REDRAW[app.screen] || (g && g.src && g.src.kind === 'player')) render();
+  if (PLY_REDRAW[app.screen] || /^shop-/.test(app.screen) || (g && g.src && g.src.kind === 'player')) render();
 }
 function plyErrText(e) {
   var c = e && e.code;
@@ -225,7 +253,7 @@ function plyErrText(e) {
 function plyPut(kind) {
   if (!PLY.db || !PLY.me || (kind === 'shelf' ? !PLY.myShelf : !PLY.myPlays)) return;
   if (PLY.busy[kind]) { PLY.dirty[kind] = true; return; }
-  var body = kind === 'shelf' ? { v: 1, jobs: PLY.myShelf.map(plyJobOut) } : { v: 1, r: plyPlaysOut(PLY.myPlays) }, json = JSON.stringify(body);
+  var body = kind === 'shelf' ? plyShelfDoc(PLY.myShelf.map(plyJobOut), PLY.mySeries) : { v: 1, r: plyPlaysOut(PLY.myPlays) }, json = JSON.stringify(body);
   PLY.dirty[kind] = false;
   if (PLY.last[kind] === json) return;
   PLY.busy[kind] = true;
@@ -256,7 +284,7 @@ function plyModel() {
   authors.forEach(function (a) {
     var list = a === PLY.me && PLY.myShelf ? PLY.myShelf.map(plyJobOut) : plyShelfJobs(PLY.shelf[a]);
     list.forEach(function (j) {
-      j.author = a; j.key = a + '/' + j.id; j.agg = { plays: 0, solved: 0, proven: 0, up: 0, down: 0, trend: 0, reports: 0 }; j.who = [];
+      j.author = a; j.key = a + '/' + j.id; j.shop = plyShopOf(j); j.agg = { plays: 0, solved: 0, proven: 0, up: 0, down: 0, trend: 0, reports: 0 }; j.who = [];
       jobs.push(j); by[j.key] = j;
     });
   });
@@ -291,7 +319,8 @@ function plyModel() {
     j.points = Math.max(0, 2 * a.plays + 10 * a.up - 5 * a.down);
     people.makers[j.author] = (people.makers[j.author] || 0) + j.points;
   });
-  PLY.model = { jobs: jobs, by: by, people: people };
+  PLY.model = { jobs: jobs, by: by, people: people, series: [], sby: {} };
+  if (typeof plySerModel === 'function') { try { plySerModel(PLY.model, authors, players); } catch (e) { PLY.model.series = []; PLY.model.sby = {}; } }
   return PLY.model;
 }
 function plyFind(key) { var M = plyModel(); return typeof key === 'string' && plyOwn(M.by, key) ? M.by[key] : null; }
@@ -322,17 +351,22 @@ function plyFreshSorted(list) {
 function plyStatusOk(j, s) {
   return s === 'new' ? !j.mine : s === 'solved' ? !!(j.mine && j.mine.s) : s === 'open' ? !!(j.mine && !j.mine.s) : s === 'unproven' ? !j.agg.proven : true;
 }
+// The share of thumbs up, or null before PLY_RATE_MIN players have voted.
+function plyLiked(j) { var v = j.agg.up + j.agg.down; return v >= PLY_RATE_MIN ? j.agg.up / v : null; }
+function plyRateOk(j, r) { var x = plyLiked(j); return r === 'liked' ? x !== null && x >= 0.7 : r === 'loved' ? x !== null && x >= 0.9 : true; }
+function plyLenOk(j, l) { var p = j.par; if (l === 'all') return true; if (p === null) return false; return l === 'quick' ? p <= 4 : l === 'medium' ? p >= 5 && p <= 8 : p >= 9; }
 function plyMatch(j, st) {
   if (!plySeen(j)) return false;
-  if (st.skin && j.skin !== st.skin) return false;
+  if (st.shop && j.shop !== st.shop) return false;
   if (st.tag && j.tags.indexOf(st.tag) < 0) return false;
   if (st.size !== 'all' && j.machine !== (st.size === 'machine')) return false;
   if (st.diff !== 'all' && j.diff !== st.diff) return false;
+  if (!plyRateOk(j, st.rate) || !plyLenOk(j, st.len)) return false;
   if (!plyStatusOk(j, st.status)) return false;
   var q = st.q.toLowerCase().trim(), id = plyIdQuery(q);
   if (!q) return true;
   if (id && j.id === id) return true;
-  return (j.title + '\n' + j.story + '\n' + plyName(j.author) + '\n' + j.tags.map(plyTagName).join('\n')).toLowerCase().indexOf(q) >= 0;
+  return (j.title + '\n' + j.story + '\n' + plyName(j.author) + '\n' + plyShopName(j.shop) + '\n' + j.tags.map(plyTagName).join('\n')).toLowerCase().indexOf(q) >= 0;
 }
 // The boards of a lane: 'fresh' or 'popular'. A search looks in both lanes: whoever types is after something.
 function plyFiltered(M, st, lane) {
@@ -340,8 +374,15 @@ function plyFiltered(M, st, lane) {
   var list = M.jobs.filter(function (j) { return plyMatch(j, st) && (any || j.fresh === (lane === 'fresh')); });
   return lane === 'fresh' ? plyFreshSorted(list) : plySorted(list, st.sort);
 }
-// The trades present in the shared list, in SKIN_LABEL order.
-function plySkins(M) { var have = {}; M.jobs.forEach(function (j) { have[j.skin] = 1; }); return Object.keys(SKIN_LABEL).filter(function (s) { return plyOwn(have, s); }); }
+// The shops with shared boards, in the order of SHELL_SHOPS, and the one asked for even when it has none.
+function plyShops(M, keep) {
+  var have = {};
+  M.jobs.forEach(function (j) { if (plySeen(j)) have[j.shop] = 1; });
+  if (keep) have[keep] = 1;
+  return (typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS : []).map(function (p) { return p.id; }).filter(function (id) { return plyOwn(have, id); });
+}
+// The boards of one shop a player can see.
+function plyShopJobs(M, shop) { return M.jobs.filter(function (j) { return j.shop === shop && plySeen(j); }); }
 // Boards a Surprise pick may land on: not yours, not hidden, not already proven by you. Fresh ones you have not tried
 // come first when there are any (onlyFresh: only those).
 function plyPool(M, onlyFresh, not) {
@@ -380,17 +421,19 @@ function plyRun() {
 function plyUi() {
   if (app.ply) return app.ply;
   var s = plyObj(save.x.players) ? save.x.players : {};
-  app.ply = { q: '', sort: plyPick(PLY_SORTS, s.sort, 'top'), skin: plySkinOk(s.skin) ? s.skin : '', diff: plyPick(PLY_DIFFS, s.diff, 'all'), status: plyPick(PLY_STATUS, s.status, 'all'),
-    tag: plyTagOk(s.tag) ? s.tag : '', size: plyPick(PLY_SIZES, s.size, 'all'), page: 0, mpage: 0, lpage: 0, lb: 'makers', open: '', otab: 'about', maker: '', arm: '', rep: '', unpub: '', filters: false,
-    share: false, tags: [], code: '', codeErr: '' };
+  app.ply = { q: '', sort: plyPick(PLY_SORTS, s.sort, 'top'), shop: plyShopOk(s.shop) ? s.shop : '', diff: plyPick(PLY_DIFFS, s.diff, 'all'), status: plyPick(PLY_STATUS, s.status, 'all'),
+    tag: plyTagOk(s.tag) ? s.tag : '', size: plyPick(PLY_SIZES, s.size, 'all'), rate: plyPick(PLY_RATES, s.rate, 'all'), len: plyPick(PLY_LENS, s.len, 'all'), page: 0, mpage: 0, lpage: 0, lb: 'makers', open: '', otab: 'about', maker: '', arm: '', rep: '', unpub: '', filters: false,
+    share: false, tags: [], sshop: '', code: '', codeErr: '', sopen: '', smake: null, sdel: '', spage: 0 };
   return app.ply;
 }
 function plyRemember(run) {
   var st = plyUi();
-  save.x.players = { v: 1, sort: st.sort, skin: st.skin, diff: st.diff, status: st.status, tag: st.tag, size: st.size, run: run || plyRun() };
+  save.x.players = { v: 1, sort: st.sort, shop: st.shop, diff: st.diff, status: st.status, tag: st.tag, size: st.size, rate: st.rate, len: st.len, run: run || plyRun() };
   persist();
 }
-function plyFilterCount(st) { return (st.skin ? 1 : 0) + (st.tag ? 1 : 0) + (st.size !== 'all' ? 1 : 0) + (st.diff !== 'all' ? 1 : 0) + (st.status !== 'all' ? 1 : 0); }
+function plyFilterCount(st) {
+  return (st.shop ? 1 : 0) + (st.tag ? 1 : 0) + (st.size !== 'all' ? 1 : 0) + (st.diff !== 'all' ? 1 : 0) + (st.status !== 'all' ? 1 : 0) + (st.rate !== 'all' ? 1 : 0) + (st.len !== 'all' ? 1 : 0);
+}
 
 /* ---------- playing a code ---------- */
 // Opens a KSG1 or KSL1 code as a job of kind 'player'. Returns '' when it opened, or why not, in plain words.
@@ -498,11 +541,13 @@ function plyVoteHTML(g) {
         '<button class="btn ply-vote" data-act="ply-vote" data-key="' + esc(key) + '" data-v="-1" aria-pressed="' + (v < 0 ? 'true' : 'false') + '" aria-label="Thumbs down, ' + a.down + '">👎 ' + a.down + '</button></span>';
     }
   }
-  if (g && g.src && g.src.kind === 'player' && PLY.got.shelf && plyPool(plyModel(), false, key).length) h += '<button class="btn" data-act="ply-next">Next board</button>';
+  var sn = g && g.src && g.src.series && typeof plySerNextHTML === 'function' ? plySerNextHTML(g) : '';
+  if (sn) h += sn;
+  else if (g && g.src && g.src.kind === 'player' && PLY.got.shelf && plyPool(plyModel(), false, key).length) h += '<button class="btn" data-act="ply-next">Next board</button>';
   return h;
 }
 function plyNoteHTML(g) {
-  var s = g && g.src, key = s && s.key, run = s && s.surprise ? plyRun() : null, out = '';
+  var s = g && g.src, key = s && s.key, run = s && s.surprise ? plyRun() : null, out = s && s.series && typeof plySerNoteHTML === 'function' ? plySerNoteHTML(g) : '';
   if (run) out += '<p class="muted ply-note">' + (run.cur ? 'Surprise run: ' + plural(run.cur, 'board', 'boards') + ' proven in a row.' : 'Surprise run over.') + ' Best: ' + run.best + '.</p>';
   if (!plyKeyOk(key)) return out;
   var j = plyFind(key);
@@ -548,7 +593,7 @@ function plyTile(j, lane) {
   var meta = lane === 'fresh' ? 'testers ' + a.plays + ' of ' + PLY_FRESH + ' · par ' + (j.par === null ? '-' : j.par)
     : plural(a.plays, 'player', 'players') + ' · ' + plyPct(a.proven, a.plays) + ' proven · 👍 ' + a.up + ' 👎 ' + a.down;
   return '<button class="ply-tile' + (j.hidden ? ' is-hidden' : '') + '" data-act="ply-open" data-key="' + esc(j.key) + '"><span class="ply-tile-title">' + esc(j.title) + '</span>' +
-    '<span class="ply-tile-chips">' + plyChip(esc(SKIN_LABEL[j.skin])) + (j.machine ? plyChip(j.shape.boards + ' boards', 'ply-mach') : '') + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + tag + (j.hidden ? plyChip('Hidden', 'ply-hid') : '') + (j.mine ? plyStars(j.mine.st) : '') + '</span>' +
+    '<span class="ply-tile-chips">' + plyChip(esc(plyShopName(j.shop))) + (j.machine ? plyChip(j.shape.boards + ' boards', 'ply-mach') : '') + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + tag + (j.hidden ? plyChip('Hidden', 'ply-hid') : '') + (j.mine ? plyStars(j.mine.st) : '') + '</span>' +
     '<span class="ply-tile-meta">' + meta + '</span>' +
     '<span class="ply-tile-by">by ' + esc(plyName(j.author)) + '</span></button>';
 }
@@ -569,14 +614,19 @@ function plyStateHTML() {
 function plyStale() {
   return PLY.state === 'slow' || PLY.state === 'error' ? '<p class="ply-stale" role="status">The shared list is not answering, so this may be out of date. <button class="link" data-act="ply-retry">Try again</button></p>' : '';
 }
-function plyEmptyMake() {
-  return '<div class="empty ply-empty"><p>Nothing is shared yet. Build a scenario, check that it is fair, and share it with players.</p><button class="btn tool" data-act="go" data-to="write">Build a scenario</button></div>';
+// Nothing to list: an invitation to build the first board (for the shop asked for, when there is one).
+function plyEmptyMake(shop) {
+  var where = shop ? ' for ' + esc(plyShopName(shop)) : '';
+  return '<div class="empty ply-empty"><p><b>No player boards' + where + ' yet.</b> Be the first: build a scenario, check that it is fair, and share it. ' +
+    'It lands in Fresh' + (shop ? ' and on the ' + esc(plyShopName(shop)) + ' page' : '') + ' for everyone who opens the game.</p>' +
+    '<div class="actions"><button class="btn tool" data-act="go" data-to="write">Build a scenario</button>' + (shop ? '<button class="btn quiet" data-act="ply-clear">Every shop</button>' : '') + '</div></div>';
 }
 // A lane: Fresh or Popular.
 function plyLaneHTML(st, M, lane) {
   var wait = plyStateHTML();
   if (wait) return wait;
-  if (!M.jobs.some(plySeen)) return plyStale() + plyEmptyMake();
+  if (!M.jobs.some(plySeen)) return plyStale() + plyEmptyMake(st.shop);
+  if (st.shop && !plyShopJobs(M, st.shop).length && !st.q) return plyStale() + plyEmptyMake(st.shop);
   var list = plyFiltered(M, st, lane), nf = plyFilterCount(st), pages = Math.max(1, Math.ceil(list.length / PLY_PAGE));
   st.page = Math.max(0, Math.min(pages - 1, st.page));
   var h = plyStale() + '<div class="ply-bar' + (lane === 'fresh' ? ' ply-bar-fresh' : '') + '"><label class="sr-only" for="ply-q">Search shared jobs</label><input id="ply-q" type="search" maxlength="60" placeholder="Search, or a Board ID" value="' + esc(st.q) + '">' +
@@ -584,7 +634,8 @@ function plyLaneHTML(st, M, lane) {
     '<button class="btn small" data-act="ply-filters" aria-haspopup="dialog" aria-expanded="' + (st.filters ? 'true' : 'false') + '">Filters' + (nf ? ' · ' + nf : '') + '</button>' +
     '<button class="btn small" data-act="ply-surprise" data-lane="' + lane + '" title="Play a random board you have not proven">Surprise</button></div>';
   if (nf) {
-    h += '<p class="chips ply-active">' + (st.skin ? plyChip(esc(SKIN_LABEL[st.skin] || st.skin)) : '') + (st.tag ? plyChip(esc(plyTagName(st.tag))) : '') + (st.size !== 'all' ? plyChip(plyLabel(PLY_SIZES, st.size)) : '') + (st.diff !== 'all' ? plyChip(plyDiffName(st.diff)) : '') +
+    h += '<p class="chips ply-active">' + (st.shop ? plyChip(esc(plyShopName(st.shop))) : '') + (st.rate !== 'all' ? plyChip(st.rate === 'loved' ? 'Loved' : 'Liked') : '') + (st.len !== 'all' ? plyChip(plyLabel(PLY_LENS, st.len).split(':')[0]) : '') +
+      (st.tag ? plyChip(esc(plyTagName(st.tag))) : '') + (st.size !== 'all' ? plyChip(plyLabel(PLY_SIZES, st.size)) : '') + (st.diff !== 'all' ? plyChip(plyDiffName(st.diff)) : '') +
       (st.status !== 'all' ? plyChip(plyLabel(PLY_STATUS, st.status)) : '') + ' <button class="link" data-act="ply-clear">Clear filters</button></p>';
   }
   if (!list.length) {
@@ -664,7 +715,7 @@ function plyDetailsHTML(st, j) {
       : '<div class="empty ply-empty"><p>No one has proved it yet. Be the first.</p></div>';
   } else {
     h += (j.story ? '<p class="complaint">' + esc(j.story) + '</p>' : '') +
-      '<p class="chips">' + plyChip(esc(SKIN_LABEL[j.skin])) + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + j.tags.map(function (t) { return plyChip(esc(plyTagName(t))); }).join('') + (j.machine ? plyChip(plyMachineName(j.shape)) : '') + plyStatus(j) + '</p>' +
+      '<p class="chips">' + plyChip(esc(plyShopName(j.shop))) + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + j.tags.map(function (t) { return plyChip(esc(plyTagName(t))); }).join('') + (j.machine ? plyChip(plyMachineName(j.shape)) : '') + plyStatus(j) + '</p>' +
       '<dl class="ply-figs"><div><dt>Par</dt><dd>' + (c.ok ? c.par : '-') + '</dd></div><div><dt>Players</dt><dd>' + a.plays + '</dd></div><div><dt>Proven</dt><dd>' + plyPct(a.proven, a.plays) + '</dd></div>' +
       '<div><dt>Votes</dt><dd>👍 ' + a.up + ' 👎 ' + a.down + '</dd></div><div><dt>Record</dt><dd>' + plyRecLine(j.top[0]) + '</dd></div><div><dt>First proof</dt><dd>' + (j.first ? esc(plyName(j.first.pid)) : '-') + '</dd></div></dl>';
     if (j.mine && !mine) h += '<p class="ply-yours">You played it: ' + (j.mine.p ? 'proven' : j.mine.s ? 'fixed' : 'not fixed') + '. ' + plyStars(j.mine.st) + (j.mine.r ? ' You reported it.' : '') + '</p>';
@@ -691,7 +742,7 @@ function plyMakerHTML(M, pid) {
   var h = '<dl class="ply-figs"><div><dt>Maker points</dt><dd>' + (P.makers[pid] || 0) + '</dd></div><div><dt>Boards</dt><dd>' + jobs.length + '</dd></div><div><dt>Their players</dt><dd>' + plays + '</dd></div>' +
     '<div><dt>Thumbs up</dt><dd>' + up + '</dd></div><div><dt>Proven</dt><dd>' + (P.fixers[pid] || 0) + '</dd></div><div><dt>Tested</dt><dd>' + (P.testers[pid] || 0) + '</dd></div></dl>';
   h += jobs.length ? '<ul class="ply-mine ply-mk">' + jobs.slice(0, 6).map(function (j) {
-    return '<li><button class="link ply-mine-t" data-act="ply-open" data-key="' + esc(j.key) + '">' + esc(j.title) + '</button><span class="ply-mine-s">' + plyStatus(j) + ' ' + esc(SKIN_LABEL[j.skin]) + ' · ' + plural(j.agg.plays, 'player', 'players') + ' · 👍 ' + j.agg.up + '</span></li>';
+    return '<li><button class="link ply-mine-t" data-act="ply-open" data-key="' + esc(j.key) + '">' + esc(j.title) + '</button><span class="ply-mine-s">' + plyStatus(j) + ' ' + esc(plyShopName(j.shop)) + ' · ' + plural(j.agg.plays, 'player', 'players') + ' · 👍 ' + j.agg.up + '</span></li>';
   }).join('') + '</ul>' + (jobs.length > 6 ? '<p class="muted">And ' + (jobs.length - 6) + ' more in Popular and Fresh.</p>' : '') : '<p class="muted">No boards shared.</p>';
   return h;
 }
@@ -700,13 +751,23 @@ function plyChips(k, list, cur) {
     return '<button class="btn small ply-fchip" data-act="ply-f" data-k="' + k + '" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === cur ? 'true' : 'false') + '">' + x[1] + '</button>';
   }).join('') + '</div>';
 }
+// The filters as a grid of pickers, so seven of them fit one phone screen. Each picker changes the list at once.
+var PLY_FKEYS = ['shop', 'rate', 'len', 'tag', 'diff', 'size', 'status'];
 function plyFiltersHTML(st, M) {
-  var skins = [['', 'All']].concat(plySkins(M).map(function (s) { return [s, esc(SKIN_LABEL[s])]; }));
-  return '<h3>Kind of system</h3>' + plyChips('skin', skins, st.skin) + '<h3>Label</h3>' + plyChips('tag', [['', 'All']].concat(PLY_TAGS), st.tag) +
-    '<h3>Size</h3>' + plyChips('size', PLY_SIZES, st.size) + '<h3>Difficulty</h3>' + plyChips('diff', PLY_DIFFS, st.diff) + '<h3>Status</h3>' + plyChips('status', PLY_STATUS, st.status) +
+  var shops = [['', 'Every shop']].concat(plyShops(M, st.shop).map(function (id) { return [id, esc(plyShopName(id))]; }));
+  var rows = [['shop', 'Shop', shops, st.shop], ['rate', 'Rating', PLY_RATES, st.rate], ['len', 'Length', PLY_LENS, st.len], ['tag', 'Label', [['', 'Any']].concat(PLY_TAGS), st.tag],
+    ['diff', 'Difficulty', PLY_DIFFS, st.diff], ['size', 'Size', PLY_SIZES, st.size], ['status', 'For you', PLY_STATUS, st.status]];
+  return '<div class="ply-fgrid">' + rows.map(function (r) {
+    return '<div class="field"><label for="ply-fs-' + r[0] + '">' + r[1] + '</label><select id="ply-fs-' + r[0] + '">' + r[2].map(function (o) {
+      return '<option value="' + esc(o[0]) + '"' + (o[0] === r[3] ? ' selected' : '') + '>' + o[1] + '</option>';
+    }).join('') + '</select></div>';
+  }).join('') + '</div><p class="muted ply-fnote">Rating counts once ' + PLY_RATE_MIN + ' players have voted.</p>' +
     '<div class="actions"><button class="btn tool" data-act="ply-filters-close">Done</button><button class="btn quiet" data-act="ply-clear">Clear filters</button></div>';
 }
-var PLY_TABS = [['fresh', 'Fresh'], ['popular', 'Popular'], ['leaders', 'Leaders'], ['mine', 'Yours'], ['code', 'Code']];
+PLY_FKEYS.forEach(function (k) {
+  ON_CHANGE['ply-fs-' + k] = function (t) { ACT['ply-f']({ getAttribute: function (a) { return a === 'data-k' ? k : a === 'data-v' ? String(t.value || '') : null; } }); };
+});
+var PLY_TABS = [['fresh', 'Fresh'], ['popular', 'Popular'], ['series', 'Series'], ['leaders', 'Leaders'], ['mine', 'Yours'], ['code', 'Code']];
 function plyView() {
   var st = plyUi(), M = plyModel();
   var dflt = PLY.state === 'off' ? 'code' : M.jobs.some(function (j) { return !j.fresh && plySeen(j); }) || !plyFreshCount(M) ? 'popular' : 'fresh';
@@ -716,11 +777,13 @@ function plyView() {
   var h = topBar() + '<header class="section fit-head"><h1>Made by players</h1><p class="lede fit-lede">Boards other players built. Test the fresh ones, prove the popular ones, climb the leaders.</p></header>' +
     fitTabs('players', PLY_TABS.map(function (t) { return t[0] === 'fresh' && nf ? [t[0], t[1] + ' <span class="ply-n">' + nf + '</span>'] : t; }), cur, 'Made by players');
   h += fitPanel('players', 'fresh', cur === 'fresh' ? plyLaneHTML(st, M, 'fresh') : '', cur, 'ply-panel') + fitPanel('players', 'popular', cur === 'popular' ? plyLaneHTML(st, M, 'popular') : '', cur, 'ply-panel') +
+    fitPanel('players', 'series', cur === 'series' && typeof plySerTabHTML === 'function' ? plySerTabHTML(st, M) : '', cur, 'ply-panel') +
     fitPanel('players', 'leaders', cur === 'leaders' ? plyLeadersHTML(st, M) : '', cur, 'ply-panel') + fitPanel('players', 'mine', plyMineHTML(st, M), cur, 'ply-panel') + fitPanel('players', 'code', plyCodeHTML(st), cur, 'ply-panel');
   var open = st.open ? plyFind(st.open) : null;
   if (st.open && (!open || !plySeen(open))) { st.open = ''; st.arm = ''; st.rep = ''; open = null; }
   if (open) h += fitSheet('ply-close', esc(open.title), plyDetailsHTML(st, open), 'ply-sheet');
   else if (st.maker && PLY.got.shelf) h += fitSheet('ply-maker-close', esc(plyName(st.maker) === 'you' ? 'You' : plyName(st.maker)), plyMakerHTML(M, st.maker), 'ply-sheet');
+  else if ((st.smake || st.sopen) && PLY.got.shelf && typeof plySerSheets === 'function') h += plySerSheets(st, M);
   else if (st.filters && (cur === 'fresh' || cur === 'popular')) h += fitSheet('ply-filters-close', 'Filters', plyFiltersHTML(st, M), 'ply-sheet');
   var un = st.unpub ? plyFind(st.unpub) : null;
   if (st.unpub && (!un || un.author !== PLY.me)) st.unpub = '';
@@ -731,17 +794,64 @@ function plyView() {
   return h;
 }
 SCREENS.players = plyView;
-HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 8, html: function () {
-  var meta = 'Shared jobs';
-  if (PLY.state === 'off') meta = 'Play from a code';
-  else if (PLY.got.shelf && PLY.got.plays) { var M = plyModel(), nf = plyFreshCount(M); meta = nf ? nf + ' fresh to test' : plural(M.jobs.filter(plySeen).length, 'job', 'jobs') + ' shared'; }
-  return rowButton('players', 'Made by players', 'Boards other players built. Test, prove, vote.', meta);
+// Work lists it with the jobs, not under Challenges: player boards are jobs like any other. Build leads with it too.
+function plyRowMeta() {
+  if (PLY.state === 'off') return 'Play from a code';
+  if (!PLY.got.shelf || !PLY.got.plays) return 'Shared jobs';
+  var M = plyModel(), nf = plyFreshCount(M), ns = M.series.filter(function (s) { return !s.broken; }).length;
+  return nf ? nf + ' fresh to test' : plural(M.jobs.filter(plySeen).length, 'job', 'jobs') + ' shared' + (ns ? ' · ' + plural(ns, 'series', 'series') : '');
+}
+HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 85, html: function () {
+  return rowButton('players', 'Made by players', 'Boards other players built, by shop. Test, prove, vote, run a series.', plyRowMeta());
 } });
+HOME_ROWS.push({ section: 'make', group: 'Play', order: 10, html: function () {
+  return rowButton('players', 'Play what players made', 'Every shared board and series, by shop, rating and length. Fresh ones need testers.', plyRowMeta());
+} });
+// The back arrow of Made by players leads where the player came from: a shop's page, Build, else Work.
+AFTER_RENDER.push(function () {
+  var s = String(app.screen || '');
+  if (/^shop-[a-z0-9-]+$/.test(s) || s === 'make' || s === 'work' || s === 'home') app.plyFrom = s === 'home' ? 'work' : s;   // from Today: Work, which lists it
+});
+Object.defineProperty(BACK_TO, 'players', { configurable: true, enumerable: true, get: function () {
+  var f = app.plyFrom;
+  if (typeof f === 'string' && /^shop-[a-z0-9-]+$/.test(f) && SCREENS[f]) return [f, plyShopName(f.slice(5))];
+  if (f === 'make') return ['make', SHELL_LABEL.make];
+  return ['work', 'Work'];
+} });
+// Today, for a player who holds the maker licence, while their shop has no player board yet: an ask to build the first.
+function plyBuildFirstCard(M) {
+  var shop = typeof shellShop === 'function' ? shellShop() : '';
+  if (!shop || !PLY.me || !plyLicence().ok || plyShopJobs(M, shop).length) return '';
+  return '<section class="tcard tcard-small tcard-ply"><p class="eyebrow">From players</p><p class="tcard-title">No ' + esc(plyShopName(shop)) + ' board from a player yet</p>' +
+    '<p class="muted">You have proven enough jobs to make one. Build the first, and it shows on the shop page for everyone.</p><div class="actions"><button class="btn small" data-act="go" data-to="write">Build one</button></div></section>';
+}
+// Every shop's page has a card for its player boards: first among the shop's sets once it has some, last while it has
+// none (then it asks for the first one). Not shown on a page with no shared list.
+function plyShopRowHTML(id) {
+  var name = esc(plyShopName(id)), desc, meta, cls = '';
+  if (!PLY.got.shelf || !PLY.got.plays) { desc = 'Boards players built for this shop.'; meta = 'Loading'; }
+  else {
+    var M = plyModel(), list = plyShopJobs(M, id), nf = list.filter(function (j) { return j.fresh && j.author !== PLY.me && !j.mine; }).length;
+    var ns = typeof plySerShop === 'function' ? plySerShop(M, id).length : 0;
+    if (!list.length) { desc = 'None yet for ' + name + '. Build the first board and it shows here.'; meta = 'Be first'; cls = ' ply-row-empty'; }
+    else {
+      var top = plySorted(list.filter(function (j) { return !j.fresh; }), 'top')[0];
+      desc = (top ? 'Top: ' + esc(top.title) + ' · 👍 ' + top.agg.up : plural(nf, 'new board needs', 'new boards need') + ' testers') + (ns ? ' · ' + plural(ns, 'series', 'series') : '') + '.';
+      if (nf && top) desc += ' ' + plural(nf, 'new one needs', 'new ones need') + ' testers.';
+      meta = plural(list.length, 'board', 'boards');   // short: on a phone the tile shows only the title and this line
+    }
+  }
+  return '<button class="row ply-row' + cls + '" data-act="ply-shop" data-shop="' + esc(id) + '"><span class="row-title">By players</span><span class="row-desc">' + desc + '</span><span class="row-meta">' + meta + '</span>' + rowIcon('players') + '</button>';
+}
+(typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS : []).forEach(function (p) {
+  HOME_ROWS.push({ section: 'trades', group: p.name, get order() { return PLY.got.shelf && plyShopJobs(plyModel(), p.id).length ? 5 : 95; },
+    when: function () { return PLY.state !== 'off'; }, html: function () { return plyShopRowHTML(p.id); } });
+});
 // Today: the card after the job of the week, while fresh boards wait for testers (src/ext/shell.js asks for it).
 function plyTodayCard() {
   if (!PLY.got.shelf || !PLY.got.plays) return '';
   var M = plyModel(), pool = plyPool(M, true);
-  if (!pool.length) return '';
+  if (!pool.length) return (typeof plySerTodayCard === 'function' && plySerTodayCard()) || plyBuildFirstCard(M);
   return '<section class="tcard tcard-small tcard-ply"><p class="eyebrow">From players · fresh boards</p><p class="tcard-title">' + plural(pool.length, 'board needs', 'boards need') + ' testers</p>' +
     '<p class="muted">Be one of the first ' + PLY_FRESH + ' to try a new board.</p><div class="actions"><button class="btn small" data-act="ply-test">Test one</button><button class="btn small quiet" data-act="go" data-to="players">See all</button></div></section>';
 }
@@ -758,7 +868,9 @@ ACT['ply-filters'] = function () { var st = plyUi(); st.filters = !st.filters; r
 ACT['ply-filters-close'] = function () { plyUi().filters = false; render(); };
 ACT['ply-f'] = function (el) {
   var st = plyUi(), k = el && el.getAttribute('data-k'), v = el && el.getAttribute('data-v');
-  if (k === 'skin') st.skin = v === '' || plySkinOk(v) ? v : '';
+  if (k === 'shop') st.shop = plyShopOk(v) ? v : '';
+  else if (k === 'rate') st.rate = plyPick(PLY_RATES, v, 'all');
+  else if (k === 'len') st.len = plyPick(PLY_LENS, v, 'all');
   else if (k === 'tag') st.tag = plyTagOk(v) ? v : '';
   else if (k === 'size') st.size = plyPick(PLY_SIZES, v, 'all');
   else if (k === 'diff') st.diff = plyPick(PLY_DIFFS, v, 'all');
@@ -768,7 +880,18 @@ ACT['ply-f'] = function (el) {
   plyRemember();
   render();
 };
-ACT['ply-clear'] = function () { var st = plyUi(); st.q = ''; st.skin = ''; st.tag = ''; st.size = 'all'; st.diff = 'all'; st.status = 'all'; st.page = 0; plyRemember(); render(); };
+ACT['ply-clear'] = function () { var st = plyUi(); st.q = ''; st.shop = ''; st.tag = ''; st.size = 'all'; st.diff = 'all'; st.status = 'all'; st.rate = 'all'; st.len = 'all'; st.page = 0; plyRemember(); render(); };
+// From a shop's page: the players' boards of that shop, every other filter cleared.
+ACT['ply-shop'] = function (el) {
+  var id = el && el.getAttribute('data-shop'), st = plyUi();
+  if (!plyShopOk(id)) return;
+  st.q = ''; st.shop = id; st.tag = ''; st.size = 'all'; st.diff = 'all'; st.status = 'all'; st.rate = 'all'; st.len = 'all'; st.page = 0; st.filters = false;
+  plyRemember();
+  app.fitTab = app.fitTab || {};
+  var M = plyModel(), mine = plyShopJobs(M, id);
+  app.fitTab.players = mine.some(function (j) { return !j.fresh; }) || !mine.length ? 'popular' : 'fresh';
+  go('players');
+};
 ACT['ply-page'] = function (el) { var st = plyUi(); st.page += Number(el && el.getAttribute('data-d')) > 0 ? 1 : -1; render(); };
 ACT['ply-mpage'] = function (el) { var st = plyUi(); st.mpage += Number(el && el.getAttribute('data-d')) > 0 ? 1 : -1; render(); };
 ON_INPUT['ply-q'] = function (t) { var st = plyUi(); st.q = String(t.value || '').slice(0, 60); st.page = 0; render(); };
@@ -817,8 +940,9 @@ ACT['ply-remove-yes'] = function (el) {
   var st = plyUi(), j = plyFind(el && el.getAttribute('data-key'));
   if (!j || st.arm !== j.key || !PLY.owner || j.author === PLY.me || !plyCanWrite()) return;
   st.arm = ''; st.open = '';
-  var jobs = plyShelfJobs(PLY.shelf[j.author]).filter(function (x) { return x.id !== j.id; }).map(plyJobOut), p;
-  try { p = Promise.resolve(PLY.db.doc('shelf/' + j.author).set({ v: 1, jobs: jobs })); } catch (e) { p = Promise.reject(e); }
+  var raw = PLY.shelf[j.author], jobs = plyShelfJobs(raw).filter(function (x) { return x.id !== j.id; }).map(plyJobOut), p;
+  var doc = plyShelfDoc(jobs, typeof plySerList === 'function' ? plySerList(raw) : []);
+  try { p = Promise.resolve(PLY.db.doc('shelf/' + j.author).set(doc)); } catch (e) { p = Promise.reject(e); }
   p.then(function () { toast('Removed from the shared list.'); }, function (e) { toast(plyErrText(e)); });
   render();
 };
@@ -883,8 +1007,12 @@ function plyShareSheet(st, A, v) {
   if (!ui.share) return '';
   if (plyShareWhy(st, A, v)) { ui.share = false; return ''; }
   var code = plyCodeOf(A), again = PLY.myShelf.some(function (j) { return j.code === code; }), full = !again && PLY.myShelf.length >= PLY_MAX_JOBS;
-  var skin = plySkinOf(A);
-  var h = '<dl class="ply-figs"><div><dt>Title</dt><dd>' + esc(plyStr(st.title, 60) || 'Untitled job') + '</dd></div><div><dt>Kind</dt><dd>' + esc(SKIN_LABEL[skin]) + '</dd></div><div><dt>Par</dt><dd>' + v.par + '</dd></div>' + (A.tree ? '<div><dt>What</dt><dd>A whole machine, ' + plural(A.tree.boards.length, 'board', 'boards') + (plyShape(code).levels > 2 ? ', ' + plyShape(code).levels + ' levels' : '') + '</dd></div>' : '') + '</dl>';
+  if (!plyShopOk(ui.sshop)) ui.sshop = plyGuessShop(A);
+  var shops = typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS : [];
+  var pick = '<div class="field ply-shoppick"><label for="ply-share-shop">Shop page</label><select id="ply-share-shop">' + shops.map(function (p) {
+    return '<option value="' + esc(p.id) + '"' + (p.id === ui.sshop ? ' selected' : '') + '>' + esc(p.name) + '</option>';
+  }).join('') + '</select></div>';
+  var h = pick + '<dl class="ply-figs"><div><dt>Title</dt><dd>' + esc(plyStr(st.title, 60) || 'Untitled job') + '</dd></div><div><dt>Par</dt><dd>' + v.par + '</dd></div>' + (A.tree ? '<div><dt>What</dt><dd>A whole machine, ' + plural(A.tree.boards.length, 'board', 'boards') + (plyShape(code).levels > 2 ? ', ' + plyShape(code).levels + ' levels' : '') + '</dd></div>' : '') + '</dl>';
   if (full) {
     return fitSheet('ply-share-no', 'Share with players', h + '<p class="ply-err">You already share ' + PLY_MAX_JOBS + ' jobs, the most there is room for. Unpublish one in Made by players first.</p>' +
       '<div class="actions"><button class="btn" data-act="ply-share-no">Close</button></div>', 'ply-sheet');
@@ -894,7 +1022,7 @@ function plyShareSheet(st, A, v) {
     var on = ui.tags.indexOf(t[0]) >= 0;
     return '<button class="btn small ply-fchip" data-act="ply-tag" data-v="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (!on && ui.tags.length >= 2 ? ' aria-disabled="true"' : '') + '>' + t[1] + '</button>';
   }).join('') + '</div>' +
-    '<p>Everyone who opens this page will see it, with your name. It starts in Fresh until ' + PLY_FRESH + ' players have tried it.' + (again ? ' You shared this job before: sharing it again updates it.' : '') + '</p>' +
+    '<p>Everyone who opens this page will see it, with your name, here and on the ' + esc(plyShopName(ui.sshop)) + ' page. It starts in Fresh until ' + PLY_FRESH + ' players have tried it.' + (again ? ' You shared this job before: sharing it again updates it.' : '') + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="ply-share-yes"' + (ready ? '' : ' aria-disabled="true" title="Pick a label first"') + '>Yes, share it</button><button class="btn" data-act="ply-share-no">Not now</button></div>', 'ply-sheet');
 }
 function plyNewId() {
@@ -908,9 +1036,19 @@ ACT['ply-share'] = function () {
   if (why) { toast(why); return; }
   var code = plyCodeOf(m.A), prev = PLY.myShelf.filter(function (j) { return j.code === code; })[0];
   ui.tags = prev ? prev.tags.slice() : [];
+  ui.sshop = prev ? plyShopOf(prev) : plyGuessShop(m.A);
   ui.share = true;
   render();
 };
+// The shop a new board is listed in, until the maker picks another: the "shop:" line of a written scenario, else its kind.
+function plyGuessShop(A) {
+  var text = '';
+  try { if (app.screen === 'write' && typeof wsState === 'function') text = String(wsState().text || ''); } catch (e) { text = ''; }
+  var m = /^\s*shop:\s*(.+?)\s*$/im.exec(text), name = m ? m[1].toLowerCase() : '';
+  var hit = name && typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS.filter(function (p) { return p.name.toLowerCase() === name; })[0] : null;
+  return hit ? hit.id : plySkinShop(plySkinOf(A));
+}
+ON_CHANGE['ply-share-shop'] = function (t) { var v = String(t.value || ''); if (plyShopOk(v)) plyUi().sshop = v; };
 ACT['ply-tag'] = function (el) {
   var ui = plyUi(), t = el && el.getAttribute('data-v'), at = ui.tags.indexOf(t);
   if (!plyTagOk(t)) return;
@@ -932,7 +1070,7 @@ ACT['ply-share-yes'] = function () {
   ui.share = false;
   var rating = !m.A.tree && typeof svcRatedRigRating === 'function' ? svcRatedRigRating(m.A.rig, m.v) : null, now = Date.now(), prev = at >= 0 ? PLY.myShelf[at] : null;
   var job = { id: prev ? prev.id : plyNewId(), code: code, title: plyStr(m.st.title, 60) || 'Untitled job', story: plyStr(m.st.story, 300),
-    skin: plySkinOf(m.A), par: m.v.par, rating: rating === null || !isFinite(rating) ? null : rating, at: now, pub: prev ? prev.pub || prev.at : now, tags: plyTags(ui.tags) };
+    skin: plySkinOf(m.A), par: m.v.par, rating: rating === null || !isFinite(rating) ? null : rating, at: now, pub: prev ? prev.pub || prev.at : now, tags: plyTags(ui.tags), shop: plyShopOk(ui.sshop) ? ui.sshop : plyGuessShop(m.A) };
   if (prev) PLY.myShelf[at] = job; else PLY.myShelf.push(job);
   PLY.model = null;
   plyPut('shelf');

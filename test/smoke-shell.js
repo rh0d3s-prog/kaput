@@ -42,7 +42,7 @@ T.expect(/data-to="start"><span class="row-title">About</.test(T.index()), 'the 
 /* ---------- sections and the tab bar ---------- */
 console.log('sections');
 T = boot({ hash: '#home', ext: SHOW });
-const TABS = { home: 'Today', learn: 'Learn', work: 'Work', make: 'Build', you: 'You' };
+const TABS = { home: 'Today', learn: 'Learn', work: 'Work', make: 'Community', you: 'You' };
 Object.keys(TABS).forEach(s => {
   T.click('go', { to: s }); T.sane('section ' + s);
   T.expect(lit(T) === s && (T.html().match(/aria-current="page"/g) || []).length === 1, s + ': its tab is marked, and only it');
@@ -111,7 +111,7 @@ function controls(html) {
   }
   return out;
 }
-const SAFE = /^(go|acad-lesson|sig-random|sig-job|sig-daily|run-start|shell-sub|start-learn|start-job|start-trade|sig-manual|sig-back)$/;
+const SAFE = /^(go|acad-lesson|sig-random|sig-job|sig-daily|run-start|pj-new|shell-sub|start-learn|start-job|start-trade|sig-manual|sig-back)$/;
 const reached = new Set(), views = [];
 // #trades is a section too (src/ext/home.js SHELL_GROUPS.trades), one step from Work's All trades card: its area
 // sub-tabs count like any section's sub-tabs. Checked here that it really is one step from Work, and that every trade

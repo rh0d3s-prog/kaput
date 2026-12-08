@@ -108,7 +108,11 @@
     'appliance repair': 'electric', computers: 'network', 'computers and networks': 'network', network: 'network', clinical: 'clinic', 'clinical diagnosis': 'clinic',
     clinic: 'clinic', money: 'process', 'money and paperwork': 'process', office: 'process', garden: 'garden', gardening: 'garden', 'gardening and plants': 'garden',
     engines: 'car', 'small engines': 'car', bikes: 'bike', bicycles: 'bike', motorcycles: 'car', electronics: 'phone', 'phones and electronics': 'phone', phone: 'phone',
-    logic: 'electric', 'logic and controls': 'electric', aviation: 'aircraft', 'field calls': 'electric', field: 'electric', electric: 'electric' };
+    logic: 'electric', 'logic and controls': 'electric', aviation: 'aircraft', 'field calls': 'electric', field: 'electric', electric: 'electric', grammar: 'process', 'grammar and editing': 'process' };
+  // The game's shops, in Work's order (src/ext/shell.js): the names the format offers. Every one is in SHOPS.
+  var SHOP_NAMES = ['Automotive', 'Home plumbing', 'Home electrical', 'Cooking', 'Heating and cooling', 'Appliance repair', 'Baking and pastry', 'Computers and networks',
+    'Clinical diagnosis', 'Money and paperwork', 'Grammar and editing', 'Gardening and plants', 'Small engines', 'Bicycles', 'Motorcycles', 'Phones and electronics',
+    'Logic and controls', 'Aviation', 'Field calls'];
   var SKIN_SHOP = { car: 'Automotive', plumbing: 'Home plumbing', electric: 'Home electrical', kitchen: 'Cooking', hvac: 'Heating and cooling', network: 'Computers and networks',
     clinic: 'Clinical diagnosis', process: 'Money and paperwork', garden: 'Gardening and plants', bike: 'Bicycles', phone: 'Phones and electronics', aircraft: 'Aviation' };
   var SUP_WORDS = [['power', 0], ['an enable', 1], ['enable', 1], ['a go-ahead', 1], ['a clock', 2], ['clock', 2]];
@@ -128,6 +132,7 @@
     function err(line, msg) { if (errors.length < 30) errors.push({ line: line, msg: msg }); }
     if (typeof text !== 'string' || !text.trim()) { err(0, 'There is nothing to read. Paste a scenario, or open a file.'); return { ok: false, errors: errors, doc: doc }; }
     if (text.length > MAX_TEXT) { err(0, 'That is too long to be a scenario (' + text.length + ' characters; the most is ' + MAX_TEXT + ').'); return { ok: false, errors: errors, doc: doc }; }
+    text = unwrap(text);
     if (/^\s*\{/.test(text)) return fromJSON(text);
     var lines = text.replace(/\r\n?/g, '\n').split('\n'), cur = null, seenHead = false, n;
     function board(name, at) { var b = { name: name, ins: [], outs: [], parts: [], boxes: [], line: at }; doc.boards.push(b); return b; }
@@ -193,6 +198,23 @@
     resolveFeeds(doc, err);
     void seenHead;
     return { ok: !errors.length, errors: errors, doc: doc };
+  }
+  /* What a chat assistant gives back: the scenario in a code block, often with a sentence before or after it. Keep
+     only the scenario: the first fenced block that holds one, else the text from its "KAPUT SCENARIO" line on. Lines
+     before that line become blank, so the line numbers in error messages still match what the player pasted. */
+  function unwrap(text) {
+    var t = text.replace(/\r\n?/g, '\n'), re = /^[ \t]*```[^\n]*\n([\s\S]*?)^[ \t]*```[ \t]*$/gm, m, L, h;
+    while ((m = re.exec(t))) {
+      if (/^\s*(kaput scenario\b|\{)/i.test(m[1]) || /^[ \t]*kaput scenario\b/im.test(m[1])) {
+        var pre = t.slice(0, m.index).split('\n').length;     // the block's first line, counted from 1
+        t = new Array(pre + 1).join('\n') + m[1];
+        break;
+      }
+    }
+    L = t.split('\n');
+    for (h = 0; h < L.length && !/^\s*kaput scenario\b/i.test(L[h]); h++) { /* the header line */ }
+    if (h < L.length && h > 0 && !/^\s*\{/.test(t)) for (var i = 0; i < h; i++) L[i] = '';
+    return L.map(function (ln) { return /^[ \t]*```/.test(ln) ? '' : ln; }).join('\n');   // a stray fence line is blank
   }
   // "fed by A and B" is split once every name in the file is known, so a name may hold "and".
   function resolveFeeds(doc, err) {
@@ -270,6 +292,17 @@
     if (nB > L.MAX_BOARDS) err(0, 'Too many boards (' + nB + '). The most is ' + L.MAX_BOARDS + '.');
     // Said here, so nothing is cut short later without a word.
     if (doc.title && doc.title.length > S.LIMITS2.title) err(0, 'The title is ' + doc.title.length + ' characters long. The most is ' + S.LIMITS2.title + '.');
+    // A story over the limit keeps its first whole sentences; the rest opens the scene (AI-written stories run long).
+    if (doc.story && doc.story.length > S.LIMITS2.story) {
+      var cut = -1, re = /[.!?]["')]?(\s|$)/g, mm;
+      while ((mm = re.exec(doc.story)) && mm.index + mm[0].trimEnd().length <= S.LIMITS2.story) cut = mm.index + mm[0].trimEnd().length;
+      if (cut >= 40) {
+        var rest = doc.story.slice(cut).trim(), was = doc.story.length;
+        doc.story = doc.story.slice(0, cut); doc.scene = rest + (doc.scene ? ' ' + doc.scene : '');
+        // Said, never silent (smoke-qa-fixes): the Check step shows doc.notes.
+        doc.notes = (doc.notes || []).concat(['The story was ' + was + ' characters, over ' + S.LIMITS2.story + '. Its last sentences now open the scene: ' + rest.slice(0, 120) + (rest.length > 120 ? '…' : '')]);
+      }
+    }
     if (doc.story && doc.story.length > S.LIMITS2.story) err(0, 'The story is ' + doc.story.length + ' characters long. The most is ' + S.LIMITS2.story + ': put the rest in the scene.');
     for (b = 0; b < nB; b++) {
       var nParts = B[b].ins.length + B[b].parts.length, nSw = B[b].parts.filter(function (p) { return kindOf(p.kind) === 'switch'; }).length;
@@ -307,6 +340,18 @@
         }
       });
     });
+    // A light, motor, output or gauge is an end of the line: what the player sees. The engine refuses a board where one
+    // feeds another part, so say which (AI-written scenarios do this, a pump written as a motor).
+    B.forEach(function (bd) {
+      var t = {};
+      bd.parts.forEach(function (p) { t[low(p.name)] = p; });
+      bd.parts.forEach(function (p) {
+        p.from.concat(p.needs.map(function (x) { return x.from; })).forEach(function (f) {
+          var q = own(t, low(f)) ? t[low(f)] : null;
+          if (q && (q.t === 'load' || q.t === 'meter')) err(p.line, p.name + ' is fed by ' + q.name + ', but ' + q.name + ' is a ' + q.kind + ': an end the player sees, so nothing can be fed by it. If it passes something on, make it a pump or a driver, and put the light, output or gauge after it.');
+        });
+      });
+    });
     for (b = 1; b < nB; b++) if (B[b].name && !own(unitBoard, b)) err(B[b].line, 'The board "' + B[b].name + '" belongs to no unit. Add a part "' + B[b].name + ' = unit, fed by ..." on the board above it.');
     if (errors.length) return { ok: false, errors: errors };
 
@@ -330,6 +375,14 @@
       items.forEach(function (it, n) { var key = low(it.name) + (it.t === 'port' ? '' : ''); if (it.t === 'port') idx['port:' + low(it.name)] = n; else idx[low(it.name)] = n; });
       function find(name, line, who) {
         var kk = low(name);
+        var isOut = items.some(function (x) { return x.t === 'port' && x.name === who && low(x.portOf) === kk; });   // a unit's own out
+        if (own(idx, kk) && items[idx[kk]].t === 'box' && !isOut) {
+          // Fed by a unit by its own name: that means its out, when it has one (AI-written machines do this).
+          var outs = items.filter(function (x) { return x.t === 'port' && low(x.portOf) === kk; });
+          if (outs.length === 1) return items.indexOf(outs[0]);
+          err(line, who + ' is fed by the unit ' + name + '. Name what leaves it instead, one of its "out" names: ' + outs.map(function (x) { return x.name; }).join(', ') + '.');
+          return -1;
+        }
         if (own(idx, kk)) return idx[kk];
         if (own(idx, 'port:' + kk)) return idx['port:' + kk];
         if (own(byName, kk)) err(line, who + ' is fed by ' + name + ', which is on another board. A board can only use its own parts, its "in" names, and the "out" names of its units.');
@@ -349,6 +402,24 @@
         var want = unitBoard[bi].p.from.length;
         if (bd.ins.length !== want) err(bd.line, 'The unit ' + bd.name + ' is fed by ' + want + ' part' + (want === 1 ? '' : 's') + ', so its board needs "in:" with ' + want + ' name' + (want === 1 ? '' : 's') + ' (it has ' + bd.ins.length + ').');
       }
+      // What to say when a part finds no room: the chain that pushed it past the right edge, with the steps that a
+      // "needs ... from" line added (a part sits one step right of everything it takes, its needs included).
+      function crowded(it) {
+        var where = bd.name ? 'The board ' + bd.name : 'The board';
+        if (!it.i.length || col[it.i[0]] < 0) return where + ' is too crowded at ' + it.name + ': at most ' + ROWS + ' parts in a column. Split part of it into a unit.';
+        var c0 = 0;
+        it.i.forEach(function (f) { c0 = Math.max(c0, col[f]); });
+        if (c0 + 1 < COLS) return where + ' is too crowded at ' + it.name + ': at most ' + ROWS + ' parts side by side in a column. Split part of it into a unit.';
+        var chain = [it.name], cur = it, viaNeed = false;
+        for (var g = 0; g < 40 && cur.i && cur.i.length; g++) {
+          var bq = -1;
+          cur.i.forEach(function (f, j) { if (bq < 0 || col[f] > col[cur.i[bq]]) bq = j; });
+          if (cur.u && bq >= cur.i.length - cur.u.length) viaNeed = true;   // the needs come after the plain feeds
+          cur = items[cur.i[bq]]; chain.unshift(cur.name);
+        }
+        return where + ' is too wide at ' + it.name + ': ' + chain.join(' > ') + ' is ' + chain.length + ' steps, and the most is ' + COLS + '.' +
+          (viaNeed ? ' A part that needs power, an enable or a clock from another part sits after that part too.' : '') + ' Shorten that chain, or move part of it into a unit.';
+      }
       // Columns in dependency order; a loop is an error.
       var col = [], done = 0, n2 = items.length, guard = 0, used = [];
       for (k = 0; k < n2; k++) col.push(-1);
@@ -366,7 +437,7 @@
             for (var y = 0; y < ROWS; y++) if (used[c].indexOf(y) < 0 && Math.abs(y - want2) < bd2) { bd2 = Math.abs(y - want2); best = y; }
             it.x = c; it.y = best; used[c].push(best); col[k] = c; placed = true; done++;
           }
-          if (!placed) { err(it.line, (bd.name ? 'The board ' + bd.name : 'The board') + ' is too wide or too crowded at ' + it.name + ': at most ' + COLS + ' steps from left to right and ' + ROWS + ' parts in a column. Split part of it into a unit.'); col[k] = 0; it.x = 0; it.y = 0; done++; }
+          if (!placed) { err(it.line, crowded(it)); col[k] = 0; it.x = 0; it.y = 0; done++; }
         }
       }
       if (done < n2) err(bd.line, (bd.name ? 'On the board ' + bd.name + ', ' : '') + 'some parts feed each other in a circle (' + items.filter(function (x, kk) { return col[kk] < 0; }).map(function (x) { return x.name; }).slice(0, 4).join(', ') + '). A feed must run one way, from left to right.');
@@ -603,9 +674,9 @@
     'A Kaput scenario is a broken system and one fault. The player reads what is free, measures, and names the part.',
     '',
     'THE FILE. Plain text. Lines that start with # are notes to yourself.',
-    '  title:       a short name for the job',
-    '  shop:        ' + Object.keys(SKIN_SHOP).map(function (k) { return SKIN_SHOP[k]; }).join(', '),
-    '  story:       what the customer says. It must be true to what can be seen at the start, and must not name the faulty part.',
+    '  title:       a short name for the job, at most ' + S.LIMITS2.title + ' characters',
+    '  shop:        one of ' + SHOP_NAMES.join(', '),
+    '  story:       what the customer says, at most ' + S.LIMITS2.story + ' characters (two or three short sentences). It must be true to what can be seen at the start, and must not name the faulty part.',
     '  scene:       where we are, a few sentences (optional)',
     '  system:      how the healthy system works (optional; it becomes the manual)',
     '  how it works: Heading | what the player learns, shown after the job is solved (optional)',
@@ -632,8 +703,8 @@
     '  takes over        on when its feed is off (a standby)',
     '  cutoff            trips when its feed is above its setting',
     '  sensor            reports the level it senses',
-    '  light, motor, output   something the player can see for free',
-    '  gauge             a reading the player gets for free',
+    '  light, motor, output   something the player can see for free. An end: nothing can be fed by it (a pump that pushes water on is a pump)',
+    '  gauge             a reading the player gets for free. Also an end',
     '  changeover        fed by A, B and a select line: passes A, or B when the select line is on',
     '  two of three      fed by three, gives the middle one',
     '  compares          fed by A and B: on while A is above B',
@@ -646,7 +717,7 @@
     '    in: one name for each feed of the unit, in order',
     '    ...its parts...',
     '    out: the part or parts that leave the unit',
-    '  The board above uses the "out" names as feeds. Units can sit inside units, ' + L.MAX_LEVELS + ' levels deep.',
+    '  The board above uses the "out" names as feeds, not the name of the unit itself. Each out takes a step of its own there, so a unit counts as two steps. Units can sit inside units, ' + L.MAX_LEVELS + ' levels deep.',
     '',
     'THE FAULT.   fault: Part name, how it failed',
     '  broken, stuck on, weak, bad connection, shorted, noisy, running high, trips early, reads low,',
@@ -676,10 +747,16 @@
     '- One fault only. Pick one a real technician meets, not the first part in the chain.',
     '- If the fault only shows when a switch is set a certain way, put that switch on the board.',
     '- Write the "system" line so that it explains the healthy machine without naming the fault.',
+    '- Make the player measure to find it: put two or three plain parts (a wire, pipe, hose, connector or filter) on the',
+    '  path between the fault and what shows it, so several parts could explain what is seen.',
+    '- Keep every board small: count the steps along its longest chain, a unit as two, and stay at ' + COLS + ' or fewer.',
+    '  A part comes one step after everything it takes, its "needs ... from" parts included.',
+    '  Past that, move a group of parts into a unit with its own board.',
     '',
-    'Answer with the scenario in a single code block, in exactly this format, and nothing after it:',
+    'Answer with the scenario in a single code block, and nothing after it. The block starts with the line',
+    'KAPUT SCENARIO and holds only the scenario, never these instructions. The format:',
     '',
-    SPEC,
+    SPEC.split('\n\n').slice(1).join('\n\n'),    // without its opening sentence, which readers took for a first line
     '',
     'An example of one board:',
     '',
@@ -689,7 +766,7 @@
     EXAMPLE
   ].join('\n');
 
-  var api = { parse: parse, build: build, read: read, write: write, toJSON: toJSON, kindOf: kindOf, KINDS: KINDS, FAULTS: FAULTS, SHOPS: SHOPS, SKIN_SHOP: SKIN_SHOP,
+  var api = { parse: parse, build: build, read: read, write: write, toJSON: toJSON, kindOf: kindOf, KINDS: KINDS, FAULTS: FAULTS, SHOPS: SHOPS, SKIN_SHOP: SKIN_SHOP, SHOP_NAMES: SHOP_NAMES,
     SPEC: SPEC, TEMPLATE: TEMPLATE, EXAMPLE: EXAMPLE, PROMPT: PROMPT, MAX_TEXT: MAX_TEXT };
   if (node) module.exports = api;
   else root.KaputSheet = api;

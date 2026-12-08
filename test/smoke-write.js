@@ -21,9 +21,9 @@ T.expect(typeof T.sandbox.__ws.screens.write === 'function' && T.sandbox.__ws.sc
 T.hash('#write');
 let h = T.html();
 T.expect(/screen-write/.test(T.els.app.className) && /<h1>Build a scenario<\/h1>/.test(h), 'the screen opens');
-T.expect(/data-act="ws-scratch"><b>Build on the board</.test(h) && /<label class="btn ws-way" for="ws-file"><b>Open a file</.test(h) && /data-act="ws-paste"><b>Paste text</.test(h) &&
-  /data-act="ws-try" data-k="template"><b>Example: one board</.test(h) && /data-act="ws-try" data-k="example"><b>Example: a machine</.test(h) && /data-act="ws-copy" data-k="prompt"><b>Have an AI write it</.test(h),
-  'the start offers six ways in: on the board, a file, pasted text, two examples, an AI prompt');
+T.expect(/data-act="ws-scratch">(<i[^>]*>[^<]*<\/i>)?<b>Empty board</.test(h) && /<label class="btn ws-way" for="ws-file">(<i[^>]*>[^<]*<\/i>)?<b>Open a file</.test(h) && /data-act="ws-sheet" data-k="import">(<i[^>]*>[^<]*<\/i>)?<b>Paste it</.test(h) &&
+  /data-act="ws-try" data-k="template">(<i[^>]*>[^<]*<\/i>)?<b>A finished job</.test(h) && /data-act="ws-sheet" data-k="shops">(<i[^>]*>[^<]*<\/i>)?<b>Every shop</.test(h) && /data-act="ws-copy" data-k="prompt">(<i[^>]*>[^<]*<\/i>)?<b>Have an AI write it</.test(h),
+  'the start offers six ways in: an empty board, a finished example, every shop\'s template, a file, pasted text or a code, an AI prompt');
 T.expect(/data-act="ws-copy" data-k="template">Copy the template</.test(h) && /data-k="example">Copy the machine example</.test(h) && (h.match(/id="ws-file"/g) || []).length === 1, 'the template and the example can still be copied, and there is one file input');
 T.expect(!/<details/.test(h) && !/class="fit-topic"/.test(h), 'nothing expands in place');
 T.sane('write start');

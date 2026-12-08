@@ -25,7 +25,7 @@
 (async function () {
   var ROUTES = ['start', 'home', 'learn', 'work', 'make', 'you', 'trades', 'service', 'service-guide', 'academy',
     'rules', 'guide', 'primers', 'jobs-garage', 'jobs-field', 'jobs-car', 'garage-daily', 'svc-rated', 'sprint', 'week', 'myshop', 'training', 'players',
-    'write', 'remix', 'achievements', 'record', 'settings', 'full-cooking', 'play', 'tree', 'lesson'];
+    'write', 'remix', 'achievements', 'record', 'settings', 'full-cooking', 'proj-motorcycles', 'project', 'play', 'tree', 'lesson'];
   var SKIP = /^(go|back|sig-leave|tree-leave|sig-job|acad-lesson|gd-play|shell-tab|fit-tab|shell-sub)$|yes|confirm|commit|publish|share|copy|delete|remove|reset|clear|import|export|signoff|hand-?back|unpublish|vote|thumb|rename|save|start-again|restart/;
   if (window.AUDIT_SKIP) SKIP = new RegExp(SKIP.source + '|' + window.AUDIT_SKIP.source);
   var MAX = window.AUDIT_MAX || 25, routes = window.AUDIT_ROUTES || ROUTES;

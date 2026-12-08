@@ -17,7 +17,7 @@ const read = f => fs.readFileSync(at(f), 'utf8');
 const list = (dir, ext) => fs.existsSync(at(dir)) ? fs.readdirSync(at(dir)).filter(f => f.endsWith(ext)).sort().map(f => dir + '/' + f) : [];
 
 const css = ['src/style.css'].concat(list('src/ext', '.css')).map(read).join('\n');
-const logic = ['src/signal.js', 'src/blocks.js', 'src/levels.js', 'src/sheet.js', 'src/synth.js', 'src/signal-content.js'].concat(list('src/sigpacks', '.js'), ['src/run.js'], list('src/runs', '.js'));
+const logic = ['src/signal.js', 'src/blocks.js', 'src/levels.js', 'src/sheet.js', 'src/starters.js', 'src/synth.js', 'src/signal-content.js'].concat(list('src/sigpacks', '.js'), ['src/run.js'], list('src/runs', '.js'), ['src/project.js'], list('src/projects', '.js'));
 const uiFiles = ['src/ui1.js', 'src/ui2.js', 'src/ui4.js'].concat(list('src/ext', '.js'), ['src/ui-boot.js']);
 const ui = "(function () {\n'use strict';\n" + uiFiles.map(read).join('\n') + '\n})();';
 const js = logic.map(read).concat([ui]).join('\n');

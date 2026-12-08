@@ -169,9 +169,9 @@ function viewHow() {
       ['Today', 'One service job a day, the same for everyone. Automotive adds the Garage daily.'],
       ['Shops', 'Pick your shop under Work: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
       ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
-      ['Build', 'Build a job of your own: put parts on a board, break one, and the game checks it is fair. Or remix a job you solved. Share it with players, or copy it as a code.'],
+      ['Community', 'What players make. Play: boards other players built, by shop, rating and length, and series of them played in a row. Build: a job of your own; put parts on a board, break one, and the game checks it is fair, or remix a job you solved. Share it with players, or copy it as a code.'],
       ['Rated and Sprint', 'Under Work, Challenges: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
-      ['Made by players', 'Under Work, Challenges: jobs other players built. Browse, play and vote.'],
+      ['Made by players', 'Under Community, on every shop page, and under Work: jobs other players built. Test the fresh ones, play, vote, run a series.'],
       ['Deep systems', 'A whole machine, such as a car, a PC or a furnace, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
       ['At a keyboard', 'Arrow keys move between parts. M measures, S scopes, F flips, O opens a cover, X fixes, H asks for a hint, I looks inside a unit, U goes up, Escape closes what is open, and on the shop pages it steps back up, from a set to its shop to All shops. During a call, 1 to 4 pick a level and 0 means no idea. After a fix, 1 to 4 pick the explanation, and on the result N opens the next job of the set.']
     ].map(function (w, i) { return ['w' + i, w[0], '<p>' + w[1] + '</p>']; }), 'Ways to play');
