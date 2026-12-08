@@ -424,10 +424,12 @@ function sigBoardDraw(g, o) {
   P.forEach(function (q) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); });
   if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
   var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
-  s.push('<svg class="board sig-board' + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  s.push('<svg class="board sig-board' + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px;--d-face:url(#' + hid + 'f)" role="group" aria-label="' + esc(rig.title || 'System') + '">');
   var aid = o.arrows ? 'sigarr' + uidSeq : '';
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern>' +
-    (aid ? '<marker id="' + aid + '" class="wire-arrow" viewBox="0 0 8 8" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>' : '') + '</defs>');
+    (aid ? '<marker id="' + aid + '" class="wire-arrow" viewBox="0 0 8 8" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>' : '') +
+    // the lit face of a part (z-depth.css): the stop colours come from the theme, and the svg's --d-face points at its own copy
+    '<linearGradient id="' + hid + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="d-face0"/><stop offset=".55" class="d-face1"/><stop offset="1" class="d-face2"/></linearGradient></defs>');
   // Open modules: a labelled dashed outline under their parts, outermost first. A nested outline sits inset from its
   // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
   byDepth.forEach(function (k2) {

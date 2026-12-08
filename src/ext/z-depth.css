@@ -1,0 +1,152 @@
+/* Depth: the game should feel like a lit workshop, not a flat page. One layer of light and material on top of every
+   screen, made only of backgrounds, shadows and filters, so it never moves a box or changes what fits (the one-screen
+   rule). It sorts after every other style file except z-phone.css.
+   The light comes from above: surfaces are a little brighter at the top edge, cast a shadow below, and press down when
+   clicked. The bench is a recessed tray under a lamp; parts sit on it and cast shadows. Shop accents set by
+   svc-themes.css as inset strips are restated here so the strips survive. */
+
+:root {
+  --d-hi: rgba(255, 255, 255, .85);          /* the lit top edge */
+  --d-lo: rgba(18, 34, 58, .10);             /* the shaded bottom edge */
+  --d-drop: 0 1px 0 rgba(18, 34, 58, .10), 0 6px 14px -6px rgba(18, 34, 58, .28);
+  --d-lift: 0 2px 0 rgba(18, 34, 58, .10), 0 14px 26px -10px rgba(18, 34, 58, .36);
+  --d-sheen: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%, rgba(18, 34, 58, .035));
+  --d-key: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%);
+  --d-key-lip: rgba(18, 34, 58, .28);
+  --d-well: inset 0 1px 0 rgba(18, 34, 58, .16), inset 0 8px 18px -8px rgba(18, 34, 58, .30), inset 0 0 70px rgba(18, 34, 58, .10);
+  --d-part: drop-shadow(0 1px 0 rgba(18, 34, 58, .30)) drop-shadow(0 4px 3px rgba(18, 34, 58, .22));
+  --d-lamp: rgba(255, 236, 190, .55);         /* the warm work lamp over the page */
+  --d-vig: rgba(18, 34, 58, .10);
+  --d-grain: .035;
+  --d-text: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --d-hi: rgba(255, 255, 255, .075);
+    --d-lo: rgba(0, 0, 0, .35);
+    --d-drop: 0 1px 0 rgba(0, 0, 0, .55), 0 10px 22px -10px rgba(0, 0, 0, .85);
+    --d-lift: 0 3px 0 rgba(0, 0, 0, .55), 0 18px 30px -12px rgba(0, 0, 0, .9);
+    --d-sheen: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .14));
+    --d-key: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .12));
+    --d-key-lip: rgba(0, 0, 0, .6);
+    --d-well: inset 0 1px 0 rgba(0, 0, 0, .6), inset 0 10px 22px -8px rgba(0, 0, 0, .7), inset 0 0 90px rgba(0, 0, 0, .45);
+    --d-part: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) drop-shadow(0 5px 4px rgba(0, 0, 0, .55));
+    --d-lamp: rgba(255, 205, 120, .075);
+    --d-vig: rgba(0, 0, 0, .55);
+    --d-grain: .06;
+    --d-text: 0 2px 0 rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  --d-hi: rgba(255, 255, 255, .075);
+  --d-lo: rgba(0, 0, 0, .35);
+  --d-drop: 0 1px 0 rgba(0, 0, 0, .55), 0 10px 22px -10px rgba(0, 0, 0, .85);
+  --d-lift: 0 3px 0 rgba(0, 0, 0, .55), 0 18px 30px -12px rgba(0, 0, 0, .9);
+  --d-sheen: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .14));
+  --d-key: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .12));
+  --d-key-lip: rgba(0, 0, 0, .6);
+  --d-well: inset 0 1px 0 rgba(0, 0, 0, .6), inset 0 10px 22px -8px rgba(0, 0, 0, .7), inset 0 0 90px rgba(0, 0, 0, .45);
+  --d-part: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) drop-shadow(0 5px 4px rgba(0, 0, 0, .55));
+  --d-lamp: rgba(255, 205, 120, .075);
+  --d-vig: rgba(0, 0, 0, .55);
+  --d-grain: .06;
+  --d-text: 0 2px 0 rgba(0, 0, 0, .45);
+}
+
+/* The room: a work lamp above, dark corners, and a fine grain so large areas are not dead flat. */
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% -8%, var(--d-lamp), transparent 72%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, var(--d-vig) 100%);
+  background-attachment: fixed;   /* the body's background paints the whole window, so no height is set here */
+}
+/* z-index -1: above the room's background, under everything else, without making #app a stacking context. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--d-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Headings stamped into the surface. */
+.logo, .shell-title, .tcard-big, .tcard-job h2, .tcard-rig h2, .th-hero .shell-title, .ticket h1 { text-shadow: var(--d-text); }
+
+/* Surfaces: lit top edge, shaded bottom edge, a soft shadow on the bench below. */
+.tcard, .cards .row, .shop-tile, .start-choice, .th-hero, .shop-line, .tray, .daily {
+  background-image: var(--d-sheen);
+  box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-drop);
+}
+.tcard-job { border-width: 2px; }
+.wrap.th .tcard-job, .wrap.th .tcard-next { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--th) 70%, transparent), inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.wrap.th .cards .row { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--th) 60%, transparent), inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.cards .row.row-next, .wrap.th .cards .row.row-next { box-shadow: inset 4px 0 0 var(--tool), inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.shop-tile { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--th, var(--rule)) 75%, transparent), inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.ms-tiles .shop-tile.ms-b { box-shadow: inset 0 4px 0 #b0713a, inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.ms-tiles .shop-tile.ms-s { box-shadow: inset 0 4px 0 #a9b4bd, inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+.ms-tiles .shop-tile.ms-g { box-shadow: inset 0 4px 0 #e2b93b, inset 0 -1px 0 var(--d-lo), var(--d-drop); }
+
+/* Lifting on hover, pressing on click. The lift is a shadow and a transform: no box moves in the layout. */
+.cards button.row:hover, .shop-tile:hover, .start-choice:hover, button.tcard:hover { transform: translateY(-2px); }
+.cards button.row:hover { box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-lift); }
+.wrap.th .cards button.row:hover { box-shadow: inset 3px 0 0 var(--th), inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-lift), 0 0 0 1px color-mix(in srgb, var(--th) 35%, transparent); }
+.shop-tile:hover { box-shadow: inset 0 3px 0 var(--th, var(--tool-edge)), inset 0 -1px 0 var(--d-lo), var(--d-lift); }
+.start-choice:hover { box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-lift); }
+.cards button.row:active, .shop-tile:active, .start-choice:active { transform: translateY(1px); box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), 0 1px 0 var(--d-key-lip); transition-duration: .04s; }
+
+/* Buttons are keys: a lit face, a lip underneath, and they sink when pressed. */
+.btn { background-image: var(--d-key); box-shadow: inset 0 1px 0 var(--d-hi), 0 2px 0 var(--d-key-lip); transition: background-color .14s ease, box-shadow .1s ease, transform .08s ease, filter .14s ease; }
+.btn:active:not([disabled]) { transform: translateY(2px); box-shadow: inset 0 1px 2px var(--d-key-lip); }
+.btn.tool {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 52%, rgba(120, 70, 0, .14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(120, 70, 0, .22), 0 3px 0 #8a6400, 0 6px 14px -4px color-mix(in srgb, var(--tool) 45%, transparent);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+.btn.tool:hover { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(120, 70, 0, .22), 0 3px 0 #8a6400, 0 8px 22px -4px color-mix(in srgb, var(--tool) 60%, transparent); }
+.btn.tool:active:not([disabled]) { transform: translateY(3px); box-shadow: inset 0 2px 3px rgba(120, 70, 0, .35), 0 0 0 #8a6400; }
+.btn.hot { background-image: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, .12)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 color-mix(in srgb, var(--hot) 55%, #000); }
+.btn.on { box-shadow: inset 0 2px 4px var(--d-key-lip); }
+.btn[disabled] { box-shadow: none; }
+.start-choice:first-child {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 50%, rgba(120, 70, 0, .12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 3px 0 #8a6400, 0 10px 26px -8px color-mix(in srgb, var(--tool) 50%, transparent);
+}
+.subtabs { box-shadow: var(--d-drop); }
+.subtab { background-image: var(--d-key); }
+.subtab[aria-pressed="true"] { background-image: none; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35); }
+.subtabs.wrap { box-shadow: none; }
+
+/* The tab bar: a lit indicator under the open section. */
+.tab[aria-current="page"] svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--th, var(--tool)) 60%, transparent)); }
+.tabs { box-shadow: 0 -6px 20px -6px var(--d-vig); }
+@media (min-width: 900px) {
+  .tabs { box-shadow: none; }
+  .tab[aria-current="page"] { background-image: linear-gradient(0deg, color-mix(in srgb, var(--th, var(--tool)) 14%, transparent), transparent 75%); }
+}
+
+/* The bench: a recessed tray under the lamp. Parts sit on it and cast shadows. */
+.bench { box-shadow: var(--d-well); }
+.board .sig-part .tile, .board .part .tile { filter: var(--d-part); fill: var(--d-face, var(--tile)); }
+.d-face0 { stop-color: color-mix(in srgb, var(--tile) 78%, #fff); }
+.d-face1 { stop-color: var(--tile); }
+.d-face2 { stop-color: color-mix(in srgb, var(--tile) 86%, #000); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .d-face0 { stop-color: color-mix(in srgb, var(--tile) 80%, #fff 20%); }
+  :root:not([data-theme="light"]) .d-face2 { stop-color: color-mix(in srgb, var(--tile) 70%, #000); }
+}
+:root[data-theme="dark"] .d-face0 { stop-color: color-mix(in srgb, var(--tile) 80%, #fff 20%); }
+:root[data-theme="dark"] .d-face2 { stop-color: color-mix(in srgb, var(--tile) 70%, #000); }
+
+/* The job of the day is the thing to do: its edge glows like a lit sign. */
+.tcard-job { border-color: color-mix(in srgb, var(--tool) 55%, var(--ink)); box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-drop), 0 0 0 1px color-mix(in srgb, var(--tool) 18%, transparent), 0 0 46px -14px color-mix(in srgb, var(--tool) 45%, transparent); }
+.tcard-job { background-image: radial-gradient(ellipse 80% 90% at 0% 0%, color-mix(in srgb, var(--tool) 7%, transparent), transparent 70%), var(--d-sheen); }
+.th-hero { box-shadow: inset 0 1px 0 var(--d-hi), inset 0 -1px 0 var(--d-lo), var(--d-drop), inset 0 0 60px -20px color-mix(in srgb, var(--th, var(--tool)) 30%, transparent); }
+
+/* Panels float above the room. */
+.fit-sheet, .sig-drawer, .copybox-card { box-shadow: inset 0 1px 0 var(--d-hi), 0 24px 60px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .25); }
+.fit-sheet-back { background: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, .3), rgba(0, 0, 0, .6)); -webkit-backdrop-filter: blur(3px) saturate(.8); backdrop-filter: blur(3px) saturate(.8); }
+.toast { box-shadow: inset 0 1px 0 var(--d-hi), 0 14px 30px -8px rgba(0, 0, 0, .6); }
+.chip { box-shadow: inset 0 1px 0 var(--d-hi); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cards button.row:hover, .shop-tile:hover, .start-choice:hover, button.tcard:hover,
+  .cards button.row:active, .shop-tile:active, .start-choice:active, .btn:active:not([disabled]), .btn.tool:active:not([disabled]) { transform: none; }
+}
