@@ -85,7 +85,7 @@ const T = boot({ icons: 'icons' });
   const meter = btn(T, 'sig-meter'), scope = btn(T, 'sig-scope'), fix = btn(T, 'sig-fix');
   T.expect((meter.match(/<i><\/i>/g) || []).length === 1 && (scope.match(/<i><\/i>/g) || []).length === 2, 'the meter shows one pip and the scope two');
   T.expect(/aria-label="[^"]+ · 1 test"/.test(meter) && /data-tip="[^"]+ · 1 test\. Reads the level at this point\."/.test(meter), 'the meter is named by its trade word, with its cost, in the label and the tip');
-  T.expect(/<span class="ic-n">\$\d+<\/span>/.test(fix) && /aria-label="Fix this part · \$\d+"/.test(fix), 'the fix shows its price');
+  T.expect(/<span class="ic-n[^"]*">\$\d+<\/span>/.test(fix) && /aria-label="Fix this part · \$\d+"/.test(fix), 'the fix shows its price');
   T.sane('icons, a part picked');
   // A buried part costs one more.
   const b = rig.parts.findIndex(p => p.b && !p.s);

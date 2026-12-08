@@ -51,7 +51,7 @@ function viewSettings() {
     fitTabs('settings', [['play', 'Play'], ['sound', 'Sound'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
   var play = '', snd = '', prog = '', over = '';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
-    (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + '</div></section>';
+    (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + (typeof stSettingHTML === 'function' ? stSettingHTML() : '') + '</div></section>';
   snd += '<section class="section"><h2 class="sr-only">Sound</h2><div class="set-list">' +
     '<div class="set-row"><div><b>Sound</b></div>' +
     '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' +

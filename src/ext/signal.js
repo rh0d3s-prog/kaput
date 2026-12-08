@@ -320,10 +320,12 @@ function sigBillWords(g, h) {
 }
 // What a wrong fix costs, in the job's own measure: tests where tests are counted, the bill where the bill is.
 function sigWrongLine(g, i) {
-  var G = g.G, left = KS.MAX_WRONG - G.wrong, spare = left === 1 ? 'your last spare.' : 'one of your ' + left + ' spares.', f = G.C.bill && G.C.bill.fix && G.C.bill.fix[i];
+  // "Spare" is named with what it is: a wrong fix you can afford. The third ends the job (Out of spares).
+  var G = g.G, left = KS.MAX_WRONG - G.wrong, f = G.C.bill && G.C.bill.fix && G.C.bill.fix[i];
+  var spare = left === 1 ? 'This would be wrong fix ' + KS.MAX_WRONG + ' of ' + KS.MAX_WRONG + ', and the job would end.' : (KS.MAX_WRONG === 3 ? 'Three' : String(KS.MAX_WRONG)) + ' wrong fixes end the job' + (G.wrong ? ' (you have made ' + G.wrong + ').' : '.');
   if (sigKind(g.src).wrongEnds) return 'If it is the wrong part, this job ends there.';
-  if (sigBillScored(g) && f) return 'A wrong part still goes on the bill (' + sigMoney(f.usd) + ', ' + f.min + ' min) and uses ' + spare;
-  return 'A wrong part costs ' + KS.WRONG_COST + ' tests and ' + spare;
+  if (sigBillScored(g) && f) return 'If it is the wrong part, it still goes on the bill (' + sigMoney(f.usd) + ', ' + f.min + ' min). ' + spare;
+  return 'If it is the wrong part, that adds ' + KS.WRONG_COST + ' tests. ' + spare;
 }
 /* Portions (rig.portions in src/signal.js), the kitchen's own rule: each taste or close look uses one up. */
 function sigPortionWord(skin) { return skin === 'kitchen' ? 'portions' : 'samples'; }
@@ -344,10 +346,12 @@ function sigHudBillHTML(g) {
 }
 function sigHudHTML(g) {
   if (sigBillScored(g)) return sigHudBillHTML(g);
-  var G = g.G, done = G.solved || G.failed, show = g.coach || done, b = G.bill || { min: 0, usd: 0, total: 0 };
-  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
+  // The starter bench (src/ext/starter.js) counts tests alone until the bill has been taught, calls par the target,
+  // and drops "causes left" once the job is solved.
+  var G = g.G, done = G.solved || G.failed, st = stBench(g), show = g.coach || (done && !(st && G.solved)), b = G.bill || { min: 0, usd: 0, total: 0 };
+  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>' + (st ? 'to aim for' : 'par') + '</span></div>' +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
-    '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' + (done ? '' : sigPortionHud(g)) +
+    (stBillShown(g) ? '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' : '') + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
     (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
 }
@@ -450,6 +454,11 @@ function sigTrayHTML(g) {
   if (!sel) {
     // Name only what this bench has: a word group on the text bench, a module only where there is one.
     var hasM = (g.rig.modules || []).length > 0, what = g.rig.skin === 'text' ? 'a word group or a reader' : hasM ? 'a part, a port or a module' : 'a part';
+    // The starter bench (src/ext/starter.js) gives the method as three short steps instead.
+    if (stBench(g) && !C.inspect && g.rig.skin !== 'text') return '<section class="tray"><p class="eyebrow">How to play</p><h2>Pick ' + what + '</h2>' + coachLine + stStepsHTML(g) +
+      (C.senses ? '<p class="muted">You can also ' + esc(sigSenseName(sk, 0).toLowerCase()) + ' or ' + esc(sigSenseName(sk, 1).toLowerCase()) + ': one test each.</p>' : '') +
+      (g.call ? '<p class="muted">Call your shot is on. Each reading first asks what you expect.</p>' : '') +
+      '<div class="actions">' + (sigKind(g.src).hints === false ? '' : '<button class="btn quiet" data-act="sig-hint">Hint · 1 test</button>') + '<button class="btn" data-act="sig-manual">' + (g.manual ? 'Close the manual' : 'Manual') + '</button></div>' + sigEndHTML(g) + '</section>';
     return '<section class="tray"><p class="eyebrow">Bench</p><h2>Pick ' + what + '</h2>' + coachLine +
       '<p>' + sigCap(W.outs) + ' show what they get, roughly, for free. ' + esc(sigCap(sigToolWords(rig, 'meter'))) + ': the level at one point. ' + esc(sigCap(sigToolWords(rig, 'scope'))) + ': the level and the pattern. Compare what you read with the manual. Nothing here tells you what is wrong.</p>' +
       (C.senses ? '<p>You can also ' + esc(sigSenseName(sk, 0).toLowerCase()) + ' or ' + esc(sigSenseName(sk, 1).toLowerCase()) + ': each costs a test and a little time. Anything that smells or looks wrong you notice for free as soon as you can get at it.</p>' : '') +
@@ -526,7 +535,7 @@ function sigFixSheetHTML(g) {
   // Once a fault is picked, the choices shrink to their names so the confirm fits under them on a small phone.
   var auto = sigFixAuto(g), wrongLine = sigWrongLine(g, i);
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
-    '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>', 'sig-fix-sheet');
+    '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet, keep testing</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
   KS.modesFor(p.t, g.rig, (p.i || []).length).forEach(function (m) {
     h += '<button class="btn sig-mode' + (g.mode === m ? ' on' : '') + '" data-act="sig-mode" data-mode="' + m + '" aria-pressed="' + (g.mode === m ? 'true' : 'false') + '"><b>' + esc(sigModeName(sk, m, p)) + '</b><span>' + esc(sigModeLineFor(sk, m, p)) + '</span></button>';
@@ -534,7 +543,7 @@ function sigFixSheetHTML(g) {
   h += '</div>';
   if (g.mode >= 0) {
     h += '<div class="confirm"><div><p>Fix <b>' + esc(p.n) + '</b> as <b>' + esc(sigModeName(sk, g.mode, p).toLowerCase()) + '</b>? ' + wrongLine + '</p>' +
-      '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, fix it</button><button class="btn" data-act="sig-fix-no">Not yet</button></div></div></div>';
+      '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, fix it</button><button class="btn" data-act="sig-fix-no">Not yet, keep testing</button></div></div></div>';
   } else h += '<p class="muted sig-fix-pick">Pick what is wrong with it. You confirm next.</p>';
   return fitSheet('sig-fix-no', 'What is wrong with ' + esc(p.n) + '?', h, 'sig-fix-sheet');
 }
@@ -726,8 +735,11 @@ function sigResultHTML(g) {
   else if (v === 'gave-up') say = '<p>You ran out of time and handed it back unfixed. The review below shows what each reading was telling you.</p>';
   else say = '<p>Three wrong fixes and the spares are gone. The review below shows what each reading was telling you.</p>';
   lead = say + lead;
-  var fc = sigFace(g);
-  h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? (g.parBill.fair ? ' · fair bill ' : ' · par bill ') + sigMoney(sigFairTotal(g)) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
+  var fc = sigFace(g), starter = stBench(g);
+  // The starter result (src/ext/starter.js): the customer's face without the sums, and the skills under Details.
+  if (starter) h = h.replace(/<p class="fr-gain">[\s\S]*?<\/p>/, function (m) { more = m + more; return ''; });
+  if (starter && !stBillShown(g)) h += '<p class="sig-billline">' + fc.face + ' The customer is <b>' + esc(fc.word.toLowerCase()) + '</b>.</p>';
+  else h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? (g.parBill.fair ? ' · fair bill ' : ' · par bill ') + sigMoney(sigFairTotal(g)) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
   if (sigBillScored(g)) more += '<p class="muted sig-billrule">Stars here follow the bill. Three: proven, no wrong fix, no hint, and a bill at or under the fair bill. Two: a bill within half as much again.</p>';
   if (G.reopened) lead += '<p class="sig-comeback-note"><b>The comeback.</b> The first repair replaced the part where the problem showed, not the part causing it, so the new one died too. When a replacement fails again, look upstream for what is killing it.</p>';
   more += '<dl class="score"><div><dt>Tests</dt><dd>' + G.tests + '</dd></div><div><dt>Wrong fixes</dt><dd>' + G.wrong + '</dd></div><div><dt>Total</dt><dd>' + KS.score(G) + '</dd></div><div><dt>Par</dt><dd>' + g.par + '</dd></div></dl>' + sigBillHTML(g);
@@ -735,9 +747,12 @@ function sigResultHTML(g) {
   var line = sigCleanLine(g);
   more += '<p class="muted sig-perfect">A perfect line on this job: ' + (line.length ? line.map(function (a) { return sigActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away: the ' + sigW(g.rig.skin).outs + ' were already proof') +
     '. Par is the number of tests that guarantees proof however the readings fall.</p>';
-  var K = sigKind(g.src);
-  h += '<div class="actions">' + (K.buttons ? K.buttons(g) || '' : '') + sigNextButton(g.src) + frCardButton(g) + '<button class="btn" data-act="sig-share">Share result</button>' + (K.again === false ? '' : '<button class="btn" data-act="sig-again">' + (g.src && g.src.kind === 'daily' ? 'Practice run' : 'Run it again') + '</button>') +
-    '<button class="btn" data-act="sig-manual">Manual</button><button class="btn quiet" data-act="sig-leave">Leave</button></div>' + (K.note ? K.note(g) || '' : '') + sigSetDoneNote(g.src);
+  var K = sigKind(g.src), again = K.again === false ? '' : '<button class="btn" data-act="sig-again">' + (g.src && g.src.kind === 'daily' ? 'Practice run' : 'Run it again') + '</button>';
+  var extra = frCardButton(g) + '<button class="btn" data-act="sig-share">Share result</button>', man = '<button class="btn" data-act="sig-manual">Manual</button>';
+  // The starter result keeps three buttons; the card, Share and the manual move into Details.
+  if (starter) more += '<div class="actions st-more">' + extra + man + '</div>';
+  h += '<div class="actions">' + (K.buttons ? K.buttons(g) || '' : '') + sigNextButton(g.src) + (starter ? again : extra + again + man) +
+    '<button class="btn quiet" data-act="sig-leave">Leave</button></div>' + (K.note ? K.note(g) || '' : '') + sigSetDoneNote(g.src);
   // The rest opens as a sheet over the screen, so nothing on the result moves.
   h += '<p class="sig-more"><button class="btn small" data-act="sig-details">Details</button></p>';
   h += sigClosedSheet(fitSheet('sig-details-close', 'Details', lead + sigMoveHTML(g) + more, 'sig-details-sheet'), g.details) + frCardSheet(g);
@@ -761,16 +776,18 @@ function viewSigPlay() {
   if (G.solved) g.woke = true;
   var board = sigBoardSVG(g, { layer: g.layer || '', sel: done ? '' : g.sel, act: !done, reveal: done && !hide, cleared: cleared, culprit: done && !hide && g.cul ? g.cul.p : -1, fixed: !!G.solved, wake: wake, culpritCls: G.solved ? 'fixed' : 'bust' });
   var skin = SKIN_LABEL.hasOwnProperty(rig.skin) && /^[a-z]+$/.test(rig.skin) ? rig.skin : 'electric';
-  var cls = (g.sel && !done ? ' has-sel' : '') + (done ? ' is-done' : '') + (g.drawer === 'log' ? ' log-open' : ''), K = sigKind(g.src);
+  var starter = stBench(g);
+  var cls = (g.sel && !done ? ' has-sel' : '') + (done ? ' is-done' : '') + (g.drawer === 'log' ? ' log-open' : '') + (starter ? ' st-on' + (stBillShown(g) ? '' : ' st-nobill') : ''), K = sigKind(g.src);
   var h = '<div class="play sig-play skin-' + skin + cls + '"><div class="play-main"><div class="sheetstack"><div class="ticket sig-ticket"><div class="ticket-top">' +
     '<button class="link" data-act="sig-leave">← Leave</button><span>' + sigLabel(g.src) + '</span>' +
-    (sigCallTaught(g.src) ? '<label class="coach" for="sig-call" title="Say what you expect before each reading"><input type="checkbox" id="sig-call"' + (g.call ? ' checked' : '') + (done ? ' disabled' : '') + '> Call your shot</label>' : '') +
+    (sigCallTaught(g.src) && !(starter && !g.call) ? '<label class="coach" for="sig-call" title="Say what you expect before each reading"><input type="checkbox" id="sig-call"' + (g.call ? ' checked' : '') + (done ? ' disabled' : '') + '> Call your shot</label>' : '') +
     '<label class="coach" for="sig-coach" title="Coach crosses off every cause your readings rule out"><input type="checkbox" id="sig-coach"' + (g.coach ? ' checked' : '') + (done || K.coach === false ? ' disabled' : '') + '> Coach</label></div>' +
     (K.banner ? K.banner(g) || '' : '') + '<h1>' + esc(rig.title) + '</h1>' + (rig.story ? '<p class="complaint sig-complaint">' + esc(rig.story) + '</p>' : '') +
-    '<p class="sig-verdict">' + (done ? 'Verdict: <b>' + esc(sigVerdictName(g, G.verdict || 'failed')) + '</b>' : G.C.inspect ? 'Verdict: open. ' + esc(KS.signoffWord(rig.skin) || 'Sign it off') + ' when you are sure nothing is wrong, or find the fault.' : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
-    '<div class="actions sig-bar">' + (done ? '' : '<button class="btn small" data-act="sig-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + frSusButton(g, 'sig-drawer')) +
+    '<p class="sig-verdict' + (starter && !done && !G.C.inspect ? ' st-goal' : '') + '">' + (done ? 'Verdict: <b>' + esc(sigVerdictName(g, G.verdict || 'failed')) + '</b>' : G.C.inspect ? 'Verdict: open. ' + esc(KS.signoffWord(rig.skin) || 'Sign it off') + ' when you are sure nothing is wrong, or find the fault.' : starter ? esc(stVerdictLine(g)) : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
+    // The starter bench (src/ext/starter.js) waits with Suspects and the Bench log until the job is over.
+    '<div class="actions sig-bar">' + (done ? '' : '<button class="btn small" data-act="sig-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + (starter ? '' : frSusButton(g, 'sig-drawer'))) +
     '<button class="btn small" data-act="sig-manual" aria-expanded="' + (g.manual ? 'true' : 'false') + '">Manual</button>' +
-    '<button class="btn small sig-logbtn" data-act="sig-drawer" data-d="log" aria-expanded="' + (g.drawer === 'log' ? 'true' : 'false') + '">Bench log</button>' +
+    (starter && !done ? '' : '<button class="btn small sig-logbtn" data-act="sig-drawer" data-d="log" aria-expanded="' + (g.drawer === 'log' ? 'true' : 'false') + '">Bench log</button>') +
     (done || K.hints === false ? '' : '<button class="btn small quiet" data-act="sig-hint">Hint · 1 test</button>') + '</div></div>';
   h += sigHudHTML(g) + '<div class="bench sig-bench" data-sel="' + esc(done ? '' : g.sel) + '"><div class="sig-scroll">' + board + '</div>' +
     // The wires button sits on the bench, not in the ticket's row: a sixth button there wraps the row on a 360 px phone.

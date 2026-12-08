@@ -1,0 +1,15 @@
+/* The starter bench (src/ext/starter.js). */
+/* The goal line shows on every size, phones included, where the ordinary verdict line is hidden. */
+.sig-play.st-on .sig-verdict.st-goal { display: block; font: 500 .82rem/1.35 var(--f-body, inherit); letter-spacing: 0; color: var(--ink); }
+@media (max-width: 899px) { .sig-play.st-on .sig-verdict.st-goal { font-size: .78rem; } }
+/* Until the bill is taught, a button quotes tests only, never dollars or minutes. */
+.sig-play.st-nobill .sig-price, .sig-play.st-nobill .ic-money { display: none; }
+/* Without the bill the HUD has three boxes (four with Coach): one column for each box that shows, none left empty. */
+.sig-play.st-nobill .hud.sig-hud { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.st-steps { margin: .3rem 0 .5rem; padding-left: 1.3rem; display: grid; gap: .3rem; }
+.st-steps li { line-height: 1.35; }
+.st-mod { margin: 0 0 .4rem; }
+.st-more { margin-top: .8rem; }
+/* Today for a new player: the lesson leads; today's job is a small card. */
+.today.st-new .tcard-learn h2 { margin: 0; }
+.today.st-new .tcard-daymini .tcard-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

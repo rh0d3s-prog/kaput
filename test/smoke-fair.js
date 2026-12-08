@@ -145,7 +145,7 @@ function driver(T) {
   T.expect(/data-tip="The proof budget: [^"]+[^.]\."/.test(hud) && /data-tip="Each taste or close look uses one up\. [^"]+[^.]\."/.test(hud), 'and their explanations as tips, with one full stop');
   D.pick('p0');
   const m = (/<button[^>]*data-act="sig-meter"[^>]*>[\s\S]*?<\/button>/.exec(T.html()) || [''])[0];
-  T.expect(/<span class="ic-n">\d+ min<\/span>/.test(m) && !/ic-pips/.test(m), 'an icon button shows its minutes, not test pips');
+  T.expect(/<span class="ic-n[^"]*">\d+ min<\/span>/.test(m) && !/ic-pips/.test(m), 'an icon button shows its minutes, not test pips');
 }
 
 /* ---------- a remix leaves the portions out ---------- */

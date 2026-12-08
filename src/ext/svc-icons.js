@@ -80,7 +80,8 @@ function icCost(parts) {
     else if (/^\$/.test(c) || /^\d+ min$/.test(c)) words.push(c);
   });
   // Money and minutes in one figure with a dot between: side by side, "$2" and "2 min" read as "$22 min".
-  if (words.length) h += '<span class="ic-n">' + words.join(' · ') + '</span>';
+  // ic-money: the starter bench hides it until the bill is taught (src/ext/starter.css).
+  if (words.length) h += '<span class="ic-n ic-money">' + words.join(' · ') + '</span>';
   return h ? '<span class="ic-cost" aria-hidden="true">' + h + '</span>' : '';
 }
 // caps: every icon also carries its name (the button's own first words), for a player's first jobs.

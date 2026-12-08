@@ -137,7 +137,18 @@ function viewToday() {
   var gd = '';
   // Shown when your shop is Automotive: it is a car a day.
   try { if (shellShop() === 'auto' && window.KaputGarageDaily && typeof window.KaputGarageDaily.card === 'function') gd = String(window.KaputGarageDaily.card() || ''); } catch (e) { gd = ''; }
-  var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + '" data-sec="today">';
+  // A new player (src/ext/starter.js) is led by the next Academy lesson: it takes the big card, and today's job
+  // waits beside the rest as a small one. Nothing else on Today changes.
+  var ai = typeof acadNext === 'function' ? acadNext() : -1, lead = !cont && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
+  var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + (lead ? ' st-new' : '') + '" data-sec="today">';
+  if (lead) {
+    h += '<section class="tcard tcard-job tcard-learn"><p class="eyebrow">' + (ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
+      '<p class="tcard-line">' + (ai === 0 ? 'A short job with a guide: find the part that failed, and fix it.' : 'A short job on one idea, with a guide.') + '</p>' +
+      '<div class="actions"><button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button><button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
+    h += '<section class="tcard tcard-small tcard-daymini"><p class="eyebrow">Today’s job</p><p class="tcard-title">' + esc(day.rig.title) + '</p>' +
+      (srec ? '<p class="muted"><b>' + SIG_VERDICT[srec.verdict] + '</b> <span class="stars">' + starStr(srec.stars) + '</span></p><div class="actions"><button class="btn small" data-act="sig-share-daily">Share result</button></div>'
+        : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">Play it</button></div>') + '</section>';
+  } else {
   h += '<section class="tcard tcard-job"><p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
     '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
@@ -149,15 +160,16 @@ function viewToday() {
     h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">Play today’s job</button></div>';
   }
   h += '</section>';
-  if (typeof triCard === 'function') h += triCard();
+  }
+  if (typeof triCard === 'function') h += lead ? triCard().replace('Triage: tap the part', 'Tap the part').replace(/class="btn( small)? tool"/g, 'class="btn$1"') : triCard();   // one bright button: the lesson's
   h += gd + ((typeof wkCard === 'function' && wkCard()) || shellDeepCard());   // the job of the week, until it is done (src/ext/svc-week.js)
   var streak = shellServiceStreak(sd, key);
   // A new player with no shop and no streak is better served by picking a shop than by "0 days".
-  if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">Work and Today lead with its jobs.</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
+  if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">' + (lead ? 'Cars, kitchens, plumbing and more: your jobs come from it.' : 'Work and Today lead with its jobs.') + '</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
   else if (typeof shCard === 'function') h += shCard();
   else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p>' + shellWeek(sd, key) + '</section>';
   if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
-  h += '<section class="tcard tcard-small tcard-next' + (nx.back ? ' tcard-back' : '') + '"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
+  if (!lead) h += '<section class="tcard tcard-small tcard-next' + (nx.back ? ' tcard-back' : '') + '"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
   return h + '</div>';
 }
 // The last seven days as dots, oldest first: filled when that day's job was played, ringed for today.
