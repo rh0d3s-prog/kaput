@@ -108,9 +108,9 @@
 
     // 2. The meter: the lamp only says "dim". The meter says where the level drops. (Bench basics: b-meter)
     job('L02', { alias: 'b-meter', says: [['Lamp', 'dim']], move: 'walk', idea: 'The meter',
-      scene: 'Your first job at the repair bench. A plain desk lamp sits in front of you, plugged in and switched on, giving off a faint yellow light. Nothing else is connected to it. Three things stand between the power and the bulb, and any one of them could be losing some on the way.',
+      scene: 'A plain desk lamp sits in front of you, plugged in and switched on, giving off a faint yellow light. Nothing else is connected to it. Three parts stand between the power and the light you see, and any one of them could be losing some on the way.',
       note: { h: 'The meter', b: 'A lamp says roughly what reaches it, not where it changed. The meter reads the level at one point for one test. Compare it with the test point table in the manual.' },
-      guide: [{ s: 'p0', k: 'meter', why: 'The lamp says dim, not where the level drops. Start at the source.', go: 'Measure it, then find the battery in the manual\'s test points.' }] },
+      guide: [{ s: 'p0', k: 'meter', why: 'The lamp says dim, not where the level drops. Start at the source.', go: 'Measure it with the meter. One test.' }] },
     { title: 'Dim bench lamp',
       story: 'The bench lamp comes on, but it is dim. I have not changed anything.',
       parts: [p('supply', 0, 0, 'Battery'), p('wire', 1, 0, 'Cord', [0]), p('load', 2, 0, 'Lamp', [1])],
@@ -126,7 +126,7 @@
     job('L03', { says: [['Lamp', 'dark']], move: 'split', idea: 'Half-split',
       scene: 'A garden lamp sits at the end of a long run of cable, joined by six plug-in links along the fence. It is dark. Each link has a test point you can reach without digging anything up. Walking every link from the house would take a while.',
       note: { h: 'Split the problem in half', b: 'In a long chain, measure the middle. Whatever it reads, about half the suspects are cleared. Walking from one end costs a test for every part.' },
-      guide: [{ s: 'p3', k: 'meter', why: 'Nine things could explain a dark lamp. This link sits near the middle of them.', go: 'Measure here. Whatever it reads, half of them are gone.' }] },
+      guide: [{ s: 'p3', k: 'meter', why: 'Any of the eight parts could explain a dark lamp. Walking them one by one from the supply could cost eight tests. This link sits near the middle.', go: 'Measure here. If it reads right, the trouble is after it; if not, it is here or before it. Either way, half the parts are cleared.' }] },
     { title: 'Dark garden lamp',
       story: 'The lamp at the far end of the garden run is dark. Nothing else is on that run.',
       parts: [p('supply', 0, 0, 'Supply'), p('fuse', 1, 0, 'Link A', [0]), p('fuse', 2, 0, 'Link B', [1]), p('fuse', 3, 0, 'Link C', [2]), p('fuse', 4, 0, 'Link D', [3]),

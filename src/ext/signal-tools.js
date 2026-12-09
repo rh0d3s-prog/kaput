@@ -221,7 +221,7 @@ var SIG_MORE_KINDS = {
     [/\bbattery pack\b/i, { types: { buffer: ['Backup battery', 'Holds the power steady for what it feeds, so a weak feed before it can look fine after it.'] } }],
     [SIG_ELEC_WIRING, { tool: ['meter', 'voltage logger'],
       modes: {
-        dead: ['Open', 'Passes no voltage: a break somewhere along it.', 'had an open'],
+        dead: ['Broken inside', 'Passes no voltage: a break somewhere along it.', 'had a break in it'],
         weak: ['Voltage drop', 'Loses one step on the way through: a long run, a thin cord, a loose or corroded contact.', 'was dropping voltage'] } }]
   ],
   car: [

@@ -42,7 +42,7 @@ h = T.html();
 T.expect((h.match(/data-act="acad-lesson" data-i="\d+"/g) || []).length === 14 && /aria-current="step"/.test(h) && h.includes('Read before you test') && h.includes('Call your shot'), 'fourteen lesson tiles, the next one marked');
 
 /* ---------- the guide: lesson 1 ---------- */
-T = boot({ hash: '#home' });
+T = boot({ hash: '#home', explain: 'manual' });
 T.expect(/data-act="acad-lesson" data-i="0">Start lesson 1/.test(T.html()), 'Today points a new player at lesson 1');
 T.click('acad-lesson', { i: 0 });
 T.expect(screenOf(T) === 'sigplay' && !guide(T), 'lesson 1 opens on its briefing, the guide waits');
@@ -55,11 +55,25 @@ T.expect(/Tap <b>Left cord<\/b>/.test(guide(T)) && target(T) === 'p3', 'then it 
 T.click('sig-sel', { s: 'p3' });
 T.expect(pointed(T) === 'sig-meter' && /Measure it/.test(guide(T)), 'with the part picked, it points at the meter');
 T.click('sig-meter'); T.sane('after the meter');
-T.expect(END.test(guide(T) || '') && !target(T) && !pointed(T), 'after the key step it only says how a job ends, pointing at nothing');
-T.expect(!/data-act="sig-fix" data-tour/.test(T.html()), 'it never points at the fix');
-// Field note and next lesson.
-T.click('sig-fix'); T.click('sig-mode', { mode: 0 }); T.click('sig-fix-yes');
+// Checking the reading: the guide takes the player to the manual's test point table, the row lit.
+T.expect(/Now check that reading/.test(guide(T) || '') && /<b>Left cord<\/b> gave <b>no voltage<\/b>/.test(guide(T)) && pointed(T) === 'sig-manual' && !target(T), 'after the reading the guide points at the Manual, to check it');
+T.click('sig-manual'); T.sane('manual from the guide');
 h = T.html();
+T.expect(/class="man-tab on"[^>]*data-tab="tp"/.test(h) && /<tr data-tp="3" class="acad-row">/.test(h), 'the manual opens on the test point table with the reading\'s row lit');
+T.expect(/class="acad-guide acad-inman"[\s\S]*working <b>Left cord<\/b> reads: <b>normal voltage<\/b>\. You read <b>no voltage<\/b>\. They differ/.test(h), 'and the guide says what the row is, and that the two differ');
+T.expect(T.saved().x.academy.cmp === 1, 'a checked reading counts toward the guide stepping back');
+T.click('sig-drawer-close');
+T.expect(END.test(guide(T) || '') && /gets the right thing in and gives the wrong thing out/.test(guide(T)) && !/<b>Left cord<\/b>/.test(guide(T)) && !target(T) && !pointed(T), 'then it says how a job ends and that one part is left, never naming it, pointing at nothing');
+T.expect(!/data-act="sig-fix" data-tour/.test(T.html()), 'it never points at the fix');
+// The fix sheet, "So what was it?" and the result keep a line of the guide.
+T.click('sig-fix');
+T.expect(/class="acad-guide acad-fix"[\s\S]*You read <b>no voltage<\/b> at Left cord\. What goes in comes from <b>Fuse<\/b>, and your readings have already cleared it/.test(T.html()), 'the fix sheet keeps the guide: what was read there, and that its feed is cleared');
+T.click('sig-mode', { mode: 0 }); T.click('sig-fix-yes');
+T.expect(/class="acad-guide acad-ex"[\s\S]*follow the wires/.test(T.html()) && !/class="acad-why"/.test(T.html()), '"So what was it?" has the guide beside it, and the result line waits for the answer');
+T.click('fr-ex', { i: 0 });
+T.expect(T.saved().x.academy.ex === 1, 'an answered question counts toward the guide stepping back');
+h = T.html();
+T.expect(/<p class="acad-why"><b>Proven<\/b> means your readings left only one part/.test(h), 'the result says what Proven and the stars mean');
 T.expect(stamp(T) === 'Proven' && /class="acad-note"[\s\S]*Field note 01[\s\S]*Read before you test/.test(h) && /data-act="acad-next">Next lesson/.test(h), 'the result shows the field note and a Next lesson button');
 T.expect(T.saved().x.signal.jobs.L01 && T.saved().x.signal.jobs.L01.stars === 3, 'the lesson is saved under its id');
 T.click('acad-next');
@@ -84,6 +98,44 @@ for (const how of ['x', 'outside', 'escape']) {
   U.expect(U.saved().x.academy && U.saved().x.academy.off.L03 === 1, how + ': it stays closed for that lesson');
   U.click('sig-leave'); U.click('acad-lesson', { i: 2 }); U.click('sig-drawer-close');
   U.expect(!guide(U), how + ': and does not come back next time');
+  U.expect(/data-act="acad-guide-on">Guide<\/button>/.test(U.html()), how + ': a Guide button waits on the bench bar');
+  U.click('acad-guide-on');
+  U.expect(!!guide(U) && !U.saved().x.academy.off.L03 && !/data-act="acad-guide-on"/.test(U.html()), how + ': and brings the guide back');
+}
+
+/* ---------- the guide steps back as the player learns ---------- */
+{
+  // Three readings checked with the guide: the next lesson goes straight from the reading to how a job ends.
+  const U = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { academy: { cmp: 3, ex: 2 } } }) }, explain: 'manual' });
+  U.click('acad-lesson', { i: 0 }); U.click('sig-drawer-close');
+  U.click('sig-sel', { s: 'p6' }); U.click('sig-sel', { s: 'p3' }); U.click('sig-meter');
+  U.expect(END.test(guide(U) || '') && pointed(U) !== 'sig-manual', 'after three checked readings the guide no longer walks the manual');
+  U.click('sig-fix'); U.click('sig-mode', { mode: 0 }); U.click('sig-fix-yes');
+  U.expect(!/class="acad-guide acad-ex"/.test(U.html()), 'after two answered questions "So what was it?" stands alone');
+  // A damaged count reads as none.
+  const bad = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { academy: { cmp: 'lots', ex: -4 } } }) } });
+  bad.click('acad-lesson', { i: 0 }); bad.click('sig-drawer-close');
+  bad.click('sig-sel', { s: 'p6' }); bad.click('sig-sel', { s: 'p3' }); bad.click('sig-meter');
+  bad.expect(pointed(bad) === 'sig-manual', 'a damaged count still walks the manual');
+}
+/* ---------- lesson 3: the guide names what is still in doubt, and a hunch says what was left ---------- */
+{
+  const U = boot({ hash: '#home', explain: 'manual', store: { 'kaput.v1': JSON.stringify({ x: { academy: { cmp: 3, ex: 2 } } }) } });
+  U.click('acad-lesson', { i: 2 }); U.click('sig-drawer-close');
+  U.click('sig-sel', { s: 'p3' }); U.click('sig-meter');
+  U.expect(/Link C<\/b> reads right, so the trouble is after it\. Still in doubt: <b>Link D<\/b>, <b>Link E<\/b>, <b>Link F<\/b> and <b>Lamp<\/b>\. Test the one in the middle/.test(guide(U) || ''), 'a right reading: the parts still in doubt, and test the middle');
+  U.click('sig-sel', { s: 'p5' }); U.click('sig-meter');
+  U.expect(/Link E<\/b> reads wrong[\s\S]*Still in doubt: <b>Link D<\/b> and <b>Link E<\/b>\. Test what feeds it, <b>Link D<\/b>/.test(guide(U) || ''), 'a wrong reading: what is in doubt, and test the feed');
+  U.click('sig-fix'); U.click('sig-fix-yes'); U.click('fr-ex-skip');
+  U.expect(/<p class="acad-why"><b>Hunch<\/b> means[^<]*such as Link D\./.test(U.html()), 'a hunch names the part the readings had not cleared');
+}
+/* ---------- medals before The bill speak plainly ---------- */
+{
+  const U = boot({ hash: '#home', starter: true, ext: 'window.__x = { app: app };' }), X = U.sandbox.__x;
+  U.click('acad-lesson', { i: 0 }); U.click('sig-drawer-close');
+  U.click('sig-sel', { s: 'p3' }); U.click('sig-meter'); U.click('sig-fix'); U.click('sig-mode', { mode: 0 }); U.click('sig-fix-yes');
+  const said = String(X.app.toast || '');
+  U.expect(/You won a medal\. Your medals are under You\./.test(said) && !/Medal: [^.]*(par|bill)/i.test(said), 'a medal in lesson 1 is toasted plainly, with no par or bill: ' + said.slice(0, 80));
 }
 
 /* ---------- every lesson's guide, followed: points at tests only, never says the answer ---------- */
@@ -92,10 +144,19 @@ for (let i = 0; i < LESSONS.length; i++) {
   U.click('acad-lesson', { i }); U.click('sig-drawer-close');
   if (L.call) U.expect(/id="sig-call" checked/.test(U.html()), L.id + ': Call your shot is on');
   const said = [];
-  for (let n = 0; n < 8 && guide(U) && !END.test(guide(U)); n++) {
-    said.push(guide(U));
+  let checked = 0;
+  for (let n = 0; n < 10 && guide(U) && !END.test(guide(U)); n++) {
     const t = target(U), a = pointed(U);
     U.expect(!/^sig-(fix|mode|fix-yes|swap|signoff)/.test(a || ''), L.id + ': the guide never points at a fix or a swap');
+    // Checking a reading in the manual: the reading is the player's own, so it is not held to the words below.
+    if (a === 'sig-manual') {
+      U.expect(/Now check that reading/.test(guide(U)), L.id + ': the Manual is pointed at only to check a reading');
+      U.click('sig-manual');
+      U.expect(/class="acad-row"/.test(U.html()) && /class="acad-guide acad-inman"/.test(U.html()), L.id + ': the manual opens at the reading\'s row, the guide beside it');
+      U.click('sig-drawer-close'); checked++;
+      continue;
+    }
+    said.push(guide(U));
     if (t) U.click('sig-sel', { s: t });
     else if (a) { U.click(a); if (U.has('sig-call-none')) { said.push(guide(U) || ''); U.click('sig-call-none'); } }
     else { const st = L.guide.find(s => s.k === 'look' && sel(U) === s.s); U.click('sig-sel', { s: st ? (st.s === 'p0' ? 'p1' : 'p0') : 'p0' }); }
@@ -103,6 +164,7 @@ for (let i = 0; i < LESSONS.length; i++) {
   U.expect(END.test(guide(U) || '') && !target(U) && !pointed(U), L.id + ': once its steps are done the guide only says how a job ends');
   U.sane(L.id + ' guided');
   const text = said.join(' ').replace(/<[^>]+>/g, '');
+  if (L.guide.some(s => s.k === 'meter' || s.k === 'scope')) U.expect(checked >= 1, L.id + ': a guided reading is checked in the manual, with the guide');
   U.expect(said.length >= L.guide.length && !FAULT_WORDS.test(text) && !(cu && new RegExp('\\b' + S.MODES[cu.mode] + '\\b', 'i').test(text)), L.id + ': the guide never says what is wrong or what a reading ought to be: ' + text.slice(0, 80));
 }
 

@@ -14,6 +14,13 @@
 .acad-verdicts { margin: .3rem 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
 .acad-foot { margin: .4rem 0 0; }
 .fit-tile[aria-current="step"] { outline: 2px solid var(--tool); outline-offset: 2px; }
+/* the guide stays to the end: in the manual (its row lit), in the fix sheet, on "So what was it?", on the result */
+.sig-bar.acad-pointing .btn:not([data-tour]) { opacity: .45; filter: saturate(.3); }
+.acad-guide.acad-inman, .acad-guide.acad-fix, .acad-guide.acad-ex { border-style: solid; border-width: 0 0 0 5px; margin: .4rem 0; padding: .4rem .6rem; }
+.sig-tp tr.acad-row > * { background: color-mix(in srgb, var(--tool) 28%, transparent); }
+.sig-tp tr.acad-row > th { box-shadow: inset 4px 0 0 var(--tool); }
+.acad-why { margin: .3rem 0; font-size: .9rem; }
+.acad-guide-btn { border-color: var(--tool); }
 /* the button the guide points at pulses */
 [data-tour] { animation: tourbtn 1.1s ease-in-out infinite; }
 @keyframes tourpulse { 50% { stroke-width: 7; } }

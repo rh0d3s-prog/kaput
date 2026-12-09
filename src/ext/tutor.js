@@ -36,10 +36,15 @@ function acadProgress() {
   js.forEach(function (j) { var r = acadRec(j, d); if (acadPassed(r)) { n++; stars += r.stars; } });
   return { done: n, of: js.length, stars: stars };
 }
+// cmp: how many readings the guide has walked the player through checking in the manual (it stops after ACAD_CMP_FADE).
+// ex: how many "So what was it?" questions the player has answered with the guide beside it (it stops after ACAD_EX_FADE).
 function acadData() {
-  var x = save.x.academy, out = { off: {} };
+  var x = save.x.academy, out = { off: {}, cmp: 0, ex: 0 };
   if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
   if (x.off && typeof x.off === 'object' && !Array.isArray(x.off)) Object.keys(x.off).forEach(function (k) { if (/^L\d\d$/.test(k) && x.off[k]) out.off[k] = 1; });
+  var c = Number(x.cmp), e = Number(x.ex);
+  if (c > 0 && c < 1000) out.cmp = Math.floor(c);
+  if (e > 0 && e < 1000) out.ex = Math.floor(e);
   return out;
 }
 // Copy a result saved under an old id to the lesson's id, once, so set medals and lists see it.
@@ -224,13 +229,102 @@ function acadGuideStep(g, j) {
   function name(s) { var m = /^([pm])(\d+)$/.exec(s), i = m ? Number(m[2]) : -1; return m ? esc(m[1] === 'p' ? (P[i] ? P[i].n : '') : (M[i] ? M[i].name : '')) : ''; }
   // A free look just read says what it showed, then at once what to do next: no one has to close a panel to find
   // the next step.
-  var n = j.guide.length + 1, said = '', out = acadGuideWalk(g, j, name, function (t) { said = t; });
+  // The steps: the lesson's own, then (while the player is still learning it) checking a reading in the manual, then
+  // how a job ends.
+  var cmpOn = acadCmpOn(g), n = j.guide.length + (cmpOn ? 2 : 1), said = '', out = acadGuideWalk(g, j, name, function (t) { said = t; });
   // After a look the next step is only where to tap: its reason comes when that part is open.
-  if (out) { out.n = n; if (said) out.text = said + '<span class="acad-next">Next: ' + (out.s ? 'tap <b>' + name(out.s) + '</b>.' : out.text) + '</span>'; return out; }
+  if (out) {
+    out.n = n;
+    if (said) out.text = said + '<span class="acad-next">Next: ' + (out.s ? 'tap <b>' + name(out.s) + '</b>.' : out.text) + '</span>';
+    return out;
+  }
+  // A reading not checked yet: the guide takes the player to the manual's test point table, where the healthy
+  // reading lives. The bench never says it; the guide only shows where to look.
+  var rd = cmpOn ? acadUnchecked(g) : null;
+  if (rd) return { k: n - 1, n: n, s: '', act: 'sig-manual', cmp: rd, text: (said ? said + '<span class="acad-next">Next: </span>' : '') +
+    'Now check that reading. <b>' + name('p' + rd.p) + '</b> gave <b>' + sigWords(rd.k, rd.val, g.rig.skin, P[rd.p]) + '</b>. Is that right? Open the <b>Manual</b>: its test point table says what a working system reads there.' };
   // The lesson's own steps are done: the guide stays to say how a job ends, never which part. An inspection ends
   // with a sign-off.
   return { k: n, n: n, s: '', act: '', text: (said ? said + '<span class="acad-next">Next: </span>' : '') + (G.C.inspect ? 'When you have seen every function work, <b>' + esc(KS.signoffWord(g.rig.skin) || 'Sign it off') + '</b>. Found what is wrong? Fix that part.'
-    : 'When you are sure which part failed, tap it and press <b>Fix this part</b>. Not sure? Read or test another part first.') };
+    : acadEndText(g)) };
+}
+// How a job ends, reasoned from the latest reading: what it leaves in doubt and what to do about it. It never names
+// the part that failed; it says how to tell.
+function acadEndText(g) {
+  var P = g.rig.parts, S = g.G.steps, rd = null, i;
+  for (i = S.length - 1; i >= 0 && !rd; i--) if ((S[i].k === 'meter' || S[i].k === 'scope') && S[i].p !== undefined) rd = S[i];
+  var tail = 'When you are sure which part failed, tap it and press <b>Fix this part</b>.';
+  var rule = 'The part that failed is where right turns to wrong: what goes in is right, what comes out is not. ';
+  if (!rd) return rule + tail + ' Not sure? Test a part first.';
+  var nm = '<b>' + esc(P[rd.p].n) + '</b>', src = P[rd.p].t === 'supply' || P[rd.p].t === 'clock', sus = acadSuspects(g);
+  // One part left: the readings have proved it. The guide says so without naming it: finding it is the player's.
+  if (sus.length === 1) return 'Your readings now leave only one part that could explain everything: the one that gets the right thing in and gives the wrong thing out. ' + tail;
+  var doubt = sus.length ? ' Still in doubt: ' + sigAnd(sus.map(function (i) { return '<b>' + esc(P[i].n) + '</b>'; })) + '.' : '';
+  if (rd.val === rd.exp) return nm + ' reads right, so the trouble is after it.' + doubt + ' Test the one in the middle: one reading clears half of them. ' + tail;
+  if (src) return nm + ' reads wrong, and nothing comes before it, so nothing else can be making it wrong. ' + tail;
+  var feed = acadFeedNames(g, rd.p);
+  return nm + ' reads wrong, so the trouble is at it or before it.' + doubt + (feed ? ' Test what feeds it, ' + feed + ': if that reads right, ' + nm + ' is where right turns to wrong.' : '') + ' ' + tail;
+}
+// The parts that could still explain every reading, by the engine's own count.
+function acadSuspects(g) { try { return KS.suspectParts(g.G.C, g.G.H) || []; } catch (e) { return []; } }
+// The names of the parts that feed part i, as bold text ('' when there are none).
+function acadFeedNames(g, i) {
+  var P = g.rig.parts, ins = Array.isArray(P[i].i) ? P[i].i : [], out = [];
+  ins.forEach(function (k) { if (P[k]) out.push('<b>' + esc(P[k].n) + '</b>'); });
+  return sigAnd(out);
+}
+/* ---------- checking a reading in the manual, held by the hand ---------- */
+// The guide walks a new player through checking a reading in the test point table ACAD_CMP_FADE times, across
+// lessons; after that the player is trusted to do it alone, and the guide only says how a job ends.
+var ACAD_CMP_FADE = 3;
+// Decided once per play, so a lesson that crosses the count keeps its guide to the end.
+function acadCmpOn(g) { if (g.acadCmpOn === undefined) g.acadCmpOn = acadData().cmp < ACAD_CMP_FADE; return g.acadCmpOn; }
+// A reading seen in the table counts as checked, for this play and toward the fade.
+function acadCmpSeen(g, p) {
+  g.acadCmp = g.acadCmp || {};
+  if (g.acadCmp[p]) return;
+  g.acadCmp[p] = 1;
+  var x = acadData(); x.cmp++; save.x.academy = x; persist();
+}
+// From the lesson Spill-over on, a part further along can pull a reading down, and the guide says so.
+function acadSpillTaught(g) { var js = acadJobs(), at = stAcadIdx(g), k = -1; js.forEach(function (j, i) { if (j.idea === 'Spill-over') k = i; }); return k >= 0 && at >= k; }
+// The latest meter or scope reading on a part the player has not yet looked up in the manual during this play.
+function acadUnchecked(g) {
+  var S = g.G.steps, i;
+  g.acadCmp = g.acadCmp || {};
+  for (i = S.length - 1; i >= 0; i--) {
+    var s = S[i];
+    if ((s.k === 'meter' || s.k === 'scope') && s.p !== undefined) return g.acadCmp[s.p] ? null : s;
+    if (s.k === 'fix' || s.k === 'swap') return null;
+  }
+  return null;
+}
+// Opening the manual from the guide opens it on the test point table, at the page that holds the reading's row.
+(function () {
+  var f = ACT['sig-manual'];
+  if (typeof f !== 'function') return;
+  ACT['sig-manual'] = function (el) {
+    var g = app.sig, j = acadGuideJob(g), rd = j && !g.manual && acadCmpOn(g) ? acadUnchecked(g) : null;
+    var r = f(el);
+    if (rd && g.manual) {
+      var S = sigManState(g), pts = KS.expected(g.G.C).points, at = pts.indexOf(rd.p), NR = sigManRows();
+      S.tab = 'tp';
+      if (at >= 0) S.tp = Math.floor(at / NR);
+      render();
+    }
+    return r;
+  };
+})();
+// In the manual: the reading's row lit, and the guide beside it saying what to compare. Seeing it counts as checked.
+function acadCmpCard(g, rd) {
+  var P = g.rig.parts, sk = g.rig.skin, nm = esc(P[rd.p].n), same = rd.val === rd.exp;
+  var S = sigManState(g);
+  if (S.tab !== 'tp') return '<div class="acad-guide acad-inman" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">Guide</p></div><p class="acad-guide-text">Tap <b>Test points</b> and find the row for <b>' + nm + '</b>.</p></div>';
+  return '<div class="acad-guide acad-inman" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">Guide · check it</p></div><p class="acad-guide-text">' +
+    'The lit row is what a working <b>' + nm + '</b> reads: <b>' + sigWords(rd.k, rd.exp, sk, P[rd.p]) + '</b>. You read <b>' + sigWords(rd.k, rd.val, sk, P[rd.p]) + '</b>. ' +
+    (same ? 'They match: ' + nm + ' is working, so look further along.'
+      : 'They differ: the trouble is at ' + nm + (P[rd.p].t === 'supply' || P[rd.p].t === 'clock' ? ', where it all starts: nothing comes before it' : ' or before it') + (acadSpillTaught(g) ? ', or a part after it is pulling it down' : '') + '.') +
+    '<span class="acad-next">Then close the manual.</span></p></div>';
 }
 function acadGuideWalk(g, j, name, say) {
   var G = g.G;
@@ -258,11 +352,84 @@ ACT['acad-guide-x'] = function (el) {
   if (j) { var x = acadData(); x.off[j.id] = 1; save.x.academy = x; persist(); }
   render();
 };
+ACT['acad-guide-on'] = function () {
+  var g = app.sig, j = g && g.src && g.src.set === ACAD_SET ? acadJob(g.src.id) : null;
+  if (!j || !g.G || g.G.solved || g.G.failed) return;
+  g.acadClosed = false; g.acadFirst = true;
+  var x = acadData(); delete x.off[j.id]; save.x.academy = x; persist();
+  render();
+};
+// A lesson not passed yet whose guide was closed keeps a Guide button on the bench bar, to bring it back.
+function acadGuideBtn(h) {
+  var g = app.sig, j = g && g.src && g.src.kind === 'job' && g.src.set === ACAD_SET ? acadJob(g.src.id) : null;
+  if (!j || !Array.isArray(j.guide) || !j.guide.length || g.G.solved || g.G.failed || acadDone(j) || acadGuideJob(g)) return h;
+  return h.replace('<div class="actions sig-bar">', '<div class="actions sig-bar"><button class="btn small acad-guide-btn" data-act="acad-guide-on">Guide</button>');
+}
+function acadCard(eyebrow, text, cls) {
+  return '<div class="acad-guide ' + (cls || '') + '" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">' + eyebrow + '</p></div><p class="acad-guide-text">' + text + '</p></div>';
+}
+// While a part is being fixed: what to weigh before saying yes, and (from Name the fault on) how to pick the fault.
+function acadFixCard(g) {
+  var sel = sigSel(g);
+  if (!sel || sel.k !== 'p') return '';
+  var P = g.rig.parts, sk = g.rig.skin, i = sel.i, nm = esc(P[i].n), got = [];
+  g.G.steps.forEach(function (s) { if ((s.k === 'meter' || s.k === 'scope') && s.p === i) got.push(sigWords(s.k, s.val, sk, P[i])); });
+  var read = got.length ? 'You read <b>' + got[got.length - 1] + '</b> at ' + nm + '.' : 'You have not tested ' + nm + ' itself.';
+  var feed = acadFeedNames(g, i), src = P[i].t === 'supply' || P[i].t === 'clock';
+  // Whether what feeds it is cleared, by the engine's count of parts still in doubt: the player is told which, never
+  // whether the part being fixed is the one.
+  var sus = acadSuspects(g), ins = (Array.isArray(P[i].i) ? P[i].i : []).filter(function (k) { return P[k]; });
+  var open = ins.filter(function (k) { return sus.indexOf(k) >= 0; });
+  var inLine = src ? ' Nothing feeds it: it is where it all starts.'
+    : !feed ? ''
+    : !open.length ? ' What goes in comes from ' + feed + ', and your readings have already cleared ' + (ins.length > 1 ? 'them' : 'it') + '.'
+    : ' What goes in comes from ' + feed + ', and ' + sigAnd(open.map(function (k) { return '<b>' + esc(P[k].n) + '</b>'; })) + ' could still be the trouble: tap <b>Not yet</b> and test ' + (open.length > 1 ? 'them' : 'it') + ' first to be sure.';
+  if (g.mode < 0) return acadCard('Guide · fix it', read + ' Pick the choice that would give that reading. Each one says what it does. If more than one would, what the part just before it reads tells them apart.', 'acad-fix');
+  if (open.length) return acadCard('Guide · fix it', read + inLine, 'acad-fix');
+  return acadCard('Guide · fix it', read + inLine + (src ? ' If what comes out is wrong, say yes.' : ' A part that gets the right thing in and gives the wrong thing out is the one that failed: if that is this one, say yes.') + ' Not sure? <b>Not yet</b> costs nothing.', 'acad-fix');
+}
+var ACAD_EX_FADE = 2;
 AFTER_RENDER.push(function () {
   acadMigrate();                                   // once, on the first screen drawn
   if (app.screen !== 'sigplay') return;
   var g = app.sig, j = acadGuideJob(g);
-  if (!j || g.drawer || g.manual) return;
+  if (g && g.src && g.src.set === ACAD_SET && g.G) { var hb = $app.innerHTML, hb2 = acadGuideBtn(hb); if (hb2 !== hb) $app.innerHTML = hb2; }
+  if (!j) return;
+  if (!g.manual) g.acadCmpShow = null;
+  // In the manual, checking a reading: its row lit and the guide beside it.
+  if (g.manual && !g.drawer) {
+    var rd = (acadCmpOn(g) && acadUnchecked(g)) || g.acadCmpShow;
+    if (!rd) return;
+    if (sigManState(g).tab === 'tp') { g.acadCmpShow = rd; acadCmpSeen(g, rd.p); }
+    var hm = $app.innerHTML.replace(/(<section class="sig-manual-panel"><div class="tray-head">[\s\S]*?<\/div>)/, function (m) { return m + acadCmpCard(g, rd); })
+      .replace('<tr data-tp="' + rd.p + '">', '<tr data-tp="' + rd.p + '" class="acad-row">');
+    if (sigManState(g).tab !== 'tp') hm = hm.replace('data-act="man-tab" data-tab="tp"', 'data-act="man-tab" data-tab="tp" data-tour="1"');
+    $app.innerHTML = hm;
+    return;
+  }
+  // The first lesson's briefing also says what the three numbers at the top count (on the bench, a longer guide card
+  // would cover the part it points at on a small phone).
+  if (g.drawer === 'brief' && acadIndex(j.id) === 0 && !g.G.steps.length) {
+    $app.innerHTML = $app.innerHTML.replace('<div class="actions sig-brief-go">', '<p class="acad-why acad-hud-note">The numbers at the top of the bench count the <b>tests</b> you have paid for, how few to <b>aim for</b>, and <b>wrong fixes</b>: three end the job.</p><div class="actions sig-brief-go">');
+    return;
+  }
+  if (g.drawer || g.manual) return;
+  // The fix sheet: the guide stays for the last step too.
+  if (g.fixing && !g.G.solved) {
+    var card = acadFixCard(g), hf = $app.innerHTML;
+    if (card) {
+      // Naming the fault: the guide comes first, above the choices, so a phone shows it before the list.
+      if (hf.indexOf('<p class="muted sig-fix-pick">') >= 0) hf = hf.replace(/<p class="muted sig-fix-pick">[^<]*<\/p>/, '').replace('<div class="sig-modes', card + '<div class="sig-modes');
+      else hf = hf.replace(/(<section class="fit-sheet[^"]*sig-fix-sheet[^"]*"[\s\S]*?)(<div class="confirm">)/, function (m, a, b) { return a + card + b; });
+      $app.innerHTML = hf;
+    }
+    return;
+  }
+  // "So what was it?": what the question asks, for the first two the player answers.
+  if (g.G.solved && typeof frAsking === 'function' && frAsking(g) && acadData().ex < ACAD_EX_FADE) {
+    $app.innerHTML = $app.innerHTML.replace('<div class="fr-opts"', acadCard('Guide · one last question', 'It costs no tests. Start at the part you fixed and follow the wires to what the customer noticed. Did the trouble reach it straight, or change on the way through other parts? Pick the story that fits what you read.', 'acad-ex') + '<div class="fr-opts"');
+    return;
+  }
   var st = acadGuideStep(g, j);
   if (!st) return;
   var n = acadIndex(j.id) + 1, h = $app.innerHTML;
@@ -278,9 +445,61 @@ AFTER_RENDER.push(function () {
   if (st.s) h = h.replace(new RegExp('<g class="([^"]*)"( data-act="sig-sel" data-s="' + st.s + '")'), '<g class="$1 acad-target"$2');
   // The button the guide points at is the one bright thing in the tray: the others step back.
   if (st.act) h = h.replace('data-act="' + st.act + '"', 'data-act="' + st.act + '" data-tour="1"').replace('<section class="tray live"', '<section class="tray live acad-pointing"');
+  // Checking a reading: the bench bar's Manual is the button to press, so the bar is where the light goes.
+  if (st.cmp) h = h.replace('<div class="actions sig-bar">', '<div class="actions sig-bar acad-pointing">');
   // While the guide speaks, the bench's own how-to line would say the same thing twice.
   h = h.replace(/<div class="play sig-play([^"]*)"/, '<div class="play sig-play$1 acad-guided"');
   $app.innerHTML = h;
+});
+// Medals won in a lesson before The bill speak of par and fair bills no one has met yet: the toast says only that a
+// medal was won and where medals live.
+if (typeof achAward === 'function') {
+  var acadAch0 = achAward;
+  achAward = function () {
+    var g = app.sig, ai = app.screen === 'sigplay' ? stAcadIdx(g) : -1, quiet = ai >= 0 && !stBillShown(g), t0 = toast;
+    if (quiet) toast = function (m) { return t0(/^Medal: /.test(String(m)) ? 'You won a medal. Your medals are under You.' : m); };
+    try { return acadAch0.apply(this, arguments); } finally { toast = t0; }
+  };
+}
+// On a hunch: the parts besides the one fixed that the readings had not cleared, as ' (A, B)' or ''.
+function acadOthers(g) {
+  var S = g.G.steps, fx = null, P = g.rig.parts, i;
+  for (i = S.length - 1; i >= 0 && !fx; i--) if (S[i].k === 'fix' && S[i].ok) fx = S[i];
+  var left = (g.acadSusBefore || []).filter(function (p) { return P[p] && (!fx || p !== fx.p); });
+  return left.length ? ', such as ' + sigAnd(left.map(function (p) { return esc(P[p].n); })) : '';
+}
+// The suspects as they stood just before a fix, kept for the result's line on a hunch.
+(function () {
+  var f = ACT['sig-fix-yes'];
+  if (typeof f !== 'function') return;
+  ACT['sig-fix-yes'] = function (el) { var g = app.sig; if (g && g.G && g.src && g.src.set === ACAD_SET) g.acadSusBefore = acadSuspects(g); return f(el); };
+})();
+// What the stamp means, and what the stars were for, in one line.
+function acadWhyLine(g) {
+  var v = g.G.verdict, word = esc(SIG_VERDICT[v] || v);
+  var lead = v === 'proven' ? '<b>' + word + '</b> means your readings left only one part that could explain it.'
+    : v === 'hunch' ? '<b>' + word + '</b> means you were right, but other parts could still explain your readings' + acadOthers(g) + '. Test until only one is left, and it is Proven.'
+    : v === 'cleared' ? '<b>' + word + '</b> means your checks left nothing that could be wrong.'
+    : '<b>' + word + '</b> means you signed it off before everything was ruled out.';
+  var G = g.G, n = typeof frStars === 'function' ? frStars(g) : sigStarsOf(g), miss = [];
+  if (n >= 3) return lead + ' <b>Three stars</b>: proven, no wrong fix, no more tests than the number to aim for, and the question answered right.';
+  if (v !== 'proven' && v !== 'cleared') miss.push('Proven');
+  if (G.wrong) miss.push('no wrong fix');
+  if (G.tests > g.par) miss.push('no more than ' + g.par + ' ' + (g.par === 1 ? 'test' : 'tests'));
+  if (g.ex && !g.ex.skip && !g.ex.ok) miss.push('the question answered right');
+  else if (g.ex && g.ex.skip) miss.push('the question answered');
+  return lead + ' <b>' + plural(n, 'star', 'stars') + '</b>' + (miss.length ? '. Three need ' + sigAnd(miss) + '.' : '.');
+}
+// A "So what was it?" answered (or skipped) with the guide beside it counts toward the guide stepping back.
+['fr-ex', 'fr-ex-skip'].forEach(function (n) {
+  var f = ACT[n];
+  if (typeof f !== 'function') return;
+  ACT[n] = function (el) {
+    var g = app.sig, on = app.screen === 'sigplay' && g && acadGuideJob(g) && typeof frAsking === 'function' && frAsking(g) && acadData().ex < ACAD_EX_FADE;
+    var r = f(el);
+    if (on && !frAsking(g)) { var x = acadData(); x.ex++; save.x.academy = x; persist(); }
+    return r;
+  };
 });
 // The result of a lesson: its field note, and the next lesson.
 AFTER_RENDER.push(function () {
@@ -292,6 +511,8 @@ AFTER_RENDER.push(function () {
   var a = h.indexOf('<div class="actions">', at);
   if (a < 0) return;
   var note = '<div class="acad-note"><p class="eyebrow">Field note ' + pad2(i + 1) + '</p><h3>' + esc(j.note.h) + '</h3><p>' + esc(j.note.b) + '</p></div>';
+  // The first time through, one line on what the stamp and the stars mean (once the question is answered).
+  if (g.acadFirst && !(typeof frAsking === 'function' && frAsking(g))) note = '<p class="acad-why">' + acadWhyLine(g) + '</p>' + note;
   var btn = '<button class="btn tool" data-act="acad-next">' + (more ? 'Next lesson' : 'Back to the Academy') + '</button>';
   $app.innerHTML = h.slice(0, a) + note + '<div class="actions">' + btn + h.slice(a + '<div class="actions">'.length);
 });
