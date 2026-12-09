@@ -86,4 +86,51 @@
     ],
     how: ['How a tubular stays on', 'A tubular tire has no bead: glue holds it to the rim. The glue is built in coats, and the last coat must be tacky, not dry, when the tire goes on, so it bonds to the base tape. Old glue and a peeling base tape both look fine until the tire rolls in a corner. Cold, damp air slows every coat. Shops like days for the whole job; with one day, a wet one can push it past the van.']
   });
+
+  // Master class. Real case (docs/research/master-class/vehicles.md): case B2, a Giant Revolt whose chain jumped cogs
+  // under load on the road and shifted perfectly in the stand; chain, cable tension and a mechanic's hanger check all
+  // passed, and re-indexing fixed it only in the stand. With the adjustable dropout in its long setting, tightening the
+  // thru-axle pulls the hanger out of line, so the hanger was checked in a state the bike never rides in. Same family
+  // from those notes: worn freehub pawls that slip only under load, and housing that pulls the cable as the frame flexes.
+  R.add({
+    id: 'fj-bi-skip', shop: 'bikes', grade: 6,
+    title: 'Skips on the road, perfect in the stand',
+    story: 'A gravel bike jumps cogs when ridden hard. In the stand it shifts perfectly. Another shop re-indexed it and checked the hanger: straight. The rider races on Saturday.',
+    scene: 'A gravel bike with a thru-axle rear wheel. The chain is barely worn and the cable tension looks right. The other shop\'s ticket says the hanger gauge read within 2 mm all round. The rider says it is worst climbing out of the saddle.',
+    goal: { name: 'Ride', max: 10 },
+    time: { step: 10, unit: 'min', start: 590 }, ticks: 10,
+    words: { card: 'Work order', stock: 'Parts bin', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'axle', name: 'Wheel in, axle tight' }, { id: 'load', name: 'Pedalling hard' }],
+    stock: [],
+    steps: [
+      { id: 'reset', name: 'Reset hanger, axle in', on: ['you'], dur: 1, opt: true, cost: 15, line: 'Hanger bolt loosened, wheel in and the axle tightened, then the hanger bolt done up, as the maker asks.' },
+      { id: 'cable', name: 'New cable and housing', on: ['you'], dur: 3, opt: true, cost: 30, line: 'Fresh inner and outer, each housing cut to length with room for the frame to flex, then indexed.' },
+      { id: 'hub', name: 'Fit a new freehub body', on: ['you'], dur: 3, opt: true, cost: 85, line: 'The cassette off, a new freehub with fresh pawls and bearings, the cassette back on.' },
+      { id: 'back', name: 'Test ride and hand back', on: ['you'], dur: 1, line: 'One loop of the hill, then the bike back to the rider. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 7, loss: 2, why: 'The rider comes at 11:00 to take it to the race.' }
+    ],
+    faults: [
+      { id: 'hanger', name: 'The axle pulls the hanger out of line', k: 'cause', when: ['axle'], fix: ['reset'], loss: 8,
+        why: 'With the dropout set long, tightening the axle twists the hanger a little. Checked with the wheel out, it is straight. Until it is set with the axle in, it skips under load.' },
+      { id: 'hub', name: 'The freehub pawls slip under load', k: 'cause', when: ['load'], tries: 2, fix: ['hub'], loss: 8,
+        why: 'Worn pawls in the rear hub catch most of the time and let go under a hard push now and then. It feels just like the chain jumping. Until the freehub is replaced, it comes back.' },
+      { id: 'house', name: 'Short housing pulls the cable', k: 'cause', when: ['load'], tries: 2, fix: ['cable'], loss: 8,
+        why: 'A housing cut too short tugs the cable when the frame flexes under a hard push, and the derailleur shifts by itself. Until the cable and housing are redone, it comes back.' }
+    ],
+    cases: [['hanger'], ['hub'], ['house']],
+    checks: [
+      { id: 'gauge', name: 'Hanger gauge, wheel out', dur: 1, cost: 0, line: 'The wheel out and the alignment gauge screwed into the hanger, checked all round the rim.',
+        reads: { '': 'Within 2 mm all the way round.', hanger: 'Within 2 mm all the way round.' } },
+      { id: 'ride', name: 'Ride it hard up the hill', dur: 2, cost: 5, again: 3, adds: ['axle', 'load'], line: 'Twenty minutes on the hill behind the shop, out of the saddle, every gear.',
+        reads: { '': 'Twenty minutes of hard climbing and it never skipped.', hanger: 'Out of the saddle it skips with a clunk and a jolt, now and then.', hub: 'Out of the saddle it skips with a clunk and a jolt, now and then.', house: 'Out of the saddle it skips with a clunk and a jolt, now and then.' } },
+      { id: 'brake', name: 'Pedal hard against the brake', dur: 1, cost: 5, again: 2, adds: ['axle', 'load'], line: 'In the stand, the rear brake held on, standing on the pedals and watching the chain.',
+        reads: { '': 'The chain holds its cog under every push.', hanger: 'The chain climbs onto the next cog and drops back.', house: 'The chain climbs onto the next cog and drops back.', hub: 'The chain holds its cog; the cassette jerks forward on the hub.' } },
+      { id: 'sight', name: 'Sight the derailleur, axle tight', dur: 1, cost: 0, adds: ['axle'], line: 'Wheel in and tight, crouched behind the bike, sighting down the derailleur against the cog.',
+        reads: { '': 'The cage hangs straight below the cog.', hanger: 'The cage leans in toward the spokes at the bottom.' } }
+    ],
+    how: ['Why it skips on the road and not in the stand', 'In the stand nothing pushes hard and the frame does not flex, so a slipping hub, a housing that tugs the cable, or a hanger bent only with the axle tight all hide. Test the way it rides: load it, with the wheel in and tight. A hub that slips may hold a few pushes first, so one clean run proves little. Each one feels like a jump to the rider. Watch where it gives: the chain moving, or the cassette.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

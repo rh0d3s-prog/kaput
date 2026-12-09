@@ -88,4 +88,52 @@
     ],
     how: ['Why the heat stays on until you are ready', 'A furnace swap is a race against a cooling house. Everything that can be done with the old furnace running is done first: the plenum is bent, the parts are checked. Only then does the heat go off, and the time from off to start-up is what the family feels.']
   });
+
+  // Master class. Real case (docs/research/master-class/building.md, case H1): a condensing furnace that locked out
+  // only on the coldest nights; every static check passed and a reset gave heat for a while. A combustion analyzer
+  // logged every minute showed CO creeping from 20 to 24 ppm on a long run: condensate backing up in the vent, held
+  // there by the fan's suction. The pressure switch is the messenger; the notes' "measure the margin" (a manometer on
+  // the switch) and a fan that drags once warm are from "What makes HVAC hard at the top".
+  R.add({
+    id: 'fj-hv-lockout', shop: 'hvac', grade: 6,
+    title: 'Locks out on the coldest nights',
+    story: 'On the coldest nights the furnace locks out; a reset gives heat for a while. The last tech found every switch and hose good. It is 6 below tonight. Heat back by 10:00.',
+    scene: 'A two-year-old condensing furnace in the basement, venting out the side wall in plastic pipe. The vent was lengthened last summer when the deck went in. The light blinks the pressure-switch code. You have a manometer, a combustion analyzer and a tachometer.',
+    goal: { name: 'Comfort', max: 10 },
+    time: { step: 15, unit: 'min', start: 1080 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Truck stock', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'furn', name: 'Furnace' }],
+    conds: [{ id: 'long', name: 'Long run, flue warm' }],
+    stock: [],
+    steps: [
+      { id: 'run', name: 'Run a long heat cycle', on: ['furn'], dur: 3, opt: true, sets: ['long'], line: 'Thermostat up five degrees: the furnace runs 45 minutes, as it does on the coldest night.' },
+      { id: 'drain', name: 'Re-pitch vent and trap', on: ['you', 'furn'], dur: 3, opt: true, cost: 250, clears: ['long'], line: 'Furnace off. The new vent run re-hung with fall back to the furnace, the trap cleaned and primed.' },
+      { id: 'sw', name: 'New pressure switch', on: ['you', 'furn'], dur: 1, opt: true, cost: 150, clears: ['long'], line: 'Furnace off. The switch the code names, swapped for a new one.' },
+      { id: 'fan', name: 'New inducer motor', on: ['you', 'furn'], dur: 2, opt: true, cost: 380, clears: ['long'], line: 'Furnace off. The exhaust fan motor unbolted and a new one fitted.' },
+      { id: 'back', name: 'Cycle it and hand back', on: ['you'], dur: 1, line: 'A heat cycle from cold, the bill to the family. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The family was told heat by 10:00, with the house already at 58.' }
+    ],
+    faults: [
+      { id: 'trap', name: 'Condensate backs up in the vent', k: 'cause', when: ['long'], tries: 2, fix: ['drain'], loss: 8,
+        why: 'The lengthened vent sags. On a long run water pools in it until the fan cannot pull past, and the switch opens. Until it is re-pitched, it locks out on the next cold night.' },
+      { id: 'sw', name: 'The pressure switch opens too early', k: 'cause', when: ['long'], fix: ['sw'], loss: 8,
+        why: 'A switch with a tired spring opens once it is warm, with good suction on it. Until it is replaced, the long runs lock out.' },
+      { id: 'fan', name: 'The inducer slows as it warms', k: 'cause', when: ['long'], tries: 2, fix: ['fan'], loss: 8,
+        why: 'A dry bearing drags once the motor is hot. The fan slows, suction falls and the switch opens. Until the motor is replaced, it locks out on long runs.' }
+    ],
+    cases: [['trap'], ['sw'], ['fan']],
+    checks: [
+      { id: 'look', name: 'Check switch, hoses and trap', dur: 0, cost: 0, line: 'Furnace at rest: the switch on a hand pump, the hoses, the trap.',
+        reads: { '': 'The switch closes on the hand pump, the hoses are tight, the trap is clear.', trap: 'The switch closes on the hand pump, the hoses are tight, the trap is clear.' } },
+      { id: 'mano', name: 'Manometer on the switch hose', dur: 1, cost: 0, again: 3, line: 'A tee in the switch hose and the manometer on it while the furnace runs.',
+        reads: { '': '-1.4 in. of suction, steady; the switch stays closed.', trap: 'Suction sags to -0.8 in.; the switch opens and it locks out.', fan: 'Suction sags to -0.8 in.; the switch opens and it locks out.', sw: 'Suction holds at -1.4 in., yet the switch opens and it locks out.' } },
+      { id: 'tach', name: 'Tach the exhaust fan', dur: 1, cost: 0, again: 2, line: 'A strip of tape on the fan hub and the tachometer on it while it runs.',
+        reads: { '': 'The fan holds 3,300 rpm.', fan: 'The fan has dropped to 2,700 rpm.' } },
+      { id: 'co', name: 'Log flue CO through a long run', on: ['you', 'furn'], dur: 4, cost: 0, watch: true, adds: ['long'], line: 'The analyzer probe in the flue, a reading every minute through an hour of heat.',
+        reads: { '': 'CO steady near 20 ppm the whole hour.', trap: 'CO creeps from 20 to 24 ppm, then the switch opens.', fan: 'CO creeps from 20 to 24 ppm, then the switch opens.', sw: 'CO steady near 20 ppm until the switch opens.' } }
+    ],
+    how: ['Why the switch that trips is not the fault', 'A condensing furnace has a fan that pulls the exhaust out, and a pressure switch that only lets it burn while the fan pulls hard enough. When the switch opens, the code names the switch. But anything that eats the suction trips it: water lying in a sagging vent, a fan slowing as it warms. At rest it all passes. Run it as long as the coldest night does, measure the suction and the fan, and watch the trend.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

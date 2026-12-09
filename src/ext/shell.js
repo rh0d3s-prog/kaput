@@ -327,9 +327,11 @@ function shellGradeRange(set) {
   return hi ? ' <span class="chip" title="' + esc(SHELL_GRADES[lo] + (hi > lo ? ' to ' + SHELL_GRADES[hi] : '')) + '">' + (hi > lo ? 'Grades ' + lo + ' to ' + hi : 'Grade ' + lo) + '</span>' : '';
 }
 // A written job's grade (docs/plan-shops.md §3), shown on its card before it is played.
-var SHELL_GRADES = ['', 'Trainee', 'Apprentice', 'Practitioner', 'Senior', 'Master'];
+// Grade 6 is Master class (src/run.js, docs/design-master-class.md): the hardest real jobs, opened per shop.
+var SHELL_GRADES = ['', 'Trainee', 'Apprentice', 'Practitioner', 'Senior', 'Expert', 'Master'];
 function shellGrade(j) {
   var g = Number(j && j.grade);
+  if (g === 6) return '<span class="chip grade master" title="Grade 6: Master class">Master class</span> ';
   if (!(g >= 1 && g <= 5 && g === Math.floor(g))) return '';
   for (var i = 1, pips = ''; i <= 5; i++) pips += '<i' + (i <= g ? ' class="on"' : '') + '></i>';
   return '<span class="chip grade" title="Grade ' + g + ': ' + SHELL_GRADES[g] + '"><span class="sr-only">Grade ' + g + '</span>' + pips + '</span> ';

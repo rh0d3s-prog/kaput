@@ -83,4 +83,54 @@
     ],
     how: ['Old files in a new guide', 'A guide built from last year\'s folder carries last year\'s facts: district lines, school names, sites. A file\'s date tells you something is old, not what is wrong in it; only a check against the source does. On a tight day, start whatever has a hard window first (calls that must be made by noon), and move the writer\'s work earlier if the writer is short of time.']
   });
+
+  // Master class. Real cases (docs/research/master-class/precision.md): G1, Maine's overtime law, whose list
+  // "packing for shipment or distribution of" read two ways for want of a serial comma, past its own drafting manual,
+  // and cost a dairy $5 million; G3, an automatic replace rule that was right where its author looked and wrong
+  // elsewhere (here a house-style macro that strips list commas, a twin of the drafter's own wording, split by the
+  // drafter's file); and G2, a blurb that said the opposite of what was meant past six proofreaders. The condition
+  // is the reader: an ambiguity shows only to someone reading for the other meaning, and not on every pass.
+  R.add({
+    id: 'fj-gr-twoways', shop: 'grammar', grade: 6,
+    title: 'The overtime rule that reads two ways',
+    story: 'Elmport\'s new overtime rule goes to the printer at 6 pm. The clerk has read it ten times and says it reads fine. The drivers\' union has asked for a copy.',
+    scene: 'The rule lists work that earns no overtime: "canning, processing, preserving, freezing, drying, marketing, storing, packing for shipment or distribution of" perishable food. Town style runs a macro over every page that trims commas the drafting manual dislikes. You have the drafter\'s own file, the clerk\'s copy and a day.',
+    goal: { name: 'Clarity', max: 10 },
+    time: { step: 1, unit: 'hour', start: 540 }, ticks: 9,
+    words: { card: 'Production list', stock: 'Copy in', checks: 'Read and ask' },
+    lanes: [{ id: 'you', name: 'Your desk' }],
+    conds: [{ id: 'other', name: 'Reading for the other meaning' }],
+    stock: [],
+    steps: [
+      { id: 'rewrite', name: 'Rewrite the list', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Recast the last items so each reads one way only, and get the drafter and the town lawyer to sign off.' },
+      { id: 'macro', name: 'Fix the macro and lists', on: ['you'], dur: 4, opt: true, cost: 250, line: 'Turn the comma rule off, restore every list from the drafter\'s file, and proof each one again.' },
+      { id: 'neg', name: 'Fix the summary line', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Say it plainly, with no stacked negatives, and read it back to the clerk.' },
+      { id: 'print', name: 'Send it to the printer', on: ['you'], dur: 1, line: 'The final file to the print shop. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'print', t: 7, loss: 2, why: 'The printer needs the file by 4 pm to have the rule printed and posted by 6. Later, it goes out unchecked by the printer\'s proofer.' }
+    ],
+    faults: [
+      { id: 'list', name: 'The drafter\'s list reads two ways', k: 'cause', when: ['other'], tries: 2, fix: ['rewrite'], loss: 8,
+        why: 'The drafter wrote the last item with no comma before "or", so "distribution" can stand on its own. Until the list is rewritten, the drivers\' lawyer reads it their way, and the town pays.' },
+      { id: 'mac', name: 'The style macro took the commas out', k: 'cause', fix: ['macro'], loss: 8,
+        why: 'The drafter\'s file had the comma; the town\'s style macro took it out, here and in every list in the rule. Fix one sentence and the other lists still read two ways.' },
+      { id: 'sum', name: 'A summary line says the opposite', k: 'cause', tries: 2, fix: ['neg'], loss: 5,
+        why: 'The summary says "no driver shall fail to be denied overtime". It sounds like a stock phrase, so every reader fills in the meaning. Printed, it says the opposite of the rule.' }
+    ],
+    cases: [['list'], ['mac'], ['sum']],
+    checks: [
+      { id: 'spell', name: 'Spelling and grammar check', dur: 0, cost: 0, line: 'The word processor\'s own check, over the whole rule.',
+        reads: { '': 'No errors found.', list: 'No errors found.', mac: 'No errors found.', sum: 'No errors found.' } },
+      { id: 'aloud', name: 'Read it aloud, slowly', on: ['you'], dur: 1, cost: 20, again: 3, line: 'Every word out loud, a ruler under the line.',
+        reads: { '': 'It reads smoothly, start to end.', sum: 'Out loud, the summary says no driver gets overtime at all: "shall fail to be denied".' } },
+      { id: 'other', name: 'Read it as the drivers\' lawyer', on: ['you'], dur: 1, cost: 10, again: 3, adds: ['other'], line: 'Every list, item by item, asking what a driver who delivers but never packs would want it to mean.',
+        reads: { '': 'Every item in every list covers one kind of work.', list: 'Section 3 can mean "packing, for shipment or distribution", or "distribution" on its own.', mac: 'Section 3 can mean "packing, for shipment or distribution", or "distribution" on its own.', sum: 'The summary line, read as written, denies drivers overtime outright.' } },
+      { id: 'orig', name: 'Compare with the drafter\'s file', on: ['you'], dur: 1, cost: 10, line: 'The clerk\'s copy beside the drafter\'s file, line by line.',
+        reads: { '': 'Word for word the same as the clerk\'s copy.', mac: 'The drafter\'s file has a comma before "or distribution", and in four other lists. The copy has none.' } },
+      { id: 'panel', name: 'Send it to two outside readers', on: ['you'], dur: 4, cost: 60, watch: true, adds: ['other'], line: 'Two readers who never see each other\'s marks, each told to look for a second meaning. Back in four hours.',
+        reads: { '': 'Neither reader marks anything.', list: 'Both readers mark section 3: is "distribution" on its own exempt?', mac: 'Both readers mark section 3: is "distribution" on its own exempt?', sum: 'One reader marks the summary: it seems to deny overtime to everyone.' } }
+    ],
+    how: ['Why a sentence that reads fine can still read two ways', 'Its writer, and everyone who knows what it should say, reads the meaning they expect. An ambiguity shows only to a reader who wants the other meaning, and not on every pass. A spell check cannot see it: every word is right. Read it as the other side would, read it aloud, ask fresh readers, and check whether the words on the page are the words that were written.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

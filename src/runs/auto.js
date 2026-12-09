@@ -95,4 +95,55 @@
     ],
     how: ['Why an open AC system is on the clock', 'An AC system must be dry inside. The drier holds a bead that soaks up water, and it starts the moment it is uncapped. A deep vacuum boils the rest of the water out, but only if the pump is pulling well. Water left inside mixes with the oil and makes acid, which eats the compressor from the inside. That is why the oil bottle stays capped and the vacuum goes on right away.']
   });
+
+  // Master class. Real cases (docs/research/master-class/vehicles.md): a Volvo XC60 whose mid-speed CAN wire rubbed
+  // through on a bracket behind the radio, found only by pressing on the dash with a scope on the bus; a Malibu whose
+  // CAN wire wore through at the battery tray, 62 ohms at the plug all along; and parts fitted by an earlier shop that
+  // were never proven. A short on the bus takes every module off it, so every module logs lost communication.
+  R.add({
+    id: 'fj-au-canbus', shop: 'auto', grade: 6,
+    title: 'Half the car goes dead',
+    story: 'Radio, climate and windows quit now and then, then come back. The engine runs fine. The last shop fitted a new door module. The owner needs it by noon.',
+    scene: 'The scan tool shows lost-communication codes in nine modules: every module on the comfort network has lost every other one. The last shop\'s invoice is on the seat: a new left door module, fitted and programmed last month, "fault not found". You have a scope, the wiring diagram and a morning.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 480 }, ticks: 16,
+    words: { card: 'Repair order', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'scope', name: 'Scope' }],
+    conds: [{ id: 'press', name: 'Pressing on the dash' }, { id: 'road', name: 'On the rough road' }],
+    stock: [],
+    steps: [
+      { id: 'dash', name: 'Repair the dash wiring', on: ['you'], dur: 4, opt: true, cost: 80, line: 'An hour: radio, vents and glovebox out to reach the harness behind them.' },
+      { id: 'tray', name: 'Repair the tray harness', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Battery and tray out, the loom along the tray edge repaired and padded.' },
+      { id: 'radio', name: 'Swap the radio unit', on: ['you'], dur: 2, opt: true, cost: 300, line: 'A radio from the dealer, coded to the car.' },
+      { id: 'door', name: 'Fit another door module', on: ['you'], dur: 2, opt: true, cost: 260, line: 'A new module from the dealer, fitted and programmed.' },
+      { id: 'back', name: 'Road test and hand back', on: ['you'], dur: 1, line: 'You drive it round the block and give back the keys. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The owner was promised the car at noon.' }
+    ],
+    faults: [
+      { id: 'dashw', name: 'A bus wire rubbed bare behind the radio', k: 'cause', when: ['press'], tries: 2, fix: ['dash'], loss: 8,
+        why: 'A wire rubbed bare on a bracket touches metal when the dash flexes, and shorts the whole network. Until it is repaired and padded, the car comes back.' },
+      { id: 'trayw', name: 'A bus wire worn through at the tray', k: 'cause', when: ['road'], tries: 2, fix: ['tray'], loss: 8,
+        why: 'The loom rubs on the tray edge and wears through. It shorts the network over bumps. Until it is repaired, the car comes back.' },
+      { id: 'radio', name: 'The radio shorts the bus inside', k: 'cause', when: ['press'], fix: ['radio'], loss: 8,
+        why: 'A cracked joint inside the radio shorts its bus wires when the dash flexes. It looks just like a rubbed wire on the scope. Until the radio is swapped, the car comes back.' },
+      { id: 'mod', name: 'The new door module drags the bus', k: 'cause', tries: 2, fix: ['door'], loss: 8,
+        why: 'A module bad from new pulls the network low now and then, at rest or not. The last shop fitted it and never proved it. Until it is swapped, the car comes back.' }
+    ],
+    cases: [['dashw'], ['trayw'], ['mod'], ['radio']],
+    checks: [
+      { id: 'ohms', name: 'Measure the bus at the plug', dur: 1, cost: 10, line: 'Key off, a meter across the two bus wires at the diagnostic plug.',
+        reads: { '': '61 ohms: both end resistors are there.', mod: '61 ohms: both end resistors are there.' } },
+      { id: 'rest', name: 'Scope the bus, hands off', on: ['you', 'scope'], dur: 1, cost: 10, again: 3, line: 'Key on, both bus wires on the scope, nothing touched.',
+        reads: { '': 'Clean square bursts, high and low wires mirror each other.', mod: 'Clean bursts, then a stretch pulled low and ragged.' } },
+      { id: 'press', name: 'Scope it, pressing on the dash', on: ['you', 'scope'], dur: 1, cost: 10, again: 3, adds: ['press'], line: 'The scope on the bus while you press along the dash, panel by panel.',
+        reads: { '': 'Clean square bursts, high and low wires mirror each other.', dashw: 'The bus drops flat to 0 V while you press, and comes back when you let go.', radio: 'The bus drops flat to 0 V while you press, and comes back when you let go.', mod: 'Clean bursts, then a stretch pulled low and ragged.' } },
+      { id: 'split', name: 'Unplug the radio, press again', on: ['you', 'scope'], dur: 1, cost: 10, again: 2, adds: ['press'], line: 'Radio unplugged, so it is off the bus. The scope on the bus while you press along the dash.',
+        reads: { '': 'Clean square bursts, high and low wires mirror each other.', dashw: 'The bus drops flat to 0 V while you press, and comes back when you let go.', mod: 'Clean bursts, then a stretch pulled low and ragged.' } },
+      { id: 'road', name: 'Scope it on the rough road', on: ['you', 'scope'], dur: 2, cost: 10, again: 2, adds: ['road'], line: 'Drive the rough road behind the shop, the scope on the seat recording.',
+        reads: { '': 'Clean square bursts the whole way.', trayw: 'The bus drops flat to 0 V over the rail crossing.', mod: 'Clean bursts, then a stretch pulled low and ragged.' } }
+    ],
+    how: ['Why a network short points everywhere', 'The car\'s modules talk on two twisted wires, the bus. Each end has a 120-ohm resistor, so the pair reads about 60 ohms at the plug: that proves the resistors, not the wires. When one wire touches metal, nobody can talk, so every module logs that it lost the others. The codes point everywhere at once. The fault shows only when the wire touches: when the dash flexes, over a bump. A clean picture once proves little. Make it happen, watch it, and prove the fix the same way.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

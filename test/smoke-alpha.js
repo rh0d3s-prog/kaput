@@ -35,9 +35,9 @@ U.sane('playtest empty');
 
 // Junk grades never show.
 const V = boot({ ext: 'window.__g = shellGrade;' });
-[0, 6, 2.5, '3', null, undefined, 'x', -1].forEach(g => {
+[0, 7, 2.5, '3', null, undefined, 'x', -1, 6].forEach(g => {
   const out = V.sandbox.__g({ grade: g });
-  const want = g === '3' ? 'Grade 3' : '';
+  const want = g === '3' ? 'Grade 3' : g === 6 ? 'Master class' : '';
   U.expect(want ? out.includes(want) : out === '', 'grade ' + JSON.stringify(g) + ' shows ' + (want || 'nothing'));
 });
 U.done('alpha');

@@ -119,3 +119,9 @@
   .today:not(.has-gd) .tcard-full { order: 1; }
   .today.has-cont .tcard-full { display: none; }
 }
+
+/* Master class (grade 6): the results-may-vary line, the readings log, a locked row, the grade chip */
+.run-vary { margin: 0; font-size: .82rem; color: var(--ink-2); }
+.run-reads li { margin-bottom: .3rem; }
+.run-locked { opacity: .6; cursor: default; }
+.chip.grade.master { font-weight: 700; border-color: var(--ink); }

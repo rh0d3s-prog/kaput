@@ -88,4 +88,51 @@
     ],
     how: ['How an office moves servers without losing a file', 'The copy that counts is the last one. Before it, the old shares go read-only so nothing changes under it; after it, every PC is pointed at the new server at once, so nobody saves to the wrong place. The window between lock and switch is set by the copy, and a failing old disk stretches it. Put the new server on its battery backup before the copy, and read each disk\'s power-on hours before you build on it: a used disk tells on itself there.']
   });
+
+  // Master class. Real case (docs/research/master-class/electronics.md, case C1): a PC lost the local network for about
+  // a minute once or twice a day, link light on at full speed with zero errors. The trigger was plugging a phone in by
+  // USB; the address tables then showed the router's address pointing at another device: a cheap managed switch that
+  // fell back to the router's own address and answered for it. From the same notes: a cable joining two wall ports into
+  // a loop (unplug half, see if it stops), and pings that are clean between drops.
+  R.add({
+    id: 'fj-pc-drops', shop: 'computers', grade: 6,
+    title: 'The network drops a minute, twice a day',
+    story: 'An office PC loses the network for about a minute, once or twice a day. The link light stays on. Someone already fitted a new USB network adapter. Fix it by 5:00.',
+    scene: 'A six-desk office. The PC reaches the switch under the desk, the switch reaches the router in the cupboard, and two spare wall ports have cables in them that nobody can explain. The owner charges a phone from the PC most days. You have a laptop, the router\'s admin page and the afternoon.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 840 }, ticks: 16,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'lap', name: 'Laptop' }],
+    conds: [{ id: 'usb', name: 'Phone plugged in by USB' }],
+    stock: [],
+    steps: [
+      { id: 'fixip', name: 'Readdress the switch', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Half an hour: a fixed address of its own on the switch, written on its label.' },
+      { id: 'card', name: 'Fit a network card', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A card in the PC in place of the USB adapter, with its driver.' },
+      { id: 'loop', name: 'Trace the wall cables', on: ['you'], dur: 3, opt: true, cost: 60, line: 'Every wall port traced to the cupboard, labelled, and the spare cables pulled.' },
+      { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'Files open, the internet loads, and the owner gets the PC back. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 6, loss: 2, why: 'The office closes at 5:00.' }
+    ],
+    faults: [
+      { id: 'sw', name: 'A switch answering for the router', k: 'cause', when: ['usb'], tries: 2, fix: ['fixip'], loss: 8,
+        why: 'The cheap switch under the desk failed to get an address and fell back to a built-in one: the same as the router\'s. When the PC asks again, sometimes the switch answers. Until it has its own address, the drops come back.' },
+      { id: 'dongle', name: 'The USB adapter resetting', k: 'cause', when: ['usb'], fix: ['card'], loss: 8,
+        why: 'A phone on the same USB bus pulls more power than the adapter can share, and the adapter quietly resets. The link light on the switch never goes out. Until it is off USB, the drops come back.' },
+      { id: 'loop', name: 'A cable looping two wall ports', k: 'cause', tries: 3, fix: ['loop'], loss: 8,
+        why: 'A spare cable joins two wall ports, so the network has a loop. Now and then traffic chases itself round it and floods everything for a minute. Until the loop is pulled, it comes back.' }
+    ],
+    cases: [['sw'], ['dongle'], ['loop']],
+    checks: [
+      { id: 'link', name: 'Read the link light and counters', dur: 0, cost: 0, line: 'The adapter\'s own page: speed, link and error counts.',
+        reads: { '': 'Link up at full speed, zero errors.', dongle: 'Link up at full speed, zero errors.' } },
+      { id: 'ping', name: 'Ping the router, plug a phone in', on: ['you', 'lap'], dur: 1, cost: 10, again: 3, adds: ['usb'], line: 'A ping to the router running on the PC while you plug a phone in and out.',
+        reads: { '': 'Not one ping lost.', sw: 'Pings stop for about a minute, then come back.', dongle: 'Pings stop for about a minute, then come back.', loop: 'Pings stop; every light on the switch flashes at once.' } },
+      { id: 'table', name: 'Compare address tables, phone in', on: ['you', 'lap'], dur: 1, cost: 10, adds: ['usb'], line: 'Which device answers for the router\'s address, read before and after you plug the phone in.',
+        reads: { '': 'The table does not change.', sw: 'The router\'s address now answers from a different device.', dongle: 'The PC\'s own link drops and comes back; the table does not change.' } },
+      { id: 'log', name: 'Leave a ping log running', on: ['lap'], dur: 6, cost: 60, watch: true, line: 'The laptop pings the router every second for three hours while the office works.',
+        reads: { '': 'Three hours of pings, not one lost.', loop: 'Partway through, every ping stops for a minute and the switch lights flash.' } }
+    ],
+    how: ['Why a network that tests fine can still drop', 'Between drops everything is healthy: the link is up, the counters are clean, pings get through. So a test at a quiet moment proves little. Pros leave a log running to catch the drop, or better, find what sets it off and do that on purpose while they watch. Then they compare what changed: which device now answers for an address, which light went out. Prove the fix the same way, by setting it off again.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

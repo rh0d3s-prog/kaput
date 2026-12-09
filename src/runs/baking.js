@@ -94,4 +94,51 @@
     ],
     how: ['Two bakes, one oven', 'A bakery morning is planned backwards from the oven. Proofed dough cannot wait, so each bake has to land on a free oven the moment its proof ends. Anything that slows one proof pushes its bake into the other\'s slot, so the slow one goes first. With new stock, a pro tests it before it goes into a dough: protein shows when you wash the starch out of flour, and water in butter shows when you melt it.']
   });
+
+  // Master class. Real case (docs/research/master-class/food-garden.md, Baking B2, the review "Ropiness in Bread"):
+  // loaves fine at the bake go sticky and stringy a day or two later at the customer's, in warm weather, batch to
+  // batch. Rope spores survive baking; they come in flour (more in wholemeal), and live on mixers and racks, so a
+  // clean flour lot alone may not stop it; underbaked centres (below about 90 C) make it worse. Labs incubate slices
+  // at 30 C for days. The misleading test is the one the notes name: the loaf looked perfect.
+  R.add({
+    id: 'fj-bk-rope', shop: 'baking', grade: 6,
+    title: 'Bread goes stringy two days later',
+    story: 'Customers bring loaves back: fine on the day, then sticky inside with threads and a smell of overripe melon. Only since the hot weather. A new wholemeal flour came in June.',
+    scene: 'A small bakery with one deck oven, a spiral mixer and wooden cooling racks by the back door. The loaves look perfect when they leave. The shop is air-conditioned, and a loaf kept on its shelf for two days was fine. The night baker says nothing about the bake has changed. The market stall reopens in two weeks.',
+    goal: { name: 'Taste', max: 10 },
+    time: { unit: 'day' }, ticks: 14,
+    words: { card: 'Bake sheet', stock: 'Pantry', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'room', name: 'Warm proof room' }],
+    conds: [{ id: 'warm', name: 'Kept warm, like summer' }],
+    stock: [],
+    steps: [
+      { id: 'lot', name: 'Change the flour lot', on: ['you'], dur: 1, opt: true, cost: 400, line: 'The pallet of wholemeal written off, and a new one bought from another mill, with its spore count on the spec sheet.' },
+      { id: 'clean', name: 'Strip and clean the line', on: ['you'], dur: 2, opt: true, cost: 350, line: 'A cleaning firm strips the mixer, dough tubs and racks, scrubs and sanitises them: two nights.' },
+      { id: 'bake', name: 'Bake longer, cool apart', on: ['you'], dur: 1, opt: true, cost: 60, line: 'Ten more minutes in the oven, and loaves cooled apart on racks, never stacked warm.' },
+      { id: 'back', name: 'Back to normal bakes', on: ['you'], dur: 1, line: 'The bread goes out to the shop and the stall again. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 13, loss: 2, why: 'The market stall reopens on day 14 and needs a full bake.' }
+    ],
+    faults: [
+      { id: 'flour', name: 'Spores in the new flour lot', k: 'cause', when: ['warm'], tries: 2, fix: ['lot'], loss: 8,
+        why: 'Rope bacteria ride in flour as spores that baking does not kill. A dirty lot seeds some batches more than others. Until it is changed, loaves go stringy in warm kitchens.' },
+      { id: 'kit', name: 'Spores built up on the mixer and racks', k: 'cause', when: ['warm'], tries: 2, fix: ['clean'], loss: 8,
+        why: 'Spores collect in dough left in the mixer and on wooden racks, and seed every batch. New flour does not help. Until the line is stripped and cleaned, it comes back.' },
+      { id: 'core', name: 'The loaf centres are not baked through', k: 'cause', fix: ['bake'], loss: 8,
+        why: 'Below about 90 C in the middle, the spores every flour carries wake up in a damp crumb. Loaves stacked warm stay damp longer. Until the bake is longer, it comes back.' }
+    ],
+    cases: [['flour'], ['kit'], ['core']],
+    checks: [
+      { id: 'hold', name: 'Hold a loaf in the warm room', on: ['room'], dur: 2, cost: 4, again: 3, adds: ['warm'], line: 'A loaf from today\'s bake, wrapped, two days at summer-kitchen heat.',
+        reads: { '': 'Day two: soft crumb, smells of bread.', flour: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', kit: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.' } },
+      { id: 'probe', name: 'Probe a loaf from the oven', dur: 1, cost: 0, line: 'A probe thermometer into the middle of a loaf from the back of the deck, as it comes out.',
+        reads: { '': '97 C in the middle.', core: '88 C in the middle.' } },
+      { id: 'swap', name: 'Bake from a sealed sack, hold it', on: ['room'], dur: 2, cost: 25, adds: ['warm'], line: 'One batch from a sack from another mill, same mixer and racks, then two days in the warm room.',
+        reads: { '': 'Day two: soft crumb, smells of bread.', kit: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.' } },
+      { id: 'lab', name: 'Send flour to the lab', on: [], dur: 5, cost: 120, watch: true, adds: ['warm'], line: 'The lab heat-shocks a sample and keeps bread slices at 30 C for days. Slow and dear, but it misses nothing.',
+        reads: { '': 'Rope spore count: low, slices clean after five days.', flour: 'Rope spore count: high, slices sticky by day three.' } }
+    ],
+    how: ['Why good bread can go stringy later', 'Rope is a bacterium that lives in flour and on bakery kit as spores. Baking does not kill a spore. In a warm kitchen, a day or two later, it wakes up in the crumb and turns it sticky, with threads and a melon smell. So a perfect loaf proves nothing. Keep one warm and wait, change one thing at a time (the flour, the kit, the bake), and probe the middle: below about 90 C it stays damp enough to grow.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

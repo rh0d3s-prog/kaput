@@ -84,4 +84,52 @@
     ],
     how: ['Holdover time', 'De-ice fluid melts the snow off the wing, then a film of it keeps new snow from freezing, but only for a while. That while, the holdover time, is short in falling snow and shorter still if the mix is weak. So the de-ice goes last: everything else is done, the engines warm, and you go as soon as the crew is clear.']
   });
+
+  // Master class. Real case (docs/research/master-class/precision.md, case A1, Mike Busch, Savvy Aviator #39): one
+  // cylinder's exhaust ran hot only in the climb at high power. Every ground run-up passed and the plugs passed the
+  // bench test; a new plug did nothing; the magneto was opened and found fine; a new harness cured it, proved by a
+  // mag check in flight at high power. The twin is a magneto arcing inside under the same load (it reads the same on
+  // the monitor), split by a known-good loaner magneto. The third, a part-blocked injector, was ruled out in the real
+  // case by a head temperature that stayed normal. A watch is the owner flying a week with the monitor recording.
+  R.add({
+    id: 'fj-av-hotclimb', shop: 'aviation', grade: 6,
+    title: 'Cylinder 5 runs hot in the climb',
+    story: 'In the climb at full power, cylinder 5 runs hot now and then. On the ground it is perfect. The last shop fitted a new plug. The owner flies to a wedding in eight days.',
+    scene: 'A six-cylinder single in your hangar. Its engine monitor logs each cylinder\'s exhaust and head temperature. The last shop\'s note: "Rough in climb. Plugs bench-tested good, new bottom plug in 5. Ground run OK." The harness, the wires from the magnetos to the plugs, is nearly 2,000 hours old. A loaner magneto sits on the shelf.',
+    goal: { name: 'Safety', max: 10 },
+    time: { unit: 'day' }, ticks: 12,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'plane', name: 'The aircraft' }],
+    conds: [{ id: 'power', name: 'Climbing at full power' }],
+    stock: [],
+    steps: [
+      { id: 'harness', name: 'Fit a new harness', on: ['you', 'plane'], dur: 2, opt: true, cost: 900, line: 'Every plug lead new and the magnetos retimed: six hours of work once the part arrives.' },
+      { id: 'mag', name: 'Overhaul the left mag', on: ['you', 'plane'], dur: 3, opt: true, cost: 600, line: 'Off the engine and out to the magneto shop, back in three days.' },
+      { id: 'inj', name: 'Clean 5\'s injector', on: ['you', 'plane'], dur: 1, opt: true, cost: 80, line: 'The nozzle out, soaked, blown through and flow-checked against the others.' },
+      { id: 'back', name: 'Sign off and hand back', on: ['you'], dur: 1, line: 'A logbook entry for the work done, and the keys back to the owner. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 8, loss: 2, why: 'The owner flies to a family wedding in eight days and planned the trip around this plane.' }
+    ],
+    faults: [
+      { id: 'lead', name: 'A plug lead breaking down inside', k: 'cause', when: ['power'], tries: 2, fix: ['harness'], loss: 8,
+        why: 'One old lead arcs inside its sheath when the cylinder pressure is high, so its plug stops firing. It looks fine from outside. Until the harness is new, it comes back in the climb.' },
+      { id: 'magd', name: 'The left magneto arcing inside', k: 'cause', when: ['power'], fix: ['mag'], loss: 8,
+        why: 'Inside the magneto, the spark meant for cylinder 5 jumps to ground at high power. On the monitor it looks just like a bad lead. Until it is overhauled, it comes back.' },
+      { id: 'inj', name: 'Grit in cylinder 5\'s injector', k: 'cause', when: ['power'], tries: 2, fix: ['inj'], loss: 6,
+        why: 'A speck of grit moves about in the nozzle. Some climbs it blocks the spray and the cylinder runs lean and hot. Until it is cleaned, it comes back.' }
+    ],
+    cases: [['lead'], ['magd'], ['inj']],
+    checks: [
+      { id: 'ground', name: 'Run-up and mag check', on: ['you', 'plane'], dur: 1, cost: 20, again: 2, line: '1700 rpm on the ramp, each magneto alone.',
+        reads: { '': 'Each mag drops about 60 rpm, smooth. All six exhausts rise together.', lead: 'Each mag drops about 60 rpm, smooth. All six exhausts rise together.', magd: 'Each mag drops about 60 rpm, smooth. All six exhausts rise together.', inj: 'Each mag drops about 60 rpm, smooth. All six exhausts rise together.' } },
+      { id: 'fly', name: 'Full-power test climb', on: ['you', 'plane'], dur: 1, cost: 60, again: 3, adds: ['power'], line: 'Full power to 8,000 feet, then read the monitor.',
+        reads: { '': 'All six exhausts climb together and level off. Smooth all the way.', lead: 'In the climb, 5\'s exhaust runs 150 F above the rest. Its head stays with the others.', magd: 'In the climb, 5\'s exhaust runs 150 F above the rest. Its head stays with the others.', inj: 'In the climb, 5\'s exhaust runs 100 F above the rest, and its head runs 40 F hotter too.' } },
+      { id: 'loaner', name: 'Loaner mag, climb again', on: ['you', 'plane'], dur: 1, cost: 120, again: 2, adds: ['power'], line: 'The shop\'s good magneto for the left one, then the same climb.',
+        reads: { '': 'All six exhausts climb together and level off. Smooth all the way.', lead: 'In the climb, 5\'s exhaust still runs 150 F above the rest. Its head stays with the others.', inj: 'In the climb, 5\'s exhaust runs 100 F above the rest, and its head runs 40 F hotter too.' } },
+      { id: 'log', name: 'Owner flies a week, read the log', on: ['plane'], dur: 5, cost: 0, watch: true, adds: ['power'], line: 'Back to the owner for a week of trips with the monitor recording every climb. Slow, and the owner flies it as it is.',
+        reads: { '': 'Every climb this week: all six exhausts together.', lead: 'Two climbs this week with 5\'s exhaust 150 F above the rest, head normal.', magd: 'Two climbs this week with 5\'s exhaust 150 F above the rest, head normal.', inj: 'Three climbs this week with 5\'s exhaust and head both running hot.' } }
+    ],
+    how: ['Why the ground run proves little', 'On the ground at 1700 rpm the pressure in each cylinder is low, and even a weak spark jumps the plug gap. In a full-power climb the pressure is far higher, and a spark with a weak path inside the lead or the magneto goes elsewhere. A cylinder that misfires runs a hot exhaust and a cooler head; a cylinder short of fuel runs both hot. Recreate the climb, read the monitor, and change one thing at a time.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

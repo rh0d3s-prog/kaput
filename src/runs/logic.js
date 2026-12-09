@@ -87,4 +87,53 @@
     ],
     how: ['Why a safety relay has two channels', 'A safety relay watches each guard door on two separate channels and stops the machine if either opens. Both must drop together: a channel that drops late lets the machine make one more stroke. A copied relay can look right and still do that, and a weak supply makes a good relay drop out at random. Bench-test both before they go in, and test each door with the machine running before the shift gets it.']
   });
+
+  // Master class. Real cases (docs/research/master-class/electronics.md): L1, a gas turbine on a two-out-of-three (2oo3)
+  // safety system that tripped with fire, gas and emergency stop all logged at once and no real hazard; the cause was
+  // controller R failing slowly, with frame-sync alarms for ten minutes before that had been taken for nuisance. And L2,
+  // a ground fault that came and went with the wet, found by recreating it, not by a dry visit. A trip arriving as
+  // three hazards in the same millisecond points at the field; a timeline of the diagnostics points at the controller.
+  R.add({
+    id: 'fj-lg-voter', shop: 'logic', grade: 6,
+    title: 'Three alarms at once, and no fire',
+    story: 'A gas turbine tripped on fire, gas and stop all at once. No fire, no gas, nobody pressed stop. It has tripped twice this month. Have it back on line by 10:00.',
+    scene: 'A turbine on a 2oo3 safety system: three controllers, R, S and T, vote on every signal, so one bad channel should never trip it. The fire, gas and stop inputs share one field junction box on the skid, which is hosed down every morning. The sync alarms from R in the log were cleared last week as nuisance.',
+    goal: { name: 'Uptime', max: 10 },
+    time: { step: 15, unit: 'min', start: 360 }, ticks: 18,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'trend', name: 'Trend recorder' }],
+    conds: [{ id: 'load', name: 'Turbine at full load' }, { id: 'wet', name: 'Skid hosed down' }],
+    stock: [],
+    steps: [
+      { id: 'cpu', name: 'Swap controller R', on: ['you'], dur: 2, opt: true, cost: 600, line: 'A spare from stores, loaded with the program and synced to S and T.' },
+      { id: 'psu', name: 'Swap R\'s power supply', on: ['you'], dur: 1, opt: true, cost: 250, line: 'A new 24 V supply for R\'s rack.' },
+      { id: 'box', name: 'Dry and reseal the box', on: ['you'], dur: 3, opt: true, cost: 150, line: 'The junction box opened, dried, new gland seals and a fresh gasket.' },
+      { id: 'back', name: 'Restart and hand back', on: ['you'], dur: 1, line: 'Permits signed, the turbine started and loaded, and the control room takes it. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The turbine was promised back on line at 10:00.' }
+    ],
+    faults: [
+      { id: 'cpux', name: 'Controller R failing slowly', k: 'cause', when: ['load'], tries: 2, fix: ['cpu'], loss: 8,
+        why: 'Controller R is losing step with S and T. When it can no longer prove itself healthy it drops its outputs to safe, as designed, and the mismatch that follows trips the turbine. Until R is swapped, it trips again.' },
+      { id: 'psux', name: 'R\'s power supply sagging under load', k: 'cause', when: ['load'], fix: ['psu'], loss: 8,
+        why: 'R\'s own 24 V supply sags when the cooling fans start at full load, and R drops to safe. In the vote it looks just like a failing controller. Until the supply is swapped, it trips again.' },
+      { id: 'boxx', name: 'Water in the field junction box', k: 'cause', when: ['wet'], tries: 2, fix: ['box'], loss: 8,
+        why: 'The fire, gas and stop wires share one junction box. Hose water gets past a split seal and pulls all three inputs at once, so all three controllers see three hazards together. Until it is sealed, it trips again.' }
+    ],
+    cases: [['cpux'], ['psux'], ['boxx']],
+    checks: [
+      { id: 'soe', name: 'Read the trip log', dur: 0, cost: 0, line: 'The sequence-of-events log: every signal with its time, to the millisecond.',
+        reads: { '': 'Fire, gas and stop all tripped in the same millisecond.', cpux: 'Fire, gas and stop all tripped in the same millisecond.' } },
+      { id: 'run', name: 'Run at full load, watch the vote', on: ['you'], dur: 2, cost: 20, again: 3, adds: ['load'], line: 'Half an hour at full load with the trip outputs bypassed under permit, watching how R, S and T vote.',
+        reads: { '': 'R, S and T agree the whole run.', cpux: 'R drops to safe for a moment; S and T carry the vote.', psux: 'R drops to safe for a moment; S and T carry the vote.' } },
+      { id: 'volts', name: 'Meter R\'s 24 V at full load', on: ['you'], dur: 1, cost: 10, adds: ['load'], line: 'A meter on R\'s rack supply while the turbine runs at full load and the fans cycle.',
+        reads: { '': 'A steady 24.1 V as the fans start and stop.', cpux: 'A steady 24.1 V, but R drops to safe for a moment.', psux: 'Sags to 19 V each time the fans start.' } },
+      { id: 'hose', name: 'Hose the skid, watch the inputs', on: ['you'], dur: 1, cost: 10, again: 2, adds: ['wet'], line: 'Turbine stopped, trips bypassed under permit, the morning wash done by hand while you watch the inputs.',
+        reads: { '': 'Every input holds steady through the wash.', boxx: 'Fire, gas and stop drop together while the water runs on the box.' } },
+      { id: 'trend', name: 'Trend R, S and T for two hours', on: ['trend'], dur: 8, cost: 100, watch: true, adds: ['load'], line: 'The recorder on every channel and R\'s diagnostics while the turbine runs at full load.',
+        reads: { '': 'Two clean hours: no alarms, all three agree.', cpux: 'R\'s sync alarms climb for ten minutes, then R drops to safe.', psux: 'R\'s 24 V dips at each fan start, and R drops to safe once.' } }
+    ],
+    how: ['Why one bad channel can trip a two-out-of-three system', 'Three controllers vote on every signal, so one wrong channel is outvoted. But water on a shared junction box hits all three at once, and a controller that fails slowly sends warnings, then drops out, and the mismatch can trip the lot. The trip log says only what tripped. Run it under the conditions that trip it, read which channel goes first and why, and do not clear warnings as nuisance.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

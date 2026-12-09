@@ -89,4 +89,52 @@
     ],
     how: ['Why a drained line has to be soldered at once', 'Solder only flows into a clean, dry, hot joint. Water left in the pipe soaks up the torch heat, and the joint never gets hot enough. A curb valve that lets water by keeps feeding the line, so the pipe must be drained and sweated together, with the bench work already done.']
   });
+
+  // Master class. Real case (docs/research/master-class/building.md, case P1): a well pump starting every 15 seconds
+  // with every tap shut; the gauge fell from 68 to 38 psi; closing the valve before the tank held the house, so the
+  // leak was on the well side; a new check valve did nothing. Digging found a leaking joint on the buried line, then
+  // a second, smaller leak on the branch to the pool. Slow leaks hide in gauge drift ("Results that vary", plumbing),
+  // and a check valve down the well, or pulling the pump at about $600, is the costly suspect pros prove first.
+  R.add({
+    id: 'fj-pl-well', shop: 'plumbing', grade: 6,
+    title: 'The well pump that never rests',
+    story: 'The well pump keeps starting with every tap shut. The last plumber fitted a new check valve at the tank: no change. The family wants water by 4:00.',
+    scene: 'A farmhouse on a drilled well. 250 feet of buried plastic line run from the well to the tank in the basement, with a branch off it to the pool. Recharging the tank air slowed the cycling once, for a week. You have gauges, a leak microphone and a pressure logger.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 480 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Van stock', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }],
+    conds: [{ id: 'still', name: 'Sat an hour, all shut' }],
+    stock: [],
+    steps: [
+      { id: 'sit', name: 'Shut all, let it sit', on: [], dur: 2, opt: true, sets: ['still'], line: 'Every tap and the pool fill shut, the pump left to settle for an hour.' },
+      { id: 'dig', name: 'Dig and fix the main', on: ['you', 'helper'], dur: 4, opt: true, cost: 450, clears: ['still'], line: 'Dug by hand 38 inches down where you think it is, the bad joint cut out and coupled. The line is drained to do it.' },
+      { id: 'pull', name: 'Pull pump, new check', on: ['you', 'helper'], dur: 4, opt: true, cost: 600, clears: ['still'], line: 'The pump hauled up the well on its pipe, the check valve above it replaced, and lowered back.' },
+      { id: 'pool', name: 'Mend the pool branch', on: ['you', 'helper'], dur: 3, opt: true, cost: 300, clears: ['still'], line: 'The pool line dug along its run and the leaking fitting replaced. The line is drained to do it.' },
+      { id: 'back', name: 'Pump up and hand back', on: ['you'], dur: 1, line: 'Everything open again, the bill to the family. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The family was told water by 4:00, with the animals to water.' }
+    ],
+    faults: [
+      { id: 'main', name: 'A buried joint leaks on the main line', k: 'cause', fix: ['dig'], loss: 8,
+        why: 'Water leaks out of a buried joint all day. The pump starts every few seconds and wears out. Until it is dug up and mended, it never rests.' },
+      { id: 'chk', name: 'The check valve down the well leaks back', k: 'cause', fix: ['pull'], loss: 8,
+        why: 'Water runs back down the well through the old check valve above the pump. The new one at the tank cannot stop it. Until it is replaced, the pump keeps starting.' },
+      { id: 'pool', name: 'The pool branch leaks slowly', k: 'cause', when: ['still'], tries: 2, fix: ['pool'], loss: 8,
+        why: 'A small leak on the pool line loses a few psi an hour. The pump tops it up all night. Until it is mended, the cycling and the bill go on.' }
+    ],
+    cases: [['main'], ['chk'], ['pool'], ['main', 'pool']],
+    checks: [
+      { id: 'house', name: 'Shut the tank valve, read both', dur: 1, cost: 0, line: 'The valve before the tank shut, a gauge on each side of it.',
+        reads: { '': 'Both sides hold.', main: 'The house side holds; the well side falls.', chk: 'The house side holds; the well side falls.', pool: 'The house side holds; the well side falls.' } },
+      { id: 'drop', name: 'Taps shut, time the gauge', dur: 1, cost: 0, again: 3, line: 'Every tap shut, the pump off at the top of its run, the gauge watched for ten minutes.',
+        reads: { '': 'Holds at 60 psi for the ten minutes.', main: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', chk: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', pool: 'Falls 4 psi in the ten minutes.' } },
+      { id: 'mic', name: 'Listen along the buried line', dur: 2, cost: 0, line: 'The leak microphone on the ground every ten feet from the house to the well.',
+        reads: { '': 'Quiet along the main line.', main: 'A steady hiss about 90 feet out from the house.', chk: 'Quiet along the line; a gurgle at the well cap as the pressure falls.' } },
+      { id: 'log', name: 'Leave a pressure logger on', dur: 4, cost: 0, watch: true, adds: ['still'], line: 'Everything shut, a logger on the tank tee for two hours.',
+        reads: { '': 'Flat at 60 psi for the two hours.', main: 'Falls to 38 psi every 15 seconds; the pump restarts all along.', chk: 'Falls to 38 psi every 15 seconds; the pump restarts all along.', pool: 'Falls 8 psi over the two hours; the pump tops it up once.' } }
+    ],
+    how: ['Why a leak you cannot see is found with valves and time', 'A well system should hold its pressure with every tap shut. If the pump keeps starting, water is going somewhere: out of a buried pipe, or back down the well. Shut a valve and see which side still falls. A fast leak shows in seconds and can hide a slow one. A slow leak shows only after the water settles, and the gauge drifts, so read it more than once. Prove the fix the same way.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

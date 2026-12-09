@@ -86,4 +86,55 @@
     ],
     how: ['One zone, two jobs', 'A drip zone waters one thing at a time, and both the sown beans and the new peppers need it the day they go in. So the order of the hand work is set by the water: whatever goes in, the zone must be free for it. A clogged filter makes every watering longer and changes that order. A test tray tells you something in the bed is wrong, but not what: hot compost and weak seed both give a thin, yellow tray.']
   });
+
+  // Master class. Real case (docs/research/master-class/food-garden.md, Gardening G2, with G1's clean soil test):
+  // tomatoes and beans twisted and cupped like a virus after manure went on the bed. A long-lasting weedkiller sprayed
+  // on hay passes through the animal and survives composting; tomatoes react at a few parts per billion, below what a
+  // soil test finds, and it sits patchy, so the notes say to take at least 20 samples from deep in the pile. Straw and
+  // hay carry it too; the notes say it looks like disease or spray drift (here lawn drift and curly top virus). The test is a bioassay: beans in pots of the suspect
+  // soil beside pots of clean mix, read after 2 to 3 weeks (tomatoes 5 to 7).
+  R.add({
+    id: 'fj-gd-curl', shop: 'garden', grade: 6,
+    title: 'Tomatoes twisted like a virus',
+    story: 'Tomato and bean leaves came up cupped and twisted, stems bent. The soil test came back clean. Last fall the bed got horse manure from a farm; this spring, straw on top.',
+    scene: 'A raised vegetable bed beside a fence. Next door the lawn gets sprayed for dandelions each spring, and a sugar beet field lies across the road. The extension soil test is on the table: calcium, pH and nutrients all in range, nothing flagged. You have pots, clean potting mix, bean seed and a sunny greenhouse bench. New tomato plants must go in by week 8 to ripen before frost.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { unit: 'week' }, ticks: 10,
+    words: { card: 'Planting plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'bench', name: 'Greenhouse bench' }],
+    conds: [{ id: 'deep', name: 'Soil from a spade deep' }],
+    stock: [],
+    steps: [
+      { id: 'dig', name: 'Dig out the manured soil', on: ['you'], dur: 3, opt: true, cost: 260, line: 'The straw raked aside, a spade deep of soil hauled away, a wait for the soil delivery, the bed refilled and the straw laid back.' },
+      { id: 'rake', name: 'Rake off the straw', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Bag the straw for the tip and mulch with bought wood chips instead.' },
+      { id: 'screen', name: 'Screen the fence', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A cloth screen along the fence, and a word next door about spraying on still days.' },
+      { id: 'net', name: 'Net the new plants', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Hoops and fine insect netting over the whole bed, so the new plants are kept from the bugs.' },
+      { id: 'back', name: 'Replant the tomatoes', on: ['you'], dur: 1, line: 'New plants into the bed, watered in. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 8, loss: 3, why: 'Tomatoes planted after week 8 do not ripen before the first frost.' }
+    ],
+    faults: [
+      { id: 'manure', name: 'Weedkiller in the dug-in manure', k: 'cause', when: ['deep'], tries: 2, fix: ['dig'], loss: 8,
+        why: 'Hay sprayed with a long-lasting weedkiller passes through the horse and survives composting. A few parts per billion twist tomatoes. It sits a spade deep, in patches. Until that soil is out, new plants twist too.' },
+      { id: 'straw', name: 'Weedkiller in the straw mulch', k: 'cause', fix: ['rake'], loss: 8,
+        why: 'Straw from a sprayed field carries the same weedkiller, and rain washes it into the top of the bed. Until the straw is off, new plants twist too.' },
+      { id: 'drift', name: 'Spray drifting from next door', k: 'cause', fix: ['screen'], loss: 8,
+        why: 'Lawn weedkiller drifts on warm, breezy days and twists tomato leaves just the same. Nothing in the soil shows it. Until it is screened, the new plants twist too.' },
+      { id: 'virus', name: 'A virus carried by leafhoppers', k: 'cause', fix: ['net'], loss: 8,
+        why: 'Curly top virus rides in tiny leafhoppers from beet fields. It rolls and twists tomato and bean leaves much like weedkiller does, and the soil is clean. Unless the new plants are netted, they catch it too.' }
+    ],
+    cases: [['manure'], ['straw'], ['drift'], ['virus']],
+    checks: [
+      { id: 'top', name: 'Bean test: topsoil in pots', on: ['bench'], dur: 2, cost: 6, again: 2, line: 'Beans in the bed\'s top inches beside clean mix, two weeks.',
+        reads: { '': 'Beans in bed soil and in clean mix look the same: flat green leaves.', straw: 'Beans in bed soil come up cupped and twisted. The clean-mix pots are fine.' } },
+      { id: 'deep', name: 'Bean test: cores a spade deep', on: ['bench'], dur: 2, cost: 8, again: 2, adds: ['deep'], line: 'Twenty deep cores, mixed and potted with beans.',
+        reads: { '': 'Beans in bed soil and in clean mix look the same: flat green leaves.', manure: 'Beans in bed soil come up cupped and twisted. The clean-mix pots are fine.', straw: 'Beans in bed soil come up cupped and twisted. The clean-mix pots are fine.' } },
+      { id: 'fence', name: 'Clean-mix pots by the fence', on: [], dur: 2, cost: 4, line: 'Beans in clean mix, out by the fence for two weeks.',
+        reads: { '': 'The beans come up flat and green.', drift: 'The beans come up cupped and twisted, though the mix is clean.' } },
+      { id: 'clinic', name: 'Send leaves to the plant clinic', on: [], dur: 3, cost: 90, line: 'Twisted leaves posted to the university plant clinic for a virus test. Three weeks and a fee.',
+        reads: { '': 'No virus found in the leaves.', virus: 'Curly top virus found in the leaves.' } }
+    ],
+    how: ['Why a clean soil test proves nothing here', 'Some weedkillers used on hay last for years and twist tomatoes at a few parts per billion, far below what a soil test looks for. They travel in manure, compost and straw, and lawn spray drift and the curly top virus give the same leaves. The test is a bean test: beans in pots of the suspect soil beside pots of clean mix. The weedkiller sits in patches, so take many cores from deep down, and do not trust one clean set.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

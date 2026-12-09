@@ -88,4 +88,56 @@
     ],
     how: ['Why you dig and pull before the main goes off', 'The trench, the pipe and the garage panel need no power off at the house. The main goes off only for the few minutes it takes to land the feeder, so the house is dark briefly. Rock under the topsoil changes the whole day: the trench runs long, and everything waiting on it slides.']
   });
+
+  // Master class. Real case (docs/research/master-class/building.md, case E3, composite): lights that dim every
+  // morning while some rooms brighten; a day of voltage checks showed only 2 to 3 V; the cause was a failing neutral
+  // in the service (a loose aluminium neutral under a lug, a burnt meter base, or the utility's own side, which paid
+  // the electrician's bill), found by loading one half of the panel at a time and reading both. Shared neutrals that
+  // show only with two circuits running are from the same notes ("What makes electrical hard at the top").
+  R.add({
+    id: 'fj-el-neutral', shop: 'electrical', grade: 6,
+    title: 'Lights dim, some rooms brighten',
+    story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician logged a day of voltage and saw 2 to 3 V of swing. Be done by 10:00.',
+    scene: 'A 1970s house with aluminium service wire. The panel is in the garage, the meter on the wall outside it. The family says breakfast is worst: kettle, toaster, hair dryer. The neighbours have no trouble. You have a meter, a heater on a cord and a thermal camera.',
+    goal: { name: 'Safety', max: 10 },
+    time: { step: 15, unit: 'min', start: 420 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Materials', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'log', name: 'Logger' }],
+    conds: [{ id: 'load', name: 'Big loads running' }],
+    stock: [],
+    steps: [
+      { id: 'lug', name: 'Remake the neutral lug', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Main off, the aluminium cut back to bright metal, paste on, torqued to the label.' },
+      { id: 'base', name: 'Rebuild the meter base', on: ['you'], dur: 5, opt: true, cost: 450, line: 'The utility pulls the meter; new jaws and lugs, then the meter set and sealed again.' },
+      { id: 'crew', name: 'Call the utility out', on: ['you'], dur: 3, opt: true, cost: 75, line: 'You meet the crew and stand by while they open the splices up the mast: an hour on the bill.' },
+      { id: 'box', name: 'Remake the shared splice', on: ['you'], dur: 2, opt: true, cost: 30, line: 'The kitchen box opened, the neutral two circuits share spliced fresh.' },
+      { id: 'back', name: 'Load test and hand back', on: ['you'], dur: 1, line: 'Kettle and heater on, every room read, the bill to the family. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 12, loss: 2, why: 'The family was promised you would be gone by 10:00, when the house is empty and locked.' }
+    ],
+    faults: [
+      { id: 'lugf', name: 'The main neutral lug was loose', k: 'cause', when: ['load'], tries: 2, fix: ['lug'], loss: 8,
+        why: 'Aluminium creeps out from under a lug that was never torqued. It arcs under load and gets worse. Until it is remade the lights swing, and one day 240 V reaches the 120 V outlets.' },
+      { id: 'basef', name: 'The neutral was burnt in the meter base', k: 'cause', when: ['load'], fix: ['base'], loss: 8,
+        why: 'A burnt jaw in the meter base heats under load and burns further. Until the base is rebuilt the lights swing, and it can melt the meter socket.' },
+      { id: 'dropf', name: 'The utility neutral was failing', k: 'cause', when: ['load'], tries: 2, fix: ['crew'], loss: 8,
+        why: 'A corroded splice in the service drop opens under load. Only the utility can remake it. Until they do, the lights swing and the electronics take the high side.' },
+      { id: 'boxf', name: 'A shared neutral was loose in a box', k: 'cause', when: ['load'], fix: ['box'], loss: 8,
+        why: 'Two circuits share one neutral through the kitchen box. Loose, it lets one circuit sag and the other rise when the kettle runs. Until it is remade, lamps and chargers burn out.' }
+    ],
+    cases: [['lugf'], ['basef'], ['dropf'], ['boxf']],
+    checks: [
+      { id: 'kettle', name: 'Kettle on, read the bedroom', dur: 1, cost: 0, adds: ['load'], line: 'The kettle on in the kitchen, a meter in a bedroom outlet.',
+        reads: { '': 'The bedroom outlet holds at 120 V while the kettle runs.', lugf: 'The bedroom outlet climbs to 131 V while the kettle runs.', basef: 'The bedroom outlet climbs to 131 V while the kettle runs.', dropf: 'The bedroom outlet climbs to 131 V while the kettle runs.', boxf: 'The bedroom outlet climbs to 131 V while the kettle runs.' } },
+      { id: 'panel', name: 'Heater on one half, read both', dur: 1, cost: 0, again: 3, adds: ['load'], line: 'The heater on a breaker on one half of the panel, the meter on both halves at the main.',
+        reads: { '': 'Both halves hold within 2 V of each other.', lugf: 'One half sags to 106 V, the other climbs to 133 V.', basef: 'One half sags to 106 V, the other climbs to 133 V.', dropf: 'One half sags to 106 V, the other climbs to 133 V.' } },
+      { id: 'lugv', name: 'Read across the neutral lug', dur: 1, cost: 0, again: 2, adds: ['load'], line: 'Heater on, one meter lead on the incoming neutral wire, one on the bar it lands on.',
+        reads: { '': 'Under 0.1 V across the lug.', lugf: '5 V across the lug, jumping as the wire is nudged.' } },
+      { id: 'cam', name: 'Thermal camera on the meter', dur: 1, cost: 0, adds: ['load'], line: 'Heater on for ten minutes, then the camera on the meter base outside.',
+        reads: { '': 'The meter base is a few degrees warmer than the wall.', basef: 'One side of the meter base reads 150 F; the wall beside it 60 F.' } },
+      { id: 'log', name: 'Log both halves at breakfast', on: ['you', 'log'], dur: 4, cost: 0, watch: true, adds: ['load'], line: 'A two-channel logger in the panel, and you beside it, while the family cooks, dries hair and runs the toaster.',
+        reads: { '': 'Both halves within 3 V all morning.', lugf: 'Three dips: one half to 104 V, the other up to 135 V, a few minutes each.', basef: 'Three dips: one half to 104 V, the other up to 135 V, a few minutes each.', dropf: 'Three dips: one half to 104 V, the other up to 135 V, a few minutes each.' } }
+    ],
+    how: ['Why a lost neutral dims one room and brightens another', 'A house gets two 120 V halves and one shared return wire, the neutral. While it holds, each half stays at 120. If it loosens, the busy half sags and the quiet half rises, up to 240 V on a 120 V outlet. At rest it reads fine, so a day of checks shows little. Load one half and read both; then read across each joint on the path, and prove the fix under the same load.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

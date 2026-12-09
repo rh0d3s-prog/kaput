@@ -92,4 +92,52 @@
       { id: 'flex', name: 'Flex the spare\'s vanes', on: ['you'], dur: 1, cost: 0, line: 'Out of the bag, bend each vane back and let go.', reads: { '': 'Every vane springs straight back.', set: 'The vanes stay curled one way; one has a crack at its root.' } }
     ],
     how: ['Why you watch the stream', 'An outboard is cooled by lake or sea water that its impeller pumps up through the engine. A small hole, the tell-tale, squirts some of it out so you can see it is flowing. No stream means no cooling: shut it down before it overheats. Cold gear oil drains slowly, so the plugs come out first thing and it drains while you work. Two-strokes also take their oil mixed in the fuel, so a can mixed short of oil does its damage quietly, on the first long run.']
-  });})(typeof window !== 'undefined' ? window : globalThis);
+  });
+
+  // Master class. Real case (docs/research/master-class/vehicles.md): case S1, the chainsaw that races at idle, bogs
+  // in the cut and will not hold a tune, a pattern over several arboristsite threads: a crank seal leaking air looks
+  // exactly like a bad carb, owners swap carbs first, and one saw held both pressure and vacuum tests and still ran
+  // lean, so the leak opened only hot or running. Stihl's test: 0.5 bar must not fall to 0.3 within 20 seconds; the
+  // field check is carb cleaner sprayed at each seal while it idles. Also from the notes: a cheap new part bad from new.
+  R.add({
+    id: 'fj-en-leansaw', shop: 'engines', grade: 6,
+    title: 'Saw that will not hold a tune',
+    story: 'A felling saw races at idle and bogs in the cut once it warms up. The owner fitted a new carb and tuned it twice; it ran right for a while each time. Back by noon.',
+    scene: 'A 60 cc saw from a tree crew. The new carb came from an online seller a month ago. Cold, the saw idles fine and cuts clean for a few minutes. You have a pressure and vacuum tester, a can of carb cleaner, a tach, and the shop saw\'s carb, known good.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 10, unit: 'min', start: 660 }, ticks: 10,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'hot', name: 'Warm from cutting' }],
+    stock: [],
+    steps: [
+      { id: 'seals', name: 'Replace both crank seals', on: ['you'], dur: 3, opt: true, cost: 90, line: 'Clutch, flywheel and covers off, new seals pressed in on both sides.' },
+      { id: 'boot', name: 'Fit a new intake boot', on: ['you'], dur: 2, opt: true, cost: 20, line: 'Carb and filter box off to reach the rubber between the carb and the cylinder.' },
+      { id: 'carb', name: 'Fit a dealer carb', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A genuine carb from the dealer, set up on the tach.' },
+      { id: 'back', name: 'Tune, cut and hand back', on: ['you'], dur: 1, line: 'A last tune on the tach, a test cut, and the saw back to the crew. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 6, loss: 2, why: 'The crew was promised the saw back by noon for an afternoon job.' }
+    ],
+    faults: [
+      { id: 'seal', name: 'A crank seal leaks once warm', k: 'cause', when: ['hot'], tries: 2, fix: ['seals'], loss: 8,
+        why: 'A worn seal lip holds cold and lifts as the crankshaft warms. Air gets in past the carb, the saw runs lean and can score its piston. Until the seals are replaced, it comes back.' },
+      { id: 'boot', name: 'The intake boot is cracked', k: 'cause', when: ['hot'], tries: 2, fix: ['boot'], loss: 8,
+        why: 'A crack in the rubber between carb and cylinder opens as it warms and shakes. It lets in air just like a bad seal. Until the boot is replaced, it comes back.' },
+      { id: 'carb', name: 'The new carb meters lean', k: 'cause', when: ['hot'], fix: ['carb'], loss: 8,
+        why: 'A cheap carb with a stiff metering diaphragm feeds too little fuel once warm, whatever the screws say. Until a good carb goes on, it comes back.' }
+    ],
+    cases: [['seal'], ['boot'], ['carb']],
+    checks: [
+      { id: 'vac', name: 'Vacuum test the case, cold', dur: 1, cost: 10, line: 'Carb and muffler blocked off, 0.5 bar pulled on the case, the needle watched for 20 seconds.',
+        reads: { '': 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.', seal: 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.', boot: 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.' } },
+      { id: 'tach', name: 'Cut warm with a tach on it', dur: 1, cost: 5, again: 2, adds: ['hot'], line: 'Ten minutes cutting a log, then the tach read at idle and in the cut.',
+        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', carb: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } },
+      { id: 'spray', name: 'Mist cleaner round it, warm', dur: 1, cost: 5, again: 2, adds: ['hot'], line: 'Warmed up and idling, carb cleaner misted at each seal and joint in turn, one ear on the revs.',
+        reads: { '': 'The revs never change wherever you mist.', seal: 'The revs jump when you mist behind the flywheel.', boot: 'The revs jump when you mist round the carb mount.' } },
+      { id: 'swap', name: 'Cut warm on the known-good carb', dur: 2, cost: 10, adds: ['hot'], line: 'The shop saw\'s carb fitted and set, then ten minutes of hard cutting and the tach.',
+        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } }
+    ],
+    how: ['Why a leak looks like the carb', 'A two-stroke breathes through its crankcase, so the case must be airtight. Air leaking in at a seal or the intake boot leans the mix, and a lean saw races, bogs and will not hold a tune, just like a bad carb. A seal can hold cold and leak only hot, so a cold leak test may pass. Test it warm, mist cleaner at each joint and listen for the revs, or try a carb you know is good. A tune that holds after a warm cut is the proof.']
+  });
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -93,4 +93,52 @@
     ],
     how: ['Supplies are part of the test', 'A lab number is only as good as the tube and the strip it came from. Tubes fill by vacuum, and old, warm tubes fill short; strips spoil in damp air. A look at where they were stored tells you something is off, but not which. A test-fill or a control strip tells you which. And the visit is timed off the analyzer: do the exam while the blood runs, and finish as the results come in.']
   });
+
+  // Master class. Real case (docs/research/master-class/precision.md, case C1, PMC7271752): a 10-month-old mending
+  // from pneumonia read potassium 6.9, then 7.1, with a normal ECG and normal lab controls. A calm whole-blood gas
+  // from the other arm an hour later read 3.7: he had kicked against a tourniquet while held, which raises potassium
+  // in that arm only. The lab's list of what else it could be gives the twin (additive from another tube, filled in
+  // the wrong order; its tell is a very low calcium on the same tube) and the real thing that must be ruled out.
+  // A practice case with a made-up patient: a general teaching case, not medical advice, no doses or treatment.
+  R.add({
+    id: 'fj-cl-potassium', shop: 'clinical', grade: 6,
+    title: 'A high potassium in a well baby',
+    story: 'Leo, 10 months, is mending from a chest infection. His potassium read high twice today, yet he is playing on the floor. Is it him, or the sample? The clinic shuts at 6.',
+    scene: 'A practice case, not medical advice. A family clinic at 4 pm. Leo\'s two results: potassium 6.9, then 7.1, where about 3.5 to 4.5 is normal. Both came from his right arm, a tourniquet on, two nurses holding him while he kicked. The lab says its controls are fine. A blood gas machine sits in the treatment room. The draw station got a new tube rack this week.',
+    goal: { name: 'Patient', max: 10 },
+    time: { step: 30, unit: 'min', start: 960 }, ticks: 8,
+    words: { card: 'Visit plan', stock: 'Supplies', checks: 'Look and check' },
+    lanes: [{ id: 'you', name: 'You' }, { id: 'child', name: 'Leo' }, { id: 'lab', name: 'The lab' }],
+    conds: [{ id: 'hard', name: 'A hard draw' }],
+    stock: [],
+    steps: [
+      { id: 'send', name: 'Send him to hospital', on: ['you', 'child'], dur: 1, opt: true, cost: 900, line: 'An ambulance to the children\'s ward for urgent care and heart monitoring. A night away from home.' },
+      { id: 'note', name: 'Chart a calm-draw plan', on: ['you'], dur: 1, opt: true, cost: 40, line: 'A note on his chart: how the high came about, and how to draw him next time.' },
+      { id: 'rack', name: 'Reset the tube order', on: ['you'], dur: 2, opt: true, cost: 60, line: 'The draw station\'s rack set back in the right order, and every nurse told why.' },
+      { id: 'plan', name: 'Go over the plan', on: ['you', 'child'], dur: 1, line: 'With his parents: what the numbers meant and what happens next. The visit ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'plan', t: 4, loss: 2, why: 'The clinic shuts at 6 pm. A family sent home with no answer worries all night.' }
+    ],
+    faults: [
+      { id: 'real', name: 'His body truly holds too much', k: 'cause', fix: ['send'], loss: 9,
+        why: 'His potassium really is high, and that can upset the heart\'s rhythm. A normal tracing does not rule it out. Sent home, he can become very ill.' },
+      { id: 'draw', name: 'The hard draw raised it', k: 'cause', when: ['hard'], tries: 2, fix: ['note'], loss: 6,
+        why: 'Kicking against a tourniquet works the arm\'s muscles, and they let potassium into that arm\'s blood only. He is fine; the number is not. Unless the chart says so, the next hard draw sends him to hospital for nothing.' },
+      { id: 'tube', name: 'Additive from another tube', k: 'cause', fix: ['rack'], loss: 6,
+        why: 'Filled in the wrong order, a few drops from a tube whose additive holds potassium got into his potassium tube. Until the rack is fixed, the next child drawn there reads high too.' }
+    ],
+    cases: [['real'], ['draw'], ['tube']],
+    checks: [
+      { id: 'ecg', name: 'Heart tracing (ECG)', on: ['you', 'child'], dur: 1, cost: 30, line: 'Stickers on his chest for a few minutes while he sits on his mother\'s lap.',
+        reads: { '': 'A normal tracing for his age: no tall, peaked waves.', real: 'A normal tracing for his age: no tall, peaked waves.', draw: 'A normal tracing for his age: no tall, peaked waves.', tube: 'A normal tracing for his age: no tall, peaked waves.' } },
+      { id: 'lab', name: 'Repeat the lab potassium', on: ['child', 'lab'], dur: 2, cost: 25, again: 3, adds: ['hard'], line: 'The usual draw: tourniquet on, Leo held still by two nurses, the tube walked to the lab.',
+        reads: { '': 'Potassium 4.1. The lab\'s controls are fine.', real: 'Potassium 7.0. The lab\'s controls are fine.', draw: 'Potassium 7.0. The lab\'s controls are fine.', tube: 'Potassium 7.0. The lab\'s controls are fine.' } },
+      { id: 'gas', name: 'Blood gas, calm, other arm', on: ['you', 'child'], dur: 1, cost: 40, line: 'A quick sample from his left arm while he feeds, no tourniquet, run on the gas machine in the room.',
+        reads: { '': 'Potassium 3.8 on the gas machine.', real: 'Potassium 7.0 on the gas machine.' } },
+      { id: 'calc', name: 'Ask the lab for calcium', on: ['lab'], dur: 1, cost: 15, line: 'Calcium measured on the tube left over from the second draw.',
+        reads: { '': 'Calcium normal for his age.', tube: 'Calcium so low it would not fit a baby playing on the floor.' } }
+    ],
+    how: ['When a number does not fit the patient', 'A lab number describes the tube, not always the child. A hard draw, a tourniquet left on, or a few drops from the wrong tube can push potassium up in the sample alone. Two highs from the same kind of draw only show the draw repeats. Ask whether the number fits the patient, then test the same thing a different way, and look for what else the tube would show if it were spoiled.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -93,4 +93,55 @@
     ],
     how: ['Why a drowned phone is a race', 'Water itself does little harm; what it leaves does. Minerals and the current from a live battery eat the board, so the battery comes out first and the board goes into a warm cleaning bath. The fluid must be rinsed off the moment the bath stops, or it leaves its own film. Then the phone gets one good boot: copy the photos first, because corrosion you missed can stop it again at any time. A cold bath cleans slowly, and with a second phone on the plate, that moves where every other step fits.']
   });
+
+  // Master class. Real cases (docs/research/master-class/electronics.md): P3, an iPhone soaked and brushed with its
+  // shields left on, which worked on the bench and died a day later (corrosion still growing under the shields; a new
+  // battery changed nothing); and P2, a dead MacBook where the thermal camera pointed at a warm power switch while the
+  // shorted part was a tiny capacitor beside it, found with freeze spray. A pass right after a liquid repair says little.
+  R.add({
+    id: 'fj-ec-relapse', shop: 'electronics', grade: 6,
+    title: 'Fixed after a soak, dead a day later',
+    story: 'A phone that fell in the sink was cleaned at another shop and worked. A day later it died again. That shop fitted a new battery too. The owner comes back at 5:00.',
+    scene: 'The other shop\'s note is in the box: "Board soaked in alcohol, brushed, charge port replaced, new battery fitted. Tested OK." The metal shields over the chips are still soldered on. You have a bench supply, a hot-air pen, a thermal camera, freeze spray and the afternoon.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 750 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Parts drawer', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'supply', name: 'Bench supply' }],
+    conds: [{ id: 'warm', name: 'Board warm and running' }],
+    stock: [],
+    steps: [
+      { id: 'shields', name: 'Shields off, clean again', on: ['you'], dur: 4, opt: true, cost: 120, line: 'Two hours: every shield off, the board through the ultrasonic bath, the shields soldered back.' },
+      { id: 'cap', name: 'Replace the capacitor', on: ['you'], dur: 1, opt: true, cost: 20, line: 'The tiny capacitor beside the power switch, lifted and replaced under the microscope.' },
+      { id: 'fet', name: 'Replace the power switch', on: ['you'], dur: 3, opt: true, cost: 80, line: 'An hour and a half: the main power switch chip off with hot air, the pads cleaned, a new one on.' },
+      { id: 'cell', name: 'Fit another battery', on: ['you'], dur: 1, opt: true, cost: 45, line: 'A battery from your own supplier.' },
+      { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'Calls, charging and a restart, then the phone goes back. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 9, loss: 2, why: 'The owner was told 5:00.' }
+    ],
+    faults: [
+      { id: 'corr', name: 'Corrosion still active under the shields', k: 'cause', when: ['warm'], tries: 2, fix: ['shields'], loss: 8,
+        why: 'The cleaning never reached under the shields. The residue there still has power on it and keeps eating the board. Until the shields come off and it is cleaned, the phone dies again.' },
+      { id: 'capx', name: 'A capacitor shorting beside the switch', k: 'cause', when: ['warm'], fix: ['cap'], loss: 8,
+        why: 'A tiny capacitor on the main power line cracked in the water and shorts once it warms. The power switch beside it only gets hot because it sits next to it.' },
+      { id: 'fetx', name: 'The power switch failing when warm', k: 'cause', when: ['warm'], fix: ['fet'], loss: 8,
+        why: 'The main power switch chip leaks once it is warm and pulls the power line down. On the thermal camera it looks just like the capacitor beside it.' },
+      { id: 'dud', name: 'The new battery cutting out', k: 'cause', tries: 2, fix: ['cell'], loss: 8,
+        why: 'The battery the other shop fitted was bad from new: its protection chip cuts the power now and then. On the bench supply the phone never shows it.' }
+    ],
+    cases: [['corr'], ['capx'], ['fetx'], ['dud'], ['corr', 'capx']],
+    checks: [
+      { id: 'cold', name: 'Power it on the bench supply', on: ['you', 'supply'], dur: 1, cost: 0, line: 'Board cold, the bench supply in place of the battery, phone switched on.',
+        reads: { '': 'Boots and draws 80 mA at idle, like a good board.', corr: 'Boots and draws 80 mA at idle, like a good board.' } },
+      { id: 'warm', name: 'Run it warm on the supply', on: ['you', 'supply'], dur: 1, cost: 10, again: 3, adds: ['warm'], line: 'On the bench supply, the hot-air pen warming the board while it runs.',
+        reads: { '': 'Draw stays near 80 mA; the board is warm and still running.', corr: 'Draw creeps from 80 to 400 mA over ten minutes, then it shuts off.', capx: 'Draw jumps to 1.2 A within a minute and it shuts off.', fetx: 'Draw jumps to 1.2 A within a minute and it shuts off.' } },
+      { id: 'cam', name: 'Thermal camera, board warm', on: ['you', 'supply'], dur: 1, cost: 10, adds: ['warm'], line: 'The board warm on the supply, the camera over it. The shields hide what is under them.',
+        reads: { '': 'Even warmth over the board, no one hot spot.', capx: 'The power switch glows hottest; the parts beside it are warm too.', fetx: 'The power switch glows hottest; the parts beside it are warm too.' } },
+      { id: 'spray', name: 'Freeze spray on the warm board', on: ['you', 'supply'], dur: 1, cost: 10, adds: ['warm'], line: 'The board warm on the supply, frosted over with cold spray. The frost melts first on whatever is drawing the current.',
+        reads: { '': 'The frost melts evenly.', capx: 'The frost melts first on a tiny capacitor beside the power switch.', fetx: 'The frost melts first on the power switch chip itself.' } },
+      { id: 'cell', name: 'Load-test the battery', on: ['you'], dur: 1, cost: 0, again: 2, line: 'The new battery on a load tester for a few minutes, the meter watched.',
+        reads: { '': 'Holds 3.8 V under a 1 A load.', dud: 'Holds 3.8 V, then drops to 0 V for a moment and comes back.' } }
+    ],
+    how: ['Why a pass after water damage proves little', 'Water leaves salts behind, and with power on they keep eating the board for hours or days. A phone can work the moment it is cleaned and die a day later. Under the metal shields nothing was cleaned at all. Heat speeds the damage up, so pros run the board warm, more than once, before they trust it. A hot part is often only the neighbour of the bad one: frost the board with cold spray and watch which part melts it first.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

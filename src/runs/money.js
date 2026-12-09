@@ -85,4 +85,52 @@
     ],
     how: ['Money in, money out, and the days between', 'Every payment out of a small business draws on money that must already be available, not just deposited. Wages and bills are timed off the deposit: bank first, then send. A week goes wrong when one piece moves: a check that bounces, a payee that changed banks, a payroll firm that takes a day longer. Each has its own check, and a notice in the inbox only says something changed, not what.']
   });
+
+  // Master class. Real cases (docs/research/master-class/precision.md): M1, a QuickBooks file whose book balance
+  // matched the bank while July started $48,000 off, because payroll entered twice had been deleted from months
+  // already reconciled; M2, card deposits added as new income instead of matched, so the Undeposited Funds holding
+  // account grew and only month end showed it; and the bank feed that imports a batch again when it reconnects
+  // (business.com, same notes), which comes and goes. Twin: M2 and the feed read the same at month end; the holding
+  // account splits them. A correcting entry is the repair; month end is the condition.
+  R.add({
+    id: 'fj-mn-recon', shop: 'money', grade: 6,
+    title: 'Books match, the month will not close',
+    story: 'A new client\'s last two month ends would not reconcile; the old bookkeeper forced them through. Today the books match the bank to the cent. The tax return is due in 12 weeks.',
+    scene: 'A small Elmport print shop on accounting software with a bank feed. The old bookkeeper left in June. Customer payments go into a holding account, Undeposited Funds, until they are banked. The bank feed drops out now and then and reconnects on its own. Your fee is billed by the hour.',
+    goal: { name: 'Fees', money: true, fail: 4000 },
+    time: { unit: 'week' }, ticks: 16,
+    words: { card: 'The job', stock: 'Papers', checks: 'Look and ask' },
+    lanes: [{ id: 'you', name: 'Your desk' }],
+    conds: [{ id: 'close', name: 'At month end' }],
+    stock: [],
+    steps: [
+      { id: 'redo', name: 'Redo the closed months', on: ['you'], dur: 3, opt: true, cost: 900, line: 'Undo January to June\'s reconciliations and redo each against its statement: three weeks of billed hours.' },
+      { id: 'match', name: 'Match the deposits', on: ['you'], dur: 2, opt: true, cost: 450, line: 'Every card deposit matched to the payments already in, and a correcting entry for the income counted twice.' },
+      { id: 'feed', name: 'Clean up the bank feed', on: ['you'], dur: 1, opt: true, cost: 150, line: 'The repeated lines removed and the feed set to match what comes in, not add it.' },
+      { id: 'back', name: 'Close and hand back', on: ['you'], dur: 1, line: 'The month closed and the file back to the owner. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 12, loss: 300, why: 'The accountant files the tax return in twelve weeks. Late books mean a rushed return and an extension fee.' }
+    ],
+    faults: [
+      { id: 'dup', name: 'Payroll entered twice in closed months', k: 'cause', fix: ['redo'], loss: 2400,
+        why: 'The old bookkeeper entered payroll twice and later deleted the copies from months already reconciled. Every month starts $48,000 off until they are redone, and the tax return is built on them.' },
+      { id: 'undep', name: 'Card sales counted as new income', k: 'cause', fix: ['match'], loss: 2000,
+        why: 'Each day\'s card deposit was added as new income instead of matched to the payments already in. Income looks high, and tax gets paid on money never earned.' },
+      { id: 'twice', name: 'The feed imports a batch again', k: 'cause', when: ['close'], tries: 2, fix: ['feed'], loss: 1200,
+        why: 'When the feed reconnects at month end it sometimes brings a week of deposits in a second time. Until it is cleaned up and set to match, it comes back.' }
+    ],
+    cases: [['dup'], ['undep'], ['twice']],
+    checks: [
+      { id: 'bal', name: 'Compare the balance to the bank', dur: 0, cost: 0, line: 'Today\'s balance in the books against the bank\'s website.',
+        reads: { '': 'Books and bank match to the cent.', dup: 'Books and bank match to the cent.', undep: 'Books and bank match to the cent.', twice: 'Books and bank match to the cent.' } },
+      { id: 'rec', name: 'Reconcile this month so far', on: ['you'], dur: 1, cost: 40, line: 'Tick each line in the books against the statement, from the month\'s opening balance.',
+        reads: { '': 'Every line ticks off and it closes.', dup: 'The month starts $48,000 off before a single line is ticked.' } },
+      { id: 'mend', name: 'Reconcile at month end', on: [], dur: 4, cost: 40, again: 3, adds: ['close'], line: 'Wait for the month to end and the statement to arrive, then reconcile it. Each try is another month.',
+        reads: { '': 'Every line ticks off and it closes.', dup: 'The month starts $48,000 off before a single line is ticked.', undep: 'It will not close: $9,600 more in deposits on the books than on the statement.', twice: 'It will not close: $9,600 more in deposits on the books than on the statement.' } },
+      { id: 'hold', name: 'Look at the holding account', dur: 0, cost: 30, line: 'Undeposited Funds, month by month this year: what came in and what was banked.',
+        reads: { '': 'Undeposited Funds is at zero every month.', undep: 'Undeposited Funds holds $41,000, more every month this year.' } }
+    ],
+    how: ['When the balance matches and the books are still wrong', 'A balance that matches the bank today says nothing about last month. Reconciling ticks every line against the statement, starting from last month\'s closing figure. A gap that stays the same each month is an old error; one that grows is a habit still running; one that comes and goes is timing or a feed. Look at where the money waits, like a holding account, before you correct anything.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

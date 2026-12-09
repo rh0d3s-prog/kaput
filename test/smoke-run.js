@@ -19,7 +19,8 @@ T.expect((T.html().match(/class="chip grade"/g) || []).length >= 2, 'each job sh
 T.expect(/top-back[^>]*data-to="shop-cooking"/.test(T.html()), 'the back arrow leads to the shop');
 for (const shop of new Set(R.jobs().map(j => j.shop))) {
   T.hash('#full-' + shop); T.sane('full-' + shop);
-  T.expect(R.jobs(shop).every(j => T.html().includes('data-id="' + j.id + '"')), 'full-' + shop + ' lists its jobs');
+  // open jobs have a start button; a Master class job not yet opened shows its title, locked
+  T.expect(R.jobs(shop).every(j => T.html().includes('data-id="' + j.id + '"') || j.C.grade === 6 && T.html().includes(j.C.title) && /run-locked/.test(T.html())), 'full-' + shop + ' lists its jobs');
 }
 
 // play the grade 4 job in the case where the cream had turned (case 1), carefully
@@ -107,4 +108,47 @@ for (const full of ['x', 7, [1], null, { jobs: 'j' }, { jobs: [1] }, { jobs: { '
 }
 const P = boot({ hash: '#full-cooking', store: { 'kaput.v1': '{"x": {"full": {"jobs": {"__proto__": {"stars": 3}}}}}' } });
 P.sane('full data keyed __proto__');
+
+// Master class (grade 6): locked until both auto full jobs have three stars; then its own sheets and the comeback
+{
+  const M = boot({ hash: '#full-auto', ext: EXT, store: { 'kaput.v1': JSON.stringify({ sound: false, x: { full: { jobs: { 'fj-au-pump': { stars: 3, q: 10, money: 0, verdict: 'served', n: 1 } } } } }) } });
+  const ma = M.sandbox.__app;
+  M.expect(/run-locked/.test(M.html()) && !M.html().includes('data-id="fj-au-canbus"'), 'Master class is locked with one full job at par');
+  M.expect(/Master class/.test(M.html()), 'the locked row says Master class');
+  M.click('run-start', { id: 'fj-au-canbus' });
+  M.expect(ma.screen === 'full-auto', 'a locked job does not start by its act');
+  const N = boot({ hash: '#full-auto', ext: EXT, store: { 'kaput.v1': JSON.stringify({ sound: false, x: { full: { jobs: { 'fj-au-pump': { stars: 3, q: 10, money: 0, verdict: 'served', n: 1 }, 'fj-au-ac': { stars: 3, q: 10, money: 0, verdict: 'served', n: 1 } } } } }) } });
+  const na = N.sandbox.__app;
+  N.expect(N.html().includes('data-id="fj-au-canbus"'), 'both full jobs at par open Master class');
+  N.click('run-start', { id: 'fj-au-canbus' });
+  const C = na.run.C, h = C.cases.findIndex((c, i) => C.faults[c[0]].id === 'dashw' && C.vari[i][c[0]] === 2);
+  na.run.G = R.newGame(C, h);
+  N.sane('master class play');
+  N.expect(/Results may vary/.test(N.html()), 'the bench says results may vary');
+  N.expect(!/data-act="run-step" data-s="0"/.test(N.html()), 'repairs are not on the bench');
+  for (const s of ['checks', 'fix', 'reads']) {
+    const before = JSON.stringify(na.run.G.st) + na.run.G.money + na.run.G.t;
+    N.click('run-sheet', { s }); N.sane('sheet ' + s);
+    N.click('run-close'); N.expect(!/data-dismissible/.test(N.html()), s + ' closes by its x');
+    N.click('run-sheet', { s }); N.key('Escape'); N.expect(!/data-dismissible/.test(N.html()), s + ' closes on Escape');
+    N.click('run-sheet', { s }); N.handlers.click({ target: { closest: () => null } }); N.expect(!/data-dismissible/.test(N.html()), s + ' closes on a click outside');
+    N.expect(JSON.stringify(na.run.G.st) + na.run.G.money + na.run.G.t === before, s + ': opening and closing changed nothing');
+  }
+  N.click('run-sheet', { s: 'checks' }); N.expect(/Tests 1–2/.test(N.html()) && /Tests 3–4/.test(N.html()) && />Test 5</.test(N.html()), 'five Master class tests come two to a page');
+  const press = C.checks.findIndex(k => k.id === 'press');
+  N.click('run-check', { c: press }); N.click('run-wait');
+  N.click('run-sheet', { s: 'checks' }); N.click('run-card-pg', { p: Math.floor(press / 2) }); N.expect(/Try 1: Clean square/.test(N.html()) && /Again<\/button>/.test(N.html()), 'a test shows its try and can be run again');
+  N.click('run-close');
+  N.click('run-sheet', { s: 'reads' }); N.expect(/pressing on the dash/.test(N.html()), 'the readings log names the condition');
+  N.click('run-close');
+  // hand back after one clean press: it comes back
+  const back = C.steps.findIndex(s => s.id === 'back');
+  N.click('run-step', { s: back }); N.click('run-wait');
+  N.sane('master class result');
+  N.expect(/It came back/.test(N.html()), 'handing back unfixed: It came back');
+  N.expect(/second try/.test(N.html()), 'the result says it showed only from the second try');
+  N.click('run-sheet', { s: 'master' }); N.sane('master class, the master\'s way'); N.click('run-card-pg', { p: 1 });
+  N.expect(/drops flat/.test(N.html()), 'the master\'s way shows its readings');
+  N.click('run-close');
+}
 T.done('smoke-run');

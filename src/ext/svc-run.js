@@ -1,11 +1,13 @@
-/* svc-run: full jobs, grades 4 and 5 (docs/design-full-jobs.md; engine src/run.js, KaputRun; jobs src/runs/*.js).
+/* svc-run: full jobs, grades 4 and 5, and Master class, grade 6 (docs/design-full-jobs.md, docs/design-master-class.md;
+   engine src/run.js, KaputRun; jobs src/runs/*.js). A shop's Master class job opens once both its full jobs are
+   proven at par (three stars). Its tests may be run again, their results may vary, and the job ends when you hand it back.
    You do the whole job on the clock: start steps on their lanes, look and test, buy new stock, wait. Judged on the
    shop's own goal (Taste, Comfort, the customer, fees), then money.
    Screens: #full-<shop> (a shop's full jobs, a card on the shop's page), #runplay (one job, state app.run).
    Saved: save.x.full = { jobs: { id: { stars, q, money, verdict, n } } }: the best result per job (stars, then q,
    then less money), and n, how many times it was finished. */
 var KR = window.KaputRun;
-var RUN_VERDICT = { served: 'Done right', lucky: 'Got lucky', late: 'Not finished', short: 'Done, with slips' };
+var RUN_VERDICT = { served: 'Done right', lucky: 'Got lucky', late: 'Not finished', short: 'Done, with slips', back: 'It came back' };
 var RUN_PAR = {};                 // par per job id, worked out once a session (it takes a moment)
 
 /* ---------- saved data ---------- */
@@ -33,6 +35,14 @@ function runShops() {
   return out;
 }
 
+// Is job j open? Master class (grade 6) opens once every grade 4 and 5 full job of its shop has three stars.
+function runOpen(j, d) {
+  if (!j || j.C.grade < 6) return true;
+  d = d || runData();
+  var base = KR.jobs(j.shop).filter(function (x) { return x.C.grade === 4 || x.C.grade === 5; });
+  return base.length > 0 && base.every(function (x) { var r = d.jobs[x.id]; return r && r.stars >= 3; });
+}
+
 /* ---------- a shop's full jobs ---------- */
 function runListView(shop) {
   return function () {
@@ -42,6 +52,11 @@ function runListView(shop) {
       '<p class="lede">The whole job, start to finish, on the clock. Judged on ' + esc(C0 ? C0.goal.name.toLowerCase() : 'the result') + ' first, then what you spend.</p></header><div class="cards fit-fill">';
     jobs.forEach(function (j) {
       var r = d.jobs[j.id] || null;
+      if (!runOpen(j, d)) {
+        h += '<div class="row run-locked" aria-disabled="true"><span class="row-title">' + esc(j.C.title) + '</span><span class="row-desc">Opens when both full jobs above have three stars: done right at par.</span>' +
+          '<span class="row-meta">' + shellGrade(j) + 'Locked</span></div>';
+        return;
+      }
       h += '<button class="row" data-act="run-start" data-id="' + esc(j.id) + '"><span class="row-title">' + esc(j.C.title) + '</span><span class="row-desc">' + esc(j.C.story) + '</span>' +
         '<span class="row-meta">' + (r ? '<span class="stars">' + starStr(r.stars) + '</span> ' : '') + shellGrade(j) + esc(plural(j.C.steps.length, 'step', 'steps')) + '</span></button>';
     });
@@ -58,7 +73,7 @@ if (KR && typeof SHELL_SHOPS !== 'undefined') {
     HOME_ROWS.push({ section: 'trades', group: p.name, order: 40, html: function () {
       var d = runData(), jobs = KR.jobs(id), n = 0;
       jobs.forEach(function (j) { var r = d.jobs[j.id]; if (r && r.stars > 0) n++; });
-      return rowButton('full-' + id, 'Full jobs', 'The whole job on the clock: grades 4 and 5.', n ? n + '/' + jobs.length + ' done' : plural(jobs.length, 'job', 'jobs'));
+      return rowButton('full-' + id, 'Full jobs', 'The whole job on the clock: grades 4 and 5' + (jobs.some(function (j) { return j.C.grade === 6; }) ? ', then Master class.' : '.'), n ? n + '/' + jobs.length + ' done' : plural(jobs.length, 'job', 'jobs'));
     } });
   });
 }
@@ -68,10 +83,11 @@ function runTodayCard() {
   var shop = typeof shellShop === 'function' ? shellShop() : '';
   if (!shop || !KR) return '';
   var d = runData(), jobs = KR.jobs(shop), done = 0, nx = null;
+  jobs = jobs.filter(function (j) { return runOpen(j, d); });
   jobs.forEach(function (j) { var r = d.jobs[j.id]; if (r && r.stars > 0) done++; else if (!nx) nx = j; });
   if (!jobs.length) return '';
   var j = nx || jobs[jobs.length - 1];
-  return '<section class="tcard tcard-rig tcard-full"><div class="tcard-body"><p class="eyebrow">Full job · grade ' + j.C.grade + ' · ' + done + '/' + jobs.length + ' done</p><h2>' + esc(j.C.title) + '</h2>' +
+  return '<section class="tcard tcard-rig tcard-full"><div class="tcard-body"><p class="eyebrow">' + (j.C.grade === 6 ? 'Master class' : 'Full job · grade ' + j.C.grade) + ' · ' + done + '/' + jobs.length + ' done</p><h2>' + esc(j.C.title) + '</h2>' +
     '<p class="tcard-line">' + esc(j.C.story) + '</p><div class="actions"><button class="btn small" data-act="run-start" data-id="' + esc(j.id) + '">' + (nx ? 'Start it' : 'Play again') + '</button>' +
     '<button class="btn small quiet" data-act="go" data-to="full-' + esc(shop) + '">All full jobs</button></div></div></section>';
 }
@@ -80,6 +96,7 @@ function runTodayCard() {
 function runStart(id, h) {
   var j = KR && KR.find(id);
   if (!j) { toast('That job is not here.'); return false; }
+  if (!runOpen(j)) { toast('Prove both full jobs of this shop at par first.'); return false; }
   var C = j.C, n = C.cases.length;
   if (!(h >= 0 && h < n)) h = Math.floor(Math.random() * n);
   app.run = { id: id, C: C, G: KR.newGame(C, h), sheet: '', cardPg: 0, last: [], hint: '', recorded: false, res: null, master: null };
@@ -103,7 +120,9 @@ function runDo(a) {
   if (r.G.over) runFinish(r);
   render();
 }
-ACT['run-step'] = function (el) { var s = Number(el && el.getAttribute('data-s')); if (s >= 0) runDo({ k: 'start', s: s }); };
+ACT['run-step'] = function (el) { var s = Number(el && el.getAttribute('data-s')), r = runLive(); if (s >= 0) { if (r && r.sheet === 'fix') r.sheet = ''; runDo({ k: 'start', s: s }); } };
+// Master class: the steps that repair a cause live on the Repairs sheet, not on the bench
+function runIsFix(C, i) { return !!C.mc && C.faults.some(function (F) { return F.k === 'cause' && F.fix.indexOf(i) >= 0; }); }
 ACT['run-check'] = function (el) { var c = Number(el && el.getAttribute('data-c')); if (c >= 0) { var r = runLive(); if (r) r.sheet = ''; runDo({ k: 'check', c: c }); } };
 ACT['run-fresh'] = function (el) {
   var s = Number(el && el.getAttribute('data-s')), r = runLive();
@@ -117,12 +136,12 @@ ACT['run-wait'] = function () { runDo({ k: 'wait' }); };
 ACT['run-skip'] = function () {
   var r = runLive();
   if (!r || !KR.anyRunning(r.G)) return;
-  var G = r.G, before = G.en.join() + '|' + G.cd.join(), seen = [], guard = 0;
+  var G = r.G, before = G.en.join() + '|' + G.cd.join() + '|' + G.reads.length, seen = [], guard = 0;
   while (!G.over && guard++ < 40) {
     var res = KR.act(G, { k: 'wait' });
     if (!res.ok) break;
     if (res.seen && res.seen.length) seen = seen.concat(res.seen);
-    if (G.en.join() + '|' + G.cd.join() !== before || !KR.anyRunning(G)) break;
+    if (G.en.join() + '|' + G.cd.join() + '|' + G.reads.length !== before || !KR.anyRunning(G)) break;
   }
   r.last = seen; r.hint = '';
   if (G.over) runFinish(r);
@@ -130,7 +149,7 @@ ACT['run-skip'] = function () {
 };
 ACT['run-sheet'] = function (el) {
   var r = app.run, s = el && el.getAttribute('data-s');
-  if (!r || ['card', 'stock', 'checks', 'how', 'master', 'lost'].indexOf(s) < 0) return;
+  if (!r || ['card', 'stock', 'checks', 'reads', 'fix', 'how', 'master', 'lost'].indexOf(s) < 0) return;
   r.sheet = s; r.cardPg = 0;
   if (s === 'master' && !r.master) r.master = KR.master(r.C, r.G.h);
   render();
@@ -173,7 +192,7 @@ function runFinish(r) {
   r.recorded = true;
   var C = r.C, res = KR.result(r.G), par = runParOf(r), sure = res.sure;
   var stars = par === null ? (res.finished ? 2 : 0) : KR.stars(C, sure, par, r.G.hints > 0);
-  var verdict = !res.finished ? 'late' : res.lucky ? 'lucky' : res.sureLosses.length ? 'short' : 'served';
+  var verdict = !res.finished ? 'late' : res.lucky ? 'lucky' : res.sureLosses.some(function (l) { return l.k === 'back'; }) ? 'back' : res.sureLosses.length ? 'short' : 'served';
   var sp = KR.split(C, sure);
   r.res = { res: res, par: par, stars: stars, verdict: verdict };
   var rec = { stars: stars, q: C.goal.money ? -sp.money : sp.q, money: res.money, verdict: verdict, n: 1 };
@@ -194,7 +213,7 @@ function runResultHTML(r) {
   h += '<p class="run-verdict"><span class="stars">' + starStr(o.stars) + '</span> <b>' + esc(RUN_VERDICT[o.verdict]) + '</b></p>';
   h += '<p class="run-big">' + (C.goal.money ? esc(C.goal.name) + ' <b>$' + KR.split(C, res.sure).money + '</b>' : esc(C.goal.name) + ' <b>' + KR.split(C, res.sure).q + '</b>/' + C.goal.max) +
     ' <span class="muted">· spent $' + res.money + ' on top of $' + C.base + '</span></p>';
-  h += '<p><span class="eyebrow">It was</span> ' + esc(KR.caseName(C, r.G.h)) + '.</p>';
+  h += '<p><span class="eyebrow">It was</span> ' + esc(KR.caseName(C, r.G.h)) + '.' + runTryNote(C, r.G.h) + '</p>';
   if (o.verdict === 'lucky') h += '<p class="run-note">Not ruled out: <b>' + esc(KR.caseName(C, res.sureCase).toLowerCase()) + '</b>. Scored as if so; on the day, ' + runScore(C, res.value) + '.</p>';
   var ls = res.sureLosses, lost = ls.reduce(function (a, l) { return a + l.loss; }, 0);
   h += '<p class="muted">' + (ls.length ? (C.goal.money ? '$' + lost + ' lost' : lost + ' points lost') + ' in ' + plural(ls.length, 'place', 'places') + '. ' : 'Nothing lost on the way. ') +
@@ -205,6 +224,16 @@ function runResultHTML(r) {
   return h + '</div>';
 }
 
+// Master class: when a cause in case h first showed, if not on the first try under its condition.
+var RUN_NTH = ['', 'first', 'second', 'third'];
+function runTryNote(C, h) {
+  var v = C.vari && C.vari[h], out = '';
+  if (!v) return '';
+  C.cases[h].forEach(function (f) { var F = C.faults[f]; if (F.k === 'cause' && v[f] > 1) out += ' It showed only from the ' + RUN_NTH[v[f]] + ' try' + (F.when ? ' under its condition' : '') + '.'; });
+  return esc(out);
+}
+function runCondNames(C, m) { return C.conds.filter(function (k, i) { return (m >> i) & 1; }).map(function (k) { return k.name.toLowerCase(); }); }
+
 /* ---------- drawing ---------- */
 // The timeline: a row per lane (and one for steps that need no lane), a column per tick, steps and checks as blocks.
 function runBoardHTML(r, G) {
@@ -214,7 +243,13 @@ function runBoardHTML(r, G) {
     var end = G.en[i] >= 0 ? G.en[i] : Math.max(G.t, G.st[i] + st.dur), b = { a: G.st[i], b: end, name: st.name, cls: G.en[i] >= 0 ? 'done' : G.t - G.st[i] >= st.dur ? 'long' : 'run' };
     if (st.on.length) st.on.forEach(function (l) { rows[l].blocks.push(b); }); else free.blocks.push(b);
   });
-  C.checks.forEach(function (ck, c) {
+  if (C.mc) (G.log || []).forEach(function (e) {
+    var ck = C.checks[e.c];
+    if (e.k !== 'check' || !ck.on.length || !ck.dur) return;
+    var b = { a: e.t, b: e.t + ck.dur, name: ck.name, cls: 'check' };
+    ck.on.forEach(function (l) { rows[l].blocks.push(b); });
+  });
+  else C.checks.forEach(function (ck, c) {
     if (G.ck[c] < 0 || !ck.on.length) return;
     var b = { a: G.ck[c], b: G.cd[c] ? G.ck[c] + ck.dur : G.ck[c] + ck.dur, name: ck.name, cls: 'check' };
     ck.on.forEach(function (l) { rows[l].blocks.push(b); });
@@ -239,10 +274,10 @@ function runBoardHTML(r, G) {
 function runStepBtns(r, G) {
   var C = r.C, out = '';
   C.steps.forEach(function (st, i) {
-    if (G.st[i] >= 0 || st.after.some(function (j) { return G.en[j] < 0; })) return;
+    if (G.st[i] >= 0 || st.after.some(function (j) { return G.en[j] < 0; }) || runIsFix(C, i)) return;
     var ok = KR.stepReady(G, i);
     out += '<button class="btn small run-go" data-act="run-step" data-s="' + i + '"' + (ok ? '' : ' disabled title="' + esc(KR.whyNot(G, i)) + '"') + '><b>' + esc(st.name) + '</b><span>' +
-      esc(runSpan(C, st.dur)) + (st.on.length ? ' · ' + esc(st.on.map(function (l) { return C.lanes[l].name; }).join(', ')) : '') + (st.opt ? ' · optional' : '') + '</span></button>';
+      esc(runSpan(C, st.dur)) + (st.cost ? ' · $' + st.cost : '') + (st.on.length ? ' · ' + esc(st.on.map(function (l) { return C.lanes[l].name; }).join(', ')) : '') + (st.opt ? ' · optional' : '') + '</span></button>';
   });
   return out || '<p class="muted">Nothing to start until something under way is done.</p>';
 }
@@ -253,10 +288,10 @@ function runCardSheet(r) {
   var pg = Math.min(r.cardPg, n), body = runTabs(tabs, pg);
   if (pg < n) body += '<ol class="run-card" start="' + (pg * RUN_PER + 1) + '">' + C.steps.slice(pg * RUN_PER, pg * RUN_PER + RUN_PER).map(function (st) {
     var need = st.after.map(function (j) { return C.steps[j].name; }), uses = st.uses.map(function (k) { return C.stock[k].name; });
-    return '<li><b>' + esc(st.name) + '</b>' + (st.opt ? ' <span class="chip">optional</span>' : '') + '<br><span class="muted">' + esc(runSpan(C, st.dur)) + ', ' + esc(runLanes(C, st.on)) +
+    return '<li><b>' + esc(st.name) + '</b>' + (st.opt ? ' <span class="chip">optional</span>' : '') + '<br><span class="muted">' + esc(runSpan(C, st.dur)) + (st.cost ? ', $' + st.cost : '') + ', ' + esc(runLanes(C, st.on)) +
       (need.length ? '. After: ' + esc(need.join(', ')) : '') + (uses.length ? '. Uses: ' + esc(uses.join(', ')) : '') + '.</span></li>';
   }).join('') + '</ol>';
-  else body += '<ul class="run-card">' + C.rules.map(function (ru) { return '<li>' + esc(runRuleText(C, ru)) + '</li>'; }).join('') + '</ul><p class="muted">Clock: ' + esc(KR.clock(C, 0)) + ' to ' + esc(KR.clock(C, C.ticks)) + '. The job is over when every step is done, or when the clock runs out.</p>';
+  else body += '<ul class="run-card">' + C.rules.map(function (ru) { return '<li>' + esc(runRuleText(C, ru)) + '</li>'; }).join('') + '</ul><p class="muted">Clock: ' + esc(KR.clock(C, 0)) + ' to ' + esc(KR.clock(C, C.ticks)) + '. ' + (C.mc ? 'The job is over when you hand it back, or when the clock runs out. Whatever is not fixed by then comes back.' : 'The job is over when every step is done, or when the clock runs out.') + '</p>';
   return fitSheet('run-close', esc(C.words.card), body, 'run-sheet');
 }
 function runRuleText(C, ru) {
@@ -274,20 +309,57 @@ function runStockSheet(r, G) {
   }).join('') + '</ul>';
   return fitSheet('run-close', esc(C.words.stock), body, 'run-sheet');
 }
+var RUN_CK_PER = 3;      // tests on one page of the sheet: more than three are paged, never scrolled
+var RUN_CK_PER_MC = 2;   // Master class tests carry their last reading under them: two a page fit a 360x640 phone
 function runChecksSheet(r, G) {
-  var C = r.C, body = '<ul class="run-items">' + C.checks.map(function (ck, c) {
+  var C = r.C, per = C.mc ? RUN_CK_PER_MC : RUN_CK_PER, np = Math.ceil(C.checks.length / per), pg = Math.min(r.cardPg, np - 1), tabs = [];
+  for (var t = 0; t < np; t++) { var lo = t * per + 1, hi = Math.min(C.checks.length, t * per + per); tabs.push(lo === hi ? 'Test ' + lo : 'Tests ' + lo + '–' + hi); }
+  var body = (np > 1 ? runTabs(tabs, pg) : '') + '<ul class="run-items">' + C.checks.map(function (ck, c) {
+    if (np > 1 && (c < pg * per || c >= pg * per + per)) return '';
     var cost = (ck.dur ? runSpan(C, ck.dur) + (ck.on.length ? ' of ' + ck.on.map(function (l) { return C.lanes[l].name.toLowerCase(); }).join(' and ') : '') : 'a moment') + (ck.cost ? ', $' + ck.cost : '');
-    var state = G.cd[c] ? '<br><span class="run-read">' + esc(G.seen[c]) + '</span>' : G.ck[c] >= 0 ? ' <span class="chip">Under way</span>' :
+    var state;
+    if (C.mc) {
+      // a check that may be run again: how many tries are left, and the latest reading (the rest are under Readings)
+      var n = G.nk[c], under = G.ck[c] >= 0 && !G.cd[c];
+      if (ck.again > 1) cost += ', up to ' + ck.again + ' times';
+      state = (under ? ' <span class="chip">Under way</span>' : !G.over && n < ck.again ? ' <button class="btn small" data-act="run-check" data-c="' + c + '"' + (KR.checkReady(G, c) ? '' : ' disabled title="Busy"') + '>' + (n ? 'Again' : 'Do it') + '</button>' : '') +
+        (n ? '<br><span class="run-read">' + (ck.again > 1 ? 'Try ' + n + ': ' : '') + esc(G.seen[c]) + '</span>' : '');
+    } else state = G.cd[c] ? '<br><span class="run-read">' + esc(G.seen[c]) + '</span>' : G.ck[c] >= 0 ? ' <span class="chip">Under way</span>' :
       !G.over ? ' <button class="btn small" data-act="run-check" data-c="' + c + '"' + (KR.checkReady(G, c) ? '' : ' disabled title="Busy"') + '>Do it</button>' : '';
     return '<li><b>' + esc(ck.name) + '</b> <span class="muted">' + esc(cost) + (ck.line ? ' · ' + esc(ck.line) : '') + '</span>' + state + '</li>';
   }).join('') + '</ul>';
   return fitSheet('run-close', esc(C.words.checks), body, 'run-sheet');
 }
+// Master class: the repairs, each with its time and price, done or under way or ready to start.
+function runFixSheet(r, G) {
+  var C = r.C, body = '<ul class="run-items">' + C.steps.map(function (st, i) {
+    if (!runIsFix(C, i)) return '';
+    var state = G.en[i] >= 0 ? ' <span class="chip">Done</span>' : G.st[i] >= 0 ? ' <span class="chip">Under way</span>' :
+      !G.over ? ' <button class="btn small" data-act="run-step" data-s="' + i + '"' + (KR.stepReady(G, i) ? '' : ' disabled title="' + esc(KR.whyNot(G, i)) + '"') + '>Do it</button>' : '';
+    return '<li><b>' + esc(st.name) + '</b> <span class="muted">' + esc(runSpan(C, st.dur)) + ', $' + st.cost + (st.line ? ' · ' + esc(st.line) : '') + '</span>' + state + '</li>';
+  }).join('') + '</ul>';
+  return fitSheet('run-close', 'Repairs', body, 'run-sheet');
+}
+// Master class: every reading so far, in order, with the conditions it was taken under. Paged, never scrolled.
+var RUN_READS_PER = 3;
+function runReadsSheet(r, G) {
+  var C = r.C, all = G.reads || [], n = Math.max(1, Math.ceil(all.length / RUN_READS_PER)), pg = Math.min(r.cardPg, n - 1), tabs = [];
+  for (var i = 0; i < n; i++) tabs.push(n === 1 ? 'All' : (i * RUN_READS_PER + 1) + '–' + Math.min(all.length, i * RUN_READS_PER + RUN_READS_PER));
+  var body = (n > 1 ? runTabs(tabs, pg) : '') + (all.length ? '<ol class="run-card run-reads" start="' + (pg * RUN_READS_PER + 1) + '">' + all.slice(pg * RUN_READS_PER, pg * RUN_READS_PER + RUN_READS_PER).map(function (x) {
+    var cn = runCondNames(C, x.m);
+    return '<li><span class="run-at">' + esc(KR.clock(C, x.t)) + '</span> <b>' + esc(C.checks[x.c].name) + '</b>' + (cn.length ? ' <span class="muted">(' + esc(cn.join(', ')) + ')</span>' : '') + '<br><span class="run-read">' + esc(x.r) + '</span></li>';
+  }).join('') + '</ol>' : '<p class="muted">No readings yet.</p>') + '<p class="muted">Results may vary. A clean reading is not proof: test again, or under other conditions.</p>';
+  return fitSheet('run-close', 'Readings', body, 'run-sheet');
+}
 function runMasterSheet(r) {
-  var C = r.C, M = r.master, rs = KR.result(M), lines = [];
+  var C = r.C, M = r.master, rs = KR.result(M), lines = [], nth = C.checks.map(function () { return 0; });
   M.log.forEach(function (e) {
     if (e.k === 'wait') return;
-    lines.push('<li><span class="run-at">' + esc(KR.clock(C, e.t)) + '</span> ' + (e.k === 'start' ? esc(C.steps[e.s].name) : e.k === 'fresh' ? 'Buy new ' + esc(C.stock[e.s].name.toLowerCase()) : esc(C.checks[e.c].name) + ': <i>' + esc(M.seen[e.c]) + '</i>') + '</li>');
+    var said = '';
+    if (e.k === 'check') {
+      if (C.mc) { var mine = (M.reads || []).filter(function (x) { return x.c === e.c; }); said = mine[nth[e.c]] ? mine[nth[e.c]].r : ''; nth[e.c]++; } else said = M.seen[e.c];
+    }
+    lines.push('<li><span class="run-at">' + esc(KR.clock(C, e.t)) + '</span> ' + (e.k === 'start' ? esc(C.steps[e.s].name) : e.k === 'fresh' ? 'Buy new ' + esc(C.stock[e.s].name.toLowerCase()) : esc(C.checks[e.c].name) + ': <i>' + esc(said) + '</i>') + '</li>');
   });
   var pg = r.cardPg ? 1 : 0, body = runTabs(['Timeline', 'Step by step'], pg) + '<p class="muted">The same day, worked by someone who plans for every case: ' + runScore(C, rs.value) + ', done at ' + esc(KR.clock(C, M.t)) + '.</p>' +
     (pg === 0 ? runBoardHTML({ C: C }, M) : '<ol class="run-card run-master">' + lines.join('') + '</ol>');
@@ -296,9 +368,11 @@ function runMasterSheet(r) {
 SCREENS.runplay = function () {
   var r = app.run;
   if (!r || !r.G) return SCREENS.home();
-  var C = r.C, G = r.G, over = G.over, grade = '<span class="chip">Grade ' + C.grade + '</span>';
-  var h = topBar() + '<div class="run-play th th-' + esc(C.shop) + (over ? ' is-over' : '') + '"><div class="ticket run-ticket"><div class="ticket-top"><button class="link" data-act="run-leave">← Leave</button><span>Full job</span>' + grade + '</div>' +
+  var C = r.C, G = r.G, over = G.over, grade = '<span class="chip">' + (C.grade === 6 ? 'Master class' : 'Grade ' + C.grade) + '</span>';
+  var on = C.mc ? runCondNames(C, G.cond) : [];
+  var h = topBar() + '<div class="run-play th th-' + esc(C.shop) + (over ? ' is-over' : '') + (C.mc ? ' run-mc' : '') + '"><div class="ticket run-ticket"><div class="ticket-top"><button class="link" data-act="run-leave">← Leave</button><span>' + (C.grade === 6 ? 'Hardest job' : 'Full job') + '</span>' + grade + '</div>' +
     '<h1>' + esc(C.title) + '</h1><p class="complaint">' + esc(C.story) + '</p>' +
+    (C.mc && !over ? '<p class="run-vary">Results may vary: a clean reading is not proof.' + (on.length ? ' On now: ' + esc(on.join(', ')) + '.' : '') + '</p>' : '') +
     '<p class="run-status"><b class="run-clock">' + esc(KR.clock(C, G.t)) + '</b><span>Judged on <b>' + esc(C.goal.name) + '</b></span><span>Spent <b>$' + G.money + '</b></span></p></div>';
   h += runBoardHTML(r, G);
   if (over) h += runResultHTML(r);
@@ -308,12 +382,15 @@ SCREENS.runplay = function () {
       (r.last.length ? '<p class="run-read" role="status">' + r.last.map(esc).join(' ') + '</p>' : '') + (r.hint ? '<p class="run-hint" role="status">Hint: ' + esc(r.hint) + '</p>' : '') +
       '<div class="actions run-tools"><button class="btn small tool" data-act="run-wait">Wait ' + esc(runSpan(C, 1)) + '</button>' +
       (run ? '<button class="btn small" data-act="run-skip">Until done</button>' : '') +
-      '<button class="btn small" data-act="run-sheet" data-s="checks">' + esc(C.words.checks) + '</button><button class="btn small" data-act="run-sheet" data-s="stock">' + esc(C.words.stock) + '</button>' +
+      '<button class="btn small" data-act="run-sheet" data-s="checks">' + esc(C.words.checks) + '</button>' + (C.mc ? '<button class="btn small" data-act="run-sheet" data-s="fix">Repairs</button>' : '') + (C.mc ? '<button class="btn small" data-act="run-sheet" data-s="reads">Readings' + (G.reads.length ? ' (' + G.reads.length + ')' : '') + '</button>' : '') +
+      (C.stock.length ? '<button class="btn small" data-act="run-sheet" data-s="stock">' + esc(C.words.stock) + '</button>' : '') +
       '<button class="btn small" data-act="run-sheet" data-s="card">' + esc(C.words.card) + '</button>' + (C.grade < 5 ? '<button class="btn small quiet" data-act="run-hint" title="Caps this job at two stars">Hint</button>' : '') + '</div></div>';
   }
   if (r.sheet === 'card') h += runCardSheet(r);
   else if (r.sheet === 'stock') h += runStockSheet(r, G);
   else if (r.sheet === 'checks') h += runChecksSheet(r, G);
+  else if (r.sheet === 'reads' && C.mc) h += runReadsSheet(r, G);
+  else if (r.sheet === 'fix' && C.mc) h += runFixSheet(r, G);
   else if (r.sheet === 'master' && r.master) h += runMasterSheet(r);
   else if (r.sheet === 'lost' && G.over) h += fitSheet('run-close', 'Where it went', '<ul class="run-losses">' + r.res.res.sureLosses.map(function (l) { return '<li><b>−' + (C.goal.money ? '$' : '') + l.loss + '</b> ' + esc(l.why) + '</li>'; }).join('') + '</ul>', 'run-sheet');
   else if (r.sheet === 'how' && C.how) h += fitSheet('run-close', esc(C.how[0]), '<p>' + esc(C.how[1]) + '</p>', 'run-sheet');

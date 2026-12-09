@@ -84,4 +84,53 @@
     ],
     how: ['Why a cooler takes time to pull down', 'A walk-in is cooled by moving heat out through the condenser coil. With the fan stopped, the heat stays in and the box warms. After the repair, the box and everything in it must lose that heat again, and every leak lets kitchen heat back in. A torn gasket can add an hour, so find it early and plan the restock around it.']
   });
+
+  // Master class. Real case (docs/research/master-class/electronics.md, case F1): a farmhouse PC reset about two seconds
+  // after every toilet flush. A new circuit had already been run for it. Watching a flush, the lights dipped: the flush
+  // started the well pump, whose worn motor pulled the house voltage down. From the same notes: dips depend on what else
+  // is running, a meter at rest reads normal, pros watch a recording meter while the suspect load starts (F1), and a
+  // loose neutral swings the voltage with load, some rooms brighter (F3).
+  R.add({
+    id: 'fj-fd-flush', shop: 'field', grade: 6,
+    title: 'The PC resets when the toilet flushes',
+    story: 'A farmhouse PC restarts by itself, about two seconds after someone flushes the toilet. Not every time. An electrician already ran it a new circuit. Sort it by 5:00.',
+    scene: 'An old farmhouse on its own well; the pump house is across the drive and nobody knows when the pump was last changed. The PC sits on the new circuit in the back office. The owner says the lights flicker some evenings when the kettle and the heater are both on. You have a meter, a recording meter and the afternoon.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 870 }, ticks: 16,
+    words: { card: 'Work order', stock: 'Truck stock', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'rec', name: 'Recording meter' }],
+    conds: [{ id: 'pump', name: 'Toilet flushed, pump running' }, { id: 'load', name: 'Kettle and heater on' }],
+    stock: [],
+    steps: [
+      { id: 'pump', name: 'Book a new well pump', on: ['you'], dur: 1, opt: true, cost: 900, line: 'The well company fits it tomorrow. You book it and walk the owner through why.' },
+      { id: 'psu', name: 'Fit a stronger PC supply', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A better power supply in the PC, one that rides through a short dip.' },
+      { id: 'neut', name: 'Make the neutral good', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Main switch off, the panel\'s neutral bar cleaned and every screw torqued.' },
+      { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'A flush and a restart with the owner watching, and the bill. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 5, loss: 2, why: 'The owner leaves at 5:00.' }
+    ],
+    faults: [
+      { id: 'well', name: 'A worn well pump dragging the voltage', k: 'cause', when: ['pump'], tries: 2, fix: ['pump'], loss: 8,
+        why: 'The old pump\'s worn motor pulls a huge surge each time it starts, and the whole house sags with it. Some starts are worse than others. Until the pump is changed, the PC keeps resetting.' },
+      { id: 'weak', name: 'A PC supply too weak for a dip', k: 'cause', when: ['pump'], fix: ['psu'], loss: 8,
+        why: 'Every motor start dips the house a little. A good PC supply rides through it; this one is too weak and drops out. Until it is changed, the PC keeps resetting.' },
+      { id: 'neut', name: 'A loose neutral in the panel', k: 'cause', when: ['load'], tries: 2, fix: ['neut'], loss: 8,
+        why: 'A loose neutral screw lets the voltage swing whenever a big load runs: low on one side of the house, high on the other. It resets the PC and cooks other gear. Until it is made good, it comes back.' }
+    ],
+    cases: [['well'], ['weak'], ['neut']],
+    checks: [
+      { id: 'rest', name: 'Meter the PC\'s socket', on: ['you'], dur: 1, cost: 0, line: 'A meter in the PC\'s socket, the house quiet.',
+        reads: { '': 'A steady 121 V.', neut: 'A steady 121 V.' } },
+      { id: 'flush', name: 'Flush, watch the PC', on: ['you'], dur: 1, cost: 0, again: 3, adds: ['pump'], line: 'The owner flushes; you watch the PC and the room lights.',
+        reads: { '': 'The pump starts, the lights barely move, and the PC carries on.', well: 'The lights dip as the pump starts, and the PC restarts.', weak: 'The lights dip as the pump starts, and the PC restarts.' } },
+      { id: 'meter', name: 'Meter the socket during a flush', on: ['you'], dur: 1, cost: 10, again: 2, adds: ['pump'], line: 'A meter in the PC\'s socket, reading its lowest, while the owner flushes.',
+        reads: { '': 'Sags from 121 to 116 V for a second, then steady.', well: 'Sags from 121 to 96 V for a second as the pump starts.', weak: 'Sags from 121 to 116 V for a second, and the PC restarts anyway.' } },
+      { id: 'kettle', name: 'Kettle and heater on, meter it', on: ['you'], dur: 1, cost: 0, again: 2, adds: ['load'], line: 'Kettle and heater on together, a meter in the PC\'s socket and one in the kitchen.',
+        reads: { '': 'Both sockets sag to about 117 V and hold.', neut: 'The office reads 104 V while the kitchen reads 134 V.' } },
+      { id: 'log', name: 'Leave the recording meter on', on: ['rec'], dur: 6, cost: 20, watch: true, adds: ['pump', 'load'], line: 'Three hours on the PC\'s socket while the family use the house as usual.',
+        reads: { '': 'Small sags to about 116 V when the pump starts; the PC never reset.', well: 'Every pump start sags it to about 96 V; the PC reset twice.', weak: 'Small sags to about 116 V when the pump starts; the PC reset twice.', neut: 'Swings from 104 to 134 V as loads come and go; the PC reset once.' } }
+    ],
+    how: ['Why a dip you cannot see resets a PC', 'A motor starting draws several times its running current for a second, so every house sags a little when the well pump kicks in. A worn pump draws far more and drags the house down with it, and a weak PC supply drops out at a dip a good one rides through. A meter at rest reads fine either way. Make the load start while you watch, or leave a recording meter on, and read how low it went.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

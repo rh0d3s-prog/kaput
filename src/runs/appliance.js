@@ -92,4 +92,53 @@
     ],
     how: ['Why you watch both machines at the end', 'A repair is proved when the part does its work under load. A drain pump proves itself at the drain-out of a spin, and a dryer heat circuit proves itself at the hood while the heat is on. Both are short moments at the end of a run, so the order of work is set by when each run ends: start the slow one first, and do not be busy elsewhere when either one finishes.']
   });
+
+  // Master class. Real cases (docs/research/master-class/building.md): A1, a dishwasher that froze with its lights
+  // flashing; the keypad was blamed (unplugged, the drain ran; plugged, it failed) but grime in the board-end plug of
+  // the ribbon bridged two pins, 500 k ohms swinging 20 k to 5 M as the cable flexed. A2, seven parts later, a small
+  // sump leak, worse when hot, reaching a sensor plug. The board "assumed good because it sometimes works" is A1's.
+  R.add({
+    id: 'fj-ap-freeze', shop: 'appliance', grade: 6,
+    title: 'Freezes mid-wash, lights flashing',
+    story: 'The dishwasher stops mid-wash with its lights flashing and the buttons dead. Sometimes it comes back, sometimes only after a power cut. The owner blames the cracked keypad.',
+    scene: 'A five-year-old dishwasher under the counter, and no service manual to be had. The keypad overlay is cracked at one corner. Its ribbon cable runs down the door to a plug on the control board, and bends every time the door opens. You have a meter and a torch.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 540 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'flex', name: 'Door cable flexed' }, { id: 'hot', name: 'Hot wash running' }],
+    stock: [],
+    steps: [
+      { id: 'clean', name: 'Clean the board plug', on: ['you'], dur: 1, opt: true, cost: 15, line: 'Power off, the ribbon unplugged, plug and socket scrubbed with alcohol and dried.' },
+      { id: 'pad', name: 'Fit a new keypad', on: ['you'], dur: 2, opt: true, cost: 210, line: 'The whole control panel from the maker, keypad and ribbon in one piece.' },
+      { id: 'seal', name: 'Reseal sump, dry plugs', on: ['you'], dur: 2, opt: true, cost: 100, line: 'Machine pulled out from the counter, a new sump gasket, the crusted plugs under the tub cleaned and dried.' },
+      { id: 'board', name: 'Fit a new control board', on: ['you'], dur: 1, opt: true, cost: 200, line: 'A new board from the parts counter, swapped behind the kick panel.' },
+      { id: 'back', name: 'Run it and hand back', on: ['you'], dur: 1, line: 'A quick rinse cycle with the owner watching, then the bill. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The owner has to leave at 1:00 and wants it working before then.' }
+    ],
+    faults: [
+      { id: 'grime', name: 'Grime bridges two pins in the plug', k: 'cause', when: ['flex'], tries: 2, fix: ['clean'], loss: 8,
+        why: 'Grease and damp work into the plug on the board and bridge two keypad lines. The board sees a button stuck and freezes. Until it is cleaned, it stops again.' },
+      { id: 'pad', name: 'The keypad shorts inside', k: 'cause', when: ['flex'], fix: ['pad'], loss: 8,
+        why: 'A worn keypad shorts two of its own lines when the door flexes it. Until it is replaced, the machine freezes again.' },
+      { id: 'sump', name: 'A sump leak drips on a sensor plug', k: 'cause', when: ['hot'], tries: 2, fix: ['seal'], loss: 8,
+        why: 'A worn gasket drips only when the water is hot, onto a sensor plug below. The board reads nonsense and stops. Until it is sealed, it freezes on hot washes.' },
+      { id: 'brd', name: 'The control board fails now and then', k: 'cause', tries: 2, fix: ['board'], loss: 8,
+        why: 'A cracked joint on the board opens and closes with heat and time. Until the board is replaced, it freezes again.' }
+    ],
+    cases: [['grime'], ['pad'], ['sump'], ['brd']],
+    checks: [
+      { id: 'flex', name: 'Flex the door cable, watch it', dur: 1, cost: 0, again: 3, adds: ['flex'], line: 'A cycle running while you work the door and the ribbon.',
+        reads: { '': 'It keeps running and the buttons answer.', grime: 'The lights flash and the buttons go dead until the power is cut.', pad: 'The lights flash and the buttons go dead until the power is cut.', brd: 'The lights flash and the buttons go dead until the power is cut.' } },
+      { id: 'unplug', name: 'Unplug the keypad, run it hot', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Keypad unplugged, a hot wash run from test mode.',
+        reads: { '': 'It heats, washes and drains normally.', sump: 'Halfway through the hot wash it stops and the lights flash.', brd: 'Halfway through the hot wash it stops and the lights flash.' } },
+      { id: 'pins', name: 'Meter the board pins, flexing', dur: 1, cost: 0, again: 2, adds: ['flex'], line: 'The meter on the two keypad pins as you work the cable.',
+        reads: { '': 'Open: no reading between the pins.', grime: 'About 500 k ohms, swinging from 20 k to 5 M as you work the cable.' } },
+      { id: 'look', name: 'Run it hot, torch under the tub', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Kick panel off, a hot wash running, a torch on the pump, the sump and the plugs below.',
+        reads: { '': 'Dry under the tub.', sump: 'Green crust on a sensor plug and a drip off the sump gasket.' } }
+    ],
+    how: ['Why the part that looks broken is often not the fault', 'A board that freezes and flashes is saying it got a signal that made no sense. That signal can come from the keypad, from dirt in a plug, from water on a sensor or from the board itself. Unplugging a part and seeing it run says which path the trouble is on, not which part. Make it happen on purpose (flex the cable, run it hot), test it more than once, and measure the part before you buy one.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

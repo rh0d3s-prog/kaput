@@ -91,4 +91,51 @@
     ],
     how: ['Why a new battery waits', 'A battery shipped dry has plates that have never seen acid. Filled, they need a while to soak it up before any current goes in, or the plates never take a full charge and the battery dies early. A patch is the same kind of wait: the cement must flash dry first, but not sit long. The trick is to start the slow things first: fill the battery before the wheel comes out, so it stands and charges while you patch.']
   });
+
+  // Master class. Real cases (docs/research/master-class/vehicles.md): case M1, a freshly rebuilt Norton Commando that
+  // died ten minutes into every ride and ran again after cooling, all new parts, fuel attacked first, the battery at
+  // 12.57 V resting and 11.91 V with the lights; found as a cracked crimp in the new ignition kit's wiring. And the
+  // recurring patterns from the same notes: a pickup coil that fails hot and tests fine cold (restarts after cooling),
+  // and a blocked tank vent that cuts it out after a while. Spark at the moment it dies tells fuel from ignition.
+  R.add({
+    id: 'fj-mc-hotstall', shop: 'motorcycles', grade: 6,
+    title: 'Dies ten minutes in, runs when cool',
+    story: 'A freshly rebuilt twin sputters and dies about ten minutes into every ride, then starts again once it cools. The owner already cleaned the fuel system. He needs it by 5:00.',
+    scene: 'Nearly every part is new: an electronic ignition kit, the coil, both carbs, the fuel lines. The owner cleaned the tank, screens and filters and put in fresh fuel; it ran ten minutes, then quit again. He is sure it is fuel. His note says the battery read 12.6 V at rest and 11.9 V with the lights on.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 10, unit: 'min', start: 940 }, ticks: 14,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'hot', name: 'Hot from a ride' }],
+    stock: [],
+    steps: [
+      { id: 'wire', name: 'Remake the kit wiring', on: ['you'], dur: 3, opt: true, cost: 30, line: 'Every crimp in the new ignition loom cut out, soldered and sleeved.' },
+      { id: 'pickup', name: 'Fit a new pickup coil', on: ['you'], dur: 3, opt: true, cost: 150, line: 'The trigger behind the timing cover, then the timing set again.' },
+      { id: 'vent', name: 'Clear the tank vent', on: ['you'], dur: 2, opt: true, cost: 10, line: 'The tank drained and off, the cap stripped, the vent drilling blown through, a new seal.' },
+      { id: 'back', name: 'Ride it and hand back', on: ['you'], dur: 1, line: 'Round the block and the keys back to the owner. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 8, loss: 2, why: 'The owner was promised the bike at 5:00 to ride home.' }
+    ],
+    faults: [
+      { id: 'crimp', name: 'A kit crimp parts when warm', k: 'cause', when: ['hot'], tries: 2, fix: ['wire'], loss: 8,
+        why: 'A crimp in the new ignition loom is cracked through. Cold, the halves touch; as it warms they part and the spark stops. Until it is remade, the bike strands him again.' },
+      { id: 'pick', name: 'The pickup coil opens when hot', k: 'cause', when: ['hot'], tries: 2, fix: ['pickup'], loss: 8,
+        why: 'A winding inside the pickup opens as it warms, so the ignition never hears when to fire. Cold it meters fine. Until it is replaced, the bike comes back.' },
+      { id: 'vent', name: 'The tank vent is blocked', k: 'cause', when: ['hot'], fix: ['vent'], loss: 8,
+        why: 'Air cannot get into the tank, so a vacuum builds as fuel is used and the carbs run dry after a few miles. Until the vent is cleared, it comes back.' }
+    ],
+    cases: [['crimp'], ['pick'], ['vent']],
+    checks: [
+      { id: 'cold', name: 'Meter the pickup coil, cold', dur: 1, cost: 0, line: 'Engine cold, the pickup unplugged, a meter across its two wires.',
+        reads: { '': '190 ohms: inside the book\'s 150 to 250.', pick: '190 ohms: inside the book\'s 150 to 250.' } },
+      { id: 'ride', name: 'Ride till it quits, test spark', dur: 2, cost: 10, again: 3, adds: ['hot'], line: 'Twenty minutes round the block, a spark tester in your pocket for the moment it stops.',
+        reads: { '': 'Ran the whole twenty minutes. A strong spark at the end.', crimp: 'Sputtered and died at eleven minutes. No spark at the plug.', pick: 'Sputtered and died at eleven minutes. No spark at the plug.', vent: 'Sputtered and died at eleven minutes. A strong spark at the plug.' } },
+      { id: 'hot', name: 'Meter the pickup hot', dur: 2, cost: 10, again: 2, adds: ['hot'], line: 'Ride it twenty minutes, pull over, unplug the pickup and meter it right at its own plug.',
+        reads: { '': '205 ohms: inside the book\'s 150 to 250.', pick: 'Open circuit: the meter shows nothing at all.' } },
+      { id: 'idle', name: 'Idle it an hour, spark light on', dur: 6, cost: 10, watch: true, adds: ['hot'], line: 'On the stand with an inline spark light clipped to a lead, watched from the bench.',
+        reads: { '': 'Idled the hour. The light flashed steady throughout.', crimp: 'Died at fourteen minutes; the spark light went dark first.', pick: 'Died at fourteen minutes; the spark light went dark first.', vent: 'Died at fourteen minutes; the light kept flashing as it slowed.' } }
+    ],
+    how: ['Why you test it the moment it dies', 'A stall that comes after ten minutes and goes away when the bike cools is heat, and fuel and spark fail the same way to the rider. So catch it in the act: a spark tester right when it quits tells fuel from ignition. A part that opens when hot often meters fine cold, and a crack may hold one ride and part the next. One clean ride proves little. Make it fail, test it hot, then prove the fix the same way.']
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

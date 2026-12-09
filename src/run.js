@@ -42,10 +42,26 @@
      checks, then replacements, then starts), which loses nothing: a reading is worth having before you commit.
    VALIDATE. validate(spec, budget) -> { ok, errors, C, par, parQ, parMoney, blind, asap, nodes }. Refuses a job no
      plan finishes, a job a blind plan (no checks, no replacements) can do as well as par, and a job where timing does
-     not matter (starting every step as soon as it can matches the best plan even when the problem is known). */
+     not matter (starting every step as soon as it can matches the best plan even when the problem is known).
+   MASTER CLASS (grade 6, docs/design-master-class.md). Opt-in fields; a job without them plays exactly as before:
+     conds: [{ id, name }]                          up to 3 conditions (hot, pressed, on the road), all off at start
+     steps[].cost                                   money paid when the step starts (a part, an hour of labour)
+     steps[].sets / steps[].clears: [cond ids]      conditions turned on or off when the step ends
+     faults: [{ id, name, k: 'cause', fix: [step ids], loss, why, when?: [cond ids], tries?: 1..3 }]
+                                                    the cause of the trouble: unless one of its fix steps is done by
+                                                    the end, it comes back (loss). It shows in a check only while
+                                                    every condition in when is on, and only from try n on, where n
+                                                    (1 .. tries, counted over every check that would show it) is part of the hidden case: compile splits each case
+                                                    holding it into one case per n. A watch shows it on any try.
+     checks[].again: 1..3                           how many times the check may be run (it needs dur 1 or more)
+     checks[].adds: [cond ids]                      conditions on only while this check runs (pressing the dash)
+     checks[].watch: true                           a logger or long watch: catches a cause whatever its try
+     A cause's reading is checks[].reads[fault id] while it shows; once a fix step for it is done it reads normal.
+     G.cond is the mask of conditions on; G.nk[c] the tries of check c; G.tl[c] the condition masks of those tries;
+     G.reads the list of every reading { t, c, r, m }. Grade may be 6. */
 (function (root) {
   'use strict';
-  var LIM = { lanes: 4, steps: 10, checks: 5, stock: 6, faults: 5, cases: 9, ticks: 18, dur: 8, max: 20, rules: 8 };
+  var LIM = { lanes: 4, steps: 10, checks: 5, stock: 6, faults: 5, cases: 9, ticks: 18, dur: 8, max: 20, rules: 8, conds: 3, tries: 3, split: 16 };
   var W = 1000;
   var BUDGET = 400000;
   var RULES = ['gap', 'together', 'by', 'first'];
@@ -62,7 +78,7 @@
     function e(m) { if (err.length < 30) err.push(m); }
     if (!spec || typeof spec !== 'object') return { C: null, errors: ['not a full job'] };
     var s = spec;
-    C = { id: idOk(s.id) ? s.id : '', shop: str(s.shop, 24), grade: int(s.grade, 1, 5) || 4, title: str(s.title, 48), story: str(s.story, 240),
+    C = { id: idOk(s.id) ? s.id : '', shop: str(s.shop, 24), grade: int(s.grade, 1, 6) || 4, title: str(s.title, 48), story: str(s.story, 240),
       scene: str(s.scene, 900), how: Array.isArray(s.how) ? [str(s.how[0], 60), str(s.how[1], 700)] : null,
       lanes: [], stock: [], steps: [], rules: [], faults: [], cases: [], checks: [], words: {} };
     if (!C.id) e('id must be lower-case letters, digits and dashes');
@@ -82,8 +98,12 @@
     C.words = { card: str(wd.card, 24) || 'Job card', stock: str(wd.stock, 24) || 'Stock', checks: str(wd.checks, 24) || 'Checks' };
 
     function list(name, max) { var a = s[name]; if (!Array.isArray(a)) { e(name + ' must be a list'); return []; } if (a.length > max) e('at most ' + max + ' ' + name); return a.slice(0, max); }
-    var ix = { lane: {}, stock: {}, step: {}, fault: {}, check: {} };
+    var ix = { lane: {}, stock: {}, step: {}, fault: {}, check: {}, cond: {} };
     function reg(kind, id, i) { if (!idOk(id)) { e(kind + ' ' + (i + 1) + ': bad id'); return; } if (own(ix[kind], id)) e(kind + ' id ' + id + ' used twice'); ix[kind][id] = i; }
+    // master class: conditions (opt-in)
+    C.conds = [];
+    if (s.conds !== undefined) list('conds', LIM.conds).forEach(function (k, i) { reg('cond', k && k.id, i); C.conds.push({ id: String(k && k.id), name: str(k && k.name, 24) || String(k && k.id) }); });
+    function condMask(a, who) { var m = 0; (Array.isArray(a) ? a : []).forEach(function (x) { if (!own(ix.cond, x)) e(who + ': no condition ' + x); else m |= 1 << ix.cond[x]; }); return m; }
     list('lanes', LIM.lanes).forEach(function (l, i) { reg('lane', l && l.id, i); C.lanes.push({ id: String(l && l.id), name: str(l && l.name, 24) || ('Lane ' + (i + 1)) }); });
     if (!C.lanes.length) e('at least one lane');
     list('stock', LIM.stock).forEach(function (k, i) {
@@ -98,7 +118,10 @@
     rawSteps.forEach(function (st, i) { reg('step', st && st.id, i); });
     rawSteps.forEach(function (st, i) {
       st = st || {};
-      var o = { id: String(st.id), name: str(st.name, 28), line: str(st.line, 200), dur: int(st.dur, 1, LIM.dur), opt: !!st.opt, on: [], after: [], uses: [] };
+      var o = { id: String(st.id), name: str(st.name, 28), line: str(st.line, 200), dur: int(st.dur, 1, LIM.dur), opt: !!st.opt, on: [], after: [], uses: [],
+        cost: int(st.cost === undefined ? 0 : st.cost, 0, 9999), sets: condMask(st.sets, 'step ' + st.id), clears: condMask(st.clears, 'step ' + st.id) };
+      if (o.cost === null) e('step ' + st.id + ': cost 0 to 9999');
+      if (o.sets & o.clears) e('step ' + st.id + ': sets and clears the same condition');
       if (!o.name) e('step ' + st.id + ': a name is needed');
       if (o.dur === null) e('step ' + st.id + ': dur 1 to ' + LIM.dur);
       (Array.isArray(st.on) ? st.on : []).forEach(function (l) { if (!own(ix.lane, l)) e('step ' + st.id + ': no lane ' + l); else if (o.on.indexOf(ix.lane[l]) < 0) o.on.push(ix.lane[l]); });
@@ -114,8 +137,16 @@
     for (var si = 0; si < C.steps.length; si++) if (dfs(si)) { e('steps wait for each other in a loop'); break; }
     list('faults', LIM.faults).forEach(function (f, i) {
       f = f || {}; reg('fault', f.id, i);
-      var o = { id: String(f.id), name: str(f.name, 40), k: f.k === 'slow' ? 'slow' : f.k === 'bad' ? 'bad' : '', why: str(f.why, 300), loss: 0, add: 0, stock: -1, lane: -1 };
-      if (!o.k) e('fault ' + f.id + ': k is bad or slow');
+      var o = { id: String(f.id), name: str(f.name, 40), k: f.k === 'slow' ? 'slow' : f.k === 'bad' ? 'bad' : f.k === 'cause' ? 'cause' : '', why: str(f.why, 300), loss: 0, add: 0, stock: -1, lane: -1,
+        fix: [], when: 0, tries: 1 };
+      if (!o.k) e('fault ' + f.id + ': k is bad, slow or cause');
+      if (o.k === 'cause') {
+        o.loss = int(f.loss, 1, 9999); if (o.loss === null) e('fault ' + f.id + ': loss 1 or more');
+        (Array.isArray(f.fix) ? f.fix : []).forEach(function (x) { if (!own(ix.step, x)) e('fault ' + f.id + ': fix names no step ' + x); else o.fix.push(ix.step[x]); });
+        if (!o.fix.length) e('fault ' + f.id + ': fix, the steps that repair it');
+        o.when = condMask(f.when, 'fault ' + f.id);
+        o.tries = int(f.tries === undefined ? 1 : f.tries, 1, LIM.tries); if (o.tries === null) e('fault ' + f.id + ': tries 1 to ' + LIM.tries);
+      } else if (f.when !== undefined || f.tries !== undefined || f.fix !== undefined) e('fault ' + f.id + ': when, tries and fix are for a cause');
       if (!o.name) e('fault ' + f.id + ': a name is needed');
       if (o.k === 'bad') {
         if (!own(ix.stock, f.stock)) e('fault ' + f.id + ': no stock ' + f.stock); else o.stock = ix.stock[f.stock];
@@ -156,9 +187,12 @@
     });
     list('checks', LIM.checks).forEach(function (c, i) {
       c = c || {}; reg('check', c.id, i);
-      var o = { id: String(c.id), name: str(c.name, 32), line: str(c.line, 200), dur: int(c.dur === undefined ? 0 : c.dur, 0, 4), cost: int(c.cost === undefined ? 0 : c.cost, 0, 999), on: [], reads: {}, normal: '' };
+      var o = { id: String(c.id), name: str(c.name, 32), line: str(c.line, 200), dur: int(c.dur === undefined ? 0 : c.dur, 0, c.watch ? LIM.dur : 4), cost: int(c.cost === undefined ? 0 : c.cost, 0, 999), on: [], reads: {}, normal: '',
+        again: int(c.again === undefined ? 1 : c.again, 1, LIM.tries), adds: condMask(c.adds, 'check ' + c.id), watch: !!c.watch };
       if (!o.name) e('check ' + c.id + ': a name is needed');
-      if (o.dur === null) e('check ' + c.id + ': dur 0 to 4');
+      if (o.dur === null) e('check ' + c.id + ': dur 0 to ' + (c.watch ? LIM.dur : 4));
+      if (o.again === null) e('check ' + c.id + ': again 1 to ' + LIM.tries);
+      else if (o.again > 1 && !(o.dur > 0)) e('check ' + c.id + ': a check run again needs dur 1 or more');
       if (o.cost === null) e('check ' + c.id + ': cost 0 to 999');
       var on = Array.isArray(c.on) ? c.on : o.dur > 0 && own(ix.lane, 'you') ? ['you'] : [];
       on.forEach(function (l) { if (!own(ix.lane, l)) e('check ' + c.id + ': no lane ' + l); else if (o.on.indexOf(ix.lane[l]) < 0) o.on.push(ix.lane[l]); });
@@ -173,6 +207,24 @@
     C.stock.forEach(function (k, i) { if (!C.steps.some(function (st) { return st.uses.indexOf(i) >= 0; })) e('stock ' + k.id + ' is used by no step'); });
     C.rules.forEach(function (r, i) { if (r.k === 'by' && r.t > C.ticks) e('rule ' + (i + 1) + ': t is past the horizon'); });
     if (err.length) return { C: null, errors: err };
+    // master class: split each case by the try its causes first show on
+    C.mc = C.conds.length > 0 || C.faults.some(function (f) { return f.k === 'cause'; }) || C.checks.some(function (k) { return k.again > 1 || k.watch; });
+    C.vari = C.cases.map(function () { return null; });
+    if (C.mc) {
+      var cs2 = [], vr = [];
+      C.cases.forEach(function (c) {
+        var combos = [C.faults.map(function () { return 0; })];
+        c.forEach(function (f) {
+          var F = C.faults[f]; if (F.k !== 'cause') return;
+          var next = [];
+          combos.forEach(function (v) { for (var n = 1; n <= F.tries; n++) { var w = v.slice(); w[f] = n; next.push(w); } });
+          combos = next;
+        });
+        combos.forEach(function (v) { cs2.push(c.slice()); vr.push(v); });
+      });
+      if (cs2.length > LIM.split) return { C: null, errors: ['at most ' + LIM.split + ' cases once each cause is split by the try it shows on (this job has ' + cs2.length + ')'] };
+      C.cases = cs2; C.vari = vr;
+    }
     // per case: extra ticks on each lane, bad stock mask
     C.slow = C.cases.map(function (c) { var a = C.lanes.map(function () { return 0; }); c.forEach(function (f) { if (C.faults[f].k === 'slow') a[C.faults[f].lane] += C.faults[f].add; }); return a; });
     C.bad = C.cases.map(function (c) { var m = 0; c.forEach(function (f) { if (C.faults[f].k === 'bad') m |= 1 << C.faults[f].stock; }); return m; });
@@ -186,12 +238,12 @@
   function newGame(C, h) {
     var n = C.steps.length, m = C.checks.length;
     return { C: C, h: h === undefined ? -1 : h, t: 0, st: fill(n, -1), en: fill(n, -1), ck: fill(m, -1), cd: fill(m, 0), seen: fill(m, ''), rep: 0, dirty: 0, money: 0,
-      H: C.all, ptr: 0, over: false, log: [], hints: 0 };
+      H: C.all, ptr: 0, over: false, log: [], hints: 0, cond: 0, nk: fill(m, 0), tl: C.checks.map(function () { return []; }), ckm: fill(m, 0), reads: [] };
   }
   function fill(n, v) { var a = []; for (var i = 0; i < n; i++) a.push(v); return a; }
   function clone(G) {
     return { C: G.C, h: G.h, t: G.t, st: G.st.slice(), en: G.en.slice(), ck: G.ck.slice(), cd: G.cd.slice(), seen: G.seen.slice(), rep: G.rep, dirty: G.dirty, money: G.money,
-      H: G.H, ptr: G.ptr, over: G.over, log: G.log.slice(), hints: G.hints };
+      H: G.H, ptr: G.ptr, over: G.over, log: G.log.slice(), hints: G.hints, cond: G.cond, nk: G.nk.slice(), tl: G.tl.map(function (a) { return a.slice(); }), ckm: G.ckm.slice(), reads: G.reads.slice() };
   }
   function running(G, i) { return G.st[i] >= 0 && G.en[i] < 0; }
   function checking(G, c) { return G.ck[c] >= 0 && !G.cd[c]; }
@@ -208,12 +260,30 @@
     for (var j = 0; j < st.after.length; j++) if (G.en[st.after[j]] < 0) return false;
     return lanesFree(G, st.on);
   }
-  function checkReady(G, c) { return !G.over && G.ck[c] < 0 && lanesFree(G, G.C.checks[c].on); }
+  function checkReady(G, c) { return !G.over && G.ck[c] < 0 && G.nk[c] < G.C.checks[c].again && lanesFree(G, G.C.checks[c].on); }
   function realDur(C, i, h) { var st = C.steps[i], d = st.dur; st.on.forEach(function (l) { d += C.slow[h][l]; }); return d; }
-  function reading(C, c, h) {
+  // The reading of check c in case h. Master class: G gives the conditions (mask m, else G.cond plus the check's
+  // adds), the earlier tries and the fixes done; a cause shows only under its conditions, from its try on, unfixed.
+  function reading(C, c, h, G, m) {
     var ck = C.checks[c], cs = C.cases[h];
-    for (var i = 0; i < cs.length; i++) if (own(ck.reads, cs[i])) return ck.reads[cs[i]];
+    for (var i = 0; i < cs.length; i++) {
+      var f = cs[i];
+      if (!own(ck.reads, f)) continue;
+      if (C.faults[f].k === 'cause' && G && !shows(C, c, h, f, G, m)) continue;
+      return ck.reads[f];
+    }
     return ck.normal;
+  }
+  function fixed(G, f) { var fx = G.C.faults[f].fix; for (var i = 0; i < fx.length; i++) if (G.en[fx[i]] >= 0) return true; return false; }
+  function shows(C, c, h, f, G, m) {
+    var F = C.faults[f], ck = C.checks[c];
+    if (m === undefined) m = G.cond | ck.adds;
+    if (fixed(G, f) || (m & F.when) !== F.when) return false;
+    if (ck.watch) return true;
+    // this try, plus every earlier try under the condition by a check that would show this cause
+    var n = 1;
+    for (var k = 0; k < C.checks.length; k++) if (own(C.checks[k].reads, f) && !C.checks[k].watch) G.tl[k].forEach(function (x) { if ((x & F.when) === F.when) n++; });
+    return n >= C.vari[h][f];
   }
   function finished(G) {
     var C = G.C;
@@ -234,7 +304,7 @@
     if (G.over) return out;
     C.checks.forEach(function (ck, c) {
       if (ck.dur !== 0 || !checkReady(G, c)) return;
-      if (useful && !splits(C, c, hs)) return;
+      if (useful && !splits(C, c, hs, G)) return;
       out.push({ k: 'check', c: c });
     });
     C.stock.forEach(function (k, s) {
@@ -249,13 +319,13 @@
     C.steps.forEach(function (st, i) { if (stepReady(G, i)) out.push({ k: 'start', s: i }); });
     C.checks.forEach(function (ck, c) {
       if (ck.dur === 0 || !checkReady(G, c)) return;
-      if (useful && !splits(C, c, hs)) return;
+      if (useful && !splits(C, c, hs, G)) return;
       out.push({ k: 'check', c: c });
     });
     if (G.t < C.ticks) out.push({ k: 'wait' });
     return mark(C, out);
   }
-  function splits(C, c, hs) { var t = null; for (var i = 0; i < hs.length; i++) { var r = reading(C, c, hs[i]); if (t === null) t = r; else if (r !== t) return true; } return false; }
+  function splits(C, c, hs, G) { var t = null, g = C.mc ? G : undefined; for (var i = 0; i < hs.length; i++) { var r = reading(C, c, hs[i], g); if (t === null) t = r; else if (r !== t) return true; } return false; }
   function order(a) { return a.k === 'wait' ? 1e6 : a.k === 'check' ? (a.zero ? 0 : 3000) + a.c : a.k === 'fresh' ? 1000 + a.s : 2000 + a.s; }
   function mark(C, list) { list.forEach(function (a) { a.zero = a.k === 'check' && C.checks[a.c].dur === 0; }); return list; }
 
@@ -268,7 +338,7 @@
     if (a.k === 'start') {
       var i = int(a.s, 0, C.steps.length - 1);
       if (i === null || !stepReady(G, i)) return { ok: false, why: i === null ? 'No such step.' : whyNot(G, i) };
-      G.st[i] = G.t;
+      G.st[i] = G.t; G.money += C.steps[i].cost;
       C.steps[i].uses.forEach(function (s) { if (!((G.rep >> s) & 1)) G.dirty |= 1 << s; });
       G.log.push({ t: G.t, k: 'start', s: i });
     } else if (a.k === 'fresh') {
@@ -279,7 +349,7 @@
     } else if (a.k === 'check') {
       var c = int(a.c, 0, C.checks.length - 1);
       if (c === null || !checkReady(G, c)) return { ok: false, why: c === null ? 'No such check.' : G.ck[c] >= 0 ? 'Already done.' : 'Busy: ' + busyNames(G, C.checks[c].on) + '.' };
-      G.ck[c] = G.t; G.money += C.checks[c].cost;
+      G.ck[c] = G.t; G.ckm[c] = G.cond | C.checks[c].adds; G.money += C.checks[c].cost;
       G.log.push({ t: G.t, k: 'check', c: c });
       if (C.checks[c].dur === 0) seen.push(endCheck(G, c, h));
     } else if (a.k === 'wait') {
@@ -295,7 +365,7 @@
       });
       G.H &= keep;
       G.t = t1;
-      doneNow.forEach(function (i) { G.en[i] = t1; });
+      doneNow.forEach(function (i) { G.en[i] = t1; G.cond = (G.cond | C.steps[i].sets) & ~C.steps[i].clears; });
       C.checks.forEach(function (ck, c) { if (checking(G, c) && t1 - G.ck[c] >= ck.dur) seen.push(endCheck(G, c, h)); });
       G.log.push({ t: G.t - 1, k: 'wait' });
     } else return { ok: false, why: 'No such action.' };
@@ -304,9 +374,14 @@
   }
   function instantLeft(G) { return false; }
   function endCheck(G, c, h) {
-    var C = G.C, r = reading(C, c, h), keep = 0;
-    cases(G).forEach(function (x) { if (reading(C, c, x) === r) keep |= 1 << x; });
+    var C = G.C, g = C.mc ? G : undefined, m = G.ckm[c], r = reading(C, c, h, g, m), keep = 0;
+    cases(G).forEach(function (x) { if (reading(C, c, x, g, m) === r) keep |= 1 << x; });
     G.H &= keep; G.cd[c] = 1; G.seen[c] = r;
+    if (C.mc) {
+      G.reads.push({ t: G.t, c: c, r: r, m: m });
+      G.tl[c].push(m); G.nk[c]++;
+      if (G.nk[c] < C.checks[c].again) { G.ck[c] = -1; G.cd[c] = 0; }
+    } else G.nk[c] = 1;
     return r;
   }
   function busyNames(G, on) { return on.filter(function (l) { return laneBusy(G, l); }).map(function (l) { return G.C.lanes[l].name; }).join(', '); }
@@ -334,6 +409,7 @@
     C.cases[h].forEach(function (f) {
       var F = C.faults[f];
       if (F.k === 'bad' && ((G.dirty >> F.stock) & 1)) out.push({ k: 'fault', i: f, why: F.why, loss: F.loss });
+      if (F.k === 'cause' && !fixed(G, f)) out.push({ k: 'back', i: f, why: F.why, loss: F.loss });
     });
     return out;
   }
@@ -383,6 +459,7 @@
     var k = G.t + '|';
     for (var i = 0; i < C.steps.length; i++) k += G.st[i] < 0 ? '-' : G.en[i] < 0 ? 'r' + (G.t - G.st[i]) : need[i] ? 'd' + (G.t - G.en[i]) : 'd', k += ',';
     for (var c = 0; c < C.checks.length; c++) k += G.cd[c] ? 'x' : G.ck[c] >= 0 ? 'r' + (G.t - G.ck[c]) : '-';
+    if (C.mc) { k += '|' + G.cond; for (c = 0; c < C.checks.length; c++) k += ',' + G.tl[c].join('.'); }
     return k + '|' + G.rep + '|' + G.dirty + '|' + G.H + '|' + lost;
   }
   function Search(C, budget) { this.C = C; this.memo = new Map(); this.nodes = 0; this.budget = budget || BUDGET; this.over = false; this.top = C.goal.money ? 0 : C.goal.max * C.W; }
@@ -441,6 +518,7 @@
         if ((G.dirty >> F.stock) & 1) l += F.loss;
         else if (!((G.rep >> F.stock) & 1)) pend.push([C.stock[F.stock].fresh, F.loss]);
       });
+      // a cause not fixed yet costs nothing here: one fix step may fix two causes, and the bound must stay above
       var q = -Infinity;
       for (var m = 0; m < (1 << pend.length); m++) {
         var eat = l, pay = 0;
@@ -463,7 +541,8 @@
   // The best next action for the player's knowledge now (a hint): { a, value } or null.
   // Between equal plans, the plainer move: a needed step, then new stock, then waiting, then an optional step, then a check.
   function plain(C, list) {
-    function r(a) { return a.k === 'start' ? (C.steps[a.s].opt ? 3 : 0) : a.k === 'fresh' ? 1 : a.k === 'wait' ? 2 : 4; }
+    // Master class: a test before waiting, since standing idle tells nothing.
+    function r(a) { return a.k === 'start' ? (C.steps[a.s].opt ? 3 : 0) : a.k === 'fresh' ? 1 : a.k === 'wait' ? (C.mc ? 5 : 2) : 4; }
     return list.map(function (a, i) { return { a: a, i: i }; }).sort(function (x, y) { return r(x.a) - r(y.a) || x.i - y.i; }).map(function (x) { return x.a; });
   }
   function best(G, budget) {
