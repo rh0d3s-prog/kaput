@@ -15,7 +15,7 @@
 
    Rules
    - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music, a number
-     from 0, off, to 100; see MUSIC_MAX). A new player starts at 0. Sound effects have their own switch (sfxOn).
+     from 0, off, to 100; see MUSIC_MAX). A new player starts at 20, very quiet. Sound effects have their own switch (sfxOn).
    - Nothing loads until it is wanted: a track is fetched when it first plays, never inlined into the page.
    - Browsers allow sound only after a tap or key. A play that is refused is retried on the next one.
    - The same track carries on across screens; a change fades out over about a second and fades the next one in.
@@ -26,8 +26,9 @@ var MUSIC_BASE = 'music/';
 // The Music setting is a slider, 0 (off) to 100, saved as a number in save.x.ui.music. The volume follows the square
 // of it, so the lower half of the slider is the fine half: 50 plays at 0.11, 70 at 0.22 (the first build's Low, which
 // the owner found a little loud), 100 at 0.45. A setting saved as a word by an earlier build reads as its place on
-// the slider; anything else reads as 0: music starts off, and the player turns it up in Settings (owner, 2026-12-08).
-var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 0, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
+// the slider; anything else reads as MUSIC_DEFAULT. A new player starts at 20 (0.018): on, but very quiet, so it
+// never annoys anyone; they turn it up or off in Settings (owner, 2026-12-09; before that music started off).
+var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 20, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
 function musicClamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
 var mus = { el: null, id: '', kind: '', bad: {}, pos: {} };
@@ -198,7 +199,7 @@ try {
 function musicWord(n) { return n ? String(n) : 'Off'; }
 function musicSettingHTML() {
   var cur = musicPref(), chip = musicStyle() === 'chip';
-  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts off; slide to turn it on.</p></div>' +
+  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts quiet; slide to turn it up or off.</p></div>' +
     '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
     '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>' +
     '<div class="set-row"><div><b>Music style</b><p class="muted">Trial: a chip song per shop.</p></div>' +

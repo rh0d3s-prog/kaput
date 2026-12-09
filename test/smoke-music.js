@@ -16,15 +16,19 @@ function fakeAudio(made) {
 const EXT = 'window.__mus = function () { return mus; }; window.__save = function () { return save; };' +
   'window.__hide = function (h) { document.hidden = h; musicSync(); };';
 
-// A new player: sound on, music off until they turn it up.
+// A new player: sound on, and the music on but very quiet (20 on the slider).
 const made0 = [];
 const T0 = boot({ hash: '#home', globals: { Audio: fakeAudio(made0) }, ext: EXT });
-T0.expect(T0.sandbox.__save().sound === true && T0.sandbox.__mus().id === '' && !made0.some(a => a.src), 'a new player starts with sound on and the music off');
+T0.expect(T0.sandbox.__save().sound === true && T0.sandbox.__mus().id === 'main', 'a new player starts with sound on and the main theme playing');
+for (let i = 0; i < 60; i++) T0.runTimers();
+T0.expect(Math.abs(T0.sandbox.__mus().el.volume - 0.018) < 0.002, 'and it fades in very quiet, got ' + T0.sandbox.__mus().el.volume);
 T0.click('go', { to: 'settings' }); T0.click('fit-tab', { view: 'settings', tab: 'sound' });
-T0.expect(/id="music-vol"[^>]*value="0"/.test(T0.html()) && />Off<\/output>/.test(T0.html()), 'the Music slider starts at Off');
+T0.expect(/id="music-vol"[^>]*value="20"/.test(T0.html()) && />20<\/output>/.test(T0.html()), 'the Music slider starts at 20');
 T0.expect(/data-act="sfx" aria-pressed="true">On/.test(T0.html()), 'Sound effects has its own switch, on');
+T0.input('music-vol', '0');
+T0.expect(T0.sandbox.__mus().id === '', 'sliding it to 0 stops the music');
 T0.input('music-vol', '50');
-T0.expect(T0.sandbox.__mus().id === 'main', 'sliding it up starts the music');
+T0.expect(T0.sandbox.__mus().id === 'main', 'sliding it up starts it again');
 T0.click('sfx');
 T0.expect(T0.saved().x.ui.sfx === false && T0.sandbox.__save().sound === true && T0.sandbox.__mus().id === 'main', 'effects off keeps Sound on and the music playing');
 T0.expect(/data-act="sfx" aria-pressed="false">Off/.test(T0.html()), 'and shows Off');
@@ -53,7 +57,7 @@ T.expect(S.__save().sound === true, 'sound starts on');
 T.expect(track() === 'main', 'home plays the main theme, got ' + track());
 T.expect(mus().el && /music\/main\.mp3$/.test(mus().el.src), 'it loads music/main.mp3 beside the page');
 settle();
-T.expect(Math.abs(mus().el.volume - 0.1125) < 0.002, 'the main theme fades in to the middle of the slider, where a new player starts, got ' + mus().el.volume);
+T.expect(Math.abs(mus().el.volume - 0.1125) < 0.002, 'the main theme fades in to the middle of the slider, got ' + mus().el.volume);
 
 // A shop's page, its set and its job keep one track playing, without restarting it.
 T.click('go', { to: 'shop-auto' });
@@ -125,7 +129,7 @@ T.input('music-vol', '<script>alert(1)</script>'); T.input('music-vol', 'NaN');
 T.expect(S.__save().x.ui.music === 20, 'a value that is not a number changes nothing');
 T.input('music-vol', '9999'); T.input('music-vol', '-40');
 T.expect(S.__save().x.ui.music === 0, 'a number out of range is held to the ends');
-[['off', 0], ['low', 35], ['normal', 50], ['high', 70], [{ evil: 1 }, 0], ['__proto__', 0], [1e99, 100], [62.4, 62]].forEach(([was, want]) => {
+[['off', 0], ['low', 35], ['normal', 50], ['high', 70], [{ evil: 1 }, 20], ['__proto__', 20], [1e99, 100], [62.4, 62]].forEach(([was, want]) => {
   S.__save().x.ui.music = was; T.click('go', { to: 'home' }); T.click('go', { to: 'settings' });
   T.expect(new RegExp('id="music-vol"[^>]*value="' + want + '"').test(T.html()), 'a setting saved as ' + JSON.stringify(was) + ' reads as ' + want);
 });
@@ -149,7 +153,7 @@ T.expect(mus().el.paused === false, 'a tap starts a play the browser refused');
 // A damaged save from disk: still boots and picks a track.
 const made2 = [];
 const T2 = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: 'junk' } }) }, globals: { Audio: fakeAudio(made2) }, ext: EXT });
-T2.expect(T2.sandbox.__mus().id === '', 'a junk ui setting reads as music off');
+T2.expect(T2.sandbox.__mus().id === 'main', 'a junk ui setting reads as the quiet default');
 T2.sane('home, junk ui');
 
 // A browser with no audio: nothing breaks.
