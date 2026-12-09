@@ -34,14 +34,16 @@ function wsSetText(t) { var st = wsState(); st.text = String(t || '').slice(0, W
    its heading in capitals. A paragraph of many lines becomes several cards of WS_TOPIC_LINES lines, and a line of the
    shape "  word    what it does" is drawn as a term and its meaning, so nothing depends on a fixed-width font. */
 var WS_TOPIC_LINES = 5;
+// A short window (a 360x640 phone) takes three lines a card: five of the longest ran 138px past the sheet.
+function wsTopicLines() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 700 ? 3 : WS_TOPIC_LINES; }
 function wsTopics() {
-  var out = [];
+  var out = [], per = wsTopicLines();
   WSK.SPEC.split('\n\n').slice(1).forEach(function (para, i) {
     var m = /^([A-Z][A-Z ]+[A-Z])[.,:]?\s*/.exec(para), head = m ? m[1] : 'The format', rest = (m ? para.slice(m[0].length) : para).split('\n');
-    var title = head.charAt(0) + head.slice(1).toLowerCase(), lead = rest[0].trim(), lines = rest.slice(1), pages = Math.max(1, Math.ceil(lines.length / WS_TOPIC_LINES));
+    var title = head.charAt(0) + head.slice(1).toLowerCase(), lead = rest[0].trim(), lines = rest.slice(1), pages = Math.max(1, Math.ceil(lines.length / per));
     for (var p = 0; p < pages; p++) {
       var body = '<p class="ws-lead">' + esc(lead.charAt(0).toUpperCase() + lead.slice(1)) + '</p><dl class="ws-dl">';
-      lines.slice(p * WS_TOPIC_LINES, (p + 1) * WS_TOPIC_LINES).forEach(function (ln) {
+      lines.slice(p * per, (p + 1) * per).forEach(function (ln) {
         var d = /^\s*(\S.*?)\s{2,}(\S.*)$/.exec(ln);
         body += d && d[1].length <= 22 ? '<div><dt>' + esc(d[1]) + '</dt><dd>' + esc(d[2]) + '</dd></div>' : '<div class="ws-plain"><dd>' + esc(ln.replace(/^\s*-?\s*/, '')) + '</dd></div>';
       });

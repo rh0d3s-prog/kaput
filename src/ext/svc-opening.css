@@ -1,0 +1,166 @@
+/* The opening (src/ext/svc-opening.js): a night street, your shop's sign, a tiny board. Its own dark palette, the
+   same in light and dark themes: it is a scene, not a page. One window at every size: the scene shrinks to fit. */
+.op {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 20%, #1B2B3C 0%, #0A1119 55%, #04070B 100%);
+  color: #EAF1E4; font-family: var(--f-body);
+  --neon: #FF3F7F; --live: #FFC02E; --good: #38D69B; --bad: #FF5D6E;
+}
+.op-top { position: absolute; top: 0; right: 0; z-index: 2; display: flex; justify-content: flex-end; min-height: 44px; padding: 6px 12px 0; }
+.op .link { color: #A9B9CC; background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 10px; }
+.op .link:hover, .op .link:focus-visible { color: #fff; }
+.op-stage { position: relative; flex: 0 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 10px; cursor: pointer; }
+.op-stage-goal { flex: 0 1 auto; cursor: default; }
+.op-svg { width: 100%; height: auto; max-width: 760px; max-height: calc(100vh - 230px); max-height: calc(100dvh - 230px); display: block; overflow: visible; }
+.op-stage-goal .op-svg { max-width: 520px; max-height: 30vh; max-height: 30dvh; }
+
+/* the shop front */
+.op-wall { fill: #18232F; stroke: #2C3B4C; stroke-width: 1.5; }
+.op-awn { fill: #3B1F2A; }
+.op-stripe { stroke: #6A2E44; stroke-width: 12; }
+.op-fascia { fill: #8CA0B4; font: 700 11px var(--f-head); letter-spacing: .3em; text-anchor: middle; }
+.op-win { fill: #0B1118; stroke: #2C3B4C; }
+.op-spill { fill: var(--neon); opacity: 0; }
+.op-door { fill: #101820; stroke: #2C3B4C; }
+.op-knob { fill: #5A6B7C; }
+.op-frame { fill: #070B10; stroke: #26313D; stroke-width: 2; }
+.op-neon { font: 400 34px var(--f-logo); text-anchor: middle; fill: none; stroke: #3A4450; stroke-width: 1.6; letter-spacing: 2px; }
+.op-spark { fill: none; stroke: #FFE58A; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+
+/* the board */
+.op-board { animation: op-rise .6s cubic-bezier(.2, .9, .3, 1.2) both; }
+.op-still .op-board, .op:not(.op-call) .op-board { animation: none; }
+.op-paper { fill: #101B16; stroke: #2A4434; stroke-width: 1.5; }
+.op-w { fill: none; stroke: #2F4A3A; stroke-width: 4; stroke-linecap: round; }
+.op-w1, .op-w2 { stroke: var(--live); stroke-dasharray: 5 5; animation: op-flow .6s linear infinite; }
+.op-box { fill: #17261E; stroke: #8CA596; stroke-width: 1.5; }
+.op-g { fill: none; stroke: #DDEADF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.op-gt { fill: #5F7568; font: 700 8px var(--f-head); text-anchor: middle; }
+.op-lbl { fill: #DDEADF; font: 600 12px var(--f-head); text-anchor: middle; }
+.op-tag, .op-read { opacity: 0; }
+.op-tag rect { fill: #24384A; } .op-tag text { fill: #EAF1E4; font: 600 11px var(--f-body); text-anchor: middle; }
+.op-read path { stroke: var(--bad); stroke-width: 2; } .op-read circle { fill: var(--bad); }
+.op-read rect { fill: #0B3A2A; stroke: var(--good); } .op-read text { fill: var(--good); font: 700 12px var(--f-data); text-anchor: middle; }
+.op-read.op-bad rect { fill: #3A0B14; stroke: var(--bad); } .op-read.op-bad text { fill: var(--bad); }
+.op-hand { fill: #fff; stroke: #111; stroke-width: 1.2; opacity: 0; }
+
+/* beat by beat. Each beat draws what earlier beats found, still; only what is new moves. */
+.op-dark .op-neon { animation: op-die 1.7s steps(1, end) both; }
+.op-dark .op-spill { animation: op-spill-die 1.7s steps(1, end) both; }
+.op-dark .op-spark { animation: op-spark .5s 1.45s ease-out both; }
+.op-dark .op-front { animation: op-shake .35s 1.5s both; }
+.op-kaput { display: none; }
+.op-dark .op-kaput { display: block; }
+.op-stamp {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none;
+  font: 400 clamp(56px, 18vw, 150px) var(--f-logo); color: var(--bad); letter-spacing: .04em;
+  text-shadow: 0 0 24px rgba(255, 93, 110, .55); -webkit-text-stroke: 2px #2A0408;
+  animation: op-stamp .45s 1.65s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.op-still .op-stamp { animation: none; }
+.op-look .op-tag1 { animation: op-pop .35s .7s both; } .op-look .op-tag3 { animation: op-pop .35s 1.6s both; }
+.op-look .op-hand { animation: op-hand-look 2.2s ease-in-out both; }
+.op-test1 .op-tag, .op-test2 .op-tag, .op-you .op-tag { opacity: 1; }
+.op-test1 .op-r1 { animation: op-pop .35s .7s both; }
+.op-test1 .op-hand { animation: op-hand-1 1s ease-in-out both; }
+.op-test2 .op-r1, .op-you .op-read { opacity: 1; }
+.op-test2 .op-r2 { animation: op-pop .35s .7s both; }
+.op-test2 .op-hand { animation: op-hand-2 1s ease-in-out both; }
+.op-still .op-tag, .op-still .op-read, .op-still .op-hand { animation: none; }
+.op-still.op-look .op-tag, .op-still.op-test1 .op-r1, .op-still.op-test2 .op-read { opacity: 1; }
+
+/* your call: the parts are buttons */
+.op-you .op-stage { cursor: default; }
+.op-you .op-part { cursor: pointer; }
+.op-you .op-part .op-box { stroke: var(--tool); stroke-width: 2; animation: op-ready 1.6s ease-in-out infinite; }
+.op-you .op-part:hover .op-box, .op-you .op-part:focus-visible .op-box { fill: #2A3A1E; stroke-width: 3; }
+.op-you .op-part:focus { outline: none; }
+.op-you .op-part.op-hint .op-box { animation: op-hint 1s ease-in-out infinite; }
+
+/* fixed: the new part, current all the way, the sign blazes */
+.op-fixed .op-p2 .op-box { fill: #0B3A2A; stroke: var(--good); stroke-width: 3; }
+.op-fixed .op-r2 { opacity: 0; }
+.op-fixed .op-w3 { stroke: var(--live); stroke-dasharray: 5 5; animation: op-flow .6s linear infinite; }
+.op-fixed .op-neon, .op-goal ~ * .op-neon, .op-stage-goal .op-neon { fill: #FFD6E4; stroke: var(--neon); stroke-width: 2.5; filter: url(#op-glow); }
+.op-fixed .op-neon { animation: op-blaze 1.1s .5s both; }
+.op-fixed .op-spill, .op-stage-goal .op-spill { opacity: .14; }
+.op-fixed .op-spill { animation: op-spill 1.1s .5s both; }
+.op-fixed { animation: op-flash .9s .5s both; }
+.op-fixed .op-stamp { color: var(--good); text-shadow: 0 0 24px rgba(56, 214, 155, .55); -webkit-text-stroke: 2px #04261A; top: 70%; animation-delay: .9s; }
+.op-pay { display: flex; align-items: center; gap: 14px; line-height: 1; }
+.op-fixed .op-tag, .op-fixed .op-read { opacity: 0; }
+.op-pay b { font: 700 clamp(26px, 7vw, 46px) var(--f-head); color: var(--live); animation: op-pop .4s 2s both; }
+.op-stars i { font-style: normal; font-size: clamp(26px, 7vw, 44px); color: var(--tool); display: inline-block; animation: op-star .4s both; text-shadow: 0 0 12px rgba(255, 195, 31, .6); }
+.op-stars i:nth-child(1) { animation-delay: 1.3s; } .op-stars i:nth-child(2) { animation-delay: 1.5s; } .op-stars i:nth-child(3) { animation-delay: 1.7s; }
+.op-still .op-stars i, .op-still .op-pay b, .op-still .op-neon, .op-still .op-spill, .op-still.op-fixed { animation: none; }
+.op-stage-goal .op-board { display: none; }
+
+/* the words under the scene */
+.op-foot { flex: none; text-align: center; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); min-height: 156px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.op-steps { display: flex; gap: 6px; list-style: none; margin: 0 0 4px; padding: 0; }
+.op-steps li { font: 700 13px var(--f-head); letter-spacing: .08em; text-transform: uppercase; padding: 3px 12px; border-radius: 99px; border: 1px solid #33465A; color: #6F8296; }
+.op-steps li.on { background: var(--tool); color: var(--tool-ink); border-color: var(--tool); }
+.op-steps li.done { color: #A9B9CC; border-color: #4B6075; }
+.op-eye { margin: 0; font: 700 13px var(--f-head); letter-spacing: .14em; text-transform: uppercase; color: var(--live); }
+.op-cap { margin: 0; max-width: 34em; font: 600 clamp(19px, 4.6vw, 30px)/1.2 var(--f-head); color: #fff; animation: op-in .4s both; }
+.op-msg { color: #FFB3BC; }
+.op-still .op-cap { animation: none; }
+.op-acts { min-height: 44px; display: flex; align-items: center; }
+.op-tap { font-size: 14px; opacity: .7; }
+
+/* the goal */
+.op-goal { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 18px max(12px, env(safe-area-inset-bottom)); animation: op-in .5s both; }
+.op-goal h2 { margin: 0; font: 400 clamp(30px, 8vw, 54px)/1 var(--f-logo); color: #fff; }
+.op-line { margin: 0; font: 500 clamp(16px, 3.8vw, 20px)/1.3 var(--f-body); color: #DDE6EE; max-width: 30em; }
+.op-small { font-size: 15px; color: #C2CFDC; }
+.op-ladder { width: min(100%, 460px); }
+.op-ladder svg { width: 100%; height: auto; display: block; }
+.op-lpath { stroke: #33465A; stroke-width: 2; stroke-dasharray: 4 4; }
+.op-bld path { fill: #24384A; stroke: #4B6075; }
+.op-bld.here path { fill: var(--tool); stroke: var(--tool); animation: op-ready 1.6s ease-in-out infinite; }
+.op-l5 path { fill: #3B1F2A; stroke: var(--neon); }
+.op-ladder p { display: flex; justify-content: space-between; margin: 2px 0 0; font: 600 15px var(--f-head); color: #A9B9CC; gap: 10px; }
+.op-ladder p .here { color: var(--tool); text-align: left; } .op-ladder p span:last-child { text-align: right; }
+.op-go { display: flex; flex-direction: column; gap: 8px; width: min(100%, 380px); margin-top: 6px; }
+.op-big { font-size: 19px; min-height: 54px; box-shadow: 0 0 0 0 rgba(255, 195, 31, .6); animation: op-call 2s 1s ease-out infinite; }
+.op .btn.quiet { color: #DDE6EE; border-color: #4B6075; background: transparent; }
+.op-again { font-size: 14px; }
+
+@media (min-width: 900px) {
+  .op-foot { min-height: 170px; }
+  .op-goal { gap: 10px; }
+}
+@media (max-height: 700px) {
+  .op-foot { min-height: 138px; }
+  .op-stage-goal .op-svg { max-height: 22vh; max-height: 22dvh; }
+  .op-goal { gap: 4px; }
+  .op-big { min-height: 48px; }
+}
+
+@keyframes op-flow { to { stroke-dashoffset: -10; } }
+@keyframes op-rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes op-in { from { transform: translateY(8px); opacity: 0; } }
+@keyframes op-pop { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+.op-tag, .op-read { transform-box: fill-box; transform-origin: center; }
+@keyframes op-die {
+  0% { fill: #FFD6E4; stroke: var(--neon); filter: url(#op-glow); }
+  52% { fill: #3A4450; filter: none; } 58% { fill: #FFD6E4; stroke: var(--neon); filter: url(#op-glow); }
+  66% { fill: #3A4450; filter: none; } 70% { fill: #FFD6E4; stroke: var(--neon); filter: url(#op-glow); }
+  85%, 100% { fill: none; stroke: #3A4450; filter: none; }
+}
+@keyframes op-spill-die { 0% { opacity: .14; } 52% { opacity: 0; } 58% { opacity: .14; } 66% { opacity: 0; } 70% { opacity: .14; } 85%, 100% { opacity: 0; } }
+@keyframes op-spark { 0% { opacity: 1; transform: scale(.4); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+.op-spark { transform-box: fill-box; transform-origin: left bottom; }
+@keyframes op-shake { 0%, 100% { transform: none; } 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, -1px); } 80% { transform: translate(2px, 1px); } }
+@keyframes op-stamp { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(3); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
+@keyframes op-hand-look { 0% { opacity: 0; transform: translate(150px, 300px); } 25% { opacity: 1; transform: translate(140px, 215px); } 55% { transform: translate(140px, 215px); } 85%, 100% { opacity: 1; transform: translate(308px, 215px); } }
+@keyframes op-hand-1 { 0% { opacity: 1; transform: translate(308px, 215px); } 70%, 100% { opacity: 1; transform: translate(181px, 208px); } }
+@keyframes op-hand-2 { 0% { opacity: 1; transform: translate(181px, 208px); } 70%, 100% { opacity: 1; transform: translate(265px, 208px); } }
+@keyframes op-ready { 50% { stroke-opacity: .45; } }
+@keyframes op-hint { 50% { stroke: var(--good); stroke-width: 4; } }
+@keyframes op-blaze { 0% { fill: none; stroke: #3A4450; filter: none; } 20% { fill: #FFD6E4; stroke: var(--neon); } 30% { fill: none; stroke: #3A4450; } 45%, 100% { fill: #FFD6E4; stroke: var(--neon); filter: url(#op-glow); } }
+@keyframes op-spill { 0%, 40% { opacity: 0; } 100% { opacity: .14; } }
+@keyframes op-flash { 0% { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0); } 15% { box-shadow: inset 0 0 0 100vmax rgba(255, 230, 240, .35); } 100% { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0); } }
+@keyframes op-star { 0% { opacity: 0; transform: scale(0) rotate(-90deg); } 70% { opacity: 1; transform: scale(1.4); } 100% { opacity: 1; transform: none; } }
+@keyframes op-call { 0% { box-shadow: 0 0 0 0 rgba(255, 195, 31, .6); } 100% { box-shadow: 0 0 0 16px rgba(255, 195, 31, 0); } }
+@media (prefers-reduced-motion: reduce) { .op *, .op { animation: none !important; } }

@@ -152,6 +152,8 @@ function fitFill() {
     var de = document.documentElement;
     if (!de || !$app.querySelectorAll || typeof window.innerHeight !== 'number') return;
     var els = Array.prototype.slice.call($app.querySelectorAll('.fit-fill, .fit-fill-exact')).filter(function (el) { return el.offsetParent !== null; });
+    var rows = Array.prototype.slice.call($app.querySelectorAll('.cards.jobs > .row'));
+    rows.forEach(function (r) { r.classList.remove('row-tight'); });
     els.forEach(function (el) { el.style.maxHeight = ''; el.style.height = ''; });
     els.forEach(function (el) {
       var spare = window.innerHeight - de.scrollHeight, h = el.getBoundingClientRect().height;
@@ -159,13 +161,23 @@ function fitFill() {
       else if (spare < 0) el.style.maxHeight = Math.max(100, Math.floor(h + spare)) + 'px';   // a list keeps two rows at least
       el.style.overflowY = 'auto';
     });
+    // A job card whose rows share the height: with a title on two lines, its story was squeezed to a sliver of a
+    // line and the grade under it cut. Such a card drops the story (as short phones do for every card) and keeps
+    // its title and grade whole.
+    rows.forEach(function (r) {
+      var d = r.querySelector('.row-desc');
+      if (!d || d.offsetParent === null) return;
+      var cs = getComputedStyle(d), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3 || 16;
+      if (d.getBoundingClientRect().height < lh * .9) r.classList.add('row-tight');
+    });
   } catch (e) { /* a layout helper must never break the screen */ }
 }
 window.addEventListener('resize', function () { fitFill(); });
 // A screen name is only ever an own entry of SCREENS: #constructor or #valueOf must not reach Object.prototype.
 function hasScreen(s) { return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SCREENS, s) && typeof SCREENS[s] === 'function'; }
 // A panel left open on one screen must not come back open on the next visit (Back, a link, a tab).
-function dropPanels(to) { if (to === app.screen) return; app.shopPick = false; app.shpWalk = ''; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
+// The copy box too: it sits outside #app, and left open it took the new screen's first Escape.
+function dropPanels(to) { if (to === app.screen) return; copyBoxClose(); app.shopPick = false; app.shpWalk = ''; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
 function go(screen) {
   if (!hasScreen(screen)) screen = 'home';
   dropPanels(screen);

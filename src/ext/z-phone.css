@@ -46,6 +46,9 @@
   .today { gap: .3rem; }
   .today .tcard { padding-block: .35rem; gap: .2rem; }
   .today.has-cont .tcard-next { display: none; }
+  /* A new player with a lesson half done: its two buttons take two rows, and the shop card's line (five lines in a
+     narrow card) ran Today 9px over. The card keeps its title and button. */
+  .today.st-new .tcard-shop .muted { display: none; }
   /* The Garage daily's week: six days in three rows put the last row 14px under the tab bar on 360x640. */
   .gd-past .cards { gap: .35rem; }
   .gd-past .cards .row { padding-block: .3rem; }
@@ -69,6 +72,9 @@
      used to split them and cost a fourth row: 100px over on a 360x640 phone). A job in progress takes its place. */
   .today:not(.has-gd) .tcard-deep { order: 1; }
   .today.has-cont .tcard-deep { display: none; }
+  /* A job in progress takes the plain Next card's place on every phone: with both, Today ran 38px past a 390x844
+     screen. A callback stays. */
+  .today.has-cont .tcard-next:not(.tcard-back) { display: none; }
 }
 
 /* Touch screens: iOS Safari zooms the page in when a text field under 16px gets focus, and leaves it zoomed, so the

@@ -201,7 +201,7 @@ function musicSettingHTML() {
   return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts off; slide to turn it on.</p></div>' +
     '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
     '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>' +
-    '<div class="set-row"><div><b>Music style</b><p class="muted">A trial: chiptune made in the game.</p></div>' +
+    '<div class="set-row"><div><b>Music style</b><p class="muted">Trial: a chip song per shop.</p></div>' +
     '<button class="btn small' + (chip ? ' on' : '') + '" data-act="music-style" aria-pressed="' + chip + '">' + (chip ? 'Chiptune' : 'Recorded') + '</button></div>';
 }
 ACT['music-style'] = function () {

@@ -47,13 +47,93 @@
   function innerScroll(root) {
     var worst = 0;
     Array.prototype.forEach.call([root].concat(Array.prototype.slice.call(root.querySelectorAll('*'))), function (el) {
-      if (!shown(el)) return;
+      if (!shown(el) || el.tagName === 'TEXTAREA') return;   // a text box is an editor: its text scrolls by nature
       var oy = getComputedStyle(el).overflowY;
       if (/(auto|scroll)/.test(oy) && el.scrollHeight > el.clientHeight + 1) worst = Math.max(worst, el.scrollHeight - el.clientHeight);
     });
     return worst;
   }
   function pageH() { return document.documentElement.scrollHeight; }
+  // Words that collide or are cut. Every visible piece of text (each line of an HTML text node, each SVG <text>) is a
+  // box; two boxes from different texts in the same layer (the page, or one panel) that cross by more than 2px are an
+  // overlap; a box that sticks out of an ancestor that hides its overflow, or out of the window, is cut.
+  function tlabel(el, txt) {
+    var c = (el.getAttribute && el.getAttribute('class') || '').split(/\s+/)[0];
+    return el.tagName.toLowerCase() + (c ? '.' + c : '') + ' "' + txt.replace(/\s+/g, ' ').trim().slice(0, 22) + '"';
+  }
+  function textBoxes(root) {
+    var out = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+    while ((n = walker.nextNode())) {
+      var el = n.parentElement;
+      if (!el || !/\S/.test(n.data) || el.closest('script,style,title,desc,defs,mask,clipPath,symbol,option')) continue;
+      if (el.closest('svg')) continue;
+      if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (!shown(el)) continue;
+      var er = el.getBoundingClientRect();
+      if (er.width <= 2 || er.height <= 2) continue;   // words for screen readers only (sr-only), not drawn
+      // A line's box runs from the font's ascent to its descent, taller than the ink: with a tight line height two
+      // lines' boxes cross while their letters do not. Keep the middle 0.9em of each line.
+      var rg = document.createRange(), fs = parseFloat(getComputedStyle(el).fontSize) || 16; rg.selectNodeContents(n);
+      Array.prototype.forEach.call(rg.getClientRects(), function (q) {
+        var mid = (q.top + q.bottom) / 2, r = { left: q.left, right: q.right, width: q.width, top: Math.max(q.top, mid - .45 * fs), bottom: Math.min(q.bottom, mid + .45 * fs) };
+        r.height = r.bottom - r.top;
+        if (r.width > 1 && r.height > 1) out.push({ el: el, node: n, r: r, txt: n.data });
+      });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('svg text'), function (t) {
+      if (t.parentElement && t.parentElement.closest('text')) return;
+      if (!/\S/.test(t.textContent) || (t.checkVisibility && !t.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return;
+      if (t.closest('defs,symbol,mask,clipPath,[hidden]')) return;
+      var r = t.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) out.push({ el: t, node: t, r: r, txt: t.textContent, svg: true });
+    });
+    return out;
+  }
+  function textIssues(root, layerOf) {
+    var boxes = textBoxes(root), found = [], seen = {};
+    function add(t) { if (!seen[t]) { seen[t] = 1; found.push(t); } }
+    boxes.forEach(function (b) {
+      var r = b.r;
+      // What shows of the box: the part inside every ancestor that hides or scrolls its overflow.
+      var v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, cut = null;
+      for (var a = b.el; a && a !== document.documentElement; a = a.parentElement) {
+        var as = getComputedStyle(a);
+        if (!/(hidden|clip|auto|scroll)/.test(as.overflowX + as.overflowY) || (a.clientWidth <= 2 && a.clientHeight <= 2)) continue;
+        var ar = a.getBoundingClientRect();
+        if (!cut && /(hidden|clip)/.test(as.overflowX + as.overflowY) && !/(auto|scroll)/.test(as.overflowX + as.overflowY) &&
+          (r.right > ar.right + 2 || r.left < ar.left - 2 || r.bottom > ar.bottom + 3 || r.top < ar.top - 3)) cut = a;
+        v.left = Math.max(v.left, ar.left); v.right = Math.min(v.right, ar.right); v.top = Math.max(v.top, ar.top); v.bottom = Math.min(v.bottom, ar.bottom);
+      }
+      b.v = v; b.gone = v.right - v.left <= 1 || v.bottom - v.top <= 1;
+      // Out of the window, and not in a box that hides or scrolls it (a board that pans sideways is fine).
+      if (!b.gone && (v.right > innerWidth + 2 || v.left < -2)) add('text outside the window: ' + tlabel(b.el, b.txt));
+      // A sticky bar (the tray's tools, a sheet's head) floats over the text that scrolls under it.
+      b.stk = null;
+      for (var s = b.el; s && s !== document.documentElement; s = s.parentElement) if (/sticky|fixed/.test(getComputedStyle(s).position)) { b.stk = s; break; }
+      if (b.svg || !cut) return;
+      // Cut on purpose: an ellipsis or a line clamp (on the text or on the box that clips it).
+      var cs = getComputedStyle(b.el), ks = getComputedStyle(cut);
+      if (cs.textOverflow === 'ellipsis' || ks.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' || ks.webkitLineClamp !== 'none') return;
+      add('text cut: ' + tlabel(b.el, b.txt) + ' in ' + tlabel(cut, ''));
+    });
+    boxes = boxes.filter(function (b) { return !b.gone; });
+    for (var i = 0; i < boxes.length; i++) for (var j = i + 1; j < boxes.length; j++) {
+      var A = boxes[i], B = boxes[j];
+      if (A.node === B.node) continue;
+      if (A.stk !== B.stk && ((A.stk && !A.stk.contains(B.el)) || (B.stk && !B.stk.contains(A.el)))) continue;
+      if (A.svg && B.svg && A.el.closest('svg') !== B.el.closest('svg')) continue;
+      if (A.svg !== B.svg && (A.el.contains(B.el) || B.el.contains(A.el))) continue;
+      var w = Math.min(A.v.right, B.v.right) - Math.max(A.v.left, B.v.left), h = Math.min(A.v.bottom, B.v.bottom) - Math.max(A.v.top, B.v.top);
+      if (w <= 2 || h <= 3) continue;
+      if (layerOf && layerOf(A.el) !== layerOf(B.el)) continue;
+      add('text overlap: ' + tlabel(A.el, A.txt) + ' x ' + tlabel(B.el, B.txt) + ' (' + Math.round(w) + 'x' + Math.round(h) + ')');
+    }
+    return found;
+  }
+  function layer(el) { var d = el.closest('[data-dismissible]'); return d ? d.getAttribute('data-dismissible') : ''; }
+  // window.AUDIT_TEXT_ONLY = true: only leave the words check behind, as window.auditText(root), for a script that
+  // reaches its own states (every job's board, say) and checks each; nothing is pressed and the page stays.
+  if (window.AUDIT_TEXT_ONLY) { window.auditText = function (root) { return textIssues(root || app(), layer); }; return 'auditText ready'; }
   // A selector that finds the same button again after a re-render: its data-act plus its other data-* attributes.
   function sig(el) {
     var s = (el.tagName || '').toLowerCase();
@@ -94,6 +174,9 @@
     var row = { view: view, over: Math.max(0, pageH() - innerHeight), hscroll: document.documentElement.scrollWidth > innerWidth ? 1 : 0,
       inner: innerScroll(app()), expands: 0, panels: 0, issues: '' };
     var issues = [];
+    var words = textIssues(app(), layer);
+    row.text = words.length;
+    words.forEach(function (t) { issues.push(t); });
     Array.prototype.forEach.call(document.querySelectorAll('#app details'), function (d) {
       if (!shown(d) || d.open) return;
       var h0 = pageH(); d.open = true; var grow = pageH() - h0; d.open = false;
@@ -119,6 +202,7 @@
       if (r.top < -1 || r.left < -1 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1) issues.push(what + ': outside the window ' + [r.top, r.left, r.bottom, r.right].map(Math.round).join(','));
       var sc = innerScroll(p);
       if (sc > 0) issues.push(what + ': scrolls inside by ' + sc + 'px');
+      textIssues(p).forEach(function (t) { issues.push(what + ': ' + t); });
       if (pageH() - innerHeight > row.over) issues.push(what + ': the page scrolls while it is open');
       var ways = [
         ['x', function () { return press(p.querySelector('.x-close[data-act="' + act + '"]')); }],

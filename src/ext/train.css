@@ -32,3 +32,9 @@
   .tr-marks { gap: .2rem; }
   .tr-mark { width: 20px; height: 20px; }
 }
+/* A 360x640 phone: the page ran 5px over; the margins around the head and the methods give it back. */
+@media (max-width: 520px) and (max-height: 700px) {
+  .tr-head { margin: 0 0 .35rem; }
+  .tr-methods { margin: .4rem 0 .2rem; }
+  .tr-acts { margin-top: .3rem; }
+}

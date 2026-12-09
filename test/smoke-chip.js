@@ -28,7 +28,8 @@ function fakeAudio(made) {
   return A;
 }
 const EXT = 'window.__mus = function () { return mus; }; window.__save = function () { return save; };' +
-  'window.__chip = { compile: chipCompile, songs: CHIP_SONGS, chord: chipChord };';
+  'window.__chip = { compile: chipCompile, songs: CHIP_SONGS, chord: chipChord };' +
+  'window.__shops = function () { return SHELL_SHOPS.map(function (s) { return s.id; }); };';
 
 const log = { started: 0 }, made = [], Ctx = fakeCtx(log);
 const T = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: { music: 50 } } }) },
@@ -36,7 +37,11 @@ const T = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: tru
 const S = T.sandbox, mus = () => S.__mus(), K = S.__chip;
 
 // Every song compiles: bars of 16 steps, known chords, a lead that fills its section, notes a speaker can play.
-['main', 'garden', 'engines'].forEach(id => T.expect(!!K.songs[id], 'there is a chip song for ' + id));
+const SHOPS = T.sandbox.__shops();
+T.expect(SHOPS.length >= 19, 'the shop list is there, ' + SHOPS.length + ' shops');
+['main', 'sprint'].concat(SHOPS).forEach(id => T.expect(!!K.songs[id], 'there is a chip song for ' + id));
+const tempos = Object.keys(K.songs).map(id => K.songs[id].bpm + ' ' + JSON.stringify(K.songs[id].sec).length);
+T.expect(new Set(tempos).size === tempos.length, 'no two songs are the same');
 Object.keys(K.songs).forEach(id => {
   let sc = null;
   try { sc = K.compile(K.songs[id]); } catch (e) { T.expect(false, id + ' compiles: ' + e.message); return; }
@@ -74,10 +79,13 @@ T.sane('settings, chiptune');
 // Shops: Garden and Engines have their own songs; others play the chip theme.
 T.click('go', { to: 'shop-garden' });
 T.expect(mus().id === 'garden' && mus().el.src === 'chip:garden', 'Garden plays its chip song');
-T.click('go', { to: 'shop-engines' });
-T.expect(mus().el.src === 'chip:engines', 'Engines plays its chip song');
+T.click('go', { to: 'shop-motorcycles' });
+T.expect(mus().el.src === 'chip:motorcycles', 'Motorcycles plays its chip song');
 T.click('go', { to: 'shop-plumbing' });
-T.expect(mus().id === 'plumbing' && mus().el.src === 'chip:main', 'a shop with no chip song plays the chip theme');
+T.expect(mus().id === 'plumbing' && mus().el.src === 'chip:plumbing', 'Plumbing plays its own chip song');
+T.click('go', { to: 'sprint' });
+T.expect(mus().el.src === 'chip:sprint', 'Sprint plays its chip song');
+T.click('go', { to: 'shop-plumbing' });
 const pl = mus().el;
 T.click('go', { to: 'settings' });
 T.expect(mus().el === pl, 'a screen with no shop keeps it playing');

@@ -33,6 +33,11 @@ header.section:has(> .info-btn) > :not(h1):not(.info-btn) { flex: 1 1 100%; }
 
 /* Leaving a job, on the bench: the same arrow, with its word. */
 .sig-play .ticket-top > .link[data-act="sig-leave"], .tree-play .ticket-top > .link[data-act="tree-leave"] { min-height: 32px; padding: 0 .3rem 0 0; text-decoration: none; font-weight: 600; color: var(--ink); }
+/* The bench's top row stays one line in every state (icons or words, playing or won): the job's label gives way, so
+   the speaker never drops under Leave on a phone. */
+.sig-play .ticket-top, .tree-play .ticket-top { flex-wrap: nowrap; gap: .4rem .7rem; }
+.sig-play .ticket-top > span, .tree-play .ticket-top > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sig-play .ticket-top > :not(span), .tree-play .ticket-top > :not(span) { flex: none; }
 
 /* A job's grade as pips (shellGrade, src/ext/shell.js): one to five. */
 .chip.grade { display: inline-flex; align-items: center; gap: 3px; padding: .22rem .4rem; }

@@ -136,7 +136,15 @@
   .wrap[class*="screen-jobs-"] > .shell-sec > .cards.jobs { flex: 1 1 auto; grid-auto-rows: 1fr; max-height: 40rem; }
   .wrap[class*="screen-jobs-"] .cards.jobs > .row { display: flex; flex-direction: column; justify-content: flex-start; gap: .2rem; text-align: left; }
   .wrap[class*="screen-jobs-"] .cards.jobs > .row > .row-meta { margin-top: auto; }
+  /* The story gives way first: the title and the grade line keep their height (fitFill in src/ui4.js drops the story
+     of a card where it no longer has a whole line, .row-tight). */
+  .wrap[class*="screen-jobs-"] .cards.jobs > .row > .row-title, .wrap[class*="screen-jobs-"] .cards.jobs > .row > .row-meta { flex-shrink: 0; }
+  .wrap[class*="screen-jobs-"] .cards.jobs > .row > .row-desc { min-height: 0; overflow: hidden; }
 }
+.cards.jobs > .row.row-tight > .row-desc { display: none; }
+.cards.jobs > .row.row-tight > .row-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The grade dots stand 3px taller than the line: centred with the words, nothing is clipped. */
+.cards.jobs .row-meta { display: flex; align-items: center; gap: .3em; }
 @media (min-width: 900px) { .wrap[class*="screen-jobs-"] .cards.jobs .row-desc { -webkit-line-clamp: 3; } }
 
 /* 7. On a phone the "Tap a part" hint sat alone in the middle of the empty bench, far from the board it points at:
@@ -156,6 +164,8 @@
   .wrap .fit-topic b { font-size: .95rem; }
   .wrap .fit-topic span { font-size: .84rem; -webkit-line-clamp: 4; }
   .wrap .fit-topic-grid { gap: .45rem; }
+  /* How to troubleshoot has eleven topics: four lines each ran 124px past a 390x844 screen. */
+  .wrap.screen-service-guide .fit-topic span { -webkit-line-clamp: 2; }
 }
 
 /* 9. Academy tiles on a tall phone are taller: number and stars at the top, the lesson's name at the bottom; an

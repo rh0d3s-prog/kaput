@@ -22,6 +22,9 @@
 .sig-mod-cell { stroke: none; }
 .sig-mod-open { fill: transparent; stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 7 5; }
 .sig-mod-name { font: 600 11px var(--f-data); letter-spacing: .08em; text-transform: uppercase; text-anchor: middle; fill: var(--ink-2); }
+/* A module's name sits on the bottom edge of its outline or block (signal-board.js, tree.js): a halo keeps the edge
+   and any wire in the lane below from running through the letters. */
+.sig-mod .sig-mod-name { paint-order: stroke; stroke: var(--sheet); stroke-width: 8px; stroke-linejoin: round; }
 .sig-mod.sel .sig-mod-body, .sig-mod.sel .sig-mod-open { stroke: var(--tool-edge); stroke-width: 4.5; }
 .sig-mod.sel .sig-mod-cell { fill: color-mix(in srgb, var(--tool) 35%, var(--tile)); }
 .sig-mod[data-act]:focus-visible .sig-mod-body, .sig-mod[data-act]:focus-visible .sig-mod-open { stroke-width: 5; }

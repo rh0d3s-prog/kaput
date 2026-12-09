@@ -437,7 +437,9 @@ function sigBoardDraw(g, o) {
     var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5;
     s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
       '<rect class="sig-mod-open" x="' + (b.x0 * SG_W + ins2) + '" y="' + (b.y0 * SG_H + ins2) + '" width="' + ((b.x1 - b.x0 + 1) * SG_W - 2 * ins2) + '" height="' + ((b.y1 - b.y0 + 1) * SG_H - 2 * ins2) + '" rx="8"/>' +
-      '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H - 3 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
+      // The name sits on the outline's bottom edge, like a legend: inside the box, a part's name of two or three lines
+      // ran into it.
+      '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H + 4 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
   });
   // Wires, except those running entirely inside one closed module.
   // Wires. Supports keep their dashed curve; every other wire is routed at right angles (sgRoute), so wires from
@@ -475,7 +477,7 @@ function sigBoardDraw(g, o) {
         body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6"/><rect class="hatch" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6" fill="url(#' + hid + ')"/>';
       });
     }
-    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H - 12 : (c.cells[0].y + 1) * SG_H - 10;
+    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H + 1 : (c.cells[0].y + 1) * SG_H + 3;   // on the block's bottom edge, clear of its ports' names
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }

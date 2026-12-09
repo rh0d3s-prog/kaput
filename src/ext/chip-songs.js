@@ -2,8 +2,9 @@
    music: a beat that pushes, a bass that moves, minor and modal colour, a hook, and something rough at the edges.
      main     the theme: chip synthwave in A minor, 124 bpm, octave bass, climbing arps through an echo, a hook
      garden   lo-fi boom bap in A dorian, 86 bpm, swung, crackle and tape wobble, a whistled hook, the Hendrix chord
-     engines  chip rock in E minor, 150 bpm, saw bass, chugging power chords, a driving lead
-   A shop with no chip song of its own plays main. */
+     motorcycles  chip rock in E minor, 150 bpm, saw bass, chugging power chords, a driving lead
+   The other shops and Sprint have their songs in chip-tunes-*.js, which add to CHIP_SONGS (they load after this
+   file). The brief for each is docs/chip-music.md. A screen with no song of its own plays main. */
 var CHIP_SONGS = {
   main: {
     bpm: 124, loop: 1,
@@ -77,7 +78,7 @@ var CHIP_SONGS = {
     }
   },
 
-  engines: {
+  motorcycles: {
     bpm: 150, loop: 1,
     order: ['I', 'A', 'A2', 'B', 'D', 'A2'],
     bassLo: 33,

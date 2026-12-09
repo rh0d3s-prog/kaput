@@ -13,6 +13,19 @@
 .ws-way:first-child { border-color: var(--hot); }
 .ws-kick { font: 600 .66rem/1.1 var(--f-data, inherit); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--hot); opacity: .9; }
 .ws-shops .ws-tiles { margin: .3rem 0 .5rem; }
+/* Phones: the shop picker's two columns of ten rows, with the note and the examples, ran 70px past the sheet. Here
+   a tile is a choice in a list, so three columns of names (no icon) keep it all on one screen. */
+@media (max-width: 520px) {
+  .ws-shops .ws-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+  .ws-shops .ws-tiles .shop-tile { grid-template-columns: minmax(0, 1fr); min-height: 2.5rem; padding: .15rem .4rem; }
+  .ws-shops .ws-tiles .shop-ic { display: none; }
+  .ws-shops .ws-tiles .shop-tile-n { font-size: .8rem; line-height: 1.1; }
+}
+/* Wider: rows of equal height made every tile as tall as the tallest (89px), 58px past a 1280x720 window. */
+@media (min-width: 521px) {
+  .ws-shops .ws-tiles { grid-auto-rows: auto; }
+  .ws-shops .ws-tiles .shop-tile { min-height: 0; padding-block: .35rem; }
+}
 .ws-ex { align-items: center; gap: .35rem; }
 .ws-ex .muted { font-size: .82rem; }
 .ws-imp-sheet textarea { width: 100%; resize: none; font: 500 .85rem/1.4 var(--f-data); white-space: pre; }
@@ -52,6 +65,9 @@
   .screen-write .fit-lede { display: none; }
 }
 @media (max-width: 520px) and (max-height: 700px) { .ws-intro, .ws-get .muted, .ws-help .muted { display: none; } .ws-h { font-size: .9rem; } }
+/* The format on a short phone: a term over its meaning, so the meaning has the whole width (the shop line, all
+   nineteen shops, ran the first card past the sheet). */
+@media (max-width: 520px) and (max-height: 700px) { .ws-dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 @media (min-width: 900px) {
   .wrap.screen-write { max-width: 70rem; height: 100vh; height: 100dvh; padding-bottom: .8rem; }
   .ws-text textarea { font-size: .9rem; }

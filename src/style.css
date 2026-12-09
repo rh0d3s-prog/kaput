@@ -213,6 +213,9 @@ button.row:hover .row-title, a.row:hover .row-title { text-decoration: underline
 .confirm { display: grid; gap: .6rem; padding: .7rem; border-radius: 4px; background: repeating-linear-gradient(-45deg, var(--tool) 0 10px, var(--tool-ink) 10px 20px); }
 .confirm > div { background: var(--tray); padding: .7rem; border-radius: 3px; display: grid; gap: .6rem; }
 .confirm p { color: var(--tray-ink); }
+/* The confirm's inner panel is always the dark tray, wherever it sits (the fix sheet is not inside .tray). */
+.confirm .btn:not(.tool):not(.hot) { border-color: var(--tray-ink); color: var(--tray-ink); }
+.confirm .btn:not(.tool):not(.hot):hover { background: color-mix(in srgb, var(--tray-ink) 12%, transparent); }
 
 .log h3 { margin-bottom: .3rem; }
 .steps { list-style: none; padding: 0; border-top: 1px solid var(--rule); }

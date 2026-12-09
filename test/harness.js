@@ -27,6 +27,8 @@ function boot(opts) {
   const peek = 'window.__frPeek = function () { var g = typeof frCur === "function" ? frCur() : app.sig; return g && typeof frAsking === "function" && frAsking(g) ? g.ex.opts.map(function (o) { return !!o.right; }) : null; };';
   const mark = '/* ui-boot: runs last';
   if (code.indexOf(mark) < 0) throw new Error('harness: could not find where ui-boot starts');
+  // opts.opening: true lets the first-visit opening (src/ext/svc-opening.js) play; otherwise #start is the start screen.
+  if (!opts.opening) code = code.replace(mark, () => '\nOPEN_FORCE = \'off\';\n' + mark);
   // opts.manAll: the service manual draws every page at once, for tests that read it whole (SIG_MAN_PAGED).
   // opts.bill: true lets a shop's jobs be scored by their bill (sigBillScored in src/ext/signal.js); otherwise every job
   // keeps the count of tests, as the tests written before the bill was the score expect.

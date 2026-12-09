@@ -148,7 +148,7 @@ function treeBoardSVG(g, b, o) {
     var ob = treeModCells(bd, k);
     s.push('<g class="sig-mod open d1' + (o.sel === 'm' + k ? ' sel' : '') + '"' + (o.act ? ' data-act="tree-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k].name) + ', open module">' +
       '<rect class="sig-mod-open" x="' + (ob.x0 * SG_W + 3) + '" y="' + (ob.y0 * SG_H + 3) + '" width="' + ((ob.x1 - ob.x0 + 1) * SG_W - 6) + '" height="' + ((ob.y1 - ob.y0 + 1) * SG_H - 6) + '" rx="8"/>' +
-      '<text class="sig-mod-name" x="' + ((ob.x0 + ob.x1 + 1) * SG_W / 2) + '" y="' + ((ob.y1 + 1) * SG_H - 6) + '">' + esc(M[k].name) + '</text></g>');
+      '<text class="sig-mod-name" x="' + ((ob.x0 + ob.x1 + 1) * SG_W / 2) + '" y="' + ((ob.y1 + 1) * SG_H + 1) + '">' + esc(M[k].name) + '</text></g>');
   }
   // Wires, except those running entirely inside one closed module. A unit takes its feeds on its left edge; a port
   // hangs off the right edge of its unit.
@@ -189,7 +189,7 @@ function treeBoardSVG(g, b, o) {
         body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6"/><rect class="hatch" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6" fill="url(#' + hid + ')"/>';
       });
     }
-    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H - 12 : (c.cells[0].y + 1) * SG_H - 10;
+    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H + 1 : (c.cells[0].y + 1) * SG_H + 3;   // on the block's bottom edge, clear of its ports' names
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + '"' + (o.act ? ' data-act="tree-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }

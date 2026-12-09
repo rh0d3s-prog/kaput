@@ -164,6 +164,8 @@ function viewToday() {
   if (contAcad) ai = acadIndex(sg.src.id);
   var lead = (!cont || contAcad) && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
   if (lead && contAcad) cont = null;
+  // Today's job left half done already says Back to the job on its own big card: no second card for the same job.
+  if (cont && !lead && typeof sigDayLive === 'function' && sigDayLive('daily', key)) cont = null;
   var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + (lead ? ' st-new' : '') + '" data-sec="today">';
   if (lead) {
     h += '<section class="tcard tcard-job tcard-learn">' + shellHeroArt(lead.rig, 'acad-' + ai) + '<p class="eyebrow">' + (contAcad ? 'In progress · lesson ' + (ai + 1) + ' of ' + acadJobs().length : ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +

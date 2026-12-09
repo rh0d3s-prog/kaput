@@ -8,11 +8,13 @@
      sec[name]          a section: chords, one string per bar ('Am', or 'Am F' for two chords in the bar), and the parts
                         below; like: 'B' copies section B and overrides what it sets
      drums              16 steps a bar: k kick, s snare, g ghost snare, h hat, o open hat, K kick+hat, S snare+hat,
-                        x kick+snare, C crash+kick, t tom, . nothing
+                        x kick+snare, C crash+kick, t tom, c clap, z shaker, r rimshot, . nothing
      bass               16 steps a bar from the chord: R root, O octave, 5 fifth, 3 third, 7 seventh, L fifth below,
-                        b a step below the root, v a half step below, - stop, . hold
-     arp                16 steps a bar: x next note (arpMode 'up' climbs the chord; 'fast' trills the whole chord, the
-                        old chip trick for a chord on one voice), - stop, . hold
+                        4 fourth, 6 sixth, 9 ninth (up an octave), b a step below the root, v a half step below,
+                        - stop, . hold
+     arp                16 steps a bar: x next note (arpMode 'up' climbs the chord over two octaves, 'down' falls,
+                        'updown' climbs and falls; 'fast' trills the whole chord, the old chip trick for a chord on
+                        one voice), - stop, . hold
      stab               16 steps a bar: x the whole chord, - stop, . hold
      lead               the tune: 'E5:3 ~G5:2 r:4', a note and its length in steps, ~ slides into it, r rests;
                         it must fill the section exactly
@@ -20,6 +22,8 @@
                         lp (a lowpass), env (the lowpass opens to this and closes), dec (decay), sus, unison (cents) }
      mix, echo, lofi    channel levels; echo [steps, feedback, wet] on lead and arp; lofi a lowpass on the whole mix
      wobble, crackle    a slow tape pitch drift in cents; vinyl crackle level
+     level              a loudness trim found by measuring (1 by default): songs are levelled to the recordings
+     pump               0 to 0.8: every kick ducks everything but the drums by that much (the house pump)
 
    A SONG IS CHECKED, not trusted: a bar that is not 16 steps, an unknown chord or a lead that does not fill its
    section throws in chipCompile, and test/smoke-chip.js compiles every song. */
@@ -73,10 +77,10 @@ function chipCompile(song) {
         for (var j = 0; j < 16; j++) {
           var c = t[j];
           if (c === '.') continue;
-          var e = { s: step + b * 16 + j, ch: chn, c: c }, cs = chords[b], ch = cs[Math.min(cs.length - 1, Math.floor(j * cs.length / 16))];
+          var e = { s: step + b * 16 + j, end: step + bars * 16, ch: chn, c: c }, cs = chords[b], ch = cs[Math.min(cs.length - 1, Math.floor(j * cs.length / 16))];
           if (chn === 'bass' && c !== '-') {
             var r = chipNear(ch.bass, lo.bass), third = ch.iv[1], sev = ch.iv[3] && ch.iv[3] < 12 ? ch.iv[3] : 10;
-            var add = { R: 0, O: 12, 5: 7, 3: third, 7: sev, L: -5, b: -2, v: -1 }[c];
+            var add = { R: 0, O: 12, 5: 7, 3: third, 7: sev, 4: 5, 6: 9, 9: 14, L: -5, b: -2, v: -1 }[c];
             if (add === undefined) throw new Error('chip: bass letter ' + c);
             e.n = r + add;
           } else if (chn === 'arp' && c !== '-') {
@@ -84,13 +88,15 @@ function chipCompile(song) {
             if ((sec.arpMode || song.arpMode) === 'fast') e.ns = tones;
             else {
               if (ch.name !== arpLast) { arpK = 0; arpLast = ch.name; }
-              var up = tones.concat(tones.map(function (n) { return n + 12; }));
+              var mode = sec.arpMode || song.arpMode || 'up', up = tones.concat(tones.map(function (n) { return n + 12; }));
+              if (mode === 'down') up = up.slice().reverse();
+              else if (mode === 'updown') up = up.concat(up.slice(1, -1).reverse());
               e.n = up[arpK++ % up.length];
             }
           } else if (chn === 'stab' && c !== '-') {
             var sr = chipNear(ch.pc, lo.stab);
             e.ns = ch.iv.map(function (i) { return sr + i; });
-          } else if (chn === 'drums' && !/^[ksghoKSxCt]$/.test(c)) throw new Error('chip: drum letter ' + c);
+          } else if (chn === 'drums' && !/^[ksghoKSxCtczr]$/.test(c)) throw new Error('chip: drum letter ' + c);
           ev.push(e);
         }
       });
@@ -110,10 +116,10 @@ function chipCompile(song) {
     step += bars * 16;
   });
   if (loopAt < 0 || loopAt >= step) throw new Error('chip: the loop must start at a section');
-  // A held note lasts until the next step its part names (its next note or a stop).
+  // A held note lasts until the next step its part names (its next note or a stop), and never past its section.
   ['bass', 'arp', 'stab'].forEach(function (chn) {
     var list = ev.filter(function (e) { return e.ch === chn; });
-    list.forEach(function (e, i) { e.d = (i + 1 < list.length ? list[i + 1].s : step) - e.s; });
+    list.forEach(function (e, i) { e.d = Math.min(i + 1 < list.length ? list[i + 1].s : step, e.end) - e.s; });
   });
   ev = ev.filter(function (e) { return e.c !== '-'; });
   ev.forEach(function (e, i) { e.i = i; });
@@ -201,10 +207,16 @@ function chipDrum(c, out, k, t) {
   if (k === 'o') chipHiss(c, out, t, 0.22, 0.2, 'highpass', 7000);
   if (k === 'C') chipHiss(c, out, t, 1.4, 0.3, 'highpass', 4200);
   if (k === 't') chipThump(c, out, t, 190, 95, 0.26, 0.7, 'triangle');
+  if (k === 'c') { for (var i = 0; i < 3; i++) chipHiss(c, out, t + i * 0.011, i < 2 ? 0.012 : 0.14, 0.5, 'bandpass', 1250, 1.2); }
+  if (k === 'z') chipHiss(c, out, t, 0.05, 0.12, 'highpass', 9500);
+  if (k === 'r') { chipThump(c, out, t, 820, 760, 0.035, 0.35, 'triangle'); chipHiss(c, out, t, 0.02, 0.3, 'bandpass', 3200, 2); }
 }
 function chipPlayEv(c, g, song, e, t, sd) {
   var dur = e.d * sd;
-  if (e.ch === 'drums') chipDrum(c, g.ch.drums, e.c, t);
+  if (e.ch === 'drums') {
+    chipDrum(c, g.ch.drums, e.c, t);
+    if (g.pump && /[kKxC]/.test(e.c)) { var pg = g.pump.gain; pg.cancelScheduledValues(t); pg.setValueAtTime(1 - song.pump, t); pg.setTargetAtTime(1, t + 0.02, 0.09); }
+  }
   else if (e.ch === 'bass') chipTone(c, g, g.ch.bass, chipHz(e.n), t, dur * 0.9, 1, song.bassV || { wave: 'tri' });
   else if (e.ch === 'stab') {
     var sv = song.stabV || { wave: 'p25', dec: 0.12, sus: 0.2 };
@@ -232,7 +244,7 @@ function chipGraph(c, song, sd, out) {
   comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
   // trim: the recordings measure about 0.14 RMS; a chip song measured 0.25 to 0.32 before the trim.
   var trim = c.createGain();
-  trim.gain.value = 0.52;
+  trim.gain.value = 0.52 * (song.level > 0 && song.level < 4 ? song.level : 1);
   bus.connect(lp); lp.connect(comp); comp.connect(trim); trim.connect(out);
   g.bus = bus; g.comp = comp;
   var send = null;
@@ -243,11 +255,12 @@ function chipGraph(c, song, sd, out) {
     ef.type = 'lowpass'; ef.frequency.value = 2600;
     send.connect(dl); dl.connect(ef); ef.connect(fb); fb.connect(dl); ef.connect(wet); wet.connect(bus);
   }
-  var mix = song.mix || {};
+  var mix = song.mix || {}, into = bus;
+  if (song.pump) { g.pump = c.createGain(); g.pump.gain.value = 1; g.pump.connect(bus); }
   ['drums', 'bass', 'arp', 'stab', 'lead'].forEach(function (chn) {
     var cg = c.createGain();
     cg.gain.value = mix[chn] !== undefined ? mix[chn] : { drums: 0.8, bass: 0.5, arp: 0.14, stab: 0.16, lead: 0.24 }[chn];
-    cg.connect(bus);
+    cg.connect(chn === 'drums' || !g.pump ? into : g.pump);
     if (send && (chn === 'lead' || chn === 'arp')) cg.connect(send);
     g.ch[chn] = cg;
   });

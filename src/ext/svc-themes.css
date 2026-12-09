@@ -194,7 +194,9 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Only when the screen changed (th-enter) or a panel opened (th-pop): a redraw after a click replays nothing.
      Opacity only on whole regions, because a transform would re-anchor the fixed tray and sheets inside them. */
-  .wrap.th-enter > :not(.tabs) { animation: th-fade .2s ease-out both; }
+  /* backwards, not both: a finished opacity animation that stays applied keeps the screen a stacking context, and the
+     tab bar (a flex item with a z-index) then paints over every panel the screen opens, its z-index notwithstanding. */
+  .wrap.th-enter > :not(.tabs) { animation: th-fade .2s ease-out backwards; }
   .wrap.th-enter .cards > *, .wrap.th-enter .today > *, .wrap.th-enter .shop-tiles > *, .wrap.th-enter .th-hero { animation: th-rise .26s cubic-bezier(.2, .8, .3, 1) both; }
   .wrap.th-enter .cards > :nth-child(2), .wrap.th-enter .today > :nth-child(2), .wrap.th-enter .shop-tiles > :nth-child(3n+2) { animation-delay: .03s; }
   .wrap.th-enter .cards > :nth-child(3), .wrap.th-enter .today > :nth-child(3), .wrap.th-enter .shop-tiles > :nth-child(3n) { animation-delay: .06s; }
