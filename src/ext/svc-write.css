@@ -82,7 +82,7 @@
 .wb-seg .btn { border-radius: 0; margin: 0; }
 .wb-seg .btn:first-child { border-radius: 4px 0 0 4px; }
 .wb-seg .btn:last-child { border-radius: 0 4px 4px 0; border-left-width: 0; }
-.wb-seg .btn.on { background: var(--ink); color: var(--bg, #111); }
+.wb-seg .btn.on { background: var(--ink); color: var(--paper); }
 .wb-board { flex: 1 1 0; min-height: 150px; }
 .wb-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1rem 1.5rem; margin: 0; font-size: 1rem; line-height: 1.4; opacity: .8; }
 .wb-next { display: flex; gap: .6rem; align-items: center; justify-content: space-between; border-left: 3px solid var(--hot); padding: .35rem .2rem .35rem .65rem; }

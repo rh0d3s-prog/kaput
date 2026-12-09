@@ -1,0 +1,66 @@
+/* theme: the palettes picked in Settings, Look (src/ext/theme.js). The root carries data-kp-palette and data-kp-mode
+   (light or dark, the brightness in effect). Workshop is the base in style.css and z-depth.css and needs nothing here.
+   Each rule names both attributes, so it outranks the light and dark sets in those files whatever order they load in.
+   Only the shared tokens change: a shop's own accent (svc-themes.css, signal.css skins) stays its own. */
+
+/* Tokens some files read without anyone defining them. */
+:root { --bad: var(--hot); --bg: var(--paper); }
+
+/* Blueprint: cool blue drawing paper by day, a navy blueprint by night. */
+:root[data-kp-palette="blueprint"][data-kp-mode="light"] {
+  --paper: #DCE5F0; --sheet: #EEF3F9; --grid: rgba(30, 84, 170, .14);
+  --ink: #0E1D3A; --ink-2: #43577A; --rule: #A3B5CF;
+  --tile: #F8FAFD; --unlit: #24324A; --unlit-glyph: #90A0B8;
+  --tray: #0E1D3A; --tray-ink: #E6EEF9; --tray-2: #A9BCD6;
+  --shadow: rgba(14, 29, 58, .18);
+  --d-lamp: rgba(225, 238, 255, .6);
+}
+:root[data-kp-palette="blueprint"][data-kp-mode="dark"] {
+  --paper: #08111F; --sheet: #0D1A2E; --grid: rgba(130, 180, 255, .10);
+  --ink: #DCE7F7; --ink-2: #8DA3C4; --rule: #24395A;
+  --tile: #13243E; --unlit: #040811; --unlit-glyph: #5C7092;
+  --tray: #13243E; --tray-ink: #DCE7F7; --tray-2: #8DA3C4;
+  --d-lamp: rgba(140, 190, 255, .07);
+}
+
+/* High contrast: plain black on white (or white on black), firm lines, no lamp, sheen or grain. Fault and OK are
+   orange and blue, which stay apart for every common kind of colour blindness. */
+:root[data-kp-palette="contrast"][data-kp-mode="light"] {
+  --paper: #FFFFFF; --sheet: #FFFFFF; --grid: rgba(0, 0, 0, .10);
+  --ink: #000000; --ink-2: #262626; --rule: #5C5C5C; --line: #5C5C5C;
+  --hot: #B83300; --hot-ink: #FFFFFF; --ok: #0050A0;
+  --sig-electric: #A86400; --sig-plumbing: #0062A8; --sig-network: #5A2FD0; --sig-process: #B0186A;
+  --tool-edge: #6E5000;
+  --tile: #FFFFFF; --unlit: #1A1A1A; --unlit-glyph: #B0B0B0;
+  --tray: #000000; --tray-ink: #FFFFFF; --tray-2: #D6D6D6;
+  --shadow: rgba(0, 0, 0, .25);
+}
+:root[data-kp-palette="contrast"][data-kp-mode="dark"] {
+  --paper: #000000; --sheet: #000000; --grid: rgba(255, 255, 255, .12);
+  --ink: #FFFFFF; --ink-2: #D9D9D9; --rule: #8C8C8C; --line: #8C8C8C;
+  --hot: #FF8A4C; --hot-ink: #000000; --ok: #6CB6FF;
+  --tile: #141414; --unlit: #000000; --unlit-glyph: #A0A0A0;
+  --tray: #141414; --tray-ink: #FFFFFF; --tray-2: #D9D9D9;
+}
+:root[data-kp-palette="contrast"][data-kp-mode] {
+  --d-lamp: transparent; --d-vig: transparent; --d-grain: 0;
+  --d-sheen: none; --d-key: none; --d-hi: transparent;
+}
+
+/* The picker: three swatches, each showing its palette's paper, ink and signal. */
+.th-pick { display: inline-flex; gap: .4rem; flex: none; }
+.th-sw { display: grid; justify-items: center; gap: .2rem; min-width: 4.6rem; min-height: 44px; padding: .35rem .45rem; cursor: pointer;
+  border: 2px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); font: 600 .82rem/1.1 var(--f-head);
+  text-transform: uppercase; letter-spacing: .03em; }
+.th-sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--tool); }
+.th-sw:focus-visible { outline: 3px solid var(--tool); outline-offset: 2px; }
+.th-sw i { display: flex; width: 2.6rem; height: 1.1rem; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .35); }
+.th-sw s { flex: 1; text-decoration: none; }
+.th-sw-workshop s:nth-child(1) { background: #E3ECDC; } .th-sw-workshop s:nth-child(2) { background: #12223A; } .th-sw-workshop s:nth-child(3) { background: #FFC02E; }
+.th-sw-blueprint s:nth-child(1) { background: #DCE5F0; } .th-sw-blueprint s:nth-child(2) { background: #0D1A2E; } .th-sw-blueprint s:nth-child(3) { background: #49B6FF; }
+.th-sw-contrast s:nth-child(1) { background: #FFFFFF; } .th-sw-contrast s:nth-child(2) { background: #000000; } .th-sw-contrast s:nth-child(3) { background: #FF8A4C; }
+@media (max-width: 560px) {
+  .set-row.th-row { grid-template-columns: minmax(0, 1fr); }
+  .th-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .th-sw { min-width: 0; }
+}

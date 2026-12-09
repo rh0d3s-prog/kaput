@@ -7,7 +7,7 @@
 .tr-sys .fit-tile { border-left: 4px solid transparent; }
 .tr-st-train { border-left-color: currentColor !important; }
 .tr-st-signed { border-left-color: var(--sig) !important; }
-.tr-st-signed .fit-tile-meta { color: var(--sig); }
+.tr-st-signed .fit-tile-meta { color: color-mix(in srgb, var(--sig) 55%, var(--ink)); }
 .tr-st-due { border-left-color: #c98a1b !important; }
 .tr-st-none { opacity: .75; }
 .tr-methods { margin: .7rem 0 .3rem; }
@@ -23,7 +23,7 @@
 .tr-logl li { padding: .25rem 0; border-bottom: 1px solid rgba(127, 127, 127, .25); }
 .tr-lv > li { margin: 0 0 .45rem; opacity: .85; }
 .tr-lv > li.on { opacity: 1; }
-.tr-lv li.ok { color: var(--sig); }
+.tr-lv li.ok { color: color-mix(in srgb, var(--sig) 55%, var(--ink)); }
 .tr-pager { justify-content: center; align-items: center; gap: .6rem; }
 @media (max-width: 899px) {
   .tr-sys { grid-template-columns: 1fr 1fr; gap: .3rem; }

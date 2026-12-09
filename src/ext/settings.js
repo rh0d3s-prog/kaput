@@ -45,11 +45,12 @@ function progressSummary(p) {
 
 function viewSettings() {
   var s = app.settings || (app.settings = { msg: '', pending: null });
-  var cur = fitCur('settings', ['play', 'sound', 'progress', 'over'], s.pending ? 'progress' : 'play');
+  var cur = fitCur('settings', ['play', 'look', 'sound', 'progress', 'over'], s.pending ? 'progress' : 'play');
   if (s.pending) cur = 'progress';
   var h = topBar() + '<header class="section fit-head"><h1>Settings</h1></header>' +
-    fitTabs('settings', [['play', 'Play'], ['sound', 'Sound'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
-  var play = '', snd = '', prog = '', over = '';
+    fitTabs('settings', [['play', 'Play'], ['look', 'Look'], ['sound', 'Sound'], ['progress', 'Progress'], ['over', 'Start over']], cur, 'Settings');
+  var play = '', look = '', snd = '', prog = '', over = '';
+  look += '<section class="section"><h2 class="sr-only">Look</h2><div class="set-list">' + (typeof themeSettingHTML === 'function' ? themeSettingHTML() : '') + '</div></section>';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
     (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + (typeof stSettingHTML === 'function' ? stSettingHTML() : '') + '</div></section>';
   // The speaker at the top mutes everything; these say what plays when it is not muted.
@@ -64,7 +65,7 @@ function viewSettings() {
   prog += '<p class="set-msg" role="status">' + esc(s.msg) + '</p></section>';
   over += '<section class="section"><h2>Start over</h2><p class="muted">Erases everything in this browser: jobs, daily results, rating, medals, skills, field manual cards, the playtest report and drafts.</p>' +
     '<div class="actions"><button class="btn quiet" data-act="set-erase">Erase progress</button></div></section>';
-  h += fitPanel('settings', 'play', play, cur) + fitPanel('settings', 'sound', snd, cur) + fitPanel('settings', 'progress', prog, cur) + fitPanel('settings', 'over', over, cur);
+  h += fitPanel('settings', 'play', play, cur) + fitPanel('settings', 'look', look, cur) + fitPanel('settings', 'sound', snd, cur) + fitPanel('settings', 'progress', prog, cur) + fitPanel('settings', 'over', over, cur);
   if (s.pending) {
     h += fitSheet('set-restore-no', 'Restore this progress?', '<p class="set-confirm">That code holds ' + progressSummary(s.pending) + '. Restoring it replaces what is saved in this browser.</p>' +
       '<div class="actions"><button class="btn tool" data-act="set-restore-yes">Replace mine</button><button class="btn" data-act="set-restore-no">Keep mine</button></div>');
@@ -88,7 +89,7 @@ ACT['set-restore-no'] = function () { if (app.settings) { app.settings.pending =
 ACT['set-erase'] = function () {
   if (app.armed !== 'erase') { app.armed = 'erase'; render(); return; }
   app.armed = '';
-  applyProgress(cleanSave({ sound: save.sound, x: { ui: save.x.ui } }));   // progress goes; sound, motion, labels and music stay
+  applyProgress(cleanSave({ sound: save.sound, x: { ui: save.x.ui } }));   // progress goes; sound, motion, labels, music and look stay
   if (app.settings) app.settings.msg = 'Progress erased.';
   render();
 };
@@ -100,4 +101,4 @@ ON_SUBMIT['restore-form'] = function () {
   render();
 };
 SCREENS.settings = viewSettings;
-HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, and moving your save.', ''); } });
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, light or dark, and moving your save.', ''); } });

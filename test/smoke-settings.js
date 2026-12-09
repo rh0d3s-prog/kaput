@@ -57,7 +57,7 @@ B.expect(({}).polluted === undefined && require('vm').runInContext('({}).pollute
 // Erase is two-step, and leaves nothing behind.
 B.els['restore-code'] = { value: code }; B.submit('restore-form'); B.click('set-restore-yes');
 B.click('fit-tab', { view: 'settings', tab: 'over' });
-B.expect(/Erases everything in this browser: jobs, daily results, rating, medals/.test(B.html()) && !/rig/i.test(B.html().replace(/<[^>]*>/g, ' ')), 'Start over says what goes, and speaks of no rigs');
+B.expect(/Erases everything in this browser: jobs, daily results, rating, medals/.test(B.html()) && !/\brigs?\b/i.test(B.html().replace(/<[^>]*>/g, ' ')), 'Start over says what goes, and speaks of no rigs');
 B.click('set-erase'); B.expect(/Really erase everything\?/.test(B.html()) && B.saved().x.signal, 'erase asks first');
 B.click('sound'); B.expect(!/Really erase everything\?/.test(B.html()), 'pressing anything else disarms it');
 B.click('set-erase'); B.click('set-erase');
