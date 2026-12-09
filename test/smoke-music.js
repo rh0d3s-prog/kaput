@@ -16,8 +16,35 @@ function fakeAudio(made) {
 const EXT = 'window.__mus = function () { return mus; }; window.__save = function () { return save; };' +
   'window.__hide = function (h) { document.hidden = h; musicSync(); };';
 
+// A new player: sound on, music off until they turn it up.
+const made0 = [];
+const T0 = boot({ hash: '#home', globals: { Audio: fakeAudio(made0) }, ext: EXT });
+T0.expect(T0.sandbox.__save().sound === true && T0.sandbox.__mus().id === '' && !made0.some(a => a.src), 'a new player starts with sound on and the music off');
+T0.click('go', { to: 'settings' }); T0.click('fit-tab', { view: 'settings', tab: 'sound' });
+T0.expect(/id="music-vol"[^>]*value="0"/.test(T0.html()) && />Off<\/output>/.test(T0.html()), 'the Music slider starts at Off');
+T0.expect(/data-act="sfx" aria-pressed="true">On/.test(T0.html()), 'Sound effects has its own switch, on');
+T0.input('music-vol', '50');
+T0.expect(T0.sandbox.__mus().id === 'main', 'sliding it up starts the music');
+T0.click('sfx');
+T0.expect(T0.saved().x.ui.sfx === false && T0.sandbox.__save().sound === true && T0.sandbox.__mus().id === 'main', 'effects off keeps Sound on and the music playing');
+T0.expect(/data-act="sfx" aria-pressed="false">Off/.test(T0.html()), 'and shows Off');
+T0.click('sfx');
+T0.expect(T0.saved().x.ui.sfx === true, 'and turns back on');
+
+// A volume the browser will not set (iOS reads every audio element's volume as 1): fades end, a retired track stops.
+const madeI = [];
+function IOSAudio() { const a = new (fakeAudio(madeI))(); Object.defineProperty(a, 'volume', { get: () => 1, set: () => {} }); return a; }
+const TI = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: { music: 50 } } }) }, globals: { Audio: IOSAudio }, ext: EXT });
+for (let i = 0; i < 60; i++) TI.runTimers();
+TI.click('go', { to: 'shop-auto' });
+for (let i = 0; i < 60; i++) TI.runTimers();
+TI.expect(madeI.filter(a => a.src && !a.paused).length === 1, 'with a fixed volume, changing track still leaves one playing, got ' + madeI.filter(a => a.src && !a.paused).length);
+TI.click('sound');
+for (let i = 0; i < 5; i++) TI.runTimers();
+TI.expect(madeI.filter(a => a.src && !a.paused).length === 0, 'and Sound off stops it');
+
 const made = [];
-const T = boot({ hash: '#home', globals: { Audio: fakeAudio(made) }, ext: EXT });
+const T = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: { music: 50 } } }) }, globals: { Audio: fakeAudio(made) }, ext: EXT });
 const S = T.sandbox, mus = () => S.__mus(), track = () => mus().id;
 const settle = () => { for (let i = 0; i < 60; i++) T.runTimers(); };
 const live = () => made.filter(a => a.src && !a.paused);
@@ -52,7 +79,7 @@ T.click('go', { to: 'home' });
 
 // With a shop picked, Today and Work lead with it, and so does the music.
 const made4 = [];
-const T4 = boot({ hash: '#home', globals: { Audio: fakeAudio(made4) }, ext: EXT });
+const T4 = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: { music: 50 } } }) }, globals: { Audio: fakeAudio(made4) }, ext: EXT });
 T4.sandbox.__save().x.shop = { id: 'plumbing' };
 T4.click('go', { to: 'work' });
 T4.expect(T4.sandbox.__mus().id === 'plumbing', 'Work with Home plumbing picked plays its track, got ' + T4.sandbox.__mus().id);
@@ -81,7 +108,7 @@ T.expect(track() === 'main', 'Sound on starts it again');
 
 // The Music setting: a slider from 0 (off) to 100. The music follows it as it moves; letting go saves it.
 T.click('go', { to: 'settings' });
-T.expect(/<b>Music<\/b>/.test(T.html()) && /<input type="range" id="music-vol"[^>]*min="0" max="100" step="5" value="50"/.test(T.html()) && />50<\/output>/.test(T.html()), 'Settings has a Music slider, at 50 for a new player');
+T.expect(/<b>Music<\/b>/.test(T.html()) && /<input type="range" id="music-vol"[^>]*min="0" max="100" step="5" value="50"/.test(T.html()) && />50<\/output>/.test(T.html()), 'Settings has a Music slider, here at 50');
 T.sane('settings with music');
 T.input('music-vol', '0');
 T.expect(S.__save().x.ui.music === 0 && track() === '', 'the slider at 0 stops the music');
@@ -98,7 +125,7 @@ T.input('music-vol', '<script>alert(1)</script>'); T.input('music-vol', 'NaN');
 T.expect(S.__save().x.ui.music === 20, 'a value that is not a number changes nothing');
 T.input('music-vol', '9999'); T.input('music-vol', '-40');
 T.expect(S.__save().x.ui.music === 0, 'a number out of range is held to the ends');
-[['off', 0], ['low', 35], ['normal', 50], ['high', 70], [{ evil: 1 }, 50], ['__proto__', 50], [1e99, 100], [62.4, 62]].forEach(([was, want]) => {
+[['off', 0], ['low', 35], ['normal', 50], ['high', 70], [{ evil: 1 }, 0], ['__proto__', 0], [1e99, 100], [62.4, 62]].forEach(([was, want]) => {
   S.__save().x.ui.music = was; T.click('go', { to: 'home' }); T.click('go', { to: 'settings' });
   T.expect(new RegExp('id="music-vol"[^>]*value="' + want + '"').test(T.html()), 'a setting saved as ' + JSON.stringify(was) + ' reads as ' + want);
 });
@@ -122,7 +149,7 @@ T.expect(mus().el.paused === false, 'a tap starts a play the browser refused');
 // A damaged save from disk: still boots and picks a track.
 const made2 = [];
 const T2 = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ sound: true, x: { ui: 'junk' } }) }, globals: { Audio: fakeAudio(made2) }, ext: EXT });
-T2.expect(T2.sandbox.__mus().id === 'main', 'a junk ui setting still plays the main theme at Low');
+T2.expect(T2.sandbox.__mus().id === '', 'a junk ui setting reads as music off');
 T2.sane('home, junk ui');
 
 // A browser with no audio: nothing breaks.

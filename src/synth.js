@@ -299,7 +299,7 @@
     var c = audio();
     if (!c) return 0;
     try {
-      if (c.state === 'suspended' && c.resume) c.resume();
+      if (c.state !== 'running' && c.resume) { var rp = c.resume(); if (rp && rp.catch) rp.catch(function () {}); }
       var out = c.createGain();
       out.connect(master);
       var t = c.currentTime + 0.01, d = +v(kit, out, t, code === undefined ? params(16) : params(code)) || 0;
@@ -313,10 +313,52 @@
   function setVolume(v) { volume = Math.max(0, Math.min(1, +v || 0)); if (master) master.gain.value = volume; }
   function voices() { return Object.keys(VOICES); }
   // For tests: run every voice against a stand-in audio context.
-  function _use(fakeCtx) { ctx = fakeCtx; noiseBuf = null; master = fakeCtx ? fakeCtx.createGain() : null; }
+  function _use(fakeCtx) { ctx = fakeCtx; noiseBuf = null; master = fakeCtx ? fakeCtx.createGain() : null; unlocked = false; }
+
+  /* ---------- phones ----------
+     A browser lets a page start audio only inside a tap or a key. On a touch screen pointerdown and touchstart do not
+     count; touchend, pointerup and click do. iOS also leaves a context 'suspended' when its first sound came outside a
+     tap, and 'interrupted' after a call, an alarm or the app going to the background; it starts again only from a
+     tap. So every tap (while sound is wanted) resumes the context, and the first one plays a silent sample, which
+     older iOS needs before it will play anything. A hidden page suspends the context so nothing plays behind it. */
+  var unlocked = false;
+  function unlock() {
+    var c = audio();
+    if (!c) return false;
+    try {
+      if (c.state !== 'running' && c.resume) { var p = c.resume(); if (p && p.catch) p.catch(function () {}); }
+      if (!unlocked) {
+        var s = c.createBufferSource();
+        s.buffer = c.createBuffer(1, 1, c.sampleRate || 22050);
+        s.connect(c.destination);
+        s.start(0);
+        unlocked = true;
+      }
+    } catch (e) { /* sound is a courtesy */ }
+    return c.state === 'running';
+  }
+  function onTap() { if (gateFn()) unlock(); }
+  function onVisible() {
+    if (!ctx || typeof document === 'undefined') return;
+    try {
+      if (document.hidden) { if (ctx.state === 'running' && ctx.suspend) ctx.suspend(); }
+      else if (gateFn() && ctx.state !== 'running' && ctx.resume) { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) { /* next tap */ }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    try {
+      ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, onTap, true); });
+      document.addEventListener('visibilitychange', onVisible);
+    } catch (e) { /* no document events here */ }
+  }
+  // iOS 16.4 and later: 'ambient' mixes with the player's own music or podcast instead of stopping it, and follows the
+  // ring/silent switch, as games do.
+  try { if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* older browsers */ }
+  // The one context, for music.js to route a track through when the browser will not set an element's volume (iOS).
+  function context() { return audio(); }
 
   var api = { play: play, params: params, beats: beats, addVoice: addVoice, voices: voices, gate: gate,
-    setVolume: setVolume, families: families, MAX_DUR: MAX_DUR, _use: _use };
+    setVolume: setVolume, families: families, unlock: unlock, context: context, MAX_DUR: MAX_DUR, _use: _use };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KaputSynth = api;
 })(typeof window !== 'undefined' ? window : globalThis);

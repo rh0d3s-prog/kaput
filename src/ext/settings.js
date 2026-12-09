@@ -52,9 +52,11 @@ function viewSettings() {
   var play = '', snd = '', prog = '', over = '';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
     (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + (typeof stSettingHTML === 'function' ? stSettingHTML() : '') + '</div></section>';
-  snd += '<section class="section"><h2 class="sr-only">Sound</h2><div class="set-list">' +
-    '<div class="set-row"><div><b>Sound</b></div>' +
-    '<button class="btn small' + (save.sound ? ' on' : '') + '" data-act="sound" aria-pressed="' + save.sound + '">' + (save.sound ? 'On' : 'Off') + '</button></div>' +
+  // The speaker at the top mutes everything; these say what plays when it is not muted.
+  snd += '<section class="section"><h2 class="sr-only">Sound</h2>' +
+    '<p class="muted set-mute-note">' + (save.sound ? 'What plays while the speaker at the top is on.' : 'Muted now. The speaker at the top turns these back on.') + '</p><div class="set-list">' +
+    '<div class="set-row"><div><b>Sound effects</b><p class="muted">Clicks, tools and the machines you test.</p></div>' +
+    '<button class="btn small' + (sfxOn() ? ' on' : '') + '" data-act="sfx" aria-pressed="' + sfxOn() + '">' + (sfxOn() ? 'On' : 'Off') + '</button></div>' +
     (typeof musicSettingHTML === 'function' ? musicSettingHTML() : '') + '</div></section>';
   prog += '<section class="section"><h2>Move your progress</h2><p class="lede">There are no accounts. Progress lives in this browser: ' + progressSummary(save) + ' so far. To carry it to another device, copy the code here and restore it there.</p>' +
     '<div class="actions"><button class="btn tool" data-act="set-export">Copy progress code</button></div>' +

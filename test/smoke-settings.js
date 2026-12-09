@@ -16,7 +16,9 @@ A.expect(A.where('data-to="settings"') === 'you/Settings', 'You links to setting
 A.click('go', { to: 'settings' }); A.sane('settings');
 A.expect(/2 jobs and 1 daily result/.test(A.html()), 'settings says what is saved here');
 A.expect(!/data-act="set-coach"/.test(A.html()), 'no lamp-game preferences');
-A.click('sound'); A.expect(A.saved().sound === false && /data-act="sound" aria-pressed="false">Off/.test(A.html()), 'sound toggle works from settings');
+A.click('sound'); A.expect(A.saved().sound === false && /title="Unmute"/.test(A.html()) && /Muted now/.test(A.html()), 'the speaker mutes everything, and Settings says so');
+{ const M = boot({ hash: '#settings' }); M.click('sfx'); M.click('sound'); M.click('sound');
+  M.expect(M.saved().sound === true && M.saved().x.ui.sfx === false && /both off in Settings/.test((M.els.toast && M.els.toast.textContent) || ''), 'unmuting with effects and music both off says why nothing plays'); }
 A.click('set-export');
 A.expect(/^KPS1\.[A-Za-z0-9_-]+$/.test(code), 'a progress code is copied');
 

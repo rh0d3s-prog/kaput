@@ -70,3 +70,11 @@
   .today:not(.has-gd) .tcard-deep { order: 1; }
   .today.has-cont .tcard-deep { display: none; }
 }
+
+/* Touch screens: iOS Safari zooms the page in when a text field under 16px gets focus, and leaves it zoomed, so the
+   screen no longer fits. Every field a player types in is at least 16px there (Android is unaffected but the same
+   size reads better). */
+@media (pointer: coarse) {
+  /* :not(#no-id) lifts this above the class selectors other sheets size fields with, without !important */
+  :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):not(#no-id) { font-size: max(16px, 1em); }
+}

@@ -83,7 +83,10 @@ function showToast() {
 
 /* ---------- sound: every sound is a formula in src/synth.js, played only after a tap ---------- */
 var SYNTH = window.KaputSynth;
-if (SYNTH) SYNTH.gate(function () { return !!save.sound; });
+// Sound (save.sound, the speaker) is everything; Sound effects (save.x.ui.sfx, false to turn them off) and Music
+// (src/ext/music.js) can each be turned off on their own in Settings.
+function sfxOn() { var u = save.x && save.x.ui; return !(u && typeof u === 'object' && !Array.isArray(u) && u.sfx === false); }
+if (SYNTH) SYNTH.gate(function () { return !!save.sound && sfxOn(); });
 function sfxPlay(name) { return function (code) { return SYNTH ? SYNTH.play(name, code) : 0; }; }
 // Game sounds, plus sfx.voice(name, code) for a voice driven by a reading (a car cranking weak, an idle misfiring).
 var sfx = {

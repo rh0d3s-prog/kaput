@@ -15,7 +15,7 @@
 
    Rules
    - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music, a number
-     from 0, off, to 100; see MUSIC_MAX).
+     from 0, off, to 100; see MUSIC_MAX). A new player starts at 0. Sound effects have their own switch (sfxOn).
    - Nothing loads until it is wanted: a track is fetched when it first plays, never inlined into the page.
    - Browsers allow sound only after a tap or key. A play that is refused is retried on the next one.
    - The same track carries on across screens; a change fades out over about a second and fades the next one in.
@@ -25,8 +25,8 @@ var MUSIC_BASE = 'music/';
 // The Music setting is a slider, 0 (off) to 100, saved as a number in save.x.ui.music. The volume follows the square
 // of it, so the lower half of the slider is the fine half: 50 plays at 0.11, 70 at 0.22 (the first build's Low, which
 // the owner found a little loud), 100 at 0.45. A setting saved as a word by an earlier build reads as its place on
-// the slider; anything else reads as 50.
-var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 50, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
+// the slider; anything else reads as 0: music starts off, and the player turns it up in Settings (owner, 2026-12-08).
+var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 0, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
 function musicClamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
 var mus = { el: null, id: '', bad: {}, pos: {} };
@@ -60,6 +60,45 @@ function musicPick() {
 }
 function musicHidden() { try { return !!(typeof document !== 'undefined' && document.hidden); } catch (e) { return false; } }
 
+/* Volume on phones. iOS ignores an audio element's volume: it always reads 1, so a fade never ends, a retired track
+   never pauses and the next one plays over it at full volume. There the track goes through a Web Audio gain on the
+   synth's context instead (same-origin files only: a cross-origin track through Web Audio would be silent). Where
+   neither works the track still plays and stops, without a fade. */
+var musVolOK = null;
+function musicVolWorks() {
+  if (musVolOK === null) {
+    try { var t = new Audio(); t.volume = 0.5; musVolOK = Math.abs(+t.volume - 0.5) < 0.01; } catch (e) { musVolOK = false; }
+  }
+  return musVolOK;
+}
+function musicCtx() { try { return window.KaputSynth && window.KaputSynth.context ? window.KaputSynth.context() : null; } catch (e) { return null; } }
+function musicRoute(el, url) {
+  if (musicVolWorks()) return;
+  try {
+    if (new URL(url, location.href).origin !== location.origin) return;
+    var c = musicCtx();
+    if (!c || !c.createMediaElementSource) return;
+    var g = c.createGain();
+    g.gain.value = 0;
+    var s = c.createMediaElementSource(el);
+    s.connect(g); g.connect(c.destination);
+    el.__musGain = g; el.__musSrc = s;
+  } catch (e) { el.__musGain = null; }
+}
+function musicGetVol(el) { return el.__musGain ? el.__musGain.gain.value : +el.volume || 0; }
+// Sets the volume and returns what it is now (iOS keeps an element at 1 whatever is asked).
+function musicSetVol(el, v) {
+  v = Math.max(0, Math.min(1, v));
+  if (el.__musGain) { try { el.__musGain.gain.value = v; } catch (e) { /* kept */ } return musicGetVol(el); }
+  try { el.volume = v; } catch (e) { /* some players refuse a volume */ }
+  return +el.volume;
+}
+function musicStop(el) {
+  try { el.pause(); el.removeAttribute('src'); if (typeof el.load === 'function') el.load(); } catch (e) { /* gone */ }
+  try { if (el.__musSrc) el.__musSrc.disconnect(); if (el.__musGain) el.__musGain.disconnect(); } catch (e) { /* gone */ }
+  el.__musSrc = el.__musGain = null;
+}
+
 // Moves an element's volume to `to` in small steps, then calls done. One fade per element at a time.
 function musicFade(el, to, done) {
   el.__musTo = to;
@@ -67,9 +106,9 @@ function musicFade(el, to, done) {
   el.__musFading = true; el.__musDone = done;
   var step = Math.max(0.01, MUSIC_MAX * MUSIC_STEP_MS / MUSIC_FADE_MS);
   (function tick() {
-    var v = +el.volume || 0, t = el.__musTo;
-    v = v < t ? Math.min(t, v + step) : Math.max(t, v - step);
-    try { el.volume = Math.max(0, Math.min(1, v)); } catch (e) { /* some players refuse a volume */ }
+    var was = musicGetVol(el), t = el.__musTo, v = was < t ? Math.min(t, was + step) : Math.max(t, was - step);
+    var got = musicSetVol(el, v);
+    if (Math.abs(got - v) > 0.001) v = t;          // the volume will not move: finish now rather than forever
     if (Math.abs(v - t) < 0.001) {
       el.__musFading = false;
       var d = el.__musDone; el.__musDone = null;
@@ -85,9 +124,11 @@ function musicPlay(el) {
     if (p && typeof p.catch === 'function') p.catch(function () { /* refused until a tap: retried by musicNudge */ });
   } catch (e) { /* no audio here */ }
 }
-function musicRetire(el, id) {
+// A hidden page stops at once: timers are slowed or frozen behind it, so a fade could leave the track playing there.
+function musicRetire(el, id, now) {
   try { if (id && isFinite(el.currentTime)) mus.pos[id] = el.currentTime; } catch (e) { /* position is a courtesy */ }
-  musicFade(el, 0, function () { try { el.pause(); el.removeAttribute('src'); if (typeof el.load === 'function') el.load(); } catch (e) { /* gone */ } });
+  if (now) { el.__musTo = 0; el.__musDone = null; musicStop(el); return; }
+  musicFade(el, 0, function () { musicStop(el); });
 }
 function musicStart(id, vol) {
   var el;
@@ -98,12 +139,13 @@ function musicStart(id, vol) {
     el.addEventListener('error', function () {
       if (mus.el !== el) return;
       mus.bad[id] = 1; mus.el = null; mus.id = '';
-      try { el.pause(); el.removeAttribute('src'); } catch (e) { /* already gone */ }
+      musicStop(el);
       musicSync();
     });
     if (resume) el.addEventListener('loadedmetadata', function () { try { el.currentTime = resume; } catch (e) { /* start over */ } });
   } catch (e) { /* a player without events still plays */ }
   el.src = MUSIC_BASE + id + '.mp3';
+  musicRoute(el, el.src);
   mus.el = el; mus.id = id;
   musicPlay(el);
   musicFade(el, vol);
@@ -117,24 +159,29 @@ function musicSync() {
     musicFade(mus.el, vol);
     return;
   }
-  if (mus.el) musicRetire(mus.el, mus.id);
+  if (mus.el) musicRetire(mus.el, mus.id, musicHidden());
   mus.el = null; mus.id = '';
   if (id) musicStart(id, vol);
 }
-// After a tap or a key: a play the browser refused before can start now.
-function musicNudge() { if (mus.el && mus.el.paused && musicVolume() && !musicHidden()) musicPlay(mus.el); }
+// After a tap or a key: a play the browser refused before can start now, and a track routed through Web Audio needs
+// its context running (iOS suspends it after a call or a trip to the home screen). On a touch screen only touchend,
+// pointerup and click count as a tap for this; pointerdown counts for a mouse.
+function musicNudge() {
+  if (!mus.el || !musicVolume() || musicHidden()) return;
+  if (mus.el.__musGain) { try { var c = musicCtx(); if (c && c.state !== 'running' && c.resume) { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) { /* next tap */ } }
+  if (mus.el.paused) musicPlay(mus.el);
+}
 AFTER_RENDER.push(musicSync);
 try {
-  document.addEventListener('pointerdown', musicNudge, true);
-  document.addEventListener('keydown', musicNudge, true);
-  document.addEventListener('visibilitychange', musicSync);
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, musicNudge, true); });
+  document.addEventListener('visibilitychange', function () { musicSync(); musicNudge(); });
 } catch (e) { /* no document events here */ }
 
 /* ---------- Settings, Play: Music ---------- */
 function musicWord(n) { return n ? String(n) : 'Off'; }
 function musicSettingHTML() {
   var cur = musicPref();
-  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Plays while Sound is on.</p></div>' +
+  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts off; slide to turn it on.</p></div>' +
     '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
     '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>';
 }

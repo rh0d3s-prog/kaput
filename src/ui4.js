@@ -42,7 +42,16 @@ document.addEventListener('click', function (ev) {
 }, true);
 /* ---------- core actions ---------- */
 ACT.go = function (el) { go(el.getAttribute('data-to')); };
-ACT.sound = function () { save.sound = !save.sound; persist(); render(); sfx.probe(); };
+// The speaker: mute everything, or unmute to what Settings allow (effects, music, both or neither).
+ACT.sound = function () {
+  save.sound = !save.sound; persist(); render(); sfx.probe();
+  if (save.sound && !sfxOn() && typeof musicPref === 'function' && !musicPref()) toast('Sound effects and music are both off in Settings.');
+};
+ACT.sfx = function () {
+  var u = save.x.ui && typeof save.x.ui === 'object' && !Array.isArray(save.x.ui) ? save.x.ui : (save.x.ui = {});
+  u.sfx = !sfxOn();
+  persist(); render(); sfx.probe();
+};
 ACT['copybox-close'] = function () { copyBoxClose(); };
 
 /* ---------- rendering and routing ---------- */

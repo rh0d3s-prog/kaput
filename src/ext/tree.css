@@ -2,7 +2,7 @@
    breadcrumb, units you can look inside, carried readings, a map, and one manual page per board. The first block
    repeats for #treeplay what signal.css says for the page around #sigplay. */
 @media (min-width: 900px) {
-  .wrap.screen-treeplay { max-width: none; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: .4rem 1rem .6rem; overflow: hidden; gap: .4rem; }
+  .wrap.screen-treeplay { max-width: none; height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: .4rem 1rem .6rem; overflow: hidden; gap: .4rem; }
 }
 @media (max-width: 899px) {
   .wrap.screen-treeplay { padding-bottom: 1rem; }

@@ -27,11 +27,11 @@ function backBtn() {
   var b = backOf(String(app.screen || ''));
   return b ? '<button class="top-back" data-act="go" data-to="' + esc(b[0]) + '" aria-label="Back to ' + esc(b[1]) + '" title="Back to ' + esc(b[1]) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button>' : '';
 }
-// The speaker: sound and music on or off in one press. In the top bar, and on the play screens that have none
+// The speaker: mute or unmute everything in one press; unmuted plays only what Settings > Sound allows. In the top bar, and on the play screens that have none
 // (the bench's ticket row, a Sprint run's foot), so it is always within reach.
 function sndBtn(cls) {
   var on = !!save.sound;
-  return '<button class="top-snd' + (cls ? ' ' + cls : '') + '" data-act="sound" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Sound ' + (on ? 'on' : 'off') + '" title="Sound ' + (on ? 'on' : 'off') + '">' +
+  return '<button class="top-snd' + (cls ? ' ' + cls : '') + '" data-act="sound" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Sound ' + (on ? 'on' : 'off') + '" title="' + (on ? 'Mute' : 'Unmute') + '">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/>' + (on ? '<path d="M15.500 9.500a3.500 3.500 0 0 1 0 5M17.800 7a7 7 0 0 1 0 10"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + '</svg></button>';
 }
 function topBar() {
