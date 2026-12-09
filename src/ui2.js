@@ -114,8 +114,10 @@ function fitTopics(view, topics, label) {
   topics.forEach(function (t) {
     if (t[0] === open) shown = t;
     // A card: the title and the start of the text. The whole text opens in a popup.
-    var plain = String(t[2]).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(), cut = plain.search(/[.:] /);
-    var tease = typeof t[3] === 'string' && t[3] ? t[3] : cut > 0 && cut < 110 ? plain.slice(0, cut + 1) : plain.slice(0, 100).replace(/\s\S*$/, '') + '…';
+    // The first sentence when it is short enough, else the first words; a colon that only opens a list is not an end
+    // ("Proven :" read as a whole card).
+    var plain = String(t[2]).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/\s+([.:,;])/g, '$1').trim(), cut = plain.search(/\. /);
+    var tease = typeof t[3] === 'string' && t[3] ? t[3] : cut > 0 && cut < 170 ? plain.slice(0, cut + 1) : plain.slice(0, 150).replace(/\s\S*$/, '') + '…';
     h += '<button class="fit-topic" data-act="fit-topic" data-view="' + esc(view) + '" data-tab="' + esc(t[0]) + '" aria-haspopup="dialog"><b>' + t[1] + '</b><span>' + tease + '</span></button>';
   });
   h += '</div>';

@@ -83,9 +83,20 @@ AFTER_RENDER.push(function () {
 });
 
 /* ---------- start ---------- */
+// The start screen's opening shot: a battery feeds a lamp through a switch and a fuse, current runs down the wire, the
+// lamp flickers and dies with a spark. Then it starts again. Pure CSS motion (z-wow.css); with less motion the lamp
+// simply sits dark.
+var START_RIG = '<svg class="start-rig" viewBox="0 0 320 84" aria-hidden="true" focusable="false">' +
+  '<path class="sr-wire" d="M50 42H112M136 42H176M208 42H254"/><path class="sr-wire sr-ret" d="M24 54V72H268V56"/>' +
+  '<path class="sr-live" d="M50 42H112M136 42H176M208 42H254"/>' +
+  '<rect class="sr-part" x="18" y="30" width="32" height="24" rx="3"/><path class="sr-mark" d="M26 42h8M30 38v8M40 42h4"/>' +
+  '<path class="sr-part" d="M112 42l22-10"/><circle class="sr-dot" cx="112" cy="42" r="3"/><circle class="sr-dot" cx="136" cy="42" r="3"/>' +
+  '<rect class="sr-part" x="176" y="34" width="32" height="16" rx="3"/><path class="sr-mark" d="M182 42h20"/>' +
+  '<circle class="sr-glow" cx="268" cy="42" r="22"/><circle class="sr-bulb" cx="268" cy="42" r="14"/><path class="sr-fil" d="M261 35l14 14M275 35l-14 14"/>' +
+  '<path class="sr-spark" d="M284 24l8-8M288 34l11-2M280 18l2-10"/></svg>';
 function viewStart() {
   if (!shellData().seen) { save.x.shell = { seen: 1 }; persist(); }
-  return '<div class="start"><div class="start-mark logo" role="img" aria-label="Kaput">KAPUT</div>' +
+  return '<div class="start">' + START_RIG + '<div class="start-mark logo" role="img" aria-label="Kaput">KAPUT</div>' +
     '<p class="start-promise">Something is broken. Find it, prove it, and learn how it works.</p>' +
     '<div class="start-choices">' +
     '<button class="start-choice" data-act="start-learn"><b>Fix your first machine</b><span>Start here: a short first job on the bench, with a guide.</span></button>' +
@@ -144,14 +155,14 @@ function viewToday() {
   var ai = typeof acadNext === 'function' ? acadNext() : -1, lead = !cont && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
   var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + (lead ? ' st-new' : '') + '" data-sec="today">';
   if (lead) {
-    h += '<section class="tcard tcard-job tcard-learn"><p class="eyebrow">' + (ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
+    h += '<section class="tcard tcard-job tcard-learn">' + shellHeroArt(lead.rig, 'acad-' + ai) + '<p class="eyebrow">' + (ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
       '<p class="tcard-line">' + (ai === 0 ? 'A short job with a guide: find the part that failed, and fix it.' : 'A short job on one idea, with a guide.') + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button><button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
     h += '<section class="tcard tcard-small tcard-daymini"><p class="eyebrow">Today’s job</p><p class="tcard-title">' + esc(day.rig.title) + '</p>' +
       (srec ? '<p class="muted"><b>' + SIG_VERDICT[srec.verdict] + '</b> <span class="stars">' + starStr(srec.stars) + '</span></p><div class="actions"><button class="btn small" data-act="sig-share-daily">Share result</button></div>'
         : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">' + sigDayBtn('Play it') + '</button></div>') + '</section>';
   } else {
-  h += '<section class="tcard tcard-job"><p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
+  h += '<section class="tcard tcard-job">' + shellHeroArt(day.rig, 'day-' + key + (srec && srec.verdict !== 'failed' ? '-fixed' : ''), day.C, srec && srec.verdict !== 'failed') + '<p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
     '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
     '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
   if (srec) {
@@ -176,6 +187,21 @@ function viewToday() {
   if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
   if (!lead) h += '<section class="tcard tcard-small tcard-next' + (nx.back ? ' tcard-back' : '') + '"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
   return h + '</div>';
+}
+// The machine itself behind the big card's words: the board as the player will meet it on the bench (only what is
+// free to see), drawn once a day and kept. Not a control: no acts, hidden from screen readers, never tabbable.
+var shellHeroCache = { key: '', h: '' };
+function shellHeroArt(rig, key, C, fixed) {   // fixed: drawn working again, once the job is done
+  if (shellHeroCache.key === key) return shellHeroCache.h;
+  var h = '';
+  try {
+    if (rig && typeof sigBoardSVG === 'function' && !(typeof sigIsText === 'function' && sigIsText(rig))) {
+      if (!C) { var v = KS.validate(rig, 200000); C = v.ok ? v.C : null; }
+      if (C) h = '<div class="tcard-art" aria-hidden="true">' + sigBoardSVG({ rig: rig, G: KS.newGame(C), sel: '' }, fixed ? { fixed: true } : {}).replace(/ data-act="[^"]*"/g, '').replace(/ tabindex="[^"]*"/g, '').replace(/ role="button"/g, '') + '</div>';
+    }
+  } catch (e) { h = ''; }
+  shellHeroCache = { key: key, h: h };
+  return h;
 }
 // The last seven days as dots, oldest first: filled when that day's job was played, ringed for today.
 function shellWeek(sd, key) {

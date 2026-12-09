@@ -77,7 +77,7 @@ function sigDailyFor(key) {
   // The card says what the customer would see, in their voice (blocks' draftStory), not the generator's checklist.
   var say = '';
   try { if (window.KaputBlocks && v.C) say = window.KaputBlocks.draftStory(v.C, { fresh: true }); } catch (e) { say = ''; }
-  sigDailyCache[key] = { key: key, level: level, rig: rig, par: v.par, say: say || rig.story };
+  sigDailyCache[key] = { key: key, level: level, rig: rig, C: v.C, par: v.par, say: say || rig.story };
   return sigDailyCache[key];
 }
 // A comeback still pending on the bench is recorded (and becomes a callback) before anything replaces it: Leave and

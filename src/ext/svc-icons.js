@@ -34,7 +34,8 @@ var IC_G = {
   coach: '<path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.600"/>',
   ask: '<path d="M4.500 6h15v10h-8l-4 3.500V16h-3z"/><path d="M10.300 9.600a1.800 1.800 0 1 1 2.600 1.600c-.6.3-.9.7-.9 1.300"/><circle class="ic-dot" cx="12" cy="14" r=".7"/>',
   compare: '<rect x="3.500" y="6" width="7" height="12" rx="1.500"/><rect x="13.500" y="6" width="7" height="12" rx="1.500"/><path d="M15.500 12l1.200 1.300 2.300-2.600"/>',
-  done: '<path d="M5 12.500l4.500 4.500L19 7.500"/>'
+  done: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  map: '<path d="M3.500 6.500l5-2 7 2 5-2v13l-5 2-7-2-5 2zM8.500 4.500v13M15.500 6.500v13"/>'
 };
 // What each button is, by its act (and data-d for the drawers, which share one act): [picture, what the tip adds].
 var IC_MAP = {
@@ -56,6 +57,15 @@ var IC_MAP = {
   'sig-compare': ['compare', 'Its readings then show beside yours.'],
   'sig-signoff': ['done', 'Say nothing is wrong.']
 };
+// Deep systems (src/ext/tree.js) speak the same buttons with tree- acts: each borrows its flat twin's picture and tip;
+// the map is their own.
+var IC_TREE = { 'tree-drawer:map': ['map', 'The whole system, board by board.'] };
+function icTreeKey(act, attrs) {
+  var d = / data-d="([a-z]+)"/.exec(attrs), key = act === 'tree-drawer' && d ? act + ':' + d[1] : act;
+  if (IC_TREE.hasOwnProperty(key)) return { M: IC_TREE[key], key: key };
+  var twin = key.replace(/^tree-/, 'sig-');
+  return IC_MAP.hasOwnProperty(twin) ? { M: IC_MAP[twin], key: twin } : null;
+}
 function icSvg(k) { return '<svg class="ic-g" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (IC_G[k] || '') + '</svg>'; }
 function icPref() {
   var x = save.x.ui;
@@ -87,10 +97,12 @@ function icCost(parts) {
 // caps: every icon also carries its name (the button's own first words), for a player's first jobs.
 function icDecorate(h, caps) {
   h = h.replace('class="play sig-play ', 'class="play sig-play ic-on ' + (caps ? 'ic-caps ' : ''));
-  h = h.replace(/<button class="([^"]*)" data-act="(sig-[a-z-]+)"([^>]*)>([\s\S]*?)<\/button>/g, function (all, cls, act, attrs, inner) {
-    var d = / data-d="([a-z]+)"/.exec(attrs), key = act === 'sig-drawer' && d ? act + ':' + d[1] : act;
-    if (!Object.prototype.hasOwnProperty.call(IC_MAP, key) || / class="[^"]*\bic\b/.test(all)) return all;
-    var M = IC_MAP[key], text = icText(inner), parts = text.split(' · '), pic = M[0] ? icSvg(M[0]) : (/<svg[\s\S]*?<\/svg>/.exec(inner) || [''])[0], extra = '';
+  h = h.replace(/<button class="([^"]*)" data-act="((?:sig|tree)-[a-z-]+)"([^>]*)>([\s\S]*?)<\/button>/g, function (all, cls, act, attrs, inner) {
+    var d = / data-d="([a-z]+)"/.exec(attrs), key = act === 'sig-drawer' && d ? act + ':' + d[1] : act, M;
+    if (/^tree-/.test(act)) { var tk = icTreeKey(act, attrs); if (!tk) return all; key = tk.key; M = tk.M; }
+    else if (!Object.prototype.hasOwnProperty.call(IC_MAP, key)) return all; else M = IC_MAP[key];
+    if (/ class="[^"]*\bic\b/.test(all)) return all;
+    var text = icText(inner), parts = text.split(' · '), pic = M[0] ? icSvg(M[0]) : (/<svg[\s\S]*?<\/svg>/.exec(inner) || [''])[0], extra = '';
     if (key === 'sig-drawer:sus') {
       var n = /(\d+)\/(\d+)$/.exec(text);
       if (n) extra = '<span class="ic-cost" aria-hidden="true"><span class="ic-n">' + n[1] + '/' + n[2] + '</span></span>';
@@ -115,6 +127,16 @@ function icDecorate(h, caps) {
   });
   return h;
 }
+// A deep system's ticket and tools, decorated the same way while the job is live (no dock: its side column has the map).
+function icTree() {
+  var g = app.tree;
+  if (!g || g.G.solved || g.G.failed) return;
+  var mode = icMode(g);
+  if (mode === 'words') return;
+  var h = $app.innerHTML, was = h;
+  h = icDecorate(h, mode === 'caps');
+  if (h !== was) $app.innerHTML = h;
+}
 // The Suspects board, as the side column holds it on a wide screen: the drawer's markup without the dialog.
 function icDockHTML(g) {
   if (typeof frSusHTML !== 'function') return '';
@@ -125,6 +147,7 @@ function icDockHTML(g) {
 function icWide() { try { return !!(window.matchMedia && window.matchMedia('(min-width: 1040px)').matches); } catch (e) { return false; } }
 AFTER_RENDER.push(function () {
   icTipHide();
+  if (app.screen === 'treeplay') { icTree(); return; }
   if (app.screen !== 'sigplay') return;
   var g = app.sig;
   if (!g || g.G.solved || g.G.failed) return;

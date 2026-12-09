@@ -1,0 +1,221 @@
+/* The look-and-feel pass (2026-12-08). Sorts after z-depth.css and before z-phone.css (the phone sheet keeps the last word).
+
+   1. Section cards fill the screen. Learn, Work, Community and You drew a strip of cards at the top and left the
+      bottom third empty, while each card cut its description to one line. The last group of cards now takes the free
+      height, its rows share it, and a card in a grid of two or three columns is a tile: picture on top, title, up to
+      three lines, its count and bar on the bottom edge. A single-column list keeps the picture-left row. A short phone
+      (360x640) has no height to spare and keeps its compact two columns. */
+@media not ((max-width: 520px) and (max-height: 820px)) {
+  .wrap.has-tabs:is(.screen-home, .screen-learn, .screen-work, .screen-make, .screen-you) { min-height: 100dvh; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) > .shell-sec { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) > .shell-sec > :is(.cards, .shell-group):last-child { flex: 1 1 auto; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) > .shell-sec > .shell-group:last-child { display: flex; flex-direction: column; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) > .shell-sec > .shell-group:last-child > .cards { flex: 1 1 auto; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) { grid-auto-rows: 1fr; max-height: 34rem; }
+}
+@media (min-width: 521px) {
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) { grid-auto-rows: 1fr; max-height: 34rem; }
+}
+/* The tile: a phone grid of five or six (two columns), any grid of two or more from 521px. */
+@media (max-width: 520px) and (min-height: 821px) {
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) > .row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .25rem; text-align: left; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) > .row > .row-ic { order: -1; align-self: flex-start; width: 1.7rem; height: 1.7rem; margin-bottom: .35rem; color: var(--th, color-mix(in srgb, var(--tool) 55%, var(--ink))); }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) > .row > .row-meta { margin-top: auto; padding-top: .3rem; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) > .row > .row-bar { width: 100%; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(5)) .row-desc { -webkit-line-clamp: 3; }
+}
+@media (min-width: 521px) {
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) > .row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .25rem; text-align: left; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) > .row > .row-ic { order: -1; align-self: flex-start; width: 1.7rem; height: 1.7rem; margin-bottom: .35rem; color: var(--th, color-mix(in srgb, var(--tool) 55%, var(--ink))); }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) > .row > .row-meta { margin-top: auto; padding-top: .3rem; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) > .row > .row-bar { width: 100%; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)) .row-desc { -webkit-line-clamp: 3; }
+}
+/* A pair of cards on a phone sits side by side as two tiles (Community's Play group) instead of two wide rows. */
+@media (max-width: 520px) and (min-height: 821px) {
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)):not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)):not(:has(> :nth-child(3))) > .row { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: .25rem; text-align: left; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)):not(:has(> :nth-child(3))) > .row > .row-ic { order: -1; align-self: flex-start; width: 1.7rem; height: 1.7rem; margin-bottom: .35rem; color: var(--th, color-mix(in srgb, var(--tool) 55%, var(--ink))); }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)):not(:has(> :nth-child(3))) > .row > .row-meta { margin-top: auto; padding-top: .3rem; }
+  .wrap:is(.screen-learn, .screen-work, .screen-make, .screen-you) .cards:not(.jobs):has(> :nth-child(2)):not(:has(> :nth-child(3))) .row-desc { -webkit-line-clamp: 3; }
+}
+
+/* 2. Today's big card shows the machine. The day's job (or the next lesson) is drawn as the bench will show it, only
+      what is free to see, on the bench's grid: a phone has it as a band between the chips and the customer's words, a
+      desk beside the words. One bright button on Today stays the big card's. A short phone has no room for it. */
+.tcard-job { position: relative; overflow: hidden; }
+.tcard-job > .tcard-art {
+  order: 1; height: clamp(4.5rem, 9.5vh, 8rem); pointer-events: none; margin: .1rem -.4rem;
+  border-top: 1px dashed var(--rule); border-bottom: 1px dashed var(--rule);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 15px, color-mix(in srgb, var(--rule) 45%, transparent) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 15px, color-mix(in srgb, var(--rule) 45%, transparent) 15px 16px);
+}
+.tcard-job > .tcard-art svg { width: 100%; height: 100%; display: block; }
+.tcard-job > .tcard-line, .tcard-job > .tcard-line ~ * { order: 2; }
+.today .tcard-job:has(> .tcard-art) { min-height: 0; }
+@media (max-width: 899px) and (max-height: 820px) { .tcard-job > .tcard-art { display: none; } }   /* measured: under 820 tall a phone has no room for it */
+@media (min-width: 900px) {
+  .today { grid-auto-flow: row dense; }
+  .today > .tcard { grid-column: span 2 !important; }
+  .today > .tcard-job:has(> .tcard-art) { grid-column: span 4 !important; grid-row: span 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 1.2rem; align-content: center; }
+  .today > .tcard-job:has(> .tcard-art) > * { grid-column: 1; }
+  .today > .tcard-job > .tcard-art { grid-column: 2; grid-row: 1 / span 8; height: auto; min-height: 12rem; margin: -.5rem -.6rem -.5rem 0; border: 0; border-left: 1px dashed var(--rule); }
+}
+@media (min-width: 900px) {
+  /* Under the big card the row shares out its width: one card runs the full width, two take half each. */
+  .today > .tcard-job:first-child:has(> .tcard-art) ~ .tcard:nth-child(4):last-child { grid-column: span 6 !important; }
+  .today > .tcard-job:first-child:has(> .tcard-art) ~ .tcard:nth-child(4):nth-last-child(2),
+  .today > .tcard-job:first-child:has(> .tcard-art) ~ .tcard:nth-child(5):last-child { grid-column: span 3 !important; }
+}
+
+/* 3. The start screen opens on a machine breaking (START_RIG, shell.js): current runs to a lamp, it flickers, dies,
+      sparks, and comes round again every five seconds. On a desk the start column is wider and its words larger. */
+.start-rig { width: min(100%, 22rem); height: auto; justify-self: center; overflow: visible; margin-bottom: -.4rem; }
+.start-rig .sr-wire { fill: none; stroke: var(--rule); stroke-width: 3; stroke-linecap: round; }
+.start-rig .sr-live { fill: none; stroke: var(--tool); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 5 13; opacity: 0; }
+.start-rig .sr-part { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; }
+.start-rig .sr-mark { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.start-rig .sr-dot { fill: var(--ink-2); }
+.start-rig .sr-bulb { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 2.5; }
+.start-rig .sr-fil { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.start-rig .sr-glow { fill: var(--tool); opacity: 0; filter: blur(6px); }
+.start-rig .sr-spark { fill: none; stroke: var(--tool); stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .wrap:not(.fx-less) .start-rig .sr-live { animation: sr-live 5s linear infinite; }
+  .wrap:not(.fx-less) .start-rig .sr-glow { animation: sr-glow 5s linear infinite; }
+  .wrap:not(.fx-less) .start-rig .sr-bulb { animation: sr-bulb 5s linear infinite; }
+  .wrap:not(.fx-less) .start-rig .sr-fil { animation: sr-fil 5s linear infinite; }
+  .wrap:not(.fx-less) .start-rig .sr-spark { animation: sr-spark 5s ease-out infinite; }
+}
+@keyframes sr-live { 0% { opacity: 0; stroke-dashoffset: 0; } 6%, 58% { opacity: 1; } 62%, 100% { opacity: 0; } 100% { stroke-dashoffset: -180; } }
+@keyframes sr-glow { 0%, 12% { opacity: 0; } 18%, 42% { opacity: .55; } 45% { opacity: .1; } 47% { opacity: .5; } 50% { opacity: .05; } 53% { opacity: .45; } 56%, 100% { opacity: 0; } }
+@keyframes sr-bulb { 0%, 12% { fill: var(--sheet); } 18%, 42% { fill: var(--tool); } 45% { fill: var(--sheet); } 47% { fill: var(--tool); } 50% { fill: var(--sheet); } 53% { fill: var(--tool); } 56%, 100% { fill: var(--sheet); } }
+@keyframes sr-fil { 0%, 12% { stroke: var(--ink-2); } 18%, 53% { stroke: var(--tool-ink); } 56%, 100% { stroke: var(--ink-2); } }
+@keyframes sr-spark { 0%, 55% { opacity: 0; translate: 0 0; } 57% { opacity: 1; } 66% { opacity: 0; translate: 4px -4px; } 100% { opacity: 0; } }
+.fx-less .start-rig .sr-live, .fx-less .start-rig .sr-glow, .fx-less .start-rig .sr-spark { animation: none; }
+@media (min-width: 900px) {
+  .wrap.screen-start { max-width: 46rem; }
+  .start { gap: 1.3rem; }
+  .start-rig { width: 30rem; }
+  .start-mark { font-size: 7rem; }
+  .start-promise { font-size: 1.35rem; }
+  .start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .start-choice:first-child { grid-column: 1 / -1; padding: 1.2rem 1.4rem; }
+  .start-choice:first-child b { font-size: 1.8rem; }
+  .start-choice b { font-size: 1.45rem; }
+  .start-choice span { font-size: 1rem; }
+}
+
+/* 4. The result has one way forward. Next job is the big bright button; a new field manual card is marked as the
+      reward it is; Share and Run it again sit beside it; Details is a link. Manual and Leave are already in the ticket
+      bar above, so the result does not repeat them (only when the ticket shows them). Bigger stars. */
+.sig-result .result-top .stars { font-size: 1.9rem; letter-spacing: .08em; }
+.sig-result .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sig-result .actions > .btn { flex: 1 1 0; min-width: 0; min-height: 40px; padding: .3rem .4rem; font-size: .78rem; justify-content: center; text-align: center; }
+.sig-result .actions > .btn.tool { flex: 1 1 100%; min-height: 52px; font-size: 1.15rem; letter-spacing: .06em; }
+.sig-result .actions > [data-act="fr-card"] { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.wrap:has(.sig-ticket [data-act="sig-manual"]) .sig-result .actions > [data-act="sig-manual"],
+.wrap:has(.sig-ticket [data-act="sig-leave"]) .sig-result .actions > [data-act="sig-leave"] { display: none; }
+.sig-result .sig-more { margin: 0; text-align: center; }
+.sig-result .sig-more .btn { border-color: transparent; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+
+/* 5. A desk's small print up to a readable size: Today's eyebrows and chips, the week's day letters, card counts. */
+@media (min-width: 900px) {
+  .tcard .eyebrow { font-size: .74rem; }
+  .tcard .chip, .th-hero .chip, .shell-head .chip { font-size: .72rem; }
+  .week i { font-size: .66rem; }
+  .cards .row-meta { font-size: .78rem; }
+}
+
+/* 6. A set's page fills the screen too: its job cards share the free height (desk and tall phone), and a desk shows
+      three lines of each story. */
+@media not ((max-width: 520px) and (max-height: 820px)) {
+  .wrap[class*="screen-jobs-"] { min-height: 100dvh; }
+  .wrap[class*="screen-jobs-"] > .shell-sec { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .wrap[class*="screen-jobs-"] > .shell-sec > .cards.jobs { flex: 1 1 auto; grid-auto-rows: 1fr; max-height: 40rem; }
+  .wrap[class*="screen-jobs-"] .cards.jobs > .row { display: flex; flex-direction: column; justify-content: flex-start; gap: .2rem; text-align: left; }
+  .wrap[class*="screen-jobs-"] .cards.jobs > .row > .row-meta { margin-top: auto; }
+}
+@media (min-width: 900px) { .wrap[class*="screen-jobs-"] .cards.jobs .row-desc { -webkit-line-clamp: 3; } }
+
+/* 7. On a phone the "Tap a part" hint sat alone in the middle of the empty bench, far from the board it points at:
+      it now sits just under the board and breathes gently until a part is picked. */
+@media (max-width: 899px) {
+  .sig-play:not(.has-sel):not(.is-done) .bench.sig-bench::after { align-self: start; margin-top: .9rem; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .wrap:not(.fx-less) .sig-play:not(.has-sel):not(.is-done) .bench.sig-bench::after { animation: wow-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes wow-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; border-color: var(--tool-edge); color: var(--ink); } }
+
+/* 8. Topic cards (How it works, Shop basics, How to troubleshoot) on a tall phone: 11px words cut to two lines over
+      an empty half screen. Larger words, four lines. */
+@media (max-width: 899px) and (min-height: 821px) {
+  .wrap .fit-topic { padding: .6rem .7rem; gap: .3rem; }
+  .wrap .fit-topic b { font-size: .95rem; }
+  .wrap .fit-topic span { font-size: .84rem; -webkit-line-clamp: 4; }
+  .wrap .fit-topic-grid { gap: .45rem; }
+}
+
+/* 9. Academy tiles on a tall phone are taller: number and stars at the top, the lesson's name at the bottom; an
+      unplayed lesson's machine name goes under the name instead of being cut to "Silent s…". A field note reads at a
+      size for reading. */
+@media (max-width: 520px) and (min-height: 821px) {
+  .wrap .fit-tiles { gap: .45rem; }
+  .wrap .fit-tile { min-height: 5.6rem; align-content: space-between; padding: .5rem .55rem; }
+  .wrap .fit-tile:has(.num):has(.fit-tile-meta:not(:has(.stars))) { grid-template-areas: "num num" "title title" "meta meta"; align-content: start; }
+  .wrap .fit-tile:has(.num) .fit-tile-meta:not(:has(.stars)) { justify-self: start; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .7rem; }
+}
+.guide-note h3 { font-size: 1.35rem; }
+.guide-note p:not(.eyebrow) { font-size: 1.08rem; line-height: 1.5; max-width: 40rem; }
+
+/* 10. One bright button on Today: the big card's. The other cards' calls to action are outlined in the tool colour,
+       so the eye lands on today's job first instead of on four yellow buttons of equal weight. */
+.wrap .today > .tcard:not(.tcard-job) .btn.tool { background: transparent; color: color-mix(in srgb, var(--tool) 55%, var(--ink)); border-color: var(--tool-edge); box-shadow: none; text-shadow: none; }
+.wrap .today > .tcard:not(.tcard-job) .btn.tool:hover { background: color-mix(in srgb, var(--tool) 14%, transparent); }
+
+/* 11. A deep system's ticket wears the bench's icons too (svc-icons.js, icTree): six word buttons took two rows of a
+       phone. In icons they share one row; with names under them (a new player) they may still wrap. */
+@media (max-width: 520px) {
+  .wrap .tree-play.ic-on:not(.ic-caps) .sig-bar { gap: .3rem; flex-wrap: nowrap; }
+  .wrap .tree-play.ic-on:not(.ic-caps) .sig-bar .btn.ic.small { padding: .25rem .3rem; min-width: 0; flex: 1 1 0; }
+}
+
+/* 12. Medals look like medals: a struck disc with a rim and a star, in bronze, silver and gold; not yet earned, a dim
+       blank of the same shape. Earlier they were plain circles. */
+.wrap .ach-medal {
+  position: relative; width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ink) 14%, var(--sheet)), var(--sheet) 70%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent), inset 0 0 0 5px var(--sheet), inset 0 0 0 6px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.wrap .ach-medal::after { content: "★"; font-size: 1rem; line-height: 1; color: color-mix(in srgb, var(--ink) 25%, transparent); }
+.wrap .ach-medal.t1 { background: radial-gradient(circle at 35% 30%, #f0c08d, #b07a45 55%, #7d522a); box-shadow: inset 0 0 0 2px #7d522a, inset 0 0 0 5px #c48a52, inset 0 0 0 6px #7d522a, 0 2px 6px rgba(0, 0, 0, .35); }
+.wrap .ach-medal.t2 { background: radial-gradient(circle at 35% 30%, #ffffff, #b9c1c8 55%, #7b858e); box-shadow: inset 0 0 0 2px #808a93, inset 0 0 0 5px #c9d0d6, inset 0 0 0 6px #808a93, 0 2px 6px rgba(0, 0, 0, .35); }
+.wrap .ach-medal.t3 { background: radial-gradient(circle at 35% 30%, #fff3b8, #e5b93a 55%, #a7801b); box-shadow: inset 0 0 0 2px #a7801b, inset 0 0 0 5px #f0cc5a, inset 0 0 0 6px #a7801b, 0 0 12px color-mix(in srgb, #e5b93a 60%, transparent); }
+.wrap .ach-medal:is(.t1, .t2, .t3)::after { color: rgba(60, 35, 10, .75); text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+.wrap .ach-medal.q::after { content: "?"; }
+
+/* 13. Build a scenario's six ways in, on a tall phone: larger words in taller tiles instead of 11px over an empty
+       third of the screen. */
+@media (max-width: 520px) and (min-height: 821px) {
+  .wrap .ws-ways { gap: .5rem; }
+  .wrap .ws-way { min-height: 6.6rem; padding: .65rem .7rem; align-content: start; }
+  .wrap .ws-way b { font-size: 1.1rem; }
+  .wrap .ws-way span { font-size: .86rem; line-height: 1.3; }
+  .wrap .ws-way .ws-kick { font-size: .68rem; }
+}
+@media (min-width: 900px) {
+  .wrap .ws-ways { gap: .8rem; }
+  .wrap .ws-way { min-height: clamp(7rem, 20vh, 11rem); padding: 1rem 1.1rem; align-content: start; gap: .3rem; }
+  .wrap .ws-way b { font-size: 1.45rem; }
+  .wrap .ws-way span { font-size: 1rem; line-height: 1.35; }
+  .wrap .ws-way .ws-kick { font-size: .74rem; }
+}
+
+/* 14. A mid-height phone (701 to 820 tall, e.g. 360x740, 375x812): a group of four or more cards in one column of
+       full rows ran 114px past the window on Community (already so in v67). Two columns, two lines of words each. */
+@media (max-width: 520px) and (min-height: 701px) and (max-height: 820px) {
+  .wrap .shell-sec .cards:has(> :nth-child(4)):not(.jobs) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wrap .shell-sec .cards:has(> :nth-child(4)):not(.jobs) .row-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
