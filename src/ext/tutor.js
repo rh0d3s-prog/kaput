@@ -192,13 +192,13 @@ SCREENS.rules = viewHow;
 /* ---------- Learn and Work cards ---------- */
 HOME_ROWS.push({ section: 'learn', group: 'Path', order: 10, html: function () {
   var p = acadProgress();
-  return rowButton('academy', 'Academy', countWord(p.of) + ' short jobs, one idea each, with a guide the first time.', p.done + '/' + p.of + ' done<br><span class="stars">' + p.stars + ' ★</span>');
+  return rowButton('academy', 'Academy', 'Short jobs, one idea each, with a guide.', p.done + '/' + p.of + ' done<br><span class="stars">' + p.stars + ' ★</span>');
 } });
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 10, html: function () {
   var p = acadProgress();
-  return rowButton('guide', 'Field notes', 'The idea of every lesson you have finished, stated plainly.', p.done + '/' + p.of + ' notes');
+  return rowButton('guide', 'Field notes', 'The idea of each lesson you finish.', p.done + '/' + p.of + ' notes');
 } });
-HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 30, html: function () { return rowButton('rules', 'How it works', 'Levels and patterns, covers, the fix, the manual and the bill.', '2 min'); } });
+HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 30, html: function () { return rowButton('rules', 'How it works', 'All the rules in one place.', '2 min'); } });
 
 // Lessons before the one that teaches naming a fault (its idea is Name the fault): a fix there names only the part.
 function acadNoNaming(g) {
@@ -222,18 +222,30 @@ function acadGuideStep(g, j) {
   if (g.calling) return { text: 'Make your call first. The reading comes right after it.', s: '', act: '' };
   g.acadSeen = g.acadSeen || {};
   function name(s) { var m = /^([pm])(\d+)$/.exec(s), i = m ? Number(m[2]) : -1; return m ? esc(m[1] === 'p' ? (P[i] ? P[i].n : '') : (M[i] ? M[i].name : '')) : ''; }
+  // A free look just read says what it showed, then at once what to do next: no one has to close a panel to find
+  // the next step.
+  var n = j.guide.length + 1, said = '', out = acadGuideWalk(g, j, name, function (t) { said = t; });
+  // After a look the next step is only where to tap: its reason comes when that part is open.
+  if (out) { out.n = n; if (said) out.text = said + '<span class="acad-next">Next: ' + (out.s ? 'tap <b>' + name(out.s) + '</b>.' : out.text) + '</span>'; return out; }
+  // The lesson's own steps are done: the guide stays to say how a job ends, never which part. An inspection ends
+  // with a sign-off.
+  return { k: n, n: n, s: '', act: '', text: (said ? said + '<span class="acad-next">Next: </span>' : '') + (G.C.inspect ? 'When you have seen every function work, <b>' + esc(KS.signoffWord(g.rig.skin) || 'Sign it off') + '</b>. Found what is wrong? Fix that part.'
+    : 'When you are sure which part failed, tap it and press <b>Fix this part</b>. Not sure? Read or test another part first.') };
+}
+function acadGuideWalk(g, j, name, say) {
+  var G = g.G;
   for (var k = 0; k < j.guide.length; k++) {
     var st = j.guide[k];
     if (st.k === 'look') {
-      if (g.sel === st.s) { g.acadSeen[st.s] = 1; return { text: esc(st.why), s: '', act: '' }; }
+      if (g.sel === st.s) { g.acadSeen[st.s] = 1; say(esc(st.why)); continue; }
       // A player who has already spent a test went their own way: do not keep pointing at a free look they skipped.
       if (g.acadSeen[st.s] || G.steps.length) continue;
-      return { text: 'Tap <b>' + name(st.s) + '</b> and read it. It costs nothing.', s: st.s, act: '' };
+      return { k: k + 1, text: 'Tap <b>' + name(st.s) + '</b> and read it. It costs nothing.', s: st.s, act: '' };
     }
     var done = G.steps.some(function (x) { return x.k === st.k && (st.k === 'open' ? 'm' + x.m === st.s : 'p' + x.p === st.s); });
     if (done) continue;
-    if (g.sel === st.s) return { text: esc(st.go || st.why), s: '', act: 'sig-' + st.k };
-    return { text: 'Tap <b>' + name(st.s) + '</b>. ' + esc(st.why), s: st.s, act: '' };
+    if (g.sel === st.s) return { k: k + 1, text: st.go ? esc(st.why) + ' <b>' + esc(st.go) + '</b>' : esc(st.why), s: '', act: 'sig-' + st.k };
+    return { k: k + 1, text: 'Tap <b>' + name(st.s) + '</b>. ' + esc(st.why), s: st.s, act: '' };
   }
   return null;
 }
@@ -254,7 +266,7 @@ AFTER_RENDER.push(function () {
   var st = acadGuideStep(g, j);
   if (!st) return;
   var n = acadIndex(j.id) + 1, h = $app.innerHTML;
-  var card = '<div class="acad-guide" data-dismissible="acad-guide-x" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">Guide · lesson ' + n + '</p>' + closeX('acad-guide-x') + '</div>' +
+  var card = '<div class="acad-guide" data-dismissible="acad-guide-x" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">' + (st.k ? 'Guide · step ' + st.k + ' of ' + st.n : 'Guide') + '</p>' + closeX('acad-guide-x') + '</div>' +
     '<p class="acad-guide-text">' + st.text + '</p></div>';
   // On phones the tray is a bottom sheet that stays hidden until a part is picked, so a guide inside it would never
   // show at the first step: there the guide floats above the bottom edge instead. On desktop it sits in the tray.
@@ -264,7 +276,10 @@ AFTER_RENDER.push(function () {
   if (phone && !inTray) h += card.replace('class="acad-guide"', 'class="acad-guide acad-float"');
   else h = h.replace(/<section class="tray( live)?"([^>]*)>/, function (m) { return m + card; });
   if (st.s) h = h.replace(new RegExp('<g class="([^"]*)"( data-act="sig-sel" data-s="' + st.s + '")'), '<g class="$1 acad-target"$2');
-  if (st.act) h = h.replace('data-act="' + st.act + '"', 'data-act="' + st.act + '" data-tour="1"');
+  // The button the guide points at is the one bright thing in the tray: the others step back.
+  if (st.act) h = h.replace('data-act="' + st.act + '"', 'data-act="' + st.act + '" data-tour="1"').replace('<section class="tray live"', '<section class="tray live acad-pointing"');
+  // While the guide speaks, the bench's own how-to line would say the same thing twice.
+  h = h.replace(/<div class="play sig-play([^"]*)"/, '<div class="play sig-play$1 acad-guided"');
   $app.innerHTML = h;
 });
 // The result of a lesson: its field note, and the next lesson.

@@ -197,7 +197,7 @@ SCREENS.remix = viewRemix;
 HOME_ROWS.push({ section: 'make', order: 42, html: function () {
   var n = 0;
   rxSolved().forEach(function (e) { n += e.jobs.length; });
-  return rowButton('remix', 'Remix a job', 'Take a job you solved, in any shop, and break the same system another way.', n ? plural(n, 'job', 'jobs') + ' to remix' : 'Solve a job first');
+  return rowButton('remix', 'Remix a job', 'Break a job you solved a new way.', n ? plural(n, 'job', 'jobs') + ' to remix' : 'Solve a job first');
 } });
 // A playtest is its own kind of job, so Leave comes back here and the record calls it what it is.
 SIG_KINDS.remix = { label: function () { return 'Your remix · playtest'; }, logId: function () { return 'Remix playtest'; }, leave: 'remix' };

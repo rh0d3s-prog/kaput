@@ -241,5 +241,5 @@ ACT['primer-open'] = function (el) {
   go('primers');
 };
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 15, html: function () {
-  return rowButton('primers', 'Shop basics', 'How the systems in each shop work, and where to start looking.', countWord(primerShops().length) + ' shops');
+  return rowButton('primers', 'Shop basics', 'How each shop’s machines work.', countWord(primerShops().length) + ' shops');
 } });

@@ -197,5 +197,5 @@ ACT['pt-copy'] = function () { copyText(ptReportText(ptData()), 'Report copied. 
 SCREENS.playtest = viewPlaytest;
 HOME_ROWS.push({ section: 'you', group: 'Record', order: 40, html: function () {
   var n = ptData().plays.length;
-  return rowButton('playtest', 'Playtest report', 'How each job went, to copy and share. Stays on this device.', n ? plural(n, 'play', 'plays') : 'Empty');
+  return rowButton('playtest', 'Playtest report', 'How each job went, to share.', n ? plural(n, 'play', 'plays') : 'Empty');
 } });

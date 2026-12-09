@@ -244,5 +244,5 @@ BACK_TO.training = ['you', 'You'];
 ROW_ICON.training = 'M4 4h12l4 4v12H4zM8 10h8M8 14h8M8 18h5M16 4v4h4';
 HOME_ROWS.push({ section: 'you', group: 'Record', order: 8, html: function () {
   var d = trData(), shop = trCurShop(), sys = shop ? trSystems(shop, d) : [], n = sys.filter(function (s) { return s.at; }).length;
-  return rowButton('training', 'Training record', 'What you are signed off on, and your level in each shop.', shop ? n + ' of ' + sys.length : '');
+  return rowButton('training', 'Training record', 'Your sign-offs and level per shop.', shop ? n + ' of ' + sys.length : '');
 } });

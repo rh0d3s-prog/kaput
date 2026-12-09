@@ -369,7 +369,7 @@ ON_CHANGE['fm-set'] = function (t) { var s = t && String(t.value || ''); if (s &
 SCREENS.fieldmanual = viewFieldManual;
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 25, html: function () {
   var n = Object.keys(frData().fm).length;
-  return rowButton('fieldmanual', 'Field manual', 'How things work, a card for each job you solve.', n ? plural(n, 'card', 'cards') : 'Empty');
+  return rowButton('fieldmanual', 'Field manual', 'A card for each job you solve.', n ? plural(n, 'card', 'cards') : 'Empty');
 } });
 
 /* ---------- 2. suspects ---------- */

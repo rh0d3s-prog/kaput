@@ -100,4 +100,4 @@ ON_SUBMIT['restore-form'] = function () {
   render();
 };
 SCREENS.settings = viewSettings;
-HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, and a code to move your progress to another device.', ''); } });
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, and moving your save.', ''); } });

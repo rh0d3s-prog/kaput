@@ -1,0 +1,26 @@
+/* walk: the first-time look around (src/ext/walk.js). The page dims, the step's part stays lit inside a yellow ring,
+   and a small card beside it says what is there. Above every other panel (sheets are 40, the copy box 70). */
+.walk-back { position: fixed; inset: 0; z-index: 72; background: transparent; }
+/* No lit part (no layout yet, or the part is off screen): the whole page dims. */
+.walk-back:has(+ .walk-hole[hidden]) { background: rgba(4, 8, 12, .68); }
+.walk-hole { position: fixed; z-index: 73; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--tool), 0 0 0 200vmax rgba(4, 8, 12, .68); }
+.walk-card { position: fixed; z-index: 74; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(21rem, calc(100vw - 16px)); box-sizing: border-box; margin: 0; padding: .7rem .9rem .8rem;
+  background: var(--sheet, #fff); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,.3)); }
+/* Each step draws a new card and ring, so neither slides: they appear where they belong. */
+.walk-card.walk-pinned { transform: none; }
+@keyframes walk-in { from { opacity: 0; } }
+.walk-card, .walk-hole { animation: walk-in .18s ease-out; }
+.walk-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.walk-head .eyebrow { margin: 0; }
+.walk-card h2 { margin: .15rem 0 .25rem; font-size: 1.25rem; }
+.walk-body { margin: 0 0 .55rem; line-height: 1.4; }
+.walk-dots { display: flex; gap: .35rem; margin: 0 0 .55rem; }
+.walk-dots i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--rule, #ccc); }
+.walk-dots i.on { background: var(--tool); box-shadow: 0 0 0 1.5px var(--tool-edge, #a87b00); }
+.walk-card .actions { display: flex; justify-content: space-between; gap: .5rem; margin: 0; }
+.walk-card .actions .btn { flex: 1 1 0; }
+/* The last step: Back and Replay small above, Exit and Start below. */
+.walk-card .actions.walk-more { margin: 0 0 .45rem; }
+@media (prefers-reduced-motion: reduce) { .walk-card, .walk-hole { animation: none; } }

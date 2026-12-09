@@ -802,10 +802,10 @@ function plyRowMeta() {
   return nf ? nf + ' fresh to test' : plural(M.jobs.filter(plySeen).length, 'job', 'jobs') + ' shared' + (ns ? ' · ' + plural(ns, 'series', 'series') : '');
 }
 HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 85, html: function () {
-  return rowButton('players', 'Made by players', 'Boards other players built, by shop. Test, prove, vote, run a series.', plyRowMeta());
+  return rowButton('players', 'Made by players', 'Jobs other players built.', plyRowMeta());
 } });
 HOME_ROWS.push({ section: 'make', group: 'Play', order: 10, html: function () {
-  return rowButton('players', 'Play what players made', 'Every shared board and series, by shop, rating and length. Fresh ones need testers.', plyRowMeta());
+  return rowButton('players', 'Play what players made', 'Jobs other players built and shared.', plyRowMeta());
 } });
 // The back arrow of Made by players leads where the player came from: a shop's page, Build, else Work.
 AFTER_RENDER.push(function () {

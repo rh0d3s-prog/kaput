@@ -341,8 +341,8 @@ function triStartHTML(d) {
 // The card on Today, right under the day's job: the run of the day until it is played, then its score and a free run.
 function triCard() {
   var d = triData(), day = triToday(d);
-  return '<section class="tcard tcard-small tcard-sprint"><p class="eyebrow">Sprint · the fast game</p><p class="tcard-title">Triage: tap the part that failed</p>' +
-    '<p class="muted">' + (day ? 'Today’s run: <b>' + day.score + '</b>. A new one tomorrow.' : (TRI_MS / 1000) + ' seconds, the same boards for everyone.') + '</p>' +
+  return '<section class="tcard tcard-small tcard-sprint"><p class="eyebrow">Sprint · ' + (TRI_MS / 1000) + ' seconds</p><p class="tcard-title">Tap the part that failed</p>' +
+    '<p class="muted">' + (day ? 'Today’s run: <b>' + day.score + '</b>. A new one tomorrow.' : 'The same boards for everyone.') + '</p>' +
     '<div class="actions"><button class="btn small tool" data-act="tri-open">' + (day ? 'Free run' : 'Today’s run') + '</button></div></section>';
 }
 // From Today's card: Triage's first screen, where the card's button is. A finished run left in memory would open on
@@ -358,5 +358,5 @@ ROW_ICON.sprint = 'M13 3L5 13.500h6L10 21l8-10.500h-6z';
 ACT['tri-copy'] = function () { var r = app.tri; if (r && !r.active) shareText(triShare(r)); };
 HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 5, html: function () {
   var d = triData();
-  return rowButton('sprint', 'Sprint', 'Three fast rounds against the clock: Triage, Half-split and Call it.', !triToday(d) ? 'Today’s run' : 'Best ' + d.best);
+  return rowButton('sprint', 'Sprint', 'Three fast rounds against the clock.', !triToday(d) ? 'Today’s run' : 'Best ' + d.best);
 } });

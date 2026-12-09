@@ -94,16 +94,22 @@ var START_RIG = '<svg class="start-rig" viewBox="0 0 320 84" aria-hidden="true" 
   '<rect class="sr-part" x="176" y="34" width="32" height="16" rx="3"/><path class="sr-mark" d="M182 42h20"/>' +
   '<circle class="sr-glow" cx="268" cy="42" r="22"/><circle class="sr-bulb" cx="268" cy="42" r="14"/><path class="sr-fil" d="M261 35l14 14M275 35l-14 14"/>' +
   '<path class="sr-spark" d="M284 24l8-8M288 34l11-2M280 18l2-10"/></svg>';
+// The whole game in three steps, with the bench's own icons: what a first-time player needs before the first tap.
+var START_STEPS = '<ol class="start-steps" aria-label="How it works">' +
+  '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Look</b><span>free</span></li>' +
+  '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg><b>Test</b><span>one at a time</span></li>' +
+  '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><b>Fix</b><span>when you are sure</span></li></ol>';
 function viewStart() {
   if (!shellData().seen) { save.x.shell = { seen: 1 }; persist(); }
   return '<div class="start">' + START_RIG + '<div class="start-mark logo" role="img" aria-label="Kaput">KAPUT</div>' +
-    '<p class="start-promise">Something is broken. Find it, prove it, and learn how it works.</p>' +
+    '<p class="start-promise">Something is broken. Find it and fix it.</p>' + START_STEPS +
     '<div class="start-choices">' +
-    '<button class="start-choice" data-act="start-learn"><b>Fix your first machine</b><span>Start here: a short first job on the bench, with a guide.</span></button>' +
-    '<button class="start-choice" data-act="start-job"><b>Today’s job</b><span>One a day, the same for everyone.</span></button>' +
-    '<button class="start-choice" data-act="start-trade"><b>Pick a shop</b><span>' + countWord(SHELL_SHOPS.length) + ' of them, from cars to kitchens.</span></button>' +
-    '</div>' + (SCREENS.alpha ? '<div class="start-foot"><button class="link start-skip" data-act="go" data-to="home">Skip</button>' +
-    '<button class="link start-skip" data-act="go" data-to="alpha">Alpha notes</button></div>' : '<button class="link start-skip" data-act="go" data-to="home">Skip</button>') + '</div>';
+    '<button class="start-choice" data-act="start-learn"><b><span class="start-go" aria-hidden="true">▶</span> Start here</b><span>Fix your first machine. Two minutes; a guide shows you every tap.</span></button>' +
+    '<p class="start-or">Or jump in</p>' +
+    '<button class="start-choice" data-act="start-job"><b>Today’s job</b><span>The same for everyone.</span></button>' +
+    '<button class="start-choice" data-act="start-trade"><b>Pick a shop</b><span>Cars, kitchens and ' + (SHELL_SHOPS.length - 2) + ' more.</span></button>' +
+    '</div>' + (SCREENS.alpha ? '<div class="start-foot"><button class="link start-skip" data-act="go" data-to="home">I have played before</button>' +
+    '<button class="link start-skip" data-act="go" data-to="alpha">Alpha notes</button></div>' : '<button class="link start-skip" data-act="go" data-to="home">I have played before</button>') + '</div>';
 }
 ACT['start-learn'] = function () { acadStart(0); };
 ACT['start-job'] = function () { ACT['sig-daily'](); };
@@ -152,12 +158,17 @@ function viewToday() {
   try { if (shellShop() === 'auto' && window.KaputGarageDaily && typeof window.KaputGarageDaily.card === 'function') gd = String(window.KaputGarageDaily.card() || ''); } catch (e) { gd = ''; }
   // A new player (src/ext/starter.js) is led by the next Academy lesson: it takes the big card, and today's job
   // waits beside the rest as a small one. Nothing else on Today changes.
-  var ai = typeof acadNext === 'function' ? acadNext() : -1, lead = !cont && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
+  // A lesson left half done is still the lesson: it keeps the big card, with Continue, rather than giving way to
+  // today's job and a small Continue card below it.
+  var ai = typeof acadNext === 'function' ? acadNext() : -1, sg = app.sig, contAcad = !!(cont && sg && sg.src && sg.src.set === ACAD_SET && !(sg.G.solved || sg.G.failed) && !app.tree);
+  if (contAcad) ai = acadIndex(sg.src.id);
+  var lead = (!cont || contAcad) && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
+  if (lead && contAcad) cont = null;
   var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + (lead ? ' st-new' : '') + '" data-sec="today">';
   if (lead) {
-    h += '<section class="tcard tcard-job tcard-learn">' + shellHeroArt(lead.rig, 'acad-' + ai) + '<p class="eyebrow">' + (ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
+    h += '<section class="tcard tcard-job tcard-learn">' + shellHeroArt(lead.rig, 'acad-' + ai) + '<p class="eyebrow">' + (contAcad ? 'In progress · lesson ' + (ai + 1) + ' of ' + acadJobs().length : ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
       '<p class="tcard-line">' + (ai === 0 ? 'A short job with a guide: find the part that failed, and fix it.' : 'A short job on one idea, with a guide.') + '</p>' +
-      '<div class="actions"><button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button><button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
+      '<div class="actions">' + (contAcad ? '<button class="btn tool" data-act="go" data-to="sigplay">Continue lesson ' + (ai + 1) + '</button>' : '<button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button>') + '<button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
     h += '<section class="tcard tcard-small tcard-daymini"><p class="eyebrow">Today’s job</p><p class="tcard-title">' + esc(day.rig.title) + '</p>' +
       (srec ? '<p class="muted"><b>' + SIG_VERDICT[srec.verdict] + '</b> <span class="stars">' + starStr(srec.stars) + '</span></p><div class="actions"><button class="btn small" data-act="sig-share-daily">Share result</button></div>'
         : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">' + sigDayBtn('Play it') + '</button></div>') + '</section>';
@@ -549,7 +560,7 @@ LEVELS.forEach(function (l, i) {
 HOME_ROWS.push({ section: 'you', group: 'Record', order: 30, when: function () { return typeof SCREENS.achievements === 'function'; }, html: function () {
   var c = null;
   try { c = typeof achTally === 'function' ? achTally() : null; } catch (e) { c = null; }
-  return rowButton('achievements', 'Achievements', 'Medals for how well you think: bronze, silver and gold.', c ? c.got + ' of ' + c.total : 'Medals');
+  return rowButton('achievements', 'Achievements', 'Bronze, silver and gold medals.', c ? c.got + ' of ' + c.total : 'Medals');
 } });
 HOME_ROWS.push({ section: 'you', group: 'Settings', order: 20, html: function () { return rowButton('start', 'About', 'What Kaput is, and the three ways in.', 'Start'); } });
 

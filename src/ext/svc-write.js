@@ -294,7 +294,7 @@ function viewWrite() {
 SCREENS.write = viewWrite;
 HOME_ROWS.push({ section: 'make', order: 41, html: function () {
   var n = wsSaved().length;
-  return rowButton('write', 'Build a scenario', 'Start fresh on an empty board, or open one you saved.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
+  return rowButton('write', 'Build a scenario', 'Put parts on a board, break one.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
 } });
 // Two more ways in, straight from the Build section: a shop's template, and something brought in.
 ROW_ICON['write-tpl'] = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z';
@@ -304,10 +304,10 @@ function wsRow(k, title, desc, meta) {
 }
 HOME_ROWS.push({ section: 'make', order: 41.2, when: function () { return !!WST; }, html: function () {
   var mine = wsMyShop();
-  return wsRow('shops', 'Start from a template', 'A working system for each shop. Break a part, and it is a job.', mine ? esc(wsShopName(mine)) + ' and more' : plural(wsStarterIds().length, 'shop', 'shops'));
+  return wsRow('shops', 'Start from a template', 'A working machine to break.', mine ? esc(wsShopName(mine)) + ' and more' : plural(wsStarterIds().length, 'shop', 'shops'));
 } });
 HOME_ROWS.push({ section: 'make', order: 41.4, html: function () {
-  return wsRow('import', 'Bring one in', 'A scenario file, text from an AI, or a job code someone sent you.', 'File, text or code');
+  return wsRow('import', 'Bring one in', 'A file, AI text or a job code.', 'File, text or code');
 } });
 ACT['ws-go'] = function (el) {
   var k = el && el.getAttribute('data-k');

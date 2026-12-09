@@ -30,7 +30,7 @@ T.expect(/class="play sig-play[^"]*\bst-on\b[^"]*\bst-nobill\b/.test(T.html()), 
 T.expect(/data-d="brief"/.test(bar(T)) && /data-act="sig-manual"/.test(bar(T)) && /data-act="sig-hint"/.test(bar(T)), 'Briefing, Manual and Hint stay');
 T.expect(!/data-d="sus"/.test(bar(T)) && !/data-d="log"/.test(bar(T)), 'Suspects and Bench log wait');
 T.expect(!/sig-billhud/.test(hud(T)) && /<span>to aim for<\/span>/.test(hud(T)), 'the HUD counts tests, with par as the number to aim for, and no bill');
-T.expect(/<p class="sig-verdict st-goal">Tap a part to check it\./.test(T.html()) && !/Verdict: open/.test(T.html()), 'the goal line says what to do');
+T.expect(/<p class="sig-verdict st-goal">Tap a part\. Looking is free/.test(T.html()) && !/Verdict: open/.test(T.html()), 'the goal line says what to do');
 T.expect(/<ol class="st-steps">/.test(T.html()) && !/Nothing here tells you what is wrong/.test(T.html()), 'the empty tray gives three steps');
 T.expect(!/id="sig-call"/.test(T.html()), 'no Call your shot before its lesson');
 

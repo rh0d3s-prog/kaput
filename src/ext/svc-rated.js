@@ -290,7 +290,7 @@ function viewSvcRated() {
 SCREENS['svc-rated'] = viewSvcRated;
 HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 6, html: function () {
   var st = svcRatedState();
-  return rowButton('svc-rated', 'Rated', 'Jobs matched to your rating. Prove them at par to climb.', st.n === 0 && !st.hist.length ? 'Unrated' : String(st.r));
+  return rowButton('svc-rated', 'Rated', 'Jobs matched to your rating.', st.n === 0 && !st.hist.length ? 'Unrated' : String(st.r));
 } });
 
 // For tools/svc-rated-calibrate.js and the tests, which run the bundle headless.

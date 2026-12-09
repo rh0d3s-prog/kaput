@@ -20,7 +20,8 @@
    - Browsers allow sound only after a tap or key. A play that is refused is retried on the next one.
    - The same track carries on across screens; a change fades out over about a second and fades the next one in.
      Each track resumes where it left off during the visit.
-   - A hidden tab pauses the music; it resumes when the tab comes back. */
+   - A hidden tab pauses the music; it resumes when the tab comes back.
+   - The Music style setting swaps the recordings for the chip synth (below); the same rules hold for both. */
 var MUSIC_BASE = 'music/';
 // The Music setting is a slider, 0 (off) to 100, saved as a number in save.x.ui.music. The volume follows the square
 // of it, so the lower half of the slider is the fine half: 50 plays at 0.11, 70 at 0.22 (the first build's Low, which
@@ -29,7 +30,19 @@ var MUSIC_BASE = 'music/';
 var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 0, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
 function musicClamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
-var mus = { el: null, id: '', bad: {}, pos: {} };
+var mus = { el: null, id: '', kind: '', bad: {}, pos: {} };
+
+/* Music style (a trial): 'chip' plays the game's own chiptune (chip.js, chip-songs.js) where the browser has Web Audio;
+   anything else plays the recorded tracks. Saved in save.x.ui.musicStyle; recorded is the default. */
+function musicStyle() {
+  var x = save.x && save.x.ui;
+  return x && typeof x === 'object' && !Array.isArray(x) && x.musicStyle === 'chip' ? 'chip' : 'rec';
+}
+function musicKind() {
+  if (musicStyle() !== 'chip' || typeof chipCan !== 'function') return 'rec';
+  return chipCan(musicCtx()) ? 'chip' : 'rec';
+}
+function musicPosKey(id, kind) { return (kind === 'chip' ? 'chip:' : '') + id; }
 
 function musicPref() {
   var x = save.x && save.x.ui, v = x && typeof x === 'object' && !Array.isArray(x) ? x.music : '';
@@ -125,20 +138,24 @@ function musicPlay(el) {
   } catch (e) { /* no audio here */ }
 }
 // A hidden page stops at once: timers are slowed or frozen behind it, so a fade could leave the track playing there.
-function musicRetire(el, id, now) {
-  try { if (id && isFinite(el.currentTime)) mus.pos[id] = el.currentTime; } catch (e) { /* position is a courtesy */ }
+function musicRetire(el, key, now) {
+  try { if (key && isFinite(el.currentTime)) mus.pos[key] = el.currentTime; } catch (e) { /* position is a courtesy */ }
   if (now) { el.__musTo = 0; el.__musDone = null; musicStop(el); return; }
   musicFade(el, 0, function () { musicStop(el); });
 }
-function musicStart(id, vol) {
+function musicStart(id, vol, kind) {
   var el;
+  if (kind === 'chip') {
+    el = chipPlayer(musicCtx(), id, mus.pos[musicPosKey(id, 'chip')] || 0);
+    if (el) { mus.el = el; mus.id = id; mus.kind = 'chip'; musicPlay(el); musicFade(el, vol); return; }
+  }
   try { el = new Audio(); } catch (e) { return; }
   el.loop = true; el.preload = 'auto'; el.volume = 0;
   var resume = mus.pos[id] || 0;
   try {
     el.addEventListener('error', function () {
       if (mus.el !== el) return;
-      mus.bad[id] = 1; mus.el = null; mus.id = '';
+      mus.bad[id] = 1; mus.el = null; mus.id = ''; mus.kind = '';
       musicStop(el);
       musicSync();
     });
@@ -146,22 +163,22 @@ function musicStart(id, vol) {
   } catch (e) { /* a player without events still plays */ }
   el.src = MUSIC_BASE + id + '.mp3';
   musicRoute(el, el.src);
-  mus.el = el; mus.id = id;
+  mus.el = el; mus.id = id; mus.kind = 'rec';
   musicPlay(el);
   musicFade(el, vol);
 }
 // Brings what is playing in line with the screen and the settings. Safe to call at any time, as often as wanted.
 function musicSync() {
   if (typeof Audio !== 'function') return;
-  var vol = musicVolume(), id = vol && !musicHidden() ? musicPick() : '';
-  if (id && id === mus.id && mus.el) {
+  var vol = musicVolume(), id = vol && !musicHidden() ? musicPick() : '', kind = id ? musicKind() : '';
+  if (id && id === mus.id && kind === mus.kind && mus.el) {
     if (mus.el.paused) musicPlay(mus.el);
     musicFade(mus.el, vol);
     return;
   }
-  if (mus.el) musicRetire(mus.el, mus.id, musicHidden());
-  mus.el = null; mus.id = '';
-  if (id) musicStart(id, vol);
+  if (mus.el) musicRetire(mus.el, musicPosKey(mus.id, mus.kind), musicHidden());
+  mus.el = null; mus.id = ''; mus.kind = '';
+  if (id) musicStart(id, vol, kind);
 }
 // After a tap or a key: a play the browser refused before can start now, and a track routed through Web Audio needs
 // its context running (iOS suspends it after a call or a trip to the home screen). On a touch screen only touchend,
@@ -180,10 +197,17 @@ try {
 /* ---------- Settings, Play: Music ---------- */
 function musicWord(n) { return n ? String(n) : 'Off'; }
 function musicSettingHTML() {
-  var cur = musicPref();
+  var cur = musicPref(), chip = musicStyle() === 'chip';
   return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts off; slide to turn it on.</p></div>' +
     '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
-    '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>';
+    '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>' +
+    '<div class="set-row"><div><b>Music style</b><p class="muted">A trial: chiptune made in the game.</p></div>' +
+    '<button class="btn small' + (chip ? ' on' : '') + '" data-act="music-style" aria-pressed="' + chip + '">' + (chip ? 'Chiptune' : 'Recorded') + '</button></div>';
+}
+ACT['music-style'] = function () {
+  var x = save.x.ui && typeof save.x.ui === 'object' && !Array.isArray(save.x.ui) ? save.x.ui : (save.x.ui = {});
+  x.musicStyle = musicStyle() === 'chip' ? 'rec' : 'chip';
+  persist(); render();
 }
 function musicSet(t, keep) {
   var n = Number(t && t.value);

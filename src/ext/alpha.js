@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v70', 'Finding your way: a clearer start with one big Start here, the lesson you are on leads Today, the Academy guide counts its steps and lights the button to tap, and fewer words on the tiles. New trial: chiptune music made inside the game. Turn it on in Settings, Sound, Music style. Garden and Engines have their own songs; the other shops play its theme.'],
   ['v69', 'Sound fixed on phones: on iPhone the music no longer plays at full volume or stacks tracks, and sound starts on the first tap and comes back after a call. Music now starts off. Settings has separate switches for sound effects and music, and the speaker at the top mutes everything. Typing in a box no longer zooms the page on iPhone.'],
   ['v68', 'A new look. Section screens fill with big tiles, Today\'s main card shows the machine you will fix, the start screen breaks a lamp, medals are real bronze, silver and gold, the result leads with Next job, and big systems use the bench\'s icons. Everything is larger and easier to read on tall phones and fits mid-size phones.'],
   ['v67', 'Master class: one job in every shop, the hardest real cases we could find. Faults come and go, a clean reading is not proof, tests can be run again, and a job handed back unfixed comes back. Opens in a shop once both of its full jobs have three stars. Grade 5 is now called Expert.'],
@@ -77,6 +78,6 @@ function viewAlpha() {
 }
 SCREENS.alpha = viewAlpha;
 HOME_ROWS.push({ section: 'you', group: 'Settings', order: 5, html: function () {
-  return rowButton('alpha', 'Alpha notes', 'What to try, how to send your report, and what changed.', AL_CHANGES[0][0]);
+  return rowButton('alpha', 'Alpha notes', 'What to try and what changed.', AL_CHANGES[0][0]);
 } });
 ACT['al-ver'] = function (el) { app.alVer = (Number(app.alVer) || 0) + (el && el.getAttribute('data-d') === '-1' ? -1 : 1); render(); };

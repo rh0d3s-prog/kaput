@@ -9,7 +9,8 @@
 
    boot({ store: {...} }) starts with existing saved data; boot({ hash: '#rules' }) starts on a screen;
    boot({ globals: { claude: fake } }) defines window globals before the bundle runs.
-   boot({ starter: true }) keeps the starter bench for a new player (src/ext/starter.js); without it the bench is full.
+   boot({ walk: true }) lets the first-time look around (src/ext/walk.js) start; without it, it never starts on its own.
+boot({ starter: true }) keeps the starter bench for a new player (src/ext/starter.js); without it the bench is full.
    boot({ ext: 'window.__app = app;' }) adds script inside the UI closure, like one more src/ext file, for testing hooks.
    Timers do not fire by themselves: T.runTimers() runs whatever setTimeout has queued.
    A fresh boot with no hash opens on the start screen (#start), as a first visit does.
@@ -32,7 +33,7 @@ function boot(opts) {
   // opts.icons: 'icons' or 'auto' lets the play screen draw icon buttons (src/ext/svc-icons.js); otherwise it stays in words.
   // opts.starter: true keeps the starter bench (src/ext/starter.js) for a new player; otherwise it is off, as the tests
   // written before it expect.
-  code = code.replace(mark, () => (opts.bill ? '' : '\nSIG_BILL_FORCE = \'tests\';') + (opts.starter ? '' : '\nST_FORCE = \'off\';') + '\nIC_FORCE = ' + (opts.icons === 'icons' ? "'icons'" : opts.icons === 'auto' ? 'null' : "'words'") + ';\n' + (opts.ext || '') + (opts.manAll || process.env.KAPUT_MAN_ALL ? '\nSIG_MAN_PAGED = false;' : '') + '\n' + peek + '\n' + mark);
+  code = code.replace(mark, () => (opts.bill ? '' : '\nSIG_BILL_FORCE = \'tests\';') + (opts.starter ? '' : '\nST_FORCE = \'off\';') + (opts.walk ? '' : '\nWALK_FORCE = \'off\';') + '\nIC_FORCE = ' + (opts.icons === 'icons' ? "'icons'" : opts.icons === 'auto' ? 'null' : "'words'") + ';\n' + (opts.ext || '') + (opts.manAll || process.env.KAPUT_MAN_ALL ? '\nSIG_MAN_PAGED = false;' : '') + '\n' + peek + '\n' + mark);
   const handlers = {}, listeners = {}, els = {}, store = opts.store || {}, timers = [];
   // Several files may listen for the same event. handlers.click(ev) and friends call every listener, in order.
   function on(key, fn) {

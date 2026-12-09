@@ -816,7 +816,9 @@ function viewSigPlay() {
   if (g.drawer === 'brief' && !done && typeof fxIntroOn === 'function' && fxIntroOn(g)) h += fxIntroHTML(g);
   else if (g.drawer === 'brief' && !done) {
     h += '<aside class="sig-drawer sig-brief" role="dialog" aria-label="Briefing" data-dismissible="sig-drawer-close"><div class="tray-head"><h3>Briefing</h3>' + (typeof fxIntroButton === 'function' ? fxIntroButton(g) : '') + closeX('sig-drawer-close') + '</div>' +
-      sigBriefPages(g, (rig.story ? '<p class="complaint">' + esc(rig.story) + '</p>' : '') + (g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : ''), sigBenchNowHTML(g) + sigWorkOrderHTML(g)) + '</aside>';
+      sigBriefPages(g, (rig.story ? '<p class="complaint">' + esc(rig.story) + '</p>' : '') + (g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : ''), sigBenchNowHTML(g) + sigWorkOrderHTML(g)) +
+      // One plain way out, so no one has to find the x to begin.
+      '<div class="actions sig-brief-go"><button class="btn tool" data-act="sig-drawer-close">' + (G.steps.length ? 'Back to the bench' : 'Start the job') + '</button></div></aside>';
   }
   if (g.drawer === 'sus' && !done) h += frSusHTML(g, 'sig-drawer-close');
   h += sigFixSheetHTML(g);

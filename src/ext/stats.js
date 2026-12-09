@@ -141,6 +141,6 @@ function recPage() { var h = typeof window !== 'undefined' && Number(window.inne
   SCREENS.record = viewRecord;
   HOME_ROWS.push({ section: 'you', group: 'Record', order: 10, html: function () {
     var f = figures(logRows());
-    return rowButton('record', 'Record', 'How you are doing, and how often you had proof.', f.solved ? pct(f.provenShare) + ' proven' : 'No jobs yet');
+    return rowButton('record', 'Record', 'How often you had proof.', f.solved ? pct(f.provenShare) + ' proven' : 'No jobs yet');
   } });
 })();

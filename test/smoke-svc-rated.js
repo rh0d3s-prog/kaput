@@ -38,7 +38,7 @@ const openTo = (U, j) => j.chain.forEach(m => doAct(U, { k: 'open', m }));
 /* ---------- the Work row and the screen ---------- */
 {
   const home = T.index();
-  T.expect(/data-to="svc-rated"><span class="row-title">Rated<\/span><span class="row-desc">Jobs matched to your rating\. Prove them at par to climb\.<\/span><span class="row-meta">Unrated<\/span>/.test(home), 'the Rated row, untagged, says Unrated');
+  T.expect(/data-to="svc-rated"><span class="row-title">Rated<\/span><span class="row-desc">Jobs matched to your rating\.<\/span><span class="row-meta">Unrated<\/span>/.test(home), 'the Rated row, untagged, says Unrated');
   T.expect(T.where('data-to="svc-rated"') === 'work/Challenges', 'it sits in Work, Challenges');
   T.expect(!/data-to="rated"/.test(home), 'there is no other Rated');
   T.click('go', { to: 'work' });

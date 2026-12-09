@@ -7,6 +7,7 @@ const S = require('../src/signal.js');
 const SC = require('../src/signal-content.js');
 require('../src/sigpacks/0-academy.js');
 const LESSONS = SC.sets().find(s => s.id === 'academy').jobs;
+const END = /When you are sure which part failed|When you have seen every function work/;
 const FAULT_WORDS = /\b(broken|dead|short|shorted|weak|noisy|gappy|stuck|faulty|fault|blown|culprit|guilty|should|healthy|expected)\b/i;
 const ONOFF = /\bON\b|\bOFF\b|on or off|stuck on|stuck off/;
 const screenOf = T => (/wrap screen-([a-z0-9-]+)/.exec(T.els.app.className) || [])[1];
@@ -48,13 +49,13 @@ T.expect(screenOf(T) === 'sigplay' && !guide(T), 'lesson 1 opens on its briefing
 T.click('sig-drawer-close');
 T.expect(/Tap <b>Right lamp<\/b>/.test(guide(T)) && target(T) === 'p6', 'the guide points at the lit lamp');
 T.click('sig-sel', { s: 'p6' }); T.sane('guide look');
-T.expect(/supply and the fuse/.test(guide(T)) && !target(T), 'and says why, in one line');
+T.expect(/supply and the fuse/.test(guide(T)) && /Next: tap <b>Left cord<\/b>/.test(guide(T)) && target(T) === 'p3', 'and says why, then at once where to tap next');
 T.click('sig-sel', { s: 'p5' });
 T.expect(/Tap <b>Left cord<\/b>/.test(guide(T)) && target(T) === 'p3', 'then it points at the next part to test');
 T.click('sig-sel', { s: 'p3' });
 T.expect(pointed(T) === 'sig-meter' && /Measure it/.test(guide(T)), 'with the part picked, it points at the meter');
 T.click('sig-meter'); T.sane('after the meter');
-T.expect(!guide(T) && !pointed(T), 'after the key step it steps back');
+T.expect(END.test(guide(T) || '') && !target(T) && !pointed(T), 'after the key step it only says how a job ends, pointing at nothing');
 T.expect(!/data-act="sig-fix" data-tour/.test(T.html()), 'it never points at the fix');
 // Field note and next lesson.
 T.click('sig-fix'); T.click('sig-mode', { mode: 0 }); T.click('sig-fix-yes');
@@ -91,7 +92,7 @@ for (let i = 0; i < LESSONS.length; i++) {
   U.click('acad-lesson', { i }); U.click('sig-drawer-close');
   if (L.call) U.expect(/id="sig-call" checked/.test(U.html()), L.id + ': Call your shot is on');
   const said = [];
-  for (let n = 0; n < 8 && guide(U); n++) {
+  for (let n = 0; n < 8 && guide(U) && !END.test(guide(U)); n++) {
     said.push(guide(U));
     const t = target(U), a = pointed(U);
     U.expect(!/^sig-(fix|mode|fix-yes|swap|signoff)/.test(a || ''), L.id + ': the guide never points at a fix or a swap');
@@ -99,7 +100,7 @@ for (let i = 0; i < LESSONS.length; i++) {
     else if (a) { U.click(a); if (U.has('sig-call-none')) { said.push(guide(U) || ''); U.click('sig-call-none'); } }
     else { const st = L.guide.find(s => s.k === 'look' && sel(U) === s.s); U.click('sig-sel', { s: st ? (st.s === 'p0' ? 'p1' : 'p0') : 'p0' }); }
   }
-  U.expect(!guide(U), L.id + ': the guide steps back once its steps are done');
+  U.expect(END.test(guide(U) || '') && !target(U) && !pointed(U), L.id + ': once its steps are done the guide only says how a job ends');
   U.sane(L.id + ' guided');
   const text = said.join(' ').replace(/<[^>]+>/g, '');
   U.expect(said.length >= L.guide.length && !FAULT_WORDS.test(text) && !(cu && new RegExp('\\b' + S.MODES[cu.mode] + '\\b', 'i').test(text)), L.id + ': the guide never says what is wrong or what a reading ought to be: ' + text.slice(0, 80));

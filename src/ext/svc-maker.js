@@ -16,7 +16,7 @@ function bmCheckHTML(st, A, v) {
     '<div><dt>Suspects at the start</dt><dd>' + v.suspects0 + '</dd></div></dl>' + (notes.length ? '<ul class="bm-notes">' + notes.join('') + '</ul>' : '<p class="bm-ok">Ready to play.</p>');
 }
 HOME_ROWS.push({ section: 'make', group: 'Play', order: 20, when: function () { return typeof SCREENS.players === 'function'; }, html: function () {
-  return '<button class="row" data-act="make-shared"><span class="row-title">Your shared jobs</span><span class="row-desc">The jobs you have shared with players, and a job to play from a code.</span><span class="row-meta">Players</span>' + rowIcon('players') + '</button>';
+  return '<button class="row" data-act="make-shared"><span class="row-title">Your shared jobs</span><span class="row-desc">Jobs you shared, or play one from a code.</span><span class="row-meta">Players</span>' + rowIcon('players') + '</button>';
 } });
 // From Make, the players' page opens on Your jobs (src/ext/svc-players.js keeps its tab in app.fitTab.players).
 ACT['make-shared'] = function () { app.fitTab = app.fitTab || {}; app.fitTab.players = 'mine'; go('players'); };
