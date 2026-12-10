@@ -12,6 +12,17 @@
     border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 18px 44px -10px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .25);
   }
   .sig-play.an-float .play-side > .sig-log { display: block; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+
+  /* The Academy guide's step, beside the part it names. The side column's how-to would say it again, far away. */
+  .acad-guide.acad-call { position: fixed; z-index: 29; margin: 0; width: min(20rem, calc(100vw - 16px)); left: -999px; top: 0;
+    box-shadow: 0 0 0 1px var(--tool-edge, var(--tool)), 0 14px 36px -8px rgba(0, 0, 0, .6); }
+  .sig-play.acad-called .play-side > .tray:not(.live):not(:has(.sig-end, .confirm)) { display: none; }
+  .sig-play.acad-called .play-side > .sig-log { display: block; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+}
+
+/* A very wide window: the bench and its side column stay together in the middle instead of at the two edges. */
+@media (min-width: 1500px) {
+  .wrap.screen-sigplay, .wrap.screen-treeplay { max-width: 92rem; }
 }
 
 /* Phone: the bench slides up so the picked part shows above the part panel (anLift). */

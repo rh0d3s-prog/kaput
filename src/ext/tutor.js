@@ -440,7 +440,13 @@ AFTER_RENDER.push(function () {
   var phone = false;
   try { phone = !!(window.matchMedia && window.matchMedia('(max-width: 899px)').matches); } catch (e) { phone = false; }
   var inTray = /<section class="tray live"/.test(h);
+  // On a desk, a step that names a part is said beside that part (z-anchor places it), not in the side column: the
+  // eye stays on the board. Without a window (the harness) it stays in the tray as before.
+  var wide = false, at = String(st.s || '').replace(/[^a-z0-9]/gi, '');
+  try { wide = !phone && (window.innerWidth || 0) >= 900; } catch (e) { wide = false; }
+  var callAt = wide && !inTray && at && h.indexOf(' data-s="' + at + '"') >= 0;
   if (phone && !inTray) h += card.replace('class="acad-guide"', 'class="acad-guide acad-float"');
+  else if (callAt) h = h.replace(/<div class="play sig-play([^"]*)"/, '<div class="play sig-play$1 acad-called"') + card.replace('class="acad-guide"', 'class="acad-guide acad-call" data-at="' + at + '"');
   else h = h.replace(/<section class="tray( live)?"([^>]*)>/, function (m) { return m + card; });
   if (st.s) h = h.replace(new RegExp('<g class="([^"]*)"( data-act="sig-sel" data-s="' + st.s + '")'), '<g class="$1 acad-target"$2');
   // The button the guide points at is the one bright thing in the tray: the others step back.

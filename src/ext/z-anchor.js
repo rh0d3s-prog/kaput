@@ -68,6 +68,10 @@ function anPanels() {
   var play = $app.querySelector('.sig-play.has-sel'), bench = play && play.querySelector('.bench[data-sel]');
   var tray = play && play.querySelector('.play-side > .tray[data-dismissible]'), sel = bench ? bench.getAttribute('data-sel') : '';
   if (tray && sel) out.push({ el: tray, kind: 'tray', key: 'tray|' + sel, play: play, part: bench.querySelector('[data-s="' + sel.replace(/[^a-z0-9]/gi, '') + '"]') });
+  // The Academy guide's step, said beside the part it names (tutor.js marks it acad-call).
+  var call = $app.querySelector('.acad-guide.acad-call[data-at]'), cb = $app.querySelector('.sig-play .bench');
+  if (call && cb) { var at = (call.getAttribute('data-at') || '').replace(/[^a-z0-9]/gi, ''), tx = call.querySelector('.acad-guide-text');
+    out.push({ el: call, kind: 'call', key: 'call|' + at + '|' + (tx ? tx.textContent : ''), part: at ? cb.querySelector('[data-s="' + at + '"]') : null }); }
   return out;
 }
 
@@ -162,6 +166,28 @@ function anPlace(p, isNew) {
     anSet(p.el, at.l, at.t);
     if (isNew) anGrow(p.el, (a.l + a.r) / 2 - at.l, (a.t + a.b) / 2 - at.t, false);
     return;
+  }
+  if (p.kind === 'call') {
+    var pa = anRect(p.part);
+    if (!pa || !wide) return;
+    var av = [], ps = $app.querySelectorAll('.sig-bench [data-s]'), j;
+    for (j = 0; j < ps.length; j++) if (ps[j] !== p.part) { var q = anRect(ps[j]); if (q && q.w < 400) av.push(q); }
+    var cw = p.el.offsetWidth, ch = p.el.offsetHeight;
+    var cs = anSpot(pa, cw, ch, av, ['right', 'left', 'below', 'above'], anBox(null));
+    anSet(p.el, cs.l, cs.t);
+    if (isNew) anGrow(p.el, (pa.l + pa.r) / 2 - cs.l, (pa.t + pa.b) / 2 - cs.t, false);
+    return;
+  }
+  // A briefing is read before anything else: it opens over the middle of the board, not in a corner.
+  if (p.kind === 'drawer' && wide && p.el.classList.contains('sig-brief')) {
+    var bb = anRect($app.querySelector('.sig-play .bench'));
+    if (bb) {
+      var dw = p.el.offsetWidth, dh = p.el.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      var dl = Math.max(8, Math.min(W - dw - 8, bb.l + (bb.w - dw) / 2)), dt = Math.max(8, Math.min(H - dh - 8, bb.t + (bb.h - dh) / 2));
+      anSet(p.el, dl, dt);
+      if (isNew) anGrow(p.el, a ? (a.l + a.r) / 2 - dl : dw / 2, a ? (a.t + a.b) / 2 - dt : dh / 2, false);
+      return;
+    }
   }
   if (!a) return;
   if (p.kind === 'sheet' && wide) {
