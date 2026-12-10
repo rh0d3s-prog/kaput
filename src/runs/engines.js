@@ -21,7 +21,7 @@
       { id: 'oil', name: 'Oil, plug and air filter', cost: 16, fresh: 16 }
     ],
     steps: [
-      { id: 'oil', name: 'Oil, plug and air filter', on: ['you'], dur: 2, uses: ['oil'] },
+      { id: 'oil', name: 'Change oil, plug and filter', on: ['you'], dur: 2, uses: ['oil'] },
       { id: 'drain', name: 'Drain the old gas', on: ['you'], dur: 1 },
       { id: 'carb', name: 'Pull the carburetor', on: ['you'], dur: 1, after: ['drain'] },
       { id: 'soak', name: 'Soak the carburetor', on: ['bath'], dur: 2, after: ['carb'], line: 'Twenty minutes in the warm bath. It looks after itself.' },
@@ -64,11 +64,11 @@
       { id: 'oil', name: 'Gear oil', cost: 12, fresh: 12 }
     ],
     steps: [
-      { id: 'hose', name: 'Set the hose in the test tank', on: ['you'], dur: 1, line: 'Drag the hose over and turn it on.' },
+      { id: 'hose', name: 'Hose into the test tank', on: ['you'], dur: 1, line: 'Drag the hose over and turn it on.' },
       { id: 'tank', name: 'Test tank fills', on: ['tank'], dur: 3, after: ['hose'], line: 'It looks after itself.' },
       { id: 'open', name: 'Pull the gear case plugs', on: ['you'], dur: 1, line: 'Top and bottom plug out, a pan underneath.' },
       { id: 'drain', name: 'Gear oil drains', on: ['pan'], dur: 2, after: ['open'], line: 'It looks after itself.' },
-      { id: 'pump', name: 'Drop the lower unit, new impeller', on: ['you'], dur: 2, uses: ['imp'], line: 'Housing off, the new impeller turned the right way in, the unit back up.' },
+      { id: 'pump', name: 'Lower unit off, new impeller', on: ['you'], dur: 2, uses: ['imp'], line: 'Housing off, the new impeller turned the right way in, the unit back up.' },
       { id: 'plugs', name: 'Plugs and fuel filter', on: ['you'], dur: 1 },
       { id: 'refill', name: 'Refill the gear oil', on: ['you'], dur: 1, after: ['drain', 'pump'], uses: ['oil'], line: 'Pumped in at the bottom plug until it shows at the top.' },
       { id: 'start', name: 'Start it in the tank', on: ['you'], dur: 1, after: ['refill', 'plugs', 'tank'], uses: ['fuel'] },
@@ -88,7 +88,7 @@
     cases: [[], ['lean'], ['set'], ['cold'], ['cold', 'lean'], ['cold', 'set']],
     checks: [
       { id: 'look', name: 'Look over the can and the box', dur: 0, cost: 0, line: 'A glance at the fuel and the spare.', reads: { '': 'Tinted fuel. An impeller in a plastic bag.', lean: 'Tinted fuel. An impeller in a plastic bag.', set: 'Tinted fuel. An impeller in a plastic bag.' } },
-      { id: 'jar', name: 'Jar the premix beside a fresh mix', on: ['you'], dur: 1, cost: 1, line: 'One jar from the can, one mixed right, side by side.', reads: { '': 'The two jars are the same tint.', lean: 'The can\'s jar is clearly paler.' } },
+      { id: 'jar', name: 'Jar the premix by a fresh mix', on: ['you'], dur: 1, cost: 1, line: 'One jar from the can, one mixed right, side by side.', reads: { '': 'The two jars are the same tint.', lean: 'The can\'s jar is clearly paler.' } },
       { id: 'flex', name: 'Flex the spare\'s vanes', on: ['you'], dur: 1, cost: 0, line: 'Out of the bag, bend each vane back and let go.', reads: { '': 'Every vane springs straight back.', set: 'The vanes stay curled one way; one has a crack at its root.' } }
     ],
     how: ['Why you watch the stream', 'An outboard is cooled by lake or sea water that its impeller pumps up through the engine. A small hole, the tell-tale, squirts some of it out so you can see it is flowing. No stream means no cooling: shut it down before it overheats. Cold gear oil drains slowly, so the plugs come out first thing and it drains while you work. Two-strokes also take their oil mixed in the fuel, so a can mixed short of oil does its damage quietly, on the first long run.']
@@ -102,7 +102,7 @@
   R.add({
     id: 'fj-en-leansaw', shop: 'engines', grade: 6,
     title: 'Saw that will not hold a tune',
-    story: 'A felling saw races at idle and bogs in the cut once it warms up. The owner fitted a new carb and tuned it twice; it ran right for a while each time. Back by noon.',
+    story: 'A felling saw races at idle and bogs in the cut once it warms up. The owner fitted a new carb and tuned it twice; it ran right for a while each time. The crew wants it by noon.',
     scene: 'A 60 cc saw from a tree crew. The new carb came from an online seller a month ago. Cold, the saw idles fine and cuts clean for a few minutes. You have a pressure and vacuum tester, a can of carb cleaner, a tach, and the shop saw\'s carb, known good.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 660 }, ticks: 10,

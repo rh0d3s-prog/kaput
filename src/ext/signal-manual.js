@@ -91,7 +91,7 @@ function sigManualHTML(rig, C, cfg, opts) {
     }
     if (mi >= 0 && !((C.mods[mi].ports >> i) & 1) && !sigIsOut(P[i].t)) notes.push('Behind the cover.');
     if (P[i].b) notes.push('Buried: each tool costs one more.');
-    var words = sigWords('scope', code, sk, P[i]) + (sigIsOut(P[i].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk) + ', ' + W.glow[code >> 3] : '');
+    var words = sigWords('scope', code, sk, P[i]) + (sigIsOut(P[i].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk, P[i]) + ', ' + W.glow[code >> 3] : '');
     rows.push('<tr data-tp="' + i + '"><th scope="row">' + esc(P[i].n) + '</th><td>' + (mi >= 0 ? esc(M[mi].name) : 'none') + '</td>' +
       '<td class="sig-exp">' + sigChipSVG('scope', code, 'Expected at ' + P[i].n + ': ' + sigWords('scope', code, sk, P[i]), 'chip-exp', sk) + ' <span>' + words + '</span></td><td>' + (notes.join(' ') || '') + '</td></tr>');
   });

@@ -31,7 +31,7 @@ const ADVICE = /\b(should|recommend|recommended|invest|investing|investment|stoc
 
 // Stable ids and pinned pars, in set order.
 const PARS = { 'bd-twice': 1, 'bd-hold': 2, 'bd-split': 2, 'bd-grace': 3, 'bd-stub': 3, 'bd-card': 3, 'bd-trial': 3, 'bd-fees': 3,
-  'bd-w4': 4, 'bd-cap': 4, 'bd-sync': 6, 'bd-away': 7 };
+  'bd-w4': 4, 'bd-cap': 5, 'bd-sync': 6, 'bd-away': 7 };
 
 const set = SC.sets().find(s => s.id === 'budget');
 ok(!!set, 'the budget set is registered');

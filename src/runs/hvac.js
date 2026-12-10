@@ -25,9 +25,9 @@
       { id: 'press', name: 'Pressure-test with nitrogen', on: ['nitro'], dur: 2, after: ['braze'], line: 'Pressurize the lines and let them stand.' },
       { id: 'wire', name: 'Wire the disconnect and stat', on: ['you'], dur: 2, line: 'Power to the disconnect, the thermostat cable to the unit.' },
       { id: 'vac', name: 'Pull a vacuum', on: ['pump'], dur: 3, after: ['press'], uses: ['oil'], line: 'The pump on the service ports, a micron gauge on the line.' },
-      { id: 'hold', name: 'Valve off and watch the gauge', on: [], dur: 1, opt: true, after: ['vac'], line: 'Close the pump off and see if the vacuum holds.' },
+      { id: 'hold', name: 'Valve off, watch the gauge', on: [], dur: 1, opt: true, after: ['vac'], line: 'Close the pump off and see if the vacuum holds.' },
       { id: 'open', name: 'Open the valves', on: ['you'], dur: 1, after: ['vac'], line: 'Release the factory charge into the lines.' },
-      { id: 'start', name: 'Start up and check the charge', on: ['you'], dur: 2, after: ['open', 'wire'] }
+      { id: 'start', name: 'Start up, check the charge', on: ['you'], dur: 2, after: ['open', 'wire'] }
     ],
     rules: [
       { k: 'first', a: 'hold', b: 'open', loss: 3, why: 'Open the valves without a hold test and a small leak at a joint goes unnoticed. The unit is low on charge and warm by next month.' },
@@ -41,16 +41,16 @@
     checks: [
       { id: 'look', name: 'Look over the drier and pump', dur: 0, cost: 0, line: 'A glance at the drier ends and the pump.', reads: { '': 'Clean copper ends. The pump looks fine.', wet: 'Clean copper ends. The pump looks fine.', oil: 'Clean copper ends. The pump looks fine.' } },
       { id: 'glass', name: 'Look at the pump sight glass', on: ['you'], dur: 1, cost: 0, line: 'Tip the pump and look at the oil.', reads: { '': 'Clear oil, up to the line.', oil: 'Cloudy, milky oil.' } },
-      { id: 'eye', name: 'Read the moisture eye', on: ['you'], dur: 1, cost: 0, line: 'Cap the sight glass, let its eye settle, read the color against the ring.', reads: { '': 'The eye is green: dry.', wet: 'The eye has turned yellow: wet.' } }
+      { id: 'eye', name: 'Read the moisture eye', on: ['you'], dur: 1, cost: 0, line: 'Thread the sight glass onto the drier, cap the pair, let the eye settle and read its color against the ring.', reads: { '': 'The eye is green: dry.', wet: 'The eye has turned yellow: wet.' } }
     ],
-    how: ['Why a vacuum, and why a hold test', 'Air and water left in the lines do not belong with refrigerant. Water freezes in the tiny metering opening and makes acid with the oil. A deep vacuum boils the water off, but only with clean pump oil. Valving the pump off and watching the gauge shows whether it holds: if it rises, there is a leak or water still in there.']
+    how: ['Why a vacuum, and why a hold test', 'Air and water left in the lines wreck a system. Water freezes in the tiny metering opening and makes acid with the oil. A deep vacuum boils the water off, but only with clean pump oil. Valving the pump off and watching the gauge shows whether it holds: if it rises, there is a leak or water still in there.']
   });
 
   // Real procedure: a straight gas furnace replacement, usually a 4 to 8 hour day: bend the transition, shut down, pull, set, vent, gas and wiring, start-up and combustion check.
   R.add({
     id: 'fj-hv-furnace', shop: 'hvac', grade: 5,
     title: 'Furnace swap on a cold morning',
-    story: 'Replace a dead furnace on a freezing morning, with a young family at home. The heat must be off as short a time as can be, and back on by noon.',
+    story: 'Replace a failing furnace on a freezing morning, with a young family at home. The heat must be off as short a time as can be, and back on by noon.',
     scene: 'A basement furnace room. Ten degrees outside, and the house is holding at 64 with the old furnace limping. The new furnace was opened at the warehouse to check the model. Your helper is two weeks on the job. The vent fittings come from the rack at the shop.',
     goal: { name: 'Comfort', max: 10 },
     time: { step: 30, unit: 'min', start: 480 }, ticks: 9,
@@ -67,7 +67,7 @@
       { id: 'pull', name: 'Pull the old furnace', on: ['you'], dur: 1, after: ['off'], line: 'Disconnect everything and wheel it clear on the dolly.' },
       { id: 'set', name: 'Set the new furnace', on: ['you', 'helper'], dur: 1, after: ['pull'], uses: ['furn'], line: 'Down the stairs and onto its base, the two of you.' },
       { id: 'vent', name: 'Fit the vent and drain', on: ['helper'], dur: 1, after: ['set'], uses: ['vent'] },
-      { id: 'gas', name: 'Gas, wiring and plenum', on: ['you'], dur: 2, after: ['set', 'plenum'], line: 'The gas line joined, the thermostat wired, the plenum fastened and sealed.' },
+      { id: 'gas', name: 'Gas, wiring and plenum', on: ['you'], dur: 2, after: ['set', 'plenum'], line: 'The gas line joined and soap-tested, the thermostat wired, the plenum fastened and sealed.' },
       { id: 'haul', name: 'Haul the old one out', on: ['helper'], dur: 1, after: ['pull'], line: 'Up the stairs and onto the truck.' },
       { id: 'start', name: 'Start up and test', on: ['you'], dur: 1, after: ['vent', 'gas'], uses: ['ign'], line: 'Watch a full heat cycle, check the gas pressure and the flame.' }
     ],
@@ -128,7 +128,7 @@
       { id: 'look', name: 'Check switch, hoses and trap', dur: 0, cost: 0, line: 'Furnace at rest: the switch on a hand pump, the hoses, the trap.',
         reads: { '': 'The switch closes on the hand pump, the hoses are tight, the trap is clear.', trap: 'The switch closes on the hand pump, the hoses are tight, the trap is clear.' } },
       { id: 'mano', name: 'Manometer on the switch hose', dur: 1, cost: 0, again: 3, line: 'A tee in the switch hose and the manometer on it while the furnace runs.',
-        reads: { '': '-1.4 in. of suction, steady; the switch stays closed.', trap: 'Suction sags to -0.8 in.; the switch opens and it locks out.', fan: 'Suction sags to -0.8 in.; the switch opens and it locks out.', sw: 'Suction holds at -1.4 in., yet the switch opens and it locks out.' } },
+        reads: { '': 'Suction steady at 1.4 inches of water; the switch stays closed.', trap: 'Suction sags to -0.8 in.; the switch opens and it locks out.', fan: 'Suction sags to -0.8 in.; the switch opens and it locks out.', sw: 'Suction holds at -1.4 in., yet the switch opens and it locks out.' } },
       { id: 'tach', name: 'Tach the exhaust fan', dur: 1, cost: 0, again: 2, line: 'A strip of tape on the fan hub and the tachometer on it while it runs.',
         reads: { '': 'The fan holds 3,300 rpm.', fan: 'The fan has dropped to 2,700 rpm.' } },
       { id: 'co', name: 'Log flue CO through a long run', on: ['you', 'furn'], dur: 4, cost: 0, watch: true, adds: ['long'], line: 'The analyzer probe in the flue, a reading every minute through an hour of heat.',

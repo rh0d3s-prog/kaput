@@ -9,7 +9,7 @@
   R.add({
     id: 'fj-mc-valves', shop: 'motorcycles', grade: 4,
     title: 'Valve check before a long tour',
-    story: 'A rider leaves on a two-week tour tomorrow and rode in for the major service: oil, and the valve clearances checked and set. Done and test-ridden by 10:40.',
+    story: 'A rider leaves on a two-week tour tomorrow and rode in for the major service: oil, and the valve clearances checked and set. Done and test-ridden by 2:00.',
     scene: 'The bike rolls into the bay hot from the ride over. A shim kit and a valve cover gasket came from the parts counter this morning; the gasket bag was torn open on the shelf. The rider is waiting with a coffee.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 540 }, ticks: 12,
@@ -23,7 +23,7 @@
     steps: [
       { id: 'drain', name: 'Drain the oil', on: ['you'], dur: 1, line: 'It came in hot.' },
       { id: 'strip', name: 'Seat, tank and covers off', on: ['you'], dur: 1 },
-      { id: 'cool', name: 'Let the engine cool', on: [], dur: 3, line: 'Half an hour with a fan on it.' },
+      { id: 'cool', name: 'Let the engine cool', on: [], dur: 3, line: 'An hour and a half with a fan on it.' },
       { id: 'valves', name: 'Measure and shim the valves', on: ['you'], dur: 2, after: ['strip'], uses: ['shims'], line: 'Feeler gauges, then the cams out to swap shims where it is tight.' },
       { id: 'cover', name: 'Valve cover on', on: ['you'], dur: 1, after: ['valves'], uses: ['gasket'] },
       { id: 'fill', name: 'New filter and oil', on: ['you'], dur: 1, after: ['drain'], uses: ['oil'] },
@@ -33,7 +33,7 @@
     rules: [
       { k: 'by', a: 'drain', t: 2, loss: 1, why: 'Warm oil runs out thin and carries the grit with it. Let it cool and the dirty oil clings to the inside.' },
       { k: 'first', a: 'cool', b: 'valves', loss: 3, why: 'Clearances are set cold. A hot engine is bigger: set it hot and the gap closes up as it cools, and a valve that does not shut burns.' },
-      { k: 'by', a: 'ride', t: 10, loss: 2, why: 'The rider was promised the bike at 10:40 to pack for the tour.' }
+      { k: 'by', a: 'ride', t: 10, loss: 2, why: 'The rider was promised the bike at 2:00 to pack for the tour.' }
     ],
     faults: [
       { id: 'shim', name: 'A shim was marked wrong', k: 'bad', stock: 'shims', loss: 4, why: 'One shim in the kit was thicker than its number. Fitted, that valve is too tight, and on a long tour it starts to burn.' },
@@ -86,7 +86,7 @@
     cases: [[], ['cell'], ['cem'], ['slow'], ['cell', 'slow'], ['cem', 'slow']],
     checks: [
       { id: 'look', name: 'Look over the box and kit', dur: 0, cost: 0, line: 'A quick look at both.', reads: { '': 'The box is crushed at a corner. The kit is all there.', cell: 'The box is crushed at a corner. The kit is all there.', cem: 'The box is crushed at a corner. The kit is all there.' } },
-      { id: 'case', name: 'Inspect the battery case', dur: 1, cost: 0, line: 'Out of the box, under a light, every face.', reads: { '': 'Clean, square, no marks.', cell: 'A hairline line runs down one end.' } },
+      { id: 'case', name: 'Inspect the battery case', dur: 1, cost: 0, line: 'Out of the box, under a light, every face.', reads: { '': 'Clean, square, no marks.', cell: 'A hairline runs down one end.' } },
       { id: 'squeeze', name: 'Squeeze out some cement', dur: 1, cost: 0, line: 'A dab on a scrap of rubber.', reads: { '': 'Thin and wet, it spreads easily.', cem: 'Thick and stringy, it drags.' } }
     ],
     how: ['Why a new battery waits', 'A battery shipped dry has plates that have never seen acid. Filled, they need a while to soak it up before any current goes in, or the plates never take a full charge and the battery dies early. A patch is the same kind of wait: the cement must flash dry first, but not sit long. The trick is to start the slow things first: fill the battery before the wheel comes out, so it stands and charges while you patch.']
@@ -133,7 +133,7 @@
         reads: { '': 'Ran the whole twenty minutes. A strong spark at the end.', crimp: 'Sputtered and died at eleven minutes. No spark at the plug.', pick: 'Sputtered and died at eleven minutes. No spark at the plug.', vent: 'Sputtered and died at eleven minutes. A strong spark at the plug.' } },
       { id: 'hot', name: 'Meter the pickup hot', dur: 2, cost: 10, again: 2, adds: ['hot'], line: 'Ride it twenty minutes, pull over, unplug the pickup and meter it right at its own plug.',
         reads: { '': '205 ohms: inside the book\'s 150 to 250.', pick: 'Open circuit: the meter shows nothing at all.' } },
-      { id: 'idle', name: 'Idle it an hour, spark light on', dur: 6, cost: 10, watch: true, adds: ['hot'], line: 'On the stand with an inline spark light clipped to a lead, watched from the bench.',
+      { id: 'idle', name: 'Run it an hour, spark light on', dur: 6, cost: 10, watch: true, adds: ['hot'], line: 'On the stand at a fast idle with a shop fan on it, an inline spark light clipped to a lead.',
         reads: { '': 'Idled the hour. The light flashed steady throughout.', crimp: 'Died at fourteen minutes; the spark light went dark first.', pick: 'Died at fourteen minutes; the spark light went dark first.', vent: 'Died at fourteen minutes; the light kept flashing as it slowed.' } }
     ],
     how: ['Why you test it the moment it dies', 'A stall that comes after ten minutes and goes away when the bike cools is heat, and fuel and spark fail the same way to the rider. So catch it in the act: a spark tester right when it quits tells fuel from ignition. A part that opens when hot often meters fine cold, and a crack may hold one ride and part the next. One clean ride proves little. Make it fail, test it hot, then prove the fix the same way.']

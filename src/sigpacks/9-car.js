@@ -32,7 +32,7 @@
         p('wire', 6, 1, 'Starter motor', [8])] },
       { id: 'RELAY', name: 'Starter relay circuit', outs: [5], parts: [
         p('in', 0, 0, 'Contact feed', [], { k: 0 }), p('in', 0, 2, 'Coil feed', [], { k: 1 }), p('buffer', 1, 2, 'Relay coil', [1]),
-        p('wire', 2, 2, 'Coil ground', [2]), p('and', 3, 1, 'Contacts', [0, 3]), p('wire', 4, 1, 'S wire', [4])] },
+        p('wire', 2, 2, 'Coil ground', [2]), p('and', 3, 1, 'Contacts', [0, 3]), p('wire', 4, 1, 'S wire', [4]), p('meter', 3, 3, 'Relay click', [3])] },
       { id: 'ENG', name: 'Engine', outs: [11, 14, 15, 16], parts: [
         p('in', 0, 0, 'Ignition feed', [], { k: 0 }), p('in', 0, 3, 'Starter turning', [], { k: 1 }), p('in', 0, 5, 'A/C request', [], { k: 2 }),
         p('buffer', 1, 0, 'Main relay', [0]), p('buffer', 1, 3, 'Crank sensor', [1]), p('box', 2, 0, 'Pump circuit', [3, 4], { b: 4 }),
@@ -48,34 +48,34 @@
         p('in', 0, 0, 'Field feed', [], { k: 0 }), p('in', 0, 2, 'Engine turning', [], { k: 1 }), p('regulator', 1, 0, 'Voltage reg', [0]),
         p('wire', 1, 2, 'Drive belt', [1]), p('and', 2, 1, 'Rotor', [2, 3]), p('wire', 3, 1, 'Stator', [4]), p('wire', 4, 1, 'Diodes', [5]),
         p('wire', 5, 1, 'Charge wire', [6]), p('not', 5, 2, 'Lamp driver', [6]), p('and', 6, 2, 'Lamp circuit', [0, 8])] },
-      { id: 'FAN', name: 'Cooling fan', outs: [7], parts: [
+      { id: 'FAN', name: 'Fan circuit', outs: [7], parts: [
         p('in', 0, 0, 'Fan power', [], { k: 0 }), p('in', 0, 2, 'Engine heat', [], { k: 1 }), p('in', 0, 4, 'A/C signal', [], { k: 2 }),
-        p('fuse', 1, 0, 'Fan fuse', [0]), p('sensor', 1, 2, 'Coolant sensor', [1]), p('or', 2, 3, 'Fan control', [4, 2]),
-        p('and', 3, 1, 'Fan relay', [3, 5]), p('wire', 4, 1, 'Fan wiring', [6])] },
+        p('fuse', 1, 0, 'Fan fuse', [0]), p('sensor', 1, 2, 'Coolant sensor', [1]), p('or', 3, 3, 'Fan control', [9, 2]),
+        p('and', 4, 1, 'Fan relay', [8, 5]), p('wire', 5, 1, 'Fan wiring', [6]), p('wire', 2, 0, 'Fuse lead', [3]), p('wire', 2, 2, 'Sensor plug', [4])] },
       { id: 'LIGHT', name: 'Lighting', outs: [7, 8], parts: [
-        p('in', 0, 0, 'Light power', [], { k: 0 }), p('in', 0, 2, 'Switch signal', [], { k: 1 }), p('wire', 1, 0, 'Light feed', [0]),
+        p('in', 0, 0, 'Light power', [], { k: 0 }), p('in', 0, 2, 'Switch signal', [], { k: 1 }), p('wire', 1, 0, 'Supply wire', [0]),
         p('load', 1, 4, 'Dome light', [0]), p('fuse', 2, 0, 'Lights fuse', [2]), p('and', 3, 1, 'Light relay', [4, 1]),
-        p('wire', 4, 1, 'Lamp ground', [5]), p('wire', 5, 0, 'Left feed', [6]), p('wire', 5, 2, 'Right feed', [6])] }] };
+        p('wire', 4, 1, 'Headlight splice', [5]), p('wire', 5, 0, 'Left feed', [6]), p('wire', 5, 2, 'Right feed', [6])] }] };
   }
 
   // The manual: how the healthy car works, board by board. It never says what is wrong.
   var BOARDS = {
     CAR: { line: 'The whole car as you find it: the battery, the key and the switches, the systems under the hood, and what the driver sees and hears.',
-      system: 'The battery feeds the whole car through its terminals. The key powers the dash, the starting system and the engine, and the light switch asks the lighting system for the headlights. The starting system turns the engine over; the engine then runs on its own, makes the charging current and drives the cooling fan. The tachometer, the charge gauge and the charge lamp show how the engine and the charging are doing.' },
+      system: 'The battery feeds the whole car through its terminals. The key powers the dash, the starting system and the engine, and the light switch asks the lighting system for the headlights. The starting system turns the engine over; the engine then runs on its own, makes the charging current and drives the cooling fan, and the gauges show how it is doing. A system is read at its ports first: what you measure there is the same wire you meet inside.' },
     START: { line: 'Turns the engine over: the heavy battery cable, the starter relay and its safety switch, the solenoid and the starter motor.',
       system: 'When the key is turned, the start feed runs through the neutral switch to the starter relay, and the relay passes fused battery power on to the solenoid. The solenoid needs both that signal from the relay and the heavy battery cable. Then it closes and feeds the starter motor through the motor cable, and the starter motor turns the engine over.' },
     RELAY: { line: 'The relay that switches the solenoid: a coil side that the key drives and a contact side that carries the power.',
-      system: 'The coil side takes the start feed through the relay coil and its ground. When the coil is energized it pulls the contacts closed with a click. The closed contacts pass the fused battery feed on to the S wire and the solenoid.' },
+      system: 'The coil side takes the start feed through the relay coil and its ground. When the coil is energized it pulls the contacts closed with a click you can hear. The closed contacts pass the fused battery feed on to the S wire and the solenoid.' },
     ENG: { line: 'The engine and what runs it: the main relay, the engine computer, fuel and spark, with the fuel pump circuit, the alternator and the cooling fan.',
       system: 'With the key on, the main relay feeds the fuel pump circuit and, through its own regulated supply, the engine computer. Once the starter turns the engine, the crank sensor tells the computer, which fires the injectors and the ignition coil; the same crank signal lets the fuel pump run. The cylinders run when fuel and spark arrive together. The running engine turns the alternator and heats the coolant for the cooling fan.' },
     FUEL: { line: 'Feeds the electric fuel pump in the tank: a fuse, a relay, a crash cut-off and the pump wiring.',
       system: 'The pump fuse takes power from the main relay. The pump relay closes only while the crank signal says the engine is turning, so the pump stops when the engine stops. The inertia switch opens in a hard knock to stop the fuel, and the pump wiring carries the power on to the pump in the tank.' },
     ALT: { line: 'Makes the charging current: the voltage regulator, the belt-driven rotor, the stator, the diodes, and the charge lamp driver.',
       system: 'The voltage regulator takes the field feed from the key and holds the rotor field steady. The drive belt turns the rotor, and the spinning field makes alternating current in the stator. The diodes turn it into steady charging current for the charge wire. While there is no output, the lamp driver lights the charge lamp.' },
-    FAN: { line: 'Runs the electric fan behind the radiator: a fuse, the coolant sensor, the fan control and the fan relay.',
-      system: 'The fan fuse takes power from the key. The coolant sensor reports how hot the engine is, and the fan control asks for the fan when the engine is hot or the A/C is on, at a speed that follows the stronger request. The fan relay then feeds the fan through the fan wiring.' },
-    LIGHT: { line: 'Turns the headlights on: the light feed and its fuse, the relay the light switch drives, the shared ground and the left and right feeds.',
-      system: 'Power comes straight from the battery side: the light feed runs to the lights fuse, and a branch keeps the dome light on while a door is open. The lights fuse feeds the light relay, which closes when the light switch asks. Both headlights share the lamp ground, then split into the left and right feeds.' }
+    FAN: { line: 'Runs the electric fan behind the radiator: a fuse and its lead, the coolant sensor and its plug, the fan control and the fan relay.',
+      system: 'The fan fuse takes power from the key and passes it down the fuse lead to the fan relay. The coolant sensor reports how hot the engine is through its plug, and the fan control asks for the fan when the engine is hot or the A/C is on, at a speed that follows the stronger request. The fan relay then feeds the fan through the fan wiring.' },
+    LIGHT: { line: 'Turns the headlights on: the supply wire and its fuse, the relay the light switch drives, the shared splice and the left and right feeds.',
+      system: 'Power comes straight from the battery side: the supply wire runs to the lights fuse, and a branch keeps the dome light on while a door is open. The lights fuse feeds the light relay, which closes when the light switch asks. Both headlights are fed through one headlight splice, which divides into the left and right feeds.' }
   };
   var LINES = {
     'Battery': 'Battery: the 12-volt battery that feeds the whole car.',
@@ -94,13 +94,14 @@
     'Battery cable': 'Battery cable: the heavy cable from the battery to the solenoid; it carries the starter current.',
     'Starter fuse': 'Starter fuse: protects the feed to the starter relay contacts.',
     'Neutral switch': 'Neutral switch: on the gear selector; it lets the start feed through only in Park or Neutral.',
-    'Solenoid': 'Solenoid: on the starter; it closes the heavy contacts when the relay feeds it and the battery cable is live.',
+    'Solenoid': 'Solenoid: on the starter; it closes its heavy switch when the relay feeds it and the battery cable is live.',
     'Motor cable': 'Motor cable: the heavy strap from the solenoid to the starter motor.',
     'Starter motor': 'Starter motor: turns the engine over through the flywheel; its speed follows its supply.',
     'Relay coil': 'Relay coil: the electromagnet that pulls the contacts closed.',
     'Coil ground': 'Coil ground: the return path from the coil to the body.',
     'Contacts': 'Contacts: close when the coil is energized and pass the fused feed on.',
     'S wire': 'S wire: the small wire from the relay to the S post on the solenoid.',
+    'Relay click': 'Relay click: the sound of the coil pulling the contacts over, as you hear it at the fuse box.',
     'Main relay': 'Main relay: switched by the key; it feeds the engine computer and the fuel pump circuit.',
     'Crank sensor': 'Crank sensor: reads the turning crankshaft and gives the computer a clean signal.',
     'ECU power': 'ECU power: the regulator inside the computer; it makes the steady supply the computer runs on.',
@@ -120,36 +121,38 @@
     'Diodes': 'Diodes: the rectifier; they turn the alternating current into direct current.',
     'Charge wire': 'Charge wire: carries the output to the battery and the charge gauge.',
     'Lamp driver': 'Lamp driver: switches the charge lamp on while the alternator has no output.',
-    'Lamp circuit': 'Lamp circuit: feeds the charge lamp from the key when the driver asks.',
+    'Lamp circuit': 'Lamp circuit: feeds the charge lamp from the key when the lamp driver asks.',
     'Fan fuse': 'Fan fuse: protects the fan circuit.',
     'Coolant sensor': 'Coolant sensor: in the engine; it reports the coolant temperature.',
     'Fan control': 'Fan control: asks for the fan when the coolant is hot or the A/C is on, and sets its speed.',
     'Fan relay': 'Fan relay: feeds the fan when it has power and a request.',
     'Fan wiring': 'Fan wiring: runs from the relay to the fan motor.',
-    'Light feed': 'Light feed: the wire from the battery side to the lights fuse.',
-    'Dome light': 'Dome light: the interior lamp, fed from the battery side; it is on while a door is open.',
+    'Fuse lead': 'Fuse lead: the wire from the fan fuse to the fan relay.',
+    'Sensor plug': 'Sensor plug: the plug and lead that join the coolant sensor to the fan control.',
+    'Supply wire': 'Supply wire: the wire from the battery side to the lights fuse.',
+    'Dome light': 'Dome light: the interior lamp, fed from the battery side; it is on while a door is open, as it is while you work on the car.',
     'Lights fuse': 'Lights fuse: protects the headlight circuit.',
     'Light relay': 'Light relay: closes when the light switch asks, and feeds both headlights.',
-    'Lamp ground': 'Lamp ground: the shared ground of both headlights; both lamp currents run through it.',
+    'Headlight splice': 'Headlight splice: the joint after the relay where the one feed divides in two; both lamp currents run through it.',
     'Left feed': 'Left feed: the wire to the left headlight.',
     'Right feed': 'Right feed: the wire to the right headlight.'
   };
   // What you find when you arrive: never the answer.
   var SCENES = {
-    'car-dead': 'A small hatchback in a driveway on a cold morning. The owner drove it home last night with no trouble and parked it with the lights off. This morning the key turns and nothing at all happens: no dash lights, no sound from under the hood. Nothing was left plugged in, and the doors were shut.',
+    'car-dead': 'A small hatchback in a driveway on a cold morning. The owner drove it home last night with no trouble and parked it with the lights off. This morning the key turns and the car stays silent, and the clock on the dash has gone blank too. Nothing was left plugged in, and the doors were shut.',
     'car-dim': 'A family minivan with a brand new battery, fitted last month by another shop when the same thing started. The old battery sits in the back, tagged as tested good. It still turns over slowly, the dash glows dim, and once it starts it drives normally. The headlights are switched off; the owner only drives in daylight.',
-    'car-fan': 'A commuter sedan on a hot afternoon. On the highway the temperature is fine; in stop-and-go traffic it climbs, and the fan behind the radiator turns lazily instead of roaring. A new fan motor went in last summer and made no difference. To keep the engine cool, the owner has been driving with the A/C switched off.',
-    'car-slow': 'A pickup with a lot of miles. The battery was load tested last week and passed, and the dash lights are bright. Every start is a long, labored turn before it fires, even after a quick drive with the engine warm. Once running, every gauge looks normal and it drives well.',
-    'car-power': 'A delivery van that came in on a tow truck. It starts every time, but it barely holds an idle and struggles up the smallest hill, and the fan sounds tired. The engine computer was replaced at a dealer a month ago, and the problem came back within a week. The dealer said the new computer reports nothing wrong.',
+    'car-fan': 'A commuter sedan on a hot afternoon. On the highway the temperature is fine; in stop-and-go traffic it climbs, and the fan behind the radiator turns lazily instead of roaring. A new fan relay went in last summer and made no difference. To keep the engine cool, the owner has been driving with the A/C switched off.',
+    'car-slow': 'A pickup with a lot of miles. The battery was load tested last week and passed, and the dash lights are bright. Every start is a long, labored turn before it fires, even after a quick drive with the engine warm. A rebuilt starter went in two months ago and changed nothing. Once running, every gauge looks normal and it drives well.',
+    'car-power': 'A delivery van that limped in at walking pace. It starts every time, but it barely holds an idle and struggles up the smallest hill, and the fan sounds tired. The engine computer was replaced at a dealer a month ago, and the problem came back within a week. The dealer said the new computer reports nothing wrong.',
     'car-click': 'A compact car in an office parking lot. When the key is turned there is a crisp click from the fuse box under the hood, then silence. A jump pack on the battery makes no difference. The car has an automatic transmission and is parked in Park, and the dash lights come on as they always do.',
     'car-flutter': 'A sedan with a dash full of real gauges. At idle and on the road the charge needle trembles and never settles, while the tachometer holds rock steady. The headlights and the dash lights look fine. The drive belt was replaced at the last service and looks tight and new.',
     'car-stumble': 'A hatchback that was hit from behind at low speed last month; the body shop replaced the bumper and the trunk floor. Since then it stumbles at random, worse over bumps, and the charge needle dances along with the tachometer. Another shop has quoted a new alternator. The cooling fan and the lights all work.'
   };
   // The thinking move each job teaches (src/ext/signal-moves.js).
-  var MOVES = { 'car-dead': 'walk', 'car-dim': 'neighbor', 'car-fan': 'flip', 'car-slow': 'split', 'car-power': 'hidden',
+  var MOVES = { 'car-dead': 'walk', 'car-dim': 'neighbor', 'car-fan': 'flip', 'car-slow': 'split', 'car-power': 'upstream',
     'car-click': 'twoneeds', 'car-flutter': 'shape', 'car-stumble': 'ports' };
   // Planned grade (docs/plan-shops.md section 3): a deep system of boards, so none is below 3.
-  var GRADES = { 'car-dead': 3, 'car-dim': 3, 'car-fan': 3, 'car-slow': 3, 'car-power': 4, 'car-click': 4, 'car-flutter': 4, 'car-stumble': 4 };
+  var GRADES = { 'car-dead': 2, 'car-dim': 3, 'car-fan': 3, 'car-slow': 3, 'car-power': 4, 'car-click': 4, 'car-flutter': 4, 'car-stumble': 4 };
   function job(id, fault, title, story, says) {
     var tree = carTree(fault, title, story);
     tree.boards.forEach(function (bd) {
@@ -171,20 +174,20 @@
       'The terminals had lost their connection, perhaps a loose clamp or corrosion between clamp and post, worse in the cold. A flat battery would usually still light the dash dimly or click. Total darkness, with a car that drove fine last night, points at the one point everything shares. A technician measures voltage across the battery posts, then across the clamps. Good at the posts and nothing at the clamps puts the fault in the connection.\n\n' +
       'Take the negative clamp off first and put it back last. Clean post and clamp to bare metal and tighten the clamp until it cannot turn.'],
     'car-dim': ['How a hidden short drains a whole car',
-      'The battery feeds everything. Some circuits, like the headlight feed and the dome light, take power straight from the battery side, so they are live even with the key out and the lights off. Anything that pulls hard on the battery pulls the whole system down: the starter, the dash and the fan all share it.\n\n' +
-      'The light feed had shorted and was leaking current even with the headlights off. That draw dragged the supply down, so the starter cranked slowly, the dash glowed dim and the fan ran slow, while a new battery met the same drain. The old battery tested good because it was good. A technician measures the current the car draws with everything off, using an ammeter between the battery and its cable, then pulls fuses one at a time. The fuse that makes the draw drop names the circuit.\n\n' +
+      'The battery feeds everything. Some circuits, like the headlight feed and the dome light, take power straight from the battery side, so they are live even with the key out and the lights off. Anything that pulls hard on the battery pulls the whole car down.\n\n' +
+      'The lighting supply wire had rubbed through its sleeve and was leaking current to the body through a damp, corroded patch, even with the headlights off. That draw dragged the supply down, so the starter cranked slowly, the dash glowed dim and the fan ran slow, while a new battery met the same drain. Switched on, the headlights stayed dark, because the current went to ground before it reached the fuse. A technician measures the current the car draws with everything off then pulls fuses one at a time. The fuse that makes the draw drop names the circuit.\n\n' +
       'When a new battery does not fix a battery problem, look for what is draining it.'],
     'car-fan': ['How a car decides how fast to run its fan',
       'The coolant sensor in the engine reports the coolant temperature, and the fan control sets the fan speed from it: faster as the engine gets hotter. Switching on the A/C also asks for the fan, because the A/C condenser in front of the radiator needs airflow too. The fan relay then feeds the fan.\n\n' +
-      'The coolant sensor had drifted and was reporting a cooler engine than the real one, so the fan control asked for only a slow fan, and the engine overheated in traffic. The new fan motor did nothing because the motor was not the problem. Switching the A/C on is the test: if the fan then roars, the fan, the relay and the wiring are all proven, and the request based on temperature is what is low. A technician compares the temperature the computer reads with an infrared thermometer at the engine.\n\n' +
+      'The coolant sensor had drifted and was reporting a cooler engine than the real one, so the fan control asked for only a slow fan. The new fan relay did nothing because the relay was not the problem. Switching the A/C on is the test: if the fan then roars, the fuse, its lead, the relay and the wiring are all proven, and the request based on temperature is what is low. One reading at the sensor tells it from its plug. A technician compares the temperature the computer reads with an infrared thermometer at the engine.\n\n' +
       'Never open the cooling system hot. Wait until the engine has cooled.'],
     'car-slow': ['How to split a slow crank in two',
       'The battery feeds the starting system through the heavy battery cable. The key sends the start feed through the neutral switch to the starter relay, which feeds the solenoid. The solenoid closes and feeds the starter motor, which turns the engine through the flywheel.\n\n' +
-      'The starter motor itself was worn. With high miles, its brushes and bearings wear, and it turns slowly even with full voltage. The battery passed its load test and the dash lights stayed bright, so the supply was cleared. A technician measures the voltage at the starter while it cranks. Close to battery voltage at the starter, with a slow crank, clears the cables and points at the motor. A large drop before the starter would point at the cables instead.\n\n' +
-      'A starter that is slow warm and cold alike is wearing out. Starters often fail completely soon after.'],
+      'The motor cable, the heavy strap from the solenoid to the starter motor, had corroded inside its lug, so it lost voltage whenever the starter drew current. The battery passed its load test and the dash lights stayed bright, so the supply was cleared, and one reading at the relay output cleared the control side. A technician measures the voltage along the heavy path while it cranks. Battery voltage at the solenoid and much less at the motor puts the drop in the strap between them. The rebuilt starter was never the problem.\n\n' +
+      'A starter gets the blame for a slow crank. Measure the drop along its cables before replacing it.'],
     'car-power': ['What the main relay feeds',
-      'With the key on, the main relay feeds the engine side of the car: the engine computer, the fuel pump circuit and, in this car, the field feed that lets the alternator charge and the fan circuit. The computer fires the injectors and the coil, and the fuel pump keeps fuel pressure up. Everything the main relay feeds depends on its contacts.\n\n' +
-      'The main relay contacts were burned, so they lost voltage. Everything after them got less: the fuel pump made less pressure, the engine idled low with no power, the charging read low and the fan ran slow. A new computer could not help, and it reported nothing wrong. A technician measures the voltage at the relay output, or across its contacts, with the engine running. A drop of more than a few tenths of a volt means the relay is bad.\n\n' +
+      'With the key on, the main relay feeds the engine side of the car: the engine computer and the fuel pump circuit. The alternator field and the fan circuit take their power from the key, not from this relay. The computer fires the injectors and the coil, and the fuel pump keeps fuel pressure up. Everything the main relay feeds depends on its contacts.\n\n' +
+      'The main relay contacts were burned, so they lost voltage. Everything after them got less: the fuel pump made less pressure, the engine idled low with no power, and with the engine turning slowly the alternator charged less and the fan was asked for less. A technician measures the voltage at the relay output, or across its contacts, with the engine running. A drop of more than a few tenths of a volt means the relay is bad.\n\n' +
       'Before replacing a computer, check its power and ground. Most computer faults are supply faults.'],
     'car-click': ['What a starter relay click proves',
       'A relay has two sides. On the coil side, the key sends current through an electromagnet, which pulls a contact closed with a click. On the contact side, that contact passes the fused battery feed to the S wire and the starter solenoid. The coil and the contacts are separate paths in one box.\n\n' +
@@ -192,7 +195,7 @@
       'A click is one part doing its job. Ask which part made it, and what comes after it.'],
     'car-flutter': ['How a failing diode makes a gauge flutter',
       'The voltage regulator holds the rotor field steady. The drive belt spins the rotor, and the spinning field makes alternating current in the stator. The diodes, the rectifier, let current through one way only, and turn it into steady charging current for the charge wire and the gauge.\n\n' +
-      'One of the diodes was failing, so the output carried a ripple, and the charge needle trembled with it. The tachometer stayed steady, which proved the engine speed and the belt were fine. A slipping belt would make the charge dip with load, not shiver. A technician sets a meter to AC volts across the battery with the engine running. More than a few tenths of a volt of AC means bad diodes, and a scope shows the missing humps in the waveform.\n\n' +
+      'One of the diodes was failing, so the output carried a ripple, and the charge needle trembled with it. The tachometer stayed steady, which proved the engine speed was fine. The belt still had to be cleared by a reading inside the alternator. A slipping belt would make the charge dip with load, not shiver. A technician sets a meter to AC volts across the battery with the engine running. More than a few tenths of a volt of AC means bad diodes, and a scope shows the missing humps in the waveform.\n\n' +
       'Bad diodes can also drain the battery while the car is parked, and the ripple can upset the car electronics.'],
     'car-stumble': ['How a loose fuel pump plug makes an engine stumble',
       'Fuel comes from an electric pump in the tank. The pump fuse and the pump relay feed the pump wiring, which runs under the car to the tank with a plug at each end. The pump must run without a break, or fuel pressure drops at once and the engine misses.\n\n' +
@@ -207,16 +210,18 @@
     // 2. One level: a short behind the lighting drags the battery side down, so the new battery and the starter look guilty.
     job('car-dim', [7, 2, 'short'], 'Slow to crank, dim dash', 'Cranking is slow and the dash lights are dim. Once it starts it runs fine, but the cooling fan sounds slow.',
       [['Cranking', 'dim'], ['Dash lights', 'dim'], ['Cooling fan', 'dim']]),
-    // 3. Two levels: the A/C request runs the fan at full speed, which clears the whole fan power side at once.
+    // 3. Two levels: the A/C request runs the fan at full speed, which clears the fan power side (fuse, lead, relay,
+    // wiring) at once and leaves the sensor against its plug.
     job('car-fan', [6, 4, 'drift'], 'Slow fan, runs hot', 'The engine runs hot in traffic. The cooling fan does come on, but it only ever turns slowly.',
       [['Cooling fan', 'dim']]),
-    // 4. One level: the relay output splits the starting system into its control side and its power side.
-    job('car-slow', [1, 9, 'weak'], 'Slow crank, every time', 'Cranking is slow every time, warm or cold. The dash lights are bright, and once it fires it runs fine.',
+    // 4. One level, then two: the relay output (or the click inside the relay) splits the starting system into its
+    // control side and its power side; the rebuilt starter is the wrong guess.
+    job('car-slow', [1, 8, 'weak'], 'Bright dash, labored start', 'Cranking is slow every time, warm or cold. The dash lights are bright, and once it fires it runs fine.',
       [['Cranking', 'dim'], ['Dash lights', 'steady']]),
     // 5. One level, then two: the computer's own regulator hides a low feed; read before it.
     job('car-power', [3, 3, 'weak'], 'Starts, but no power', 'It starts, but it idles low and has no power. The tachometer sits low, the charge gauge reads low and the cooling fan is slow.',
       [['Tachometer', 'dim'], ['Charge gauge', 'dim'], ['Cooling fan', 'dim']]),
-    // 6. Two levels: the relay needs its coil and its contact feed; the click says one of them works.
+    // 6. Two levels: the relay needs its coil and its contact feed; the click, heard on the relay board, says the coil side works.
     job('car-click', [2, 4, 'dead'], 'Click, but no crank', 'Turn the key and I hear a click, but there is no cranking. The dash lights and the charge lamp come on as usual.',
       [['Cranking', 'dark'], ['Dash lights', 'steady'], ['Charge lamp', 'steady']]),
     // 7. Two levels: the level is right all the way through; only the scope shows where the ripple starts.

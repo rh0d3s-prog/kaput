@@ -9,10 +9,10 @@
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
     'an-club': 'The club trainer is in the hangar for its annual inspection, cowls off and the logbooks on the bench. The owner wants it back on the line by the weekend. The master is on and the volt gauge reads normal. The flaps, the fuel pump and the landing light are all switched off.',
-    'an-flaps': 'A four-seat aircraft in for its annual after a year of quick hops between grass strips. The flaps are electric: a motor in the wing root drives them down for landing. The master is on and the volt gauge reads normal. Every circuit after the bus is switched off, as it was left after the last flight.',
-    'an-twin': 'A light twin in the hangar for its annual, with an alternator on each engine. The two alternators share the load through a bus tie, so either one can run the aircraft alone. The owner says the battery has seemed tired after long flights. Both alternator switches are off and the aircraft is on the battery.',
+    'an-flaps': 'A four-seat aircraft in for its annual after a year of quick hops between grass strips. It has electric flaps, an electric fuel pump and a landing light in the cowl. The master is on and the volt gauge reads normal. Every circuit after the bus is switched off, as it was left after the last flight.',
+    'an-twin': 'A light twin pulled out of the hangar for the engine runs of its annual, with an alternator on each engine. The two sides meet at a tie relay, so either one can run the aircraft alone. The owner says the battery has seemed tired after long flights. Both alternator switches are off and the aircraft is on the battery.',
     'an-pump': 'A low-wing aircraft with an electric fuel pump that backs up the engine pump on takeoff and landing. The pump and the last run of its wiring sit behind the wing root panel, which takes a dozen screws to remove. The master is on and the volt gauge reads normal. The pump switch is off.',
-    'an-cabin': 'A touring aircraft with a cabin fan and a reading light added by a previous owner, both on one switch. The owner mentions a faint warm smell in the cabin once last summer, then nothing since. The master is on and the volt gauge reads normal. The cabin switch and the pitot heat are off.',
+    'an-cabin': 'A touring aircraft with a cabin fan and a reading light added by a previous owner, each on its own switch off one breaker. The owner mentions a faint warm smell in the cabin once last summer, then nothing since. The master is on and the volt gauge reads normal. The fan, the reading light and the pitot heat are all switched off.',
     'an-gear': 'A retractable-gear aircraft on jacks for its annual. The gear warning horn tells the pilot the wheels are still up when the throttle comes back for landing. It is worked by two switches: one on the throttle and one on the gear. On the jacks both can be worked by hand, and both are off now.'
   };
   var MOVES = { 'an-club': 'every', 'an-flaps': 'every', 'an-twin': 'compare', 'an-pump': 'ports', 'an-cabin': 'neighbor', 'an-gear': 'inputs' };
@@ -22,23 +22,23 @@
   var HOW = {
     'an-club': ['What an annual inspection proves',
       'Once a year a light aircraft gets a full inspection by a certified mechanic before it may keep flying. On the electrical side the battery feeds the main bus through the master, and each circuit hangs off the bus behind its own breaker or switch: here the flaps, the fuel pump and the landing light.\n\n' +
-      'This trainer was airworthy. A normal volt gauge proved the battery, the master and the bus, and nothing after them. Each circuit had to be switched on and seen working: the flaps running down and up, the pump humming, the landing light shining. Only then was nothing left that could still be wrong.\n\n' +
+      'This trainer was airworthy. A normal volt gauge proved the battery and the master relay, and nothing after them. Each circuit had to be switched on and seen working: the flaps running down and up, the pump humming, the landing light shining. Only then was nothing left that could still be wrong.\n\n' +
       'An annual ends with a signed entry in the aircraft logbook. Signing it says every item was inspected, not that nothing was found.'],
     'an-flaps': ['How electric flaps are checked',
       'Electric flaps are driven by a motor, usually in the wing root or under the cabin floor. The flap switch sends power from its breaker through the flap lead to the motor, which runs a screw jack or a cable drum until a limit switch stops it at each setting.\n\n' +
-      'The flap lead was open, so the motor got nothing and the flaps never moved. With the switch off nothing showed it, and the volt gauge looked normal because it reads the bus, not the circuit. An inspector runs the flaps through every setting and watches both sides move together. With the switch on, a meter at each point along the circuit shows where the power stops.\n\n' +
+      'The flap lead was open, so the motor got nothing and the flaps never moved. With the switch off nothing showed it, and the volt gauge looked normal because it reads the supply, not the circuit. An inspector runs the flaps through every setting and watches both sides move together. With the switch on, a meter at each point along the circuit shows where the power stops.\n\n' +
       'A no-flap landing is possible but needs a faster approach and more runway. Find out on the ground, not on short final to a grass strip.'],
-    'an-twin': ['Why a twin can hide a lazy alternator',
-      'Each engine of a light twin turns its own alternator, and each has a regulator that holds its output at the right voltage. The two meet at a bus tie, which passes the stronger feed, so the main bus and the volt gauge look normal as long as either side is working. Each side has its own ammeter.\n\n' +
-      'The right regulator was holding its side low, so the right alternator gave far less than the left. The bus looked healthy, because the left side carried everything, and the battery was never fully charged on a long flight. An inspector runs each alternator alone and compares the two ammeters: the good side shows what normal looks like, and what they share is cleared.\n\n' +
+    'an-twin': ['Why a twin can hide a lazy side',
+      'Each engine of a light twin turns its own alternator, and each has a regulator that holds its output at the right voltage. A heavy lead carries each output to the bus tie, which passes the stronger feed, so the main bus and the volt gauge look normal as long as either side is working. Each side has its own ammeter.\n\n' +
+      'The right output lead had a corroded terminal and was dropping voltage, so the right side delivered far less than the left. The bus looked healthy, because the left side carried everything, and the battery was never fully charged on a long flight. An inspector runs each alternator alone and compares the two ammeters. With the right side low, a meter on its regulator read normal, which left the lead after it.\n\n' +
       'With one side doing all the work, losing the other engine or alternator in flight leaves far less than the pilot expects.'],
     'an-pump': ['Why some parts mean taking a panel off',
       'An electric fuel pump backs up the engine-driven pump during takeoff and landing, and feeds fuel to the engine for priming. The pump switch sends power through the pump lead to the pump, which on a low-wing aircraft often sits in the wing root behind a screwed panel.\n\n' +
       'The pump lead was dropping voltage at a corroded joint, so the pump ran slowly and gave less pressure. The pump itself can be heard and its pressure seen while the panel is on, but the lead behind it can only be reached by taking the panel off. An inspector switches the pump on, listens, watches the fuel pressure, and opens the panel to measure and repair the wiring.\n\n' +
       'Fuel and wiring share that space. Any repair there is done with the battery disconnected and the area ventilated.'],
-    'an-cabin': ['How a fault on one load shows on its neighbor',
-      'The cabin switch feeds two leads, one to the fan and one to the reading light. Whatever pulls down the supply at the switch is felt by both of them, because they share that point.\n\n' +
-      'The fan lead had chafed through its insulation and was touching the airframe. Switched on, it pulled the shared supply down: the fan got nothing, and the reading light beside it glowed dim. A dim neighbor is the clue that the trouble is not just a dead fan, but something dragging the whole switch down. An inspector reads the light, then the fan lead, and finds where the supply goes.\n\n' +
+    'an-cabin': ['How a fault on one lead shows on its neighbor',
+      'The cabin breaker feeds two leads, one to the fan switch and one to the reading light switch. Both leads are live whenever the master is on, switch or no switch, and whatever pulls the supply down at the breaker is felt by both.\n\n' +
+      'The fan lead had chafed through its insulation and was touching the airframe. It pulled the shared supply down all the time: the reading light glowed dim when it was switched on, and the fan got nothing at all. The dim light was the victim, not the fault. An inspector who sees one load dim switches its neighbor on too, then reads the leads back to the point they share.\n\n' +
       'A chafed wire can get hot, and a faint warm smell in a cabin is worth taking seriously. Added equipment is often wired less carefully than the original.'],
     'an-gear': ['How a gear warning horn decides',
       'The gear warning horn sounds only when two things are true at once: the throttle is pulled back, as it is for landing, and the gear is still up. A switch on the throttle and a switch on the gear each send power to the warning relay, which needs both before it feeds the horn.\n\n' +
@@ -60,14 +60,14 @@
   }
   function hangarManual(extra) {
     var m = {
-      system: 'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. The flap switch runs the flap motor through its own breaker and lead. The pump switch runs the fuel pump, and the landing switch runs the landing light, each through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
+      system: 'The battery feeds the main bus through the master relay, and the volt gauge reads what the master relay passes. The flap switch runs the flap motor through its own breaker and lead. The pump switch runs the fuel pump, and the landing switch runs the landing light, each through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
       modules: {},
-      parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: shows the main bus.', 3: 'Main bus: feeds every switched circuit.',
+      parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: reads what the master relay passes, just ahead of the bus.', 3: 'Main bus: feeds every switched circuit.',
         4: 'Flap breaker: protects the flap circuit.', 5: 'Flap switch: runs the flaps down and up.', 6: 'Flap lead: flap switch to the flap motor in the wing root.',
         7: 'Flap motor: drives both flaps at normal level.', 8: 'Pump switch: powers the electric fuel pump.', 9: 'Pump lead: pump switch to the fuel pump.',
         10: 'Fuel pump: the electric boost pump, runs at normal level.', 11: 'Landing sw: powers the landing light.', 12: 'Landing lead: landing switch to the light in the cowl.',
         13: 'Landing light: bright at normal level.' },
-      notes: ['Tip: a normal volt gauge proves the bus and nothing after it. Switch each circuit on and see it work.', SIGN]
+      notes: ['Tip: a normal volt gauge proves the battery and the master relay, and nothing after them. Switch each circuit on and see it work, and work the master relay too.', SIGN]
     };
     if (extra) for (var k in extra) m[k] = extra[k];
     return m;
@@ -84,48 +84,49 @@
 
     // The last run of the pump wiring is behind the wing root panel: the panel comes off to reach it.
     job('an-pump', [['Volts', 'steady']], { title: 'Annual on the low-wing',
-      story: 'Annual on our low-wing four-seater. Volts reads normal. The engine starts well when it is warm. Go through the electrics, please.',
+      story: 'Annual on our low-wing four-seater. Volts reads normal and it has flown all summer. Go through the electrics, please.',
       parts: hangar(), modules: [{ id: 'root', name: 'Wing root', line: 'The pump lead and the fuel pump, behind a screwed panel.', parts: [9, 10] }],
       fault: [9, 'weak'], limit: { min: 41 },
-      manual: hangarManual({ system: 'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. The flap switch runs the flap motor through its own breaker and lead. The pump switch runs the fuel pump through its own lead, and both sit behind the wing root panel; the pump can be heard and its pressure read with the panel on. The landing switch runs the landing light through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
+      manual: hangarManual({ system: 'The battery feeds the main bus through the master relay, and the volt gauge reads what the master relay passes. The flap switch runs the flap motor through its own breaker and lead. The pump switch runs the fuel pump through its own lead, and both sit behind the wing root panel; the pump can be heard and its pressure read with the panel on. The landing switch runs the landing light through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
         modules: { root: 'Wing root: pump lead and fuel pump, behind a screwed panel. Port: the fuel pump.' },
         notes: ['Tip: what you can hear and read from outside tells you whether to take the panel off. Take it off only when the answer is behind it.', SIGN] }) }),
 
-    // Two alternators meet at a tie that passes the stronger: the bus hides a lazy side, the twin ammeters do not.
+    // Two alternators meet at a tie that passes the stronger: the bus hides a lazy side, the twin ammeters do not, and a
+    // low side has two homes, the regulator and the lead after it.
     job('an-twin', [['Volts', 'steady']], { title: 'Annual on the light twin',
-      story: 'Our light twin is in for its annual. Volts reads normal on the battery. The battery seems tired after long flights. Check the charging, please.',
-      parts: [p('supply', 0, 0, 'Left alternator'), p('switch', 1, 0, 'Left switch', [0], { on: 0 }), p('regulator', 2, 0, 'Left reg', [1]), p('meter', 3, 0, 'Left amps', [2]),
-        p('supply', 0, 2, 'Battery'), p('switch', 1, 2, 'Master relay', [4], { on: 1 }),
-        p('supply', 0, 4, 'Right alternator'), p('switch', 1, 4, 'Right switch', [6], { on: 0 }), p('regulator', 2, 4, 'Right reg', [7]), p('meter', 3, 4, 'Right amps', [8]),
-        p('or', 3, 2, 'Tie relay', [2, 8]), p('or', 4, 2, 'Bus relay', [10, 5]), p('wire', 5, 2, 'Main bus', [11]), p('meter', 6, 1, 'Volts', [12]),
-        p('switch', 6, 3, 'Avionics', [12], { on: 0 }), p('load', 7, 3, 'Radio', [14])],
-      modules: [], fault: [8, 'weak'], limit: { min: 38 },
+      story: 'Our light twin is in for its annual. Volts reads normal on the battery. The battery seems tired after long flights. Go through the electrics, please.',
+      parts: [p('supply', 0, 0, 'Left alternator'), p('switch', 1, 0, 'Left switch', [0], { on: 0 }), p('regulator', 2, 0, 'Left regulator', [1]), p('wire', 3, 0, 'Left lead', [2]), p('meter', 4, 0, 'Left ammeter', [3]),
+        p('supply', 0, 2, 'Battery'), p('switch', 1, 2, 'Master relay', [5], { on: 1 }),
+        p('supply', 0, 4, 'Right alternator'), p('switch', 1, 4, 'Right switch', [7], { on: 0 }), p('regulator', 2, 4, 'Right regulator', [8]), p('wire', 3, 4, 'Right lead', [9]), p('meter', 4, 4, 'Right ammeter', [10]),
+        p('or', 4, 2, 'Tie relay', [3, 10]), p('or', 5, 2, 'Bus relay', [12, 6]), p('wire', 6, 2, 'Main bus', [13]), p('meter', 7, 2, 'Volts', [14])],
+      modules: [], fault: [10, 'weak'], limit: { min: 38 },
       manual: {
-        system: 'Each engine turns an alternator, switched on by its own alternator switch, and a regulator holds each output at a normal level. Each side has its own ammeter. The tie relay passes the stronger of the two alternators, and the bus relay passes the stronger of that and the battery, so the main bus looks normal while any one source is working. The main bus feeds the volt gauge and, through the avionics master, the radio.',
+        system: 'Each engine turns an alternator, switched on by its own alternator switch, and a regulator holds each output at a normal level. A lead carries each regulated output to the tie relay, with the ammeter for that side on it. The tie relay passes the stronger of the two sides, and the bus relay passes the stronger of that and the battery, so the main bus looks normal while any one source is working. The volt gauge reads the main bus.',
         modules: {},
-        parts: { 0: 'Left alternator: the left engine alternator.', 1: 'Left switch: puts the left alternator on line.', 2: 'Left reg: holds the left output at a normal level.',
-          3: 'Left amps: the left ammeter.', 4: 'Battery: normal, steady output.', 5: 'Master relay: connects the battery to the bus relay.',
-          6: 'Right alternator: the right engine alternator.', 7: 'Right switch: puts the right alternator on line.', 8: 'Right reg: holds the right output at a normal level.',
-          9: 'Right amps: the right ammeter.', 10: 'Tie relay: passes the stronger alternator.', 11: 'Bus relay: passes the stronger of the alternators and the battery.',
-          12: 'Main bus: feeds the volt gauge and the radio.', 13: 'Volts: shows the main bus.', 14: 'Avionics: the avionics master, which powers the radio.', 15: 'Radio: steady when it gets a steady supply.' },
-        notes: ['Tip: a pair is its own reference. Put each side on line alone and read its ammeter against the other.', SIGN] } }),
+        parts: { 0: 'Left alternator: the left engine alternator.', 1: 'Left switch: puts the left alternator on line.', 2: 'Left regulator: holds the left output at a normal level.',
+          3: 'Left lead: left regulator to the tie relay, with the left ammeter on it.', 4: 'Left ammeter: shows what the left side delivers.', 5: 'Battery: normal, steady output.',
+          6: 'Master relay: connects the battery to the bus relay.', 7: 'Right alternator: the right engine alternator.', 8: 'Right switch: puts the right alternator on line.',
+          9: 'Right regulator: holds the right output at a normal level.', 10: 'Right lead: right regulator to the tie relay, with the right ammeter on it.', 11: 'Right ammeter: shows what the right side delivers.',
+          12: 'Tie relay: passes the stronger alternator side.', 13: 'Bus relay: passes the stronger of the alternators and the battery.',
+          14: 'Main bus: feeds the volt gauge and every circuit.', 15: 'Volts: shows the main bus.' },
+        notes: ['Tip: a pair is its own reference. Put each side on line alone and read its ammeter against the other. A regulator hides what is ahead of it, so a side that reads low is read stage by stage.', SIGN] } }),
 
-    // One switch feeds two leads: whatever pulls the switch down shows on the neighbor.
+    // One breaker feeds two leads, each to its own switch: whatever pulls the breaker down shows on the neighbor.
     job('an-cabin', [['Volts', 'steady']], { title: 'Annual with added extras',
       story: 'Annual on our touring aircraft. Volts reads normal. A previous owner added a cabin fan and a reading light. Please check everything.',
       parts: [p('supply', 0, 2, 'Battery'), p('switch', 1, 2, 'Master relay', [0], { on: 1 }), p('meter', 2, 1, 'Volts', [1]), p('wire', 2, 2, 'Main bus', [1]),
-        p('switch', 3, 0, 'Cabin switch', [3], { on: 0 }), p('wire', 4, 0, 'Fan lead', [4]), p('load', 5, 0, 'Cabin fan', [5]),
-        p('wire', 4, 1, 'Light lead', [4]), p('load', 5, 1, 'Reading light', [7]),
-        p('switch', 3, 3, 'Pitot switch', [3], { on: 0 }), p('wire', 4, 3, 'Pitot lead', [9]), p('load', 5, 3, 'Pitot heat', [10])],
+        p('fuse', 3, 0, 'Cabin breaker', [3]), p('wire', 4, 0, 'Fan lead', [4]), p('switch', 5, 0, 'Fan switch', [5], { on: 0 }), p('load', 6, 0, 'Cabin fan', [6]),
+        p('wire', 4, 1, 'Light lead', [4]), p('switch', 5, 1, 'Light switch', [8], { on: 0 }), p('load', 6, 1, 'Reading light', [9]),
+        p('switch', 3, 3, 'Pitot switch', [3], { on: 0 }), p('wire', 4, 3, 'Pitot lead', [11]), p('load', 5, 3, 'Pitot heat', [12])],
       modules: [], fault: [5, 'short'], limit: { min: 30 },
       manual: {
-        system: 'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. The cabin switch feeds two leads: one to the cabin fan and one to the reading light. The pitot switch powers the pitot heater through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
+        system: 'The battery feeds the main bus through the master relay, and the volt gauge reads what the master relay passes. The cabin breaker feeds two leads added by a previous owner: one runs to the fan switch and one to the light switch. Each switch then runs its own load. The pitot switch powers the pitot heater through its own lead. With a switch off, nothing after it shows anything, healthy or not.',
         modules: {},
-        parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: shows the main bus.', 3: 'Main bus: feeds every switched circuit.',
-          4: 'Cabin switch: powers the cabin fan and the reading light.', 5: 'Fan lead: cabin switch to the fan, added by a previous owner.', 6: 'Cabin fan: runs at normal level.',
-          7: 'Light lead: cabin switch to the reading light.', 8: 'Reading light: bright at normal level.', 9: 'Pitot switch: powers the pitot heater.',
-          10: 'Pitot lead: pitot switch to the heater in the pitot tube.', 11: 'Pitot heat: warms the pitot tube.' },
-        notes: ['Tip: two loads on one switch share what reaches it. When one goes out and its neighbor dims, look at what they share.', SIGN] } }),
+        parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: reads what the master relay passes, just ahead of the bus.', 3: 'Main bus: feeds every switched circuit.',
+          4: 'Cabin breaker: protects the two added cabin circuits.', 5: 'Fan lead: cabin breaker to the fan switch.', 6: 'Fan switch: runs the cabin fan.', 7: 'Cabin fan: runs at normal level.',
+          8: 'Light lead: cabin breaker to the light switch.', 9: 'Light switch: runs the reading light.', 10: 'Reading light: bright at normal level.',
+          11: 'Pitot switch: powers the pitot heater.', 12: 'Pitot lead: pitot switch to the heater in the pitot tube.', 13: 'Pitot heat: warms the pitot tube.' },
+        notes: ['Tip: two leads on one breaker share what it passes. Trouble on one can show on the other, so switch both on and read both.', SIGN] } }),
 
     // The horn needs both switches: each one alone has to keep it quiet.
     job('an-gear', [['Volts', 'steady']], { title: 'Annual on the retractable',
@@ -136,12 +137,12 @@
         p('switch', 3, 4, 'Taxi sw', [3], { on: 0 }), p('wire', 4, 4, 'Taxi lead', [9]), p('load', 5, 4, 'Taxi light', [10])],
       modules: [], fault: [4, 'stuck'], limit: { min: 31 },
       manual: {
-        system: 'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. The throttle switch closes when the throttle is pulled back, and the gear switch closes while the gear is up. The warning relay sounds the gear horn through the horn lead only when it has both. The taxi light hangs off its own switch and lead.',
+        system: 'The battery feeds the main bus through the master relay, and the volt gauge reads what the master relay passes. The throttle switch closes when the throttle is pulled back, and the gear switch closes while the gear is up. The warning relay sounds the gear horn through the horn lead only when it has both. The taxi light hangs off its own switch and lead.',
         modules: {},
-        parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: shows the main bus.', 3: 'Main bus: feeds every switched circuit.',
+        parts: { 0: 'Battery: normal, steady output.', 1: 'Master relay: connects the battery to the main bus.', 2: 'Volts: reads what the master relay passes, just ahead of the bus.', 3: 'Main bus: feeds every switched circuit.',
           4: 'Throttle sw: closes when the throttle is pulled back.', 5: 'Gear sw: closes while the gear is up.', 6: 'Warning relay: needs both switches before it feeds the horn.',
           7: 'Horn lead: warning relay to the gear horn.', 8: 'Gear horn: sounds at normal level.', 9: 'Taxi sw: powers the taxi light.', 10: 'Taxi lead: taxi switch to the taxi light.',
           11: 'Taxi light: bright at normal level.' },
-        notes: ['Tip: a warning that needs two things is checked with each one alone as well as both together. Each alone must keep it quiet.', SIGN] } })
+        notes: ['Tip: a warning that needs two things is checked with each one alone as well as both together. Both together proves less than it seems.', SIGN] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

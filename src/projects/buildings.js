@@ -9,9 +9,9 @@
     title: 'Old house replumb',
     story: 'An old house bought to do up. Open up what you must, put it right your way, and hand it over.',
     machines: [
-      { name: 'Victorian terrace', value: 14000, line: 'Lead pipe at the main, iron in the walls, and a bath with feet.' },
+      { name: 'Victorian terrace', value: 14000, line: 'A hundred and thirty years of plumbers, and a bath with feet.' },
       { name: '1930s semi', value: 11000, line: 'Lived in by one family for sixty years. Nothing changed since the war.' },
-      { name: 'Farmhouse on a well', value: 16000, line: 'Its own well, its own tank and its own way of doing things.' }
+      { name: 'Farmhouse at the end of a lane', value: 16000, line: 'The water main runs half a mile to reach it, and it has its own way of doing things.' }
     ],
     systems: [
       { id: 'supply', name: 'Mains supply', weight: 3, part: 900, devices: ['Kitchen tap', 'Main valve', 'Garden tap', 'Pressure'],
@@ -38,7 +38,7 @@
     title: 'Old house rewire',
     story: 'An old house with older wiring. Open up what you must, put it right your way, and hand it over.',
     machines: [
-      { name: '1950s bungalow', value: 12000, line: 'Rubber cable, round-pin sockets in one room, and a fuse box with wire fuses.' },
+      { name: '1950s bungalow', value: 12000, line: 'One owner since it was built. Nobody has opened the meter cupboard in years.' },
       { name: 'Town flat over a shop', value: 9000, line: 'The landlord says the lights flicker when the shop downstairs opens.' },
       { name: 'Barn conversion', value: 18000, line: 'Half done by the last owner, who left in a hurry.' }
     ],
@@ -54,7 +54,7 @@
       { id: 'power', name: 'Sockets', weight: 3, part: 700, devices: ['Kitchen outlet', 'Lounge outlet', 'Bedroom outlet', 'Garage outlet'],
         looks: [['Every socket holds a plug firmly.', 'The tester shows all good.'],
           ['A socket is loose in the wall.', 'One socket is warm.'],
-          ['A socket face is cracked and brown.', 'There are round-pin sockets in a bedroom.']] },
+          ['A socket face is cracked and brown.', 'A socket is black round its holes.']] },
       { id: 'out', name: 'Outside and garage', weight: 1, part: 400, devices: ['Garage light', 'Door opener', 'Outside light', 'Freezer outlet'],
         looks: [['The garage feed is in armoured cable.', 'The outside light is sealed.'],
           ['The garage feed is a cable clipped along the fence.', 'The outside light has water in it.'],
@@ -67,7 +67,7 @@
     title: 'Heating overhaul',
     story: 'An old heating system before winter. Open up what you must, put it right your way, and hand it over.',
     machines: [
-      { name: 'Big old house on gravity heating', value: 15000, line: 'Fat iron pipes and a boiler the size of a wardrobe.' },
+      { name: 'Big old house', value: 15000, line: 'Fat iron pipes, a pump added in the seventies and a boiler the size of a wardrobe.' },
       { name: 'Small office', value: 10000, line: 'Cold on one side, hot on the other, and a thermostat nobody trusts.' },
       { name: 'Chapel hall', value: 12000, line: 'Heated twice a week for a hundred years.' }
     ],
@@ -98,7 +98,7 @@
     machines: [
       { name: 'Village hall', value: 20000, line: 'Built by the village in 1925. The committee has a grant and a list.' },
       { name: 'Scout hut', value: 9000, line: 'A timber hut that floods every other winter.' },
-      { name: 'Narrowboat', value: 14000, line: 'Bought cheap after a winter on the bank. Everything on it is twelve volts.' }
+      { name: 'Lakeside clubhouse', value: 14000, line: 'Shut every winter and opened every spring by whoever has the key.' }
     ],
     systems: [
       { id: 'power', name: 'Power', weight: 3, part: 900, devices: ['Main supply', 'Sockets', 'Kitchen', 'Stage power'],
@@ -114,7 +114,7 @@
           ['One heater smells of dust.', 'The timer is set an hour out.'],
           ['A heater has a scorched back.', 'The fan bearing has gone.']] },
       { id: 'safety', name: 'Safety', weight: 3, part: 500, devices: ['Fire alarm', 'Exit signs', 'Emergency lights', 'Door lock'],
-        looks: [['The alarm tested last month.', 'The exit signs glow.'],
+        looks: [['The alarm log has an entry from last month.', 'The exit signs glow.'],
           ['The emergency lights fade quickly.', 'One exit sign is dark.'],
           ['The alarm panel shows a fault.', 'The fire door is screwed shut.']] }
     ]

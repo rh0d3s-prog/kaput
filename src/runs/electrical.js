@@ -21,7 +21,7 @@
     ],
     steps: [
       { id: 'kill', name: 'Turn off the main', on: ['you'], dur: 1, line: 'The whole house goes dark: office, freezer and all.' },
-      { id: 'dead', name: 'Test the panel dead', on: ['you'], dur: 1, opt: true, after: ['kill'], line: 'A tester on a known live outlet first, then on every bus and lug.' },
+      { id: 'dead', name: 'Test the panel dead', on: ['you'], dur: 1, opt: true, after: ['kill'], line: 'The tester proved on a live outlet before the main went off, then put on every bus and breaker. The big lugs from the meter stay live: hands off.' },
       { id: 'drill', name: 'Drill the joists', on: ['you'], dur: 2, line: 'A clear path from the panel to the kitchen wall.' },
       { id: 'pull', name: 'Pull the cable through', on: ['you', 'helper'], dur: 2, after: ['drill'], uses: ['cable'], line: 'The helper feeds from the reel, you pull and staple.' },
       { id: 'outlet', name: 'Wire the range outlet', on: ['you'], dur: 1, after: ['pull'], uses: ['recep'] },
@@ -30,7 +30,7 @@
     ],
     rules: [
       { k: 'first', a: 'dead', b: 'land', loss: 6, why: 'A main that is off can still leave something live: a mislabeled feed, a generator back-fed into the panel. Nothing inside is touched until a tester says dead.' },
-      { k: 'gap', a: 'kill', b: 'power', max: 3, loss: 2, why: 'With the main off the freezer warms, the office is down and the sump pump is off. Keep the house dark for under an hour.' },
+      { k: 'gap', a: 'kill', b: 'power', max: 3, loss: 2, why: 'With the main off the freezer warms and the office is down. Keep the house dark for under an hour.' },
       { k: 'by', a: 'power', t: 11, loss: 2, why: 'The customer has a call at 10:45 and needs the power back.' }
     ],
     faults: [
@@ -50,7 +50,7 @@
     id: 'fj-el-garage', shop: 'electrical', grade: 5,
     title: 'Power to a detached garage',
     story: 'Trench across the yard and feed a new subpanel in the detached garage. The customer wants the garage live by 1:00 and the house dark as little as can be.',
-    scene: 'A back yard, sixty feet from the house to the garage. You rented a trencher this morning; the yard was a farm field once. The feeder wire is from a reel left over from a job two years ago, kept in a barn. The customer bought the breakers in a cheap box online and is proud of the savings.',
+    scene: 'A back yard, sixty feet from the house to the garage. You rented a trencher this morning, and the buried lines were marked with flags last week. The yard was a farm field once. The feeder wire is from a reel left over from a job two years ago, kept in a barn. The customer bought the breakers in a cheap box online and is proud of the savings.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 30, unit: 'min', start: 420 }, ticks: 13,
     words: { card: 'Job card', stock: 'Materials', checks: 'Look and test' },
@@ -66,7 +66,7 @@
       { id: 'mount', name: 'Mount the garage subpanel', on: ['you'], dur: 2, line: 'On the garage wall, with the ground rods driven.' },
       { id: 'pull', name: 'Lay pipe and pull the feeder', on: ['you', 'helper'], dur: 2, after: ['trench'], uses: ['feeder', 'pipe'] },
       { id: 'fill', name: 'Backfill the trench', on: ['helper'], dur: 2, after: ['pull'] },
-      { id: 'house', name: 'Land the feeder at the house', on: ['you'], dur: 1, after: ['pull', 'kill'], uses: ['brk'], line: 'A two-pole breaker in the house panel, the feeder landed.' },
+      { id: 'house', name: 'Land the feeder at the house', on: ['you'], dur: 1, after: ['pull', 'kill'], uses: ['brk'], line: 'The panel tested dead first, then a two-pole breaker in and the feeder landed.' },
       { id: 'garage', name: 'Wire the garage panel', on: ['you'], dur: 2, after: ['pull', 'mount'], uses: ['brk'], line: 'The feeder landed, the branch breakers in.' },
       { id: 'power', name: 'Power up and test', on: ['you'], dur: 1, after: ['house', 'garage', 'fill'] }
     ],
@@ -97,7 +97,7 @@
   R.add({
     id: 'fj-el-neutral', shop: 'electrical', grade: 6,
     title: 'Lights dim, some rooms brighten',
-    story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician logged a day of voltage and saw 2 to 3 V of swing. Be done by 10:00.',
+    story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician logged one outlet for a day and saw 2 to 3 V of swing. Be done by 10:00.',
     scene: 'A 1970s house with aluminium service wire. The panel is in the garage, the meter on the wall outside it. The family says breakfast is worst: kettle, toaster, hair dryer. The neighbours have no trouble. You have a meter, a heater on a cord and a thermal camera.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 15, unit: 'min', start: 420 }, ticks: 16,

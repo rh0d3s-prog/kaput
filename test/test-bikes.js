@@ -27,7 +27,7 @@ const BRITISH = /\b(colour|centre|metre|favour|behaviour|grey|tyre|tyres|program
 const ELECTRIC = /\b(voltage|volts?|ripple|clock|edges|scope|wire|wires|wiring|circuit|current|electric|electrical|battery|spark|ignition|fuse)\b/i;
 
 // Stable ids and pinned pars, in set order.
-const PARS = { 'bk-coast': 1, 'bk-index': 2, 'bk-piston': 2, 'bk-drag': 2, 'bk-hub': 3, 'bk-coaster': 4, 'bk-housing': 4, 'bk-chain': 6, 'bk-creak': 6 };
+const PARS = { 'bk-coast': 1, 'bk-index': 2, 'bk-piston': 3, 'bk-drag': 3, 'bk-hub': 3, 'bk-coaster': 4, 'bk-housing': 4, 'bk-chain': 6, 'bk-creak': 6 };
 
 const set = SC.sets().find(s => s.id === 'bikes');
 ok(!!set, 'the bikes set is registered');

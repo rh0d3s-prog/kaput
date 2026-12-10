@@ -88,7 +88,7 @@
     cases: [[], ['weak'], ['tired'], ['copy'], ['weak', 'tired'], ['weak', 'copy']],
     checks: [
       { id: 'look', name: 'Look the new parts over', dur: 0, cost: 0, line: 'Both bags open under the lamp.', reads: { '': 'Both in sealed bags with a date this year.', tired: 'One of the two bags was opened and taped shut again.', copy: 'One of the two bags was opened and taped shut again.' } },
-      { id: 'volts', name: 'Meter the new battery', on: ['you'], dur: 1, cost: 0, line: 'Probes on the cell tabs.', reads: { '': 'Reads 3.8 volts, a fresh cell at rest.', tired: 'Reads 3.1 volts and sags under a test load.' } },
+      { id: 'volts', name: 'Meter the new battery', on: ['you'], dur: 1, cost: 0, line: 'Probes on the cell tabs.', reads: { '': 'Reads 3.8 volts and holds under a test load.', tired: 'Reads 3.1 volts and sags under a test load.' } },
       { id: 'try', name: 'Test the screen loose', on: ['you'], dur: 1, cost: 0, line: 'Plugged into a working phone, not glued, a finger over every corner.', reads: { '': 'Every tap lands, the white is even.', copy: 'Taps along the bottom edge do nothing; the white looks blue.' } }
     ],
     how: ['Why a drowned phone is a race', 'Water itself does little harm; what it leaves does. Minerals and the current from a live battery eat the board, so the battery comes out first and the board goes into a warm cleaning bath. The fluid must be rinsed off the moment the bath stops, or it leaves its own film. Then the phone gets one good boot: copy the photos first, because corrosion you missed can stop it again at any time. A cold bath cleans slowly, and with a second phone on the plate, that moves where every other step fits.']
@@ -142,6 +142,6 @@
       { id: 'cell', name: 'Load-test the battery', on: ['you'], dur: 1, cost: 0, again: 2, line: 'The new battery on a load tester for a few minutes, the meter watched.',
         reads: { '': 'Holds 3.8 V under a 1 A load.', dud: 'Holds 3.8 V, then drops to 0 V for a moment and comes back.' } }
     ],
-    how: ['Why a pass after water damage proves little', 'Water leaves salts behind, and with power on they keep eating the board for hours or days. A phone can work the moment it is cleaned and die a day later. Under the metal shields nothing was cleaned at all. Heat speeds the damage up, so pros run the board warm, more than once, before they trust it. A hot part is often only the neighbour of the bad one: frost the board with cold spray and watch which part melts it first.']
+    how: ['Why a pass after water damage proves little', 'Water leaves salts behind, and with power on they keep eating the board for hours or days. A phone can work the moment it is cleaned and die a day later. Under the metal shields nothing was cleaned at all. After water, a board with its shields still on has not been cleaned, whatever else is wrong with it. A hot part is often only the neighbour of the bad one: frost the board with cold spray and watch which part melts it first.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

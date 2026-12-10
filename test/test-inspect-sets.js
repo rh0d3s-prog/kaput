@@ -32,11 +32,11 @@ const ELECTRICAL = S.ELECTRICAL_SKINS;
 
 // Each set: its shop, the id prefix, and the stable ids with their pinned pars, in set order.
 const SETS = {
-  annual: { shop: 'aviation', first: 'flight', prefix: 'an-', pars: { 'an-club': 7, 'an-flaps': 7, 'an-pump': 7, 'an-twin': 8, 'an-cabin': 5, 'an-gear': 7 } },
-  tradein: { shop: 'electronics', first: 'phone', prefix: 'ti-', pars: { 'ti-clean': 5, 'ti-torch': 5, 'ti-stereo': 4, 'ti-cam': 6, 'ti-charge': 8, 'ti-face': 6 } },
-  motobuy: { shop: 'motorcycles', first: 'motos', prefix: 'um-', pars: { 'um-clean': 5, 'um-pedal': 5, 'um-tail': 3, 'um-lead': 5, 'um-turn': 7, 'um-charge': 5 } },
-  bikecheck: { shop: 'bikes', first: 'bikes', prefix: 'bc-', pars: { 'bc-clean': 7, 'bc-rear': 7, 'bc-drag': 6, 'bc-front': 7, 'bc-grind': 7, 'bc-hub': 9 } },
-  movein: { shop: 'field', first: 'field', prefix: 'mi-', pars: { 'mi-house': 6, 'mi-fan': 6, 'mi-taps': 4, 'mi-spigot': 4, 'mi-hvac': 5, 'mi-garage': 7 } }
+  annual: { shop: 'aviation', first: 'flight', prefix: 'an-', pars: { 'an-club': 7, 'an-flaps': 7, 'an-pump': 7, 'an-twin': 7, 'an-cabin': 5, 'an-gear': 7 } },
+  tradein: { shop: 'electronics', first: 'phone', prefix: 'ti-', pars: { 'ti-clean': 5, 'ti-torch': 5, 'ti-stereo': 5, 'ti-cam': 6, 'ti-charge': 8, 'ti-face': 5 } },
+  motobuy: { shop: 'motorcycles', first: 'motos', prefix: 'um-', pars: { 'um-clean': 5, 'um-pedal': 5, 'um-tail': 4, 'um-lead': 5, 'um-turn': 7, 'um-charge': 5 } },
+  bikecheck: { shop: 'bikes', first: 'bikes', prefix: 'bc-', pars: { 'bc-clean': 7, 'bc-rear': 7, 'bc-drag': 7, 'bc-front': 7, 'bc-grind': 7, 'bc-hub': 9 } },
+  movein: { shop: 'field', first: 'field', prefix: 'mi-', pars: { 'mi-house': 6, 'mi-fan': 6, 'mi-taps': 4, 'mi-spigot': 5, 'mi-hvac': 5, 'mi-garage': 7 } }
 };
 
 const shell = fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'shell.js'), 'utf8');

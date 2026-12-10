@@ -9,13 +9,13 @@
     id: 'fj-fd-server', shop: 'field', grade: 4,
     title: 'Server swap at the dental office',
     story: 'A dental office closes at noon on Saturday. Swap the old file server for a new one, move the data, and have every desk working by 4:30.',
-    scene: 'A back closet with one rack. The old server hums and its disk light flickers a lot. The new server came with two drives from a different box than usual. The front desk asked for new patch cables, and a bag of cables made up in the shop is in the van.',
+    scene: 'A back closet with one rack. The old server hums and its disk light flickers a lot. The new server\'s two drives came loose in a plain box, not the maker\'s usual sealed one. The front desk asked for new patch cables, and a bag of cables made up in the shop is in the van.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 720 }, ticks: 10,
     words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
     lanes: [{ id: 'old', name: 'Old server' }, { id: 'new', name: 'New server' }, { id: 'you', name: 'Your hands' }],
     stock: [
-      { id: 'drives', name: 'Two new drives', cost: 260, fresh: 280, line: 'From the odd box.' },
+      { id: 'drives', name: 'Two new drives', cost: 260, fresh: 280, line: 'Loose in a plain box.' },
       { id: 'cables', name: 'Patch cables', cost: 10, fresh: 40, line: 'Made up in the shop.' }
     ],
     steps: [
@@ -33,7 +33,7 @@
     ],
     faults: [
       { id: 'drive', name: 'One drive was failing', k: 'bad', stock: 'drives', loss: 5, why: 'A drive from a bad batch can pass at first and throw errors within days. The new server runs on it and slows to a crawl.' },
-      { id: 'crimp', name: 'Some cables were crimped wrong', k: 'bad', stock: 'cables', loss: 3, why: 'A cable with two wires swapped can still link up, but slowly, and it drops out when the desk is busy.' },
+      { id: 'crimp', name: 'Some cables were crimped wrong', k: 'bad', stock: 'cables', loss: 3, why: 'A cable crimped in the wrong order can still link up, but it drops out when the desk is busy.' },
       { id: 'slowdisk', name: 'The old disk was dying', k: 'slow', lane: 'old', add: 2, why: 'A worn-out disk retries every read it struggles with, so the backup runs far longer than it should.' }
     ],
     checks: [
@@ -49,14 +49,14 @@
     id: 'fj-fd-walkin', shop: 'field', grade: 5,
     title: 'Walk-in cooler down before dinner',
     story: 'A restaurant\'s walk-in cooler is warm at 1:00 and its food is crammed into the reach-ins. Fix it, pull it down to cold and restock before the 6:00 rush.',
-    scene: 'A busy kitchen. The walk-in reads warm, its condenser fan on the roof is still, and the sight glass shows bubbles. The cooks have crammed the food into the reach-ins. You, your apprentice and the walk-in. The new fan motor came from the parts house, not your usual one. The gas cylinder on the truck was refilled at a different counter. The walk-in door was hit by a cart last week.',
+    scene: 'A busy kitchen. The walk-in reads warm, its condenser fan on the roof is still, and the sight glass shows bubbles. You, your apprentice and the walk-in. The new fan motor came from the parts house, not your usual one. The gas cylinder on the truck was bought at a counter you have not used before. The walk-in door was hit by a cart last week.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 780 }, ticks: 10,
     words: { card: 'Work order', stock: 'Truck stock', checks: 'Tests' },
     lanes: [{ id: 'box', name: 'The walk-in' }, { id: 'helper', name: 'Apprentice' }, { id: 'you', name: 'Your hands' }],
     stock: [
       { id: 'motor', name: 'Fan motor', cost: 90, fresh: 120, line: 'From the other parts house.' },
-      { id: 'gas', name: 'Refrigerant cylinder', cost: 60, fresh: 80, line: 'Refilled at a new counter.' }
+      { id: 'gas', name: 'Refrigerant cylinder', cost: 60, fresh: 80, line: 'From a counter you have not used before.' }
     ],
     steps: [
       { id: 'motor', name: 'Swap the fan motor', on: ['you'], dur: 2, uses: ['motor'], line: 'On the roof: old motor off, new one on, blade back.' },
@@ -80,7 +80,7 @@
       { id: 'look', name: 'Look over the parts', dur: 0, cost: 0, line: 'The motor box and the cylinder tag.', reads: { '': 'A sealed box, a cylinder with a fresh tag.', motor: 'A sealed box, a cylinder with a fresh tag.', gas: 'A sealed box, a cylinder with a fresh tag.' } },
       { id: 'spin', name: 'Bump the motor on the bench', on: ['you'], dur: 1, cost: 0, line: 'Power it for a second and watch the shaft.', reads: { '': 'The shaft turns the way the arrow on the old one points.', motor: 'The shaft turns against the arrow on the old one.' } },
       { id: 'temp', name: 'Pressure and temperature', on: ['helper'], dur: 1, cost: 0, line: 'A gauge on the cylinder and a thermometer beside it, read against the chart.', reads: { '': 'Pressure matches the chart for the room.', gas: 'Pressure sits well above the chart for the room.' } },
-      { id: 'ask', name: 'Ask the chef about the door', dur: 0, cost: 0, line: 'Since the cart hit it last week.', reads: { '': 'It shuts with a good thump. The cart only hit the frame.', door: 'It shuts, but frost has been building at the hinge side.' } }
+      { id: 'ask', name: 'Ask the chef about the door', dur: 0, cost: 0, line: 'Since the cart hit it last week.', reads: { '': 'It shuts with a good thump. The cart only hit the frame.', door: 'It shuts, but the hinge side has been dripping wet all week.' } }
     ],
     how: ['Why a cooler takes time to pull down', 'A walk-in is cooled by moving heat out through the condenser coil. With the fan stopped, the heat stays in and the box warms. After the repair, the box and everything in it must lose that heat again, and every leak lets kitchen heat back in. A torn gasket can add an hour, so find it early and plan the restock around it.']
   });
@@ -93,18 +93,18 @@
   R.add({
     id: 'fj-fd-flush', shop: 'field', grade: 6,
     title: 'The PC resets when the toilet flushes',
-    story: 'A farmhouse PC restarts by itself, about two seconds after someone flushes the toilet. Not every time. An electrician already ran it a new circuit. Sort it by 5:00.',
+    story: 'A farmhouse PC restarts by itself, often just after a toilet flush, and now and then with no flush at all. An electrician already ran it a new circuit. Sort it by 5:00.',
     scene: 'An old farmhouse on its own well; the pump house is across the drive and nobody knows when the pump was last changed. The PC sits on the new circuit in the back office. The owner says the lights flicker some evenings when the kettle and the heater are both on. You have a meter, a recording meter and the afternoon.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 870 }, ticks: 16,
     words: { card: 'Work order', stock: 'Truck stock', checks: 'Tests' },
     lanes: [{ id: 'you', name: 'Your hands' }, { id: 'rec', name: 'Recording meter' }],
-    conds: [{ id: 'pump', name: 'Toilet flushed, pump running' }, { id: 'load', name: 'Kettle and heater on' }],
+    conds: [{ id: 'pump', name: 'Flushed, pump running' }, { id: 'load', name: 'Kettle and heater on' }],
     stock: [],
     steps: [
       { id: 'pump', name: 'Book a new well pump', on: ['you'], dur: 1, opt: true, cost: 900, line: 'The well company fits it tomorrow. You book it and walk the owner through why.' },
       { id: 'psu', name: 'Fit a stronger PC supply', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A better power supply in the PC, one that rides through a short dip.' },
-      { id: 'neut', name: 'Make the neutral good', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Main switch off, the panel\'s neutral bar cleaned and every screw torqued.' },
+      { id: 'neut', name: 'Make the neutral good', on: ['you'], dur: 2, opt: true, cost: 150, line: 'With the electrician: main switch off, the neutral bar cleaned and every screw torqued.' },
       { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'A flush and a restart with the owner watching, and the bill. The job ends here.' }
     ],
     rules: [
@@ -122,8 +122,8 @@
     checks: [
       { id: 'rest', name: 'Meter the PC\'s socket', on: ['you'], dur: 1, cost: 0, line: 'A meter in the PC\'s socket, the house quiet.',
         reads: { '': 'A steady 121 V.', neut: 'A steady 121 V.' } },
-      { id: 'flush', name: 'Flush, watch the PC', on: ['you'], dur: 1, cost: 0, again: 3, adds: ['pump'], line: 'The owner flushes; you watch the PC and the room lights.',
-        reads: { '': 'The pump starts, the lights barely move, and the PC carries on.', well: 'The lights dip as the pump starts, and the PC restarts.', weak: 'The lights dip as the pump starts, and the PC restarts.' } },
+      { id: 'flush', name: 'Flush, watch the PC', on: ['you'], dur: 1, cost: 0, again: 3, adds: ['pump'], line: 'The owner flushes; you watch the PC.',
+        reads: { '': 'The pump starts and the PC carries on.', well: 'The pump starts and the PC restarts.', weak: 'The pump starts and the PC restarts.' } },
       { id: 'meter', name: 'Meter the socket during a flush', on: ['you'], dur: 1, cost: 10, again: 2, adds: ['pump'], line: 'A meter in the PC\'s socket, reading its lowest, while the owner flushes.',
         reads: { '': 'Sags from 121 to 116 V for a second, then steady.', well: 'Sags from 121 to 96 V for a second as the pump starts.', weak: 'Sags from 121 to 116 V for a second, and the PC restarts anyway.' } },
       { id: 'kettle', name: 'Kettle and heater on, meter it', on: ['you'], dur: 1, cost: 0, again: 2, adds: ['load'], line: 'Kettle and heater on together, a meter in the PC\'s socket and one in the kitchen.',

@@ -117,7 +117,7 @@ function treePartAria(g, b, i, R) {
   else if (p.t === 'in') s += ', input' + (bh ? ' from ' + esc(treeBName(g, bh.b)) : '');
   else s += ', ' + sigTypeName(sk, p.t, p).toLowerCase();
   if (p.t === 'switch' && n >= 0) s += ', switched ' + treeOnOff((g.G.cfg >> T.swBit[n]) & 1);
-  if (R.free[i] !== undefined) s += ', shows ' + sigWords('free', R.free[i], sk);
+  if (R.free[i] !== undefined) s += ', shows ' + sigWords('free', R.free[i], sk, p);
   if (R.scope[i] !== undefined) s += ', ' + sigTool(sk, 'scope', p) + ' reads ' + sigWords('scope', R.scope[i], sk, p);
   else if (R.meter[i] !== undefined) s += ', ' + sigTool(sk, 'meter', p) + ' reads ' + sigWords('meter', R.meter[i], sk, p);
   if (R.carried[i]) s += ', carried from ' + esc(T.B[R.carried[i].b].parts[R.carried[i].p].n);
@@ -284,7 +284,7 @@ function treeReadingHTML(g, b, i, R) {
   else if (sealed) t = 'Sealed. It cannot be measured, so test around it.';
   else t = 'Not measured yet.';
   if (has && R.carried[i]) t += ' Read at ' + esc(T.B[R.carried[i].b].parts[R.carried[i].p].n) + ' on ' + esc(treeBName(g, R.carried[i].b)) + ': it is the same point.';
-  if (R.free[i] !== undefined) t = 'It shows ' + sigWords('free', R.free[i], sk) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (has ? t : '');
+  if (R.free[i] !== undefined) t = 'It shows ' + sigWords('free', R.free[i], sk, g.T.B[b].parts[i]) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (has ? t : '');
   if (p.t === 'switch' && n >= 0) t = 'It is ' + treeOnOff((g.G.cfg >> T.swBit[n]) & 1) + '. ' + t;
   return '<p class="reading">' + t + '</p>';
 }
@@ -544,7 +544,7 @@ function treeBrokenHTML(g) {
   var sig = T.hyps[T.trueH].sig, base = T.cfg0 * T.nN, sym = [];
   T.freeOf[0].forEach(function (n) {
     var a = KS.coarse(sig[base + n]), h = KS.coarse(T.healthy[base + n]);
-    if (a !== h) sym.push(esc(T.nodes[n].part.n) + ' showed ' + sigWords('free', a, sk) + ' where a healthy system shows ' + sigWords('free', h, sk));
+    if (a !== h) sym.push(esc(T.nodes[n].part.n) + ' showed ' + sigWords('free', a, sk, T.nodes[n].part) + ' where a healthy system shows ' + sigWords('free', h, sk, T.nodes[n].part));
   });
   return '<h2>' + t + '.</h2><p class="sig-faultline"><b>' + esc(sigModeName(sk, mode, P[c.p])) + '.</b> ' + esc(sigModeLineFor(sk, mode, P[c.p])) + '</p>' +
     '<p>' + (sym.length ? sym.join('. ') + '. ' : '') + 'It sits in ' + esc(treePathText(g, c.b)) + '.</p>';
@@ -713,7 +713,7 @@ function treeManualHTML(g, b) {
     if (bh) notes.push('The same point as ' + esc(T.B[bh.b].parts[bh.p].n) + ' on ' + esc(treeBName(g, bh.b)) + '.');
     if (mi >= 0 && !T.mports[b][mi][q] && !sigIsOut(P[q].t)) notes.push('Behind the cover of ' + esc(M[mi].name) + '.');
     if (P[q].b && !treeIsLevelPart(P[q].t)) notes.push('Buried: each tool costs one more.');
-    var words = sigWords('scope', code, sk, P[q]) + (sigIsOut(P[q].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk) + ', ' + W.glow[code >> 3] : '');
+    var words = sigWords('scope', code, sk, P[q]) + (sigIsOut(P[q].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk, P[q]) + ', ' + W.glow[code >> 3] : '');
     rows.push('<tr data-tp="' + q + '"><th scope="row">' + esc(P[q].n) + '</th>' +
       '<td class="sig-exp">' + sigChipSVG('scope', code, 'Expected at ' + P[q].n + ': ' + sigWords('scope', code, sk, P[q]), 'chip-exp', sk) + ' <span>' + words + '</span></td><td>' + notes.join(' ') + '</td></tr>');
   });

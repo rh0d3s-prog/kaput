@@ -33,10 +33,10 @@ ok(set && JSON.stringify(set.jobs.map(j => j.id)) === JSON.stringify(IDS), 'job 
 const PINS = {
   'car-dead': [2, 'exact', 4, 3, 0, 66],
   'car-dim': [3, 'exact', 4, 4, 7, 105],
-  'car-fan': [3, 'exact', 2, 2, 6, 77],
-  'car-slow': [5, 'exact', 6, 6, 1, 96],
+  'car-fan': [4, 'exact', 4, 4, 6, 78],
+  'car-slow': [4, 'exact', 6, 6, 1, 96],
   'car-power': [5, 'exact', 6, 6, 3, 87],
-  'car-click': [6, 'exact', 15, 10, 2, 99],
+  'car-click': [5, 'exact', 15, 10, 2, 99],
   'car-flutter': [8, 'exact', 9, 5, 5, 100],
   'car-stumble': [8, 'exact', 7, 5, 4, 85]
 };

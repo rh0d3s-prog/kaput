@@ -64,7 +64,7 @@ function fix(T, b, p, mode) {
     T.expect(!/class="tray live"/.test(T.html()) && here(T) === 'PC', 'the tray closes by ' + how + ' and nothing else happens');
   }
   T.click('tree-sel', { s: 'p3' });
-  T.expect(/Its ports on this board: CPU power, Slot power and Fan power/.test(tray(T)) && /Look inside · 1 test<span class="sig-price"> · \d+ min<\/span>/.test(tray(T)), 'the unit lists its ports and the price of a first look inside');
+  T.expect(/Its ports on this board: CPU start, Slot power and Fan power/.test(tray(T)) && /Look inside · 1 test<span class="sig-price"> · \d+ min<\/span>/.test(tray(T)), 'the unit lists its ports and the price of a first look inside');
   T.expect(!/tree-meter|tree-scope|tree-fix"/.test(tray(T)), 'a unit has no reading of its own and cannot be fixed, only looked into or swapped');
   // A reading outside, then inside: it is carried.
   pick(T, 'p1'); T.click('tree-meter');

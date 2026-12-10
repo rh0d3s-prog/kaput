@@ -8,7 +8,7 @@
   R.add({
     id: 'fj-av-coldstart', shop: 'aviation', grade: 4,
     title: 'Cold morning, early slot',
-    story: 'The club trainer is booked for a 7:20 departure. Preheat, fuel, preflight and start, on a frosty ramp, with the engine still warm at the start.',
+    story: 'The club trainer is booked for a 7:20 departure. Preheat, fuel, preflight and start, on a frosty ramp, and the engine started while it is still warm from the heater.',
     scene: 'A small field at 6:00 in the morning, frost on the wings. A portable engine heater, the fuel truck and you. The truck was filled from a delivery late yesterday, in the rain. The heater sat in the shed all winter.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 10, unit: 'min', start: 360 }, ticks: 10,
@@ -32,7 +32,7 @@
       { k: 'by', a: 'start', t: 8, loss: 3, why: 'The departure slot is 7:20. Late, the student pilot loses the lesson and flies rushed.' }
     ],
     faults: [
-      { id: 'water', name: 'The truck fuel held water', k: 'bad', stock: 'fuel', loss: 6, why: 'Fuel delivered in the rain can carry water. In the wing tanks it reaches the engine on the climb and the engine stumbles.' },
+      { id: 'water', name: 'The truck fuel held water', k: 'bad', stock: 'fuel', loss: 6, why: 'A truck carrying water puts in more than the drains give back: some stays in the low corners of the tank and comes loose on the climb. Wet fuel is turned away at the truck, not sumped out at the wing.' },
       { id: 'weak', name: 'The heater ran weak', k: 'slow', lane: 'heat', add: 2, why: 'A heater with a burned-out element blows lukewarm air, so the engine takes much longer to warm through.' }
     ],
     cases: [[], ['water'], ['weak']],
@@ -48,7 +48,7 @@
   R.add({
     id: 'fj-av-deice', shop: 'aviation', grade: 5,
     title: 'De-ice and go in falling snow',
-    story: 'A light twin on a snowy morning, a charter at 9:00. De-ice, preheat, preflight and go, before the fresh snow sticks again.',
+    story: 'A light twin on a snowy morning, a charter that must be off by 9:10. Get it warm, clean and away before the snow gets heavier.',
     scene: 'Light snow on the ramp. An engine heater, a de-ice cart with its crew, and you. The tanks were left half full overnight, enough for the trip, and the night was cold. The crew mixed the de-ice fluid themselves this morning. The heater is the old one.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 10, unit: 'min', start: 480 }, ticks: 9,
@@ -95,7 +95,7 @@
     id: 'fj-av-hotclimb', shop: 'aviation', grade: 6,
     title: 'Cylinder 5 runs hot in the climb',
     story: 'In the climb at full power, cylinder 5 runs hot now and then. On the ground it is perfect. The last shop fitted a new plug. The owner flies to a wedding in eight days.',
-    scene: 'A six-cylinder single in your hangar. Its engine monitor logs each cylinder\'s exhaust and head temperature. The last shop\'s note: "Rough in climb. Plugs bench-tested good, new bottom plug in 5. Ground run OK." The harness, the wires from the magnetos to the plugs, is nearly 2,000 hours old. A loaner magneto sits on the shelf.',
+    scene: 'A six-cylinder single in your hangar. Its engine monitor logs each cylinder\'s exhaust and head temperature. The last shop\'s note: "Rough in climb. Plugs bench-tested good, new bottom plug in 5. Ground run OK." The harness, the wires from the two magnetos (the engine\'s spark generators) to the plugs, is nearly 2,000 hours old. The bottom plugs fire from the left magneto. A loaner magneto sits on the shelf.',
     goal: { name: 'Safety', max: 10 },
     time: { unit: 'day' }, ticks: 12,
     words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },

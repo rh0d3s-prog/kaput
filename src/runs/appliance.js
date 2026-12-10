@@ -22,13 +22,13 @@
       { id: 'off', name: 'Shut off water and power', on: ['you'], dur: 1, opt: true, line: 'The valve under the sink and the breaker, then a tester on the wires.' },
       { id: 'pull', name: 'Pull out the old one', on: ['you'], dur: 2, line: 'Unscrew it from the counter, unhook it, slide it out.' },
       { id: 'haul', name: 'Haul the old one out', on: ['you'], dur: 1, after: ['pull'], line: 'On the dolly, out to the van.' },
-      { id: 'lift', name: 'Set the new one in', on: ['you', 'dw'], dur: 1, after: ['pull'], line: 'Slid in square under the counter, the hoses fed through.' },
+      { id: 'lift', name: 'Set the new one in', on: ['you', 'dw'], dur: 1, after: ['pull'], line: 'Slid in, leveled and screwed to the counter, the hoses fed through.' },
       { id: 'hook', name: 'Connect water, drain, power', on: ['you', 'dw'], dur: 2, after: ['lift'], uses: ['line'], line: 'The supply line, the drain hose to the sink, the wires in the box.' },
       { id: 'hot', name: 'Run the sink tap until hot', on: ['you'], dur: 1, line: 'Draws the cold water out of the pipe.' },
-      { id: 'fill', name: 'Start the first fill', on: ['dw', 'water'], dur: 1, after: ['hook', 'hot'], line: 'It fills while you get down on the floor.' },
+      { id: 'fill', name: 'Start the first fill', on: ['dw', 'water'], dur: 1, after: ['hook', 'hot'], line: 'Valve and breaker back on. It fills while you get down on the floor.' },
       { id: 'drip', name: 'Look under it for drips', on: ['you'], dur: 1, after: ['fill'], line: 'A torch on every fitting while the water is in it.' },
       { id: 'cycle', name: 'Let the test cycle run', on: ['dw', 'water'], dur: 2, after: ['drip'], line: 'A quick wash and drain. It looks after itself.' },
-      { id: 'trim', name: 'Fit the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'Level it, screw it to the counter, plate on.' }
+      { id: 'trim', name: 'Fit the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'A last wipe of the floor under it, then the plate on.' }
     ],
     rules: [
       { k: 'first', a: 'off', b: 'pull', loss: 3, why: 'The old one is plumbed to the hot line and wired to the house. Pulled live, it sprays hot water and leaves bare wire under the sink.' },
@@ -37,7 +37,7 @@
       { k: 'by', a: 'trim', t: 14, loss: 3, why: 'The guests come at noon, and the customer wants the kitchen clear.' }
     ],
     faults: [
-      { id: 'crack', name: 'The supply line had a cracked nut', k: 'bad', stock: 'line', loss: 5, why: 'A hairline crack in a nut weeps only under pressure. It drips behind the kick plate for weeks and softens the floor: the customer calls back.' },
+      { id: 'crack', name: 'The supply line had a cracked nut', k: 'bad', stock: 'line', loss: 5, why: 'A hairline crack in a nut holds through one cold fill and opens over days of hot cycles. It drips behind the kick plate for weeks and softens the floor: the customer calls back.' },
       { id: 'lowp', name: 'The house water pressure was low', k: 'slow', lane: 'water', add: 1, why: 'A street valve left half shut after the work on the main lets water in slowly, so the fill and the whole cycle take longer.' }
     ],
     checks: [
@@ -53,8 +53,8 @@
   R.add({
     id: 'fj-ap-laundry', shop: 'appliance', grade: 5,
     title: 'Washer and dryer in one visit',
-    story: 'The washer will not drain and the dryer tumbles cold. Fit a new drain pump and a new thermal fuse, prove both machines, and be out by 11:30.',
-    scene: 'A basement laundry. The pump and the fuse came from the parts counter this morning in plain boxes. The dryer vent runs twenty feet to the outside wall. The customer says the washer has always been slow to fill.',
+    story: 'The washer will not drain and the dryer tumbles cold. Fit a new drain pump and a new thermal fuse, prove both machines, and be out by 11:45.',
+    scene: 'A basement laundry. The pump and the fuse came from the parts counter this morning in a plain box and a plain bag. The dryer vent runs twenty feet to the outside wall. The customer says the washer has always been slow to fill.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 540 }, ticks: 11,
     words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
@@ -69,7 +69,7 @@
       { id: 'leak', name: 'Watch the pump drain out', on: ['you'], dur: 1, after: ['wash'], line: 'A torch on the pump as the spin pumps out.' },
       { id: 'vent', name: 'Brush out the dryer vent', on: ['you'], dur: 2, line: 'A brush on a drill, from the wall end in.' },
       { id: 'fuse', name: 'Fit the new thermal fuse', on: ['you', 'dryer'], dur: 1, uses: ['fuse'], line: 'Back panel off, two screws and two spade plugs.' },
-      { id: 'heat', name: 'Run the dryer on high', on: ['dryer'], dur: 2, after: ['fuse'], line: 'The wet towels from the washer would do, but any load will.' },
+      { id: 'heat', name: 'Run the dryer on high', on: ['dryer'], dur: 2, after: ['fuse'], line: 'Any damp load will do. It does not wait for the washer.' },
       { id: 'hood', name: 'Read the air at the hood', on: ['you'], dur: 1, after: ['heat'], line: 'A thermometer in the outside vent hood.' },
       { id: 'ticket', name: 'Show the customer', on: ['you'], dur: 1, after: ['leak', 'hood'], line: 'Both machines, the old parts, the bill.' }
     ],
@@ -86,7 +86,7 @@
     ],
     cases: [[], ['slow'], ['pump'], ['fuse'], ['slow', 'pump'], ['slow', 'fuse']],
     checks: [
-      { id: 'look', name: 'Look the new parts over', dur: 0, cost: 0, line: 'Both boxes open on the bench.', reads: { '': 'Both boxes sealed at the factory.', pump: 'One box was opened and taped shut again; both parts look clean.', fuse: 'One box was opened and taped shut again; both parts look clean.' } },
+      { id: 'look', name: 'Look the new parts over', dur: 0, cost: 0, line: 'The box and the bag, before you open them.', reads: { '': 'Both sealed at the factory.', pump: 'One box was opened and taped shut again; both parts look clean.', fuse: 'One box was opened and taped shut again; both parts look clean.' } },
       { id: 'spin', name: 'Bench-run the pump', on: ['you'], dur: 1, cost: 0, line: 'On a test cord, with a cup of water in it.', reads: { '': 'Spins up at once and pushes the water out.', pump: 'Hums, stalls, then spins weakly.' } },
       { id: 'stamp', name: 'Match the fuse to the old one', on: ['you'], dur: 1, cost: 0, line: 'Pull the old one and read both stamps under a lens.', reads: { '': 'The same numbers on both.', fuse: 'The new one has a lower number stamped.' } }
     ],
@@ -135,7 +135,7 @@
       { id: 'unplug', name: 'Unplug the keypad, run it hot', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Keypad unplugged, a hot wash run from test mode.',
         reads: { '': 'It heats, washes and drains normally.', sump: 'Halfway through the hot wash it stops and the lights flash.', brd: 'Halfway through the hot wash it stops and the lights flash.' } },
       { id: 'pins', name: 'Meter the board pins, flexing', dur: 1, cost: 0, again: 2, adds: ['flex'], line: 'The meter on the two keypad pins as you work the cable.',
-        reads: { '': 'Open: no reading between the pins.', grime: 'About 500 k ohms, swinging from 20 k to 5 M as you work the cable.' } },
+        reads: { '': 'No connection: the meter shows nothing between the pins.', grime: 'About 500 k ohms, swinging from 20 k to 5 M as you work the cable.' } },
       { id: 'look', name: 'Run it hot, torch under the tub', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Kick panel off, a hot wash running, a torch on the pump, the sump and the plugs below.',
         reads: { '': 'Dry under the tub.', sump: 'Green crust on a sensor plug and a drip off the sump gasket.' } }
     ],

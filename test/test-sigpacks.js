@@ -95,13 +95,13 @@ ok(sentences('One. Two? Three.').length === 3, 'sentence counter');
 // Par is part of each job's identity: a change to the engine or a rig that moves it should be noticed.
 const PARS = {
   'f-furnace': 3, 'f-sensors': 3, 'f-cache': 3, 'f-water': 3, 'f-payroll': 4, 'f-boat': 4, 'f-backup': 5, 'f-alternator': 5,
-  'h-sockets': 1, 'h-rads': 2, 'h-heater': 2, 'h-fridge': 1, 'h-dryer': 3, 'h-surge': 4, 'h-wifi': 4, 'h-garage': 4,
+  'h-sockets': 1, 'h-rads': 2, 'h-heater': 2, 'h-fridge': 2, 'h-dryer': 3, 'h-surge': 4, 'h-wifi': 4, 'h-garage': 4,
   'pl-aerator': 1, 'pl-fill': 2, 'pl-hot': 2, 'pl-booster': 2, 'pl-washer': 2, 'pl-sewer': 3, 'pl-vent': 3, 'pl-filter': 3,
   'pl-zone': 4, 'pl-well': 4, 'pl-frozen': 5, 'pl-tp': 6,
   'el-bath': 1, 'el-lamp': 2, 'el-fan': 3, 'el-chime': 3, 'el-range': 3, 'el-ups': 3, 'el-garage': 3, 'el-service': 3,
   'el-yard': 4, 'el-chain': 4, 'el-dimmer': 4, 'el-can': 4, 'el-porch': 6,
-  'ph-water': 1, 'ph-screen': 3, 'ph-battery': 3, 'ph-flash': 3, 'ph-hot': 1, 'ph-charge': 4, 'ph-signal': 5, 'ph-rear': 5,
-  'k-loaf': 2, 'k-pizza': 2, 'k-custard': 2, 'k-cookies': 2, 'k-hob': 3, 'k-sauce': 4, 'k-rice': 5, 'k-dough': 6,
+  'ph-water': 1, 'ph-screen': 3, 'ph-battery': 3, 'ph-flash': 3, 'ph-hot': 3, 'ph-charge': 4, 'ph-signal': 5, 'ph-rear': 6,
+  'k-loaf': 2, 'k-pizza': 2, 'k-custard': 2, 'k-cookies': 2, 'k-hob': 3, 'k-sauce': 5, 'k-rice': 5, 'k-dough': 6,
   'm-refund': 2, 'm-debit': 3, 'm-tax': 3, 'm-overtime': 3, 'm-cushion': 3, 'm-save': 4, 'm-card': 4, 'm-loan': 4, 'm-rent': 5,
   'o-passport': 2, 'o-queue': 2, 'o-claim': 3, 'o-stamp': 3, 'o-permit': 4, 'o-name': 4, 'o-mail': 6, 'o-expense': 6 };
 // Money at home and Offices and forms happen in a made-up town, and say so.

@@ -8,13 +8,13 @@
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
     'p-ready': 'Seven in the morning at a flying club. The club trainer is tied down on the ramp, and a student pilot is booked at eight. Your job is the preflight on its electrical system. The master switch is on and the volt gauge shows normal, but the nav lights, the pitot heat and the radios are all switched off.',
-    'p-dusk': 'A late afternoon flight that will land after sunset, so the navigation lights must work: red on the left wingtip, green on the right. The aircraft sat in the hangar all week. With the master on, everything on the panel looks normal. The nav light switch is off.',
-    'p-cold': 'A cold, damp morning with cloud forecast at the freezing level. In cloud, the pitot tube that feeds the airspeed indicator can ice over, so its heater must work before this flight. The heater is switched off, and you cannot see it working from the cockpit anyway.',
-    'p-radio': 'A charter flight into a busy airport, where the radio has to work from start to finish. The pilot mentions the radio dropped out for a second on the last flight, then came back. The switch that powers the radios is off for engine start, as it should be.',
+    'p-dusk': 'A late afternoon flight that will land after sunset, so every light and the radio will be wanted. The aircraft sat in the hangar all week. With the master on, everything on the panel looks normal. The nav lights, the pitot heat and the radio are all switched off.',
+    'p-cold': 'A cold, damp morning with cloud forecast at the freezing level. In cloud, the pitot tube that feeds the airspeed indicator can ice over, so its heater must work before this flight. You cannot see it working from the cockpit. The heater is switched off, and so are the nav lights and the radio.',
+    'p-radio': 'A charter flight into a busy airport, where the radio has to work from start to finish. The pilot mentions the radio dropped out for a second on the last flight, then came back. The switch that powers the radios is off for engine start.',
     'p-fuel': 'A trainer that was fueled to the top last night and sat on the ramp. This morning the left fuel gauge sits well below the right one. A sender in each tank reports the fuel level to its gauge on the panel. A tank can be dipped with a marked stick, which takes a few minutes on a ladder.',
-    'p-alt': 'A four-seat touring aircraft at the run-up area, engine at a fast idle. The ammeter needle shivers instead of sitting still, and the pilot says it started after a long flight last week. The alternator is the generator the engine spins to charge the battery. Inside it, a set of diodes turns its output into steady DC.',
-    'p-strobe': 'A club aircraft on the ramp at dusk. The beacon on top of the tail must flash at a brisk, even rate so that other pilots can see it. It is switched off for now, and so is the landing light. The beacon is fired by a strobe pack in the tail, which times each flash.',
-    'p-night': 'A pilot needs three night landings to stay current and has booked the club aircraft for after dark. Every light that matters at night hangs off one light breaker: the landing light, the taxi light and the panel lights. All three are switched off on the ramp. The panel lights run through a dimmer so they do not dazzle the pilot.'
+    'p-alt': 'A four-seat touring aircraft at the run-up area, engine at a fast idle. The ammeter needle shivers instead of sitting still, and the pilot says it started after a long flight last week. The alternator is the generator the engine spins to charge the battery. The radio and the nav lights are off for the run-up.',
+    'p-strobe': 'A club aircraft on the ramp at dusk. The red beacon on top of the tail tells other pilots the aircraft is live. It is switched off for now, and so is the landing light. The pilot wants to be away before the daylight goes.',
+    'p-night': 'A pilot needs three night landings to stay current and has booked the club aircraft for after dark. Three of the lights a night flight leans on hang off one light breaker: the landing light, the taxi light and the panel lights. All three are switched off on the ramp. The last renter wrote in the book that the panel lights seemed dull. The panel lights run through a dimmer so they do not dazzle the pilot.'
   };
   var MOVES = { 'p-fuel': 'compare', 'p-alt': 'shape' };
   // Planned grade (docs/plan-shops.md section 3): preflight inspections against the clock, some airworthy.
@@ -32,20 +32,20 @@
       'Both tanks were fueled to the top, yet the left gauge read low, because the left sender had drifted and reported less fuel than there was. The right side proved the gauge bus. The only way to know which reading is true is to look: dipping the tank with a marked stick showed it full, so the left sender was wrong, not the fuel.\n\n' +
       'Light aircraft fuel gauges are known to be unreliable. Pilots check the fuel in each tank by eye or with a dipstick before every flight, and plan by time and fuel burn.'],
     'p-alt': ['How an aircraft alternator charges the bus',
-      'The engine turns the alternator, which makes alternating current. The rectifier, a set of diodes that pass current one way only, turns it into steady direct current. The ammeter shows the alternator output. The alternator and battery meet at the bus tie, and the main bus feeds the radio and the nav lights through their switches.\n\n' +
+      'The engine turns the alternator, which makes alternating current. The rectifier, a set of diodes that pass current one way only, turns it into steady direct current. An output lead carries it to the ammeter and on to the bus tie, where the alternator and the battery meet, and the main bus feeds the radio and the nav lights through their switches.\n\n' +
       'A rectifier diode was failing, so ripple leaked into the supply, and the ammeter needle shivered with it instead of sitting still. The same ripple can put a whine in the radio and stress the battery and avionics. A technician puts a scope or a meter on AC volts across the bus with the engine running. A healthy alternator shows only a small, even ripple, and missing humps mean a bad diode.\n\n' +
       'An electrical oddity at run-up is a reason to stay on the ground. It is far easier to sort out on the ramp than in cloud at night.'],
     'p-ready': ['How a preflight proves the electrical system',
-      'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. Three circuits hang off it, each behind its own switch: the avionics master for the radio, the nav switch for the two wingtip lights, and the pitot switch for the heater in the pitot tube that feeds the airspeed indicator.\n\n' +
-      'This trainer was airworthy. With every circuit switched off, a normal volt gauge proved only the battery and master. Each circuit had to be switched on and seen working: the radio talking, both nav lights lit on a walk around, and the pitot heat warming. A pilot usually checks pitot heat by a brief, careful touch or by watching the ammeter rise when it is switched on.\n\n' +
+      'The battery feeds the main bus through the master switch, and the volt gauge reads what the master passes. Three circuits hang off the bus, each behind its own switch: the avionics master for the radio, the nav switch for the two wingtip lights, and the pitot switch for the heater in the pitot tube that feeds the airspeed indicator.\n\n' +
+      'This trainer was airworthy. With every circuit switched off, a normal volt gauge proved only the battery and master. Each circuit had to be switched on and seen working: the radio talking, both nav lights lit on a walk around, and the pitot heat warming. A pilot usually checks pitot heat by a brief, careful touch or by watching the panel for the load coming on.\n\n' +
       'Pitot heat gets very hot. Touch it lightly and briefly, and switch it off again so it does not overheat on the ground.'],
-    'p-dusk': ['Why the nav lights matter after sunset',
-      'Position lights let other pilots see an aircraft and tell which way it is heading: red on the left wingtip, green on the right, and white at the tail. The master feeds the main bus, and the nav switch feeds a lead to each wingtip light.\n\n' +
-      'The right nav lead was open, so the green light stayed dark. With the nav switch off in the hangar, nothing showed it. The left light working proved the switch and the bus, which pointed at the right side alone. A pilot or mechanic switches the lights on and walks all the way around the aircraft to see each one.\n\n' +
-      'In the US, position lights are required from sunset to sunrise. An aircraft with a dark wingtip light cannot fly into the night until it is fixed.'],
+    'p-dusk': ['What a dusk preflight still has to cover',
+      'Before a flight that ends after sunset the lights get the attention: red on the left wingtip, green on the right. The same bus also feeds the pitot heater, the small element that keeps ice out of the tube the airspeed indicator reads from. Each circuit has its own switch and lead.\n\n' +
+      'The nav lights were fine. The pitot lead had an intermittent connection, so the heater kept losing power. Nobody had asked about it, the switch was off, and it cannot be seen from the cockpit. An inspector switches every circuit on, not only the one the pilot is thinking about, and feels the tube warm steadily. A heater that warms in fits points at a connection that comes and goes.\n\n' +
+      'In the US, position lights are required from sunset to sunrise. Pitot heat is wanted whenever there is visible moisture near freezing, by day or by night.'],
     'p-cold': ['How pitot heat keeps the airspeed honest',
       'The pitot tube faces into the airflow under the wing, and the airspeed indicator reads the ram air pressure it collects. In cloud near freezing, ice can block the tube, and the airspeed reading becomes wrong. A heater inside the tube, fed from the bus through the pitot switch and the pitot lead, keeps it clear.\n\n' +
-      'The pitot lead had an intermittent connection, so the heater kept losing power. It might warm on the ground and still let the tube ice in cloud. It cannot be seen from the cockpit, and the switch was off. An inspector switches it on and watches the ammeter for a steady rise, then carefully feels the tube warming. An ammeter that jumps and falls back points at a connection that comes and goes.\n\n' +
+      'The pitot heater was fine: switched on, the tube warmed steadily. The fault was where nobody was looking. The right nav lead was open, so the green wingtip light stayed dark, and with the nav switch off nothing showed it. The left light working proved the switch and the bus, which pointed at the right side alone. A preflight that checks only what the weather makes you worry about misses the rest.\n\n' +
       'Pitot heat is not ice protection for the aircraft. Most light aircraft are not approved to fly in known icing at all.'],
     'p-radio': ['What the avionics master protects',
       'The battery feeds the main bus through the master switch. The radios sit on their own avionics bus behind a second switch, the avionics master. It stays off for engine start, so the voltage dips and spikes of starting do not reach the radios, and is switched on once the engine is running.\n\n' +
@@ -64,20 +64,20 @@
   // circuits: avionics (radio), navigation lights (left and right), pitot heat.
   function plane() {
     return [p('supply', 0, 2, 'Battery'), p('switch', 1, 2, 'Master', [0], { on: 1 }), p('meter', 2, 1, 'Volts', [1]), p('wire', 2, 2, 'Main bus', [1]),
-      p('switch', 3, 0, 'Avionics', [3], { on: 0 }), p('load', 4, 0, 'Radio', [4]),
+      p('switch', 3, 0, 'Avionics master', [3], { on: 0 }), p('load', 4, 0, 'Radio', [4]),
       p('switch', 3, 2, 'Nav switch', [3], { on: 0 }), p('wire', 4, 2, 'Left nav lead', [6]), p('load', 5, 2, 'Left nav', [7]),
       p('wire', 4, 3, 'Right nav lead', [6]), p('load', 5, 3, 'Right nav', [9]),
       p('switch', 3, 4, 'Pitot switch', [3], { on: 0 }), p('wire', 4, 4, 'Pitot lead', [11]), p('load', 5, 4, 'Pitot heat', [12])];
   }
   var MANUAL = {
-    system: 'The battery feeds the main bus through the master switch, and the volt gauge shows the bus. Three circuits hang off the bus, each behind its own switch: the avionics master for the radio, the nav switch for the left and right navigation lights, and the pitot switch for the pitot heater. With a switch off, nothing after it shows anything, healthy or not. A preflight is finished only when each circuit has been switched on and seen to work.',
+    system: 'The battery feeds the main bus through the master switch, and the volt gauge reads what the master passes. Three circuits hang off the bus, each behind its own switch: the radio, the left and right navigation lights, and the pitot heater. With a switch off, nothing after it shows anything, healthy or not. A preflight is finished only when every switch, the master included, has been worked and its circuit seen to respond.',
     modules: {},
-    parts: { 0: 'Battery: normal, steady output.', 1: 'Master: connects the battery to the main bus.', 2: 'Volts: shows the main bus.', 3: 'Main bus: feeds every switched circuit.',
-      4: 'Avionics: the avionics master, which powers the radio.', 5: 'Radio: steady when it gets a steady supply.', 6: 'Nav switch: powers both navigation lights.',
+    parts: { 0: 'Battery: normal, steady output.', 1: 'Master: connects the battery to the main bus.', 2: 'Volts: reads what the master passes, just ahead of the bus.', 3: 'Main bus: feeds every switched circuit.',
+      4: 'Avionics master: powers the radio.', 5: 'Radio: steady when it gets a steady supply.', 6: 'Nav switch: powers both navigation lights.',
       7: 'Left nav lead: nav switch to the left wingtip.', 8: 'Left nav: the red light on the left wingtip.', 9: 'Right nav lead: nav switch to the right wingtip.',
       10: 'Right nav: the green light on the right wingtip.', 11: 'Pitot switch: powers the pitot heater.', 12: 'Pitot lead: pitot switch to the heater in the pitot tube.',
       13: 'Pitot heat: warms the pitot tube so it cannot ice over.' },
-    notes: ['Tip: switch each circuit on and look at it, one at a time. A defect in a circuit that is switched off is invisible.',
+    notes: ['Tip: switch each circuit on and look at it, one at a time. A defect in a circuit that is switched off is invisible. The master is a switch too.',
       'Sign the logbook only when nothing is left that could still be wrong.']
   };
   function man() { return JSON.parse(JSON.stringify(MANUAL)); }
@@ -104,20 +104,20 @@
         notes: ['Tip: the two tanks are a pair. The good side shows what a full reading looks like, and what they share is cleared.',
           'Tip: a gauge is only a report. When it disagrees with the fuel you put in, check the tank itself as well as the reading.', SIGN] } }),
 
-    // The ammeter shows a pattern a meter cannot: the scope says where the ripple starts.
+    // The ammeter shows a pattern a meter cannot: the scope says where along the charging side the ripple starts.
     job('p-alt', [['Ammeter', 'flickering']], { title: 'The nervous ammeter',
       story: 'Run-up check before a cross-country flight. The ammeter needle flickers with the engine running. Is it safe to go?',
-      parts: [p('supply', 0, 1, 'Alternator'), p('wire', 1, 1, 'Rectifier', [0]), p('meter', 2, 0, 'Ammeter', [1]), p('supply', 0, 3, 'Battery'),
-        p('switch', 1, 3, 'Master', [3], { on: 1 }), p('or', 2, 2, 'Bus tie', [1, 4]), p('wire', 3, 2, 'Main bus', [5]),
-        p('switch', 4, 1, 'Avionics', [6], { on: 0 }), p('load', 5, 1, 'Radio', [7]), p('switch', 4, 3, 'Nav switch', [6], { on: 0 }), p('load', 5, 3, 'Nav lights', [9])],
+      parts: [p('supply', 0, 1, 'Alternator'), p('wire', 1, 1, 'Rectifier', [0]), p('wire', 2, 1, 'Output lead', [1]), p('meter', 3, 0, 'Ammeter', [2]), p('supply', 0, 3, 'Battery'),
+        p('switch', 1, 3, 'Master', [4], { on: 1 }), p('or', 3, 2, 'Bus tie', [2, 5]), p('wire', 4, 2, 'Main bus', [6]),
+        p('switch', 5, 1, 'Avionics master', [7], { on: 0 }), p('load', 6, 1, 'Radio', [8]), p('switch', 5, 3, 'Nav switch', [7], { on: 0 }), p('load', 6, 3, 'Nav lights', [10])],
       modules: [], fault: [1, 'noisy'], limit: { min: 30 },
       manual: {
-        system: 'The engine turns the alternator, and the rectifier turns its output into steady DC. The ammeter shows the alternator side. The alternator and the battery meet at the bus tie, which passes the stronger of the two; when both are at the same level, any ripple on either gets through. The main bus then feeds the radio and the nav lights through their switches.',
+        system: 'The engine turns the alternator, and a set of diodes turns its output into steady DC. The output lead carries that to the ammeter and on to the bus tie. The alternator side and the battery meet at the bus tie, which passes the stronger of the two. The main bus then feeds the radio and the nav lights through their switches.',
         modules: {},
-        parts: { 0: 'Alternator: makes power while the engine runs.', 1: 'Rectifier: six diodes that turn the alternator output into steady DC.', 2: 'Ammeter: shows the alternator output.',
-          3: 'Battery: normal, steady output when charged.', 4: 'Master: connects the battery to the bus tie.', 5: 'Bus tie: passes the stronger of alternator and battery.',
-          6: 'Main bus: feeds every switched circuit.', 7: 'Avionics: the avionics master, which powers the radio.', 8: 'Radio: steady when it gets a steady supply.',
-          9: 'Nav switch: powers the nav lights.', 10: 'Nav lights: the wingtip lights.' },
+        parts: { 0: 'Alternator: makes power while the engine runs.', 1: 'Rectifier: six diodes that turn the alternator output into steady DC.', 2: 'Output lead: rectifier to the ammeter and the bus tie.',
+          3: 'Ammeter: shows what the output lead carries.', 4: 'Battery: normal, steady output when charged.', 5: 'Master: connects the battery to the bus tie.', 6: 'Bus tie: passes the stronger of alternator and battery.',
+          7: 'Main bus: feeds every switched circuit.', 8: 'Avionics master: powers the radio.', 9: 'Radio: steady when it gets a steady supply.',
+          10: 'Nav switch: powers the nav lights.', 11: 'Nav lights: the wingtip lights.' },
         notes: ['Tip: a needle that shivers is a shape, not a level. A meter reads normal; the scope shows where the pattern starts.', SIGN] } }),
 
     job('p-ready', [['Volts', 'steady']], { title: 'The club trainer',
@@ -125,10 +125,10 @@
       parts: plane(), modules: [], fault: null, limit: { min: 40 }, manual: man() }),
     job('p-dusk', [['Volts', 'steady']], { title: 'Flying into the dusk',
       story: 'We land after sunset tonight. Volts looks normal and the panel is fine. Check it over before we go.',
-      parts: plane(), modules: [], fault: [9, 'dead'], limit: { min: 40 }, manual: man() }),
+      parts: plane(), modules: [], fault: [12, 'gappy'], limit: { min: 40 }, manual: man() }),
     job('p-cold', [['Volts', 'steady']], { title: 'Into the cloud',
       story: 'There is cloud near freezing on our route today. Volts reads normal. Please check the aircraft before we file.',
-      parts: plane(), modules: [], fault: [12, 'gappy'], limit: { min: 40 }, manual: man() }),
+      parts: plane(), modules: [], fault: [9, 'dead'], limit: { min: 40 }, manual: man() }),
     job('p-radio', [['Volts', 'steady']], { title: 'The charter run',
       story: 'Charter into a busy airport this afternoon. Volts reads normal. Give it a full preflight, please.',
       parts: plane(), modules: [], fault: [4, 'gappy'], limit: { min: 40 }, manual: man() }),
@@ -141,12 +141,12 @@
         p('switch', 3, 3, 'Landing sw', [3], { on: 0 }), p('load', 4, 3, 'Landing light', [9])],
       modules: [], fault: [5, 'slow'], limit: { min: 32 },
       manual: {
-        system: 'The battery feeds the main bus through the master switch, and the volts gauge shows the bus. The beacon switch feeds the strobe pack, which fires only when it has both power and a pulse from the strobe timer. The strobe lead carries the flashes to the beacon on the tail. The landing light hangs off its own switch. With a switch off, nothing after it shows anything, healthy or not.',
+        system: 'The battery feeds the main bus through the master switch, and the volt gauge reads what the master passes. The beacon switch feeds the strobe pack, which fires only when it has both power and a pulse from the strobe timer. The strobe lead carries the flashes to the beacon on the tail. The landing light hangs off its own switch. With a switch off, nothing after it shows anything, healthy or not.',
         modules: {},
-        parts: { 0: 'Battery: normal, steady output.', 1: 'Master: connects the battery to the main bus.', 2: 'Volts: shows the main bus.', 3: 'Main bus: feeds every switched circuit.',
+        parts: { 0: 'Battery: normal, steady output.', 1: 'Master: connects the battery to the main bus.', 2: 'Volts: reads what the master passes, just ahead of the bus.', 3: 'Main bus: feeds every switched circuit.',
           4: 'Beacon switch: powers the strobe pack.', 5: 'Strobe timer: sets the flash rate with a steady train of pulses.', 6: 'Strobe pack: fires a flash on each pulse while it has power.',
           7: 'Strobe lead: strobe pack to the beacon on the tail.', 8: 'Beacon: the flashing light on top of the tail.', 9: 'Landing sw: powers the landing light.', 10: 'Landing light: bright at normal level.' },
-        notes: ['Tip: a light that flashes is not finished with a glance. Check the rate as well as the light.', SIGN] } }),
+        notes: ['Tip: seeing a thing work is not the same as measuring it. A glance passes more than it proves.', SIGN] } }),
 
     // Healthy: three night circuits, and a dimmer that holds the panel at one brightness.
     job('p-night', [['Volts', 'steady']], { title: 'Night currency',
@@ -163,6 +163,6 @@
           4: 'Landing sw: powers the landing light.', 5: 'Landing lead: switch to the landing light in the wing.', 6: 'Landing light: bright at normal level.',
           7: 'Taxi sw: powers the taxi light.', 8: 'Taxi lead: switch to the taxi light.', 9: 'Taxi light: bright at normal level.',
           10: 'Panel sw: powers the panel lights.', 11: 'Dimmer: holds the panel lights at a set brightness.', 12: 'Panel lights: light the instruments.' },
-        notes: ['Tip: at night every light is a system to check. Switch each one on and look.', SIGN] } })
+        notes: ['Tip: at night every light is a system to check. Switch each one on and look, and work the master too.', SIGN] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -28,13 +28,13 @@
     ],
     rules: [
       { k: 'first', a: 'frost', b: 'plant', loss: 4, why: 'A frost on new transplants blackens the leaves and sets them back for weeks.' },
-      { k: 'gap', a: 'harden', b: 'plant', max: 1, loss: 2, why: 'Hardened seedlings left in their small pots dry out and get root-bound. They go in the ground within a day.' },
+      { k: 'gap', a: 'harden', b: 'plant', max: 1, loss: 2, why: 'Seedlings in small pots out in sun and wind dry out twice a day and stall. Once they are hardened, they go in the ground.' },
       { k: 'gap', a: 'plant', b: 'cage', max: 0, loss: 1, why: 'Cages pushed in later cut through the new roots, and bare soil dries out in the sun.' },
       { k: 'by', a: 'cage', t: 11, loss: 2, why: 'Tomatoes need a long summer. Planted later than this, the last of the fruit does not ripen before fall.' }
     ],
     faults: [
       { id: 'hot', name: 'The compost was not finished', k: 'bad', stock: 'compost', loss: 3, why: 'Half-rotted compost is still breaking down. It is hot and full of ammonia, and it burns young roots. Bagged, finished compost would have been fine.' },
-      { id: 'snap', name: 'A late cold snap', k: 'slow', lane: 'sky', add: 2, why: 'A cold spell after a warm week kept the nights at freezing for two more days.' }
+      { id: 'snap', name: 'A cold, late spring', k: 'slow', lane: 'sky', add: 2, why: 'The ground was still close to freezing, and the frosts ran two days past the usual date.' }
     ],
     checks: [
       { id: 'look', name: 'Look at the compost', dur: 0, cost: 0, line: 'A glance at the heap by the bed.', reads: { '': 'Dark and crumbly on top.', hot: 'Dark and crumbly on top.' } },
@@ -50,7 +50,7 @@
     id: 'fj-gd-beans', shop: 'garden', grade: 5,
     title: 'Beans and peppers before the dry spell',
     story: 'A market garden bed: sow the bush beans and set out the pepper plants, all watered in before a hot, dry week starts on day 10.',
-    scene: 'A plot on the drip line, with one zone for the whole bed. The bean seed was saved from last year and kept in the barn. The compost is from the farm\'s own pile, turned last month. The drip zone sat all winter. Last week someone sowed a test tray with the seed in the bed soil.',
+    scene: 'A plot on the drip line, with one zone for the whole bed. The bean seed was saved from last year and kept in the barn. The compost is from the farm\'s own pile, turned last month. The drip zone sat all winter. Last week someone sowed a test tray with the seed, in bed soil mixed with a scoop from the pile.',
     goal: { name: 'Harvest', max: 10 },
     time: { unit: 'day' }, ticks: 10,
     words: { card: 'Planting plan', stock: 'Shed', checks: 'Look and test' },
@@ -71,7 +71,7 @@
     rules: [
       { k: 'gap', a: 'sow', b: 'soak', max: 0, loss: 2, why: 'Bean seed in dry soil takes up the first dew, starts to sprout and dries out. It needs a full soak the day it is sown.' },
       { k: 'gap', a: 'plant', b: 'wet', max: 0, loss: 2, why: 'Transplants lose their fine roots in dry soil within a day; they wilt and stall for weeks.' },
-      { k: 'by', a: 'soak', t: 9, loss: 3, why: 'From day 10 it is hot and dry for a week. Beans not up and rooted by then mostly fail.' },
+      { k: 'by', a: 'soak', t: 9, loss: 3, why: 'From day 10 it is hot and dry for a week. Beans not sown and soaked before it mostly fail.' },
       { k: 'by', a: 'wet', t: 9, loss: 2, why: 'Peppers set out in the heat wave scorch before their roots take hold.' }
     ],
     faults: [
@@ -81,7 +81,7 @@
     ],
     cases: [[], ['hot'], ['old'], ['clog'], ['clog', 'hot'], ['clog', 'old']],
     checks: [
-      { id: 'tray', name: 'Look at the test tray', dur: 0, cost: 0, line: 'Ten beans sown last week in soil from the bed.', reads: { '': 'Nine of ten are up, green and strong.', hot: 'Three of ten are up, yellow and weak.', old: 'Three of ten are up, yellow and weak.' } },
+      { id: 'tray', name: 'Look at the test tray', dur: 0, cost: 0, line: 'Ten beans sown last week in bed soil mixed with the compost.', reads: { '': 'Nine of ten are up, green and strong.', hot: 'Three of ten are up, yellow and weak.', old: 'Three of ten are up, yellow and weak.' } },
       { id: 'pile', name: 'Dig into the pile', dur: 1, cost: 0, line: 'A fork a foot into the heap and a compost thermometer.', reads: { '': 'Cool and earthy all the way in.', hot: 'Steaming a foot down, with a sharp smell of ammonia.' } }
     ],
     how: ['One zone, two jobs', 'A drip zone waters one thing at a time, and both the sown beans and the new peppers need it the day they go in. So the order of the hand work is set by the water: whatever goes in, the zone must be free for it. A clogged filter makes every watering longer and changes that order. A test tray tells you something in the bed is wrong, but not what: hot compost and weak seed both give a thin, yellow tray.']
@@ -95,7 +95,7 @@
   // soil beside pots of clean mix, read after 2 to 3 weeks (tomatoes 5 to 7).
   R.add({
     id: 'fj-gd-curl', shop: 'garden', grade: 6,
-    title: 'Tomatoes twisted like a virus',
+    title: 'Tomatoes that came up twisted',
     story: 'Tomato and bean leaves came up cupped and twisted, stems bent. The soil test came back clean. Last fall the bed got horse manure from a farm; this spring, straw on top.',
     scene: 'A raised vegetable bed beside a fence. Next door the lawn gets sprayed for dandelions each spring, and a sugar beet field lies across the road. The extension soil test is on the table: calcium, pH and nutrients all in range, nothing flagged. You have pots, clean potting mix, bean seed and a sunny greenhouse bench. New tomato plants must go in by week 8 to ripen before frost.',
     goal: { name: 'Harvest', max: 10 },
@@ -106,7 +106,7 @@
     stock: [],
     steps: [
       { id: 'dig', name: 'Dig out the manured soil', on: ['you'], dur: 3, opt: true, cost: 260, line: 'The straw raked aside, a spade deep of soil hauled away, a wait for the soil delivery, the bed refilled and the straw laid back.' },
-      { id: 'rake', name: 'Rake off the straw', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Bag the straw for the tip and mulch with bought wood chips instead.' },
+      { id: 'rake', name: 'Strip straw and top soil', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Bag the straw and the top two inches under it for the tip, top up with clean mix and mulch with bought wood chips.' },
       { id: 'screen', name: 'Screen the fence', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A cloth screen along the fence, and a word next door about spraying on still days.' },
       { id: 'net', name: 'Net the new plants', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Hoops and fine insect netting over the whole bed, so the new plants are kept from the bugs.' },
       { id: 'back', name: 'Replant the tomatoes', on: ['you'], dur: 1, line: 'New plants into the bed, watered in. The job ends here.' }

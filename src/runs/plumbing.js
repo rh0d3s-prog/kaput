@@ -41,7 +41,7 @@
     checks: [
       { id: 'look', name: 'Look over the bin parts', dur: 0, cost: 0, line: 'A glance in the light.', reads: { '': 'Clean brass. The connectors are coiled up.', thread: 'Clean brass. The connectors are coiled up.', kink: 'Clean brass. The connectors are coiled up.' } },
       { id: 'run', name: 'Run the nipples in by hand', dur: 1, cost: 0, line: 'Thread each one into the new tank, fingers only.', reads: { '': 'Both run in smooth and snug.', thread: 'One binds after two turns and will not go further.' } },
-      { id: 'cap', name: 'Cap a connector at the hose bib', on: ['helper'], dur: 1, cost: 0, line: 'The helper caps each one and pumps it up on the test pump.', reads: { '': 'Both hold, dry.', kink: 'One beads water at a crease.' } }
+      { id: 'cap', name: 'Pressure-test the connectors', on: ['helper'], dur: 1, cost: 0, line: 'The helper caps each one and pumps it up on the test pump.', reads: { '': 'Both hold, dry.', kink: 'One beads water at a crease.' } }
     ],
     how: ['Why you drain first and soap before you light', 'An old tank full of sediment drains slowly, so the drain hose goes on first and runs while you make up the new tank. Gas joints are tested with soapy water because a small leak makes bubbles long before anyone smells it. A flame finds the leak too, the hard way.']
   });
@@ -78,7 +78,7 @@
     ],
     faults: [
       { id: 'letby', name: 'The curb valve was letting water by', k: 'slow', lane: 'line', add: 2, why: 'An old curb valve that does not seat lets a trickle through. The lines take longer to drain and to settle.' },
-      { id: 'grit', name: 'The returned pressure valve had grit in its seat', k: 'bad', stock: 'prv', loss: 4, why: 'Grit in the seat lets pressure creep past the valve overnight. The relief valve on the heater drips and the customer calls back.' },
+      { id: 'grit', name: 'The pressure valve had grit in its seat', k: 'bad', stock: 'prv', loss: 4, why: 'Grit in the seat lets pressure creep past the valve overnight. The relief valve on the heater drips and the customer calls back.' },
       { id: 'flux', name: 'The flux had dried out', k: 'bad', stock: 'flux', loss: 3, why: 'Dried flux does not clean the copper. The solder balls up instead of pulling into the joint, and a joint seeps.' }
     ],
     cases: [[], ['letby'], ['grit'], ['flux'], ['letby', 'grit'], ['letby', 'flux']],
@@ -98,7 +98,7 @@
   R.add({
     id: 'fj-pl-well', shop: 'plumbing', grade: 6,
     title: 'The well pump that never rests',
-    story: 'The well pump keeps starting with every tap shut. The last plumber fitted a new check valve at the tank: no change. The family wants water by 4:00.',
+    story: 'The well pump starts by itself with every tap shut, day and night. The last plumber fitted a new check valve at the tank: no change. The family wants water by 4:00.',
     scene: 'A farmhouse on a drilled well. 250 feet of buried plastic line run from the well to the tank in the basement, with a branch off it to the pool. Recharging the tank air slowed the cycling once, for a week. You have gauges, a leak microphone and a pressure logger.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 480 }, ticks: 16,
@@ -127,9 +127,9 @@
     cases: [['main'], ['chk'], ['pool'], ['main', 'pool']],
     checks: [
       { id: 'house', name: 'Shut the tank valve, read both', dur: 1, cost: 0, line: 'The valve before the tank shut, a gauge on each side of it.',
-        reads: { '': 'Both sides hold.', main: 'The house side holds; the well side falls.', chk: 'The house side holds; the well side falls.', pool: 'The house side holds; the well side falls.' } },
+        reads: { '': 'Neither needle moves in the minutes you watch.', main: 'The house side holds; the well side falls.', chk: 'The house side holds; the well side falls.', pool: 'The house side holds; the well side falls.' } },
       { id: 'drop', name: 'Taps shut, time the gauge', dur: 1, cost: 0, again: 3, line: 'Every tap shut, the pump off at the top of its run, the gauge watched for ten minutes.',
-        reads: { '': 'Holds at 60 psi for the ten minutes.', main: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', chk: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', pool: 'Falls 4 psi in the ten minutes.' } },
+        reads: { '': 'Holds at 60 psi for the ten minutes.', main: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', chk: 'Falls from 68 to 38 psi in seconds; the pump kicks on.', pool: 'Falls 1 psi in the ten minutes.' } },
       { id: 'mic', name: 'Listen along the buried line', dur: 2, cost: 0, line: 'The leak microphone on the ground every ten feet from the house to the well.',
         reads: { '': 'Quiet along the main line.', main: 'A steady hiss about 90 feet out from the house.', chk: 'Quiet along the line; a gurgle at the well cap as the pressure falls.' } },
       { id: 'log', name: 'Leave a pressure logger on', dur: 4, cost: 0, watch: true, adds: ['still'], line: 'Everything shut, a logger on the tank tee for two hours.',

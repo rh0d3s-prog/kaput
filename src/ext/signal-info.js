@@ -260,7 +260,7 @@ function sigInfoText(skin, t) {
 function sigShouldRead(g, i) {
   var G = g.G, C = G.C, code = C.healthy[G.cfg * C.n + i], sk = g.rig.skin, P = g.rig.parts;
   var s = 'In a healthy system, at the switch setting now, it carries ' + sigWords('scope', code, sk, P[i]) + '.';
-  if (sigIsOut(P[i].t)) s += ' It should show ' + sigWords('free', KS.coarse(code), sk) + ' (' + sigW(sk).glow[code >> 3] + ').';
+  if (sigIsOut(P[i].t)) s += ' It should show ' + sigWords('free', KS.coarse(code), sk, P[i]) + ' (' + sigW(sk).glow[code >> 3] + ').';
   return s;
 }
 function sigPartInfoHTML(g, i) {

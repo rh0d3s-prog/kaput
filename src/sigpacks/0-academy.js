@@ -31,7 +31,7 @@
       'Two lamps on one fuse share everything up to the point where the wiring splits. The supply pushes current through the fuse, and from there each lamp has its own cord. A lamp lights only when current can flow all the way through it and back.\n\n' +
       'The left cord had a break inside it, so no current reached the left lamp at all. The right lamp glowing and the gauge reading normal prove the supply and the fuse are fine, because both lamps depend on them. A real electrician uses that first: whatever a working neighbor shares is cleared before any tool comes out. Then they check the bulb by swapping it with the good side, and test the cord for a break with the power off.\n\n' +
       'Cords usually break where they bend most: at the plug and where they enter the lamp. Unplug a lamp before you flex or open its cord.'],
-    L02: ['How a battery runs down',
+    L02: ['How to tell a tired battery from a bad cord',
       'A battery pushes current through the cord to the lamp and back. The cord should pass the full push along, and the lamp turns it into light. A lamp is a rough gauge: it is bright at full voltage and fades as the voltage falls.\n\n' +
       'This battery was low, so it put out less than its normal voltage. The cord passed on that low level faithfully, and the lamp glowed dim. To tell a tired battery from a bad cord, a technician measures at the battery first. If the battery itself reads low, the cord and the lamp are only showing what they were given.\n\n' +
       'Measure a battery while it is doing its work. A weak battery can read nearly normal with nothing connected and then sag as soon as it has to light something.'],
@@ -41,7 +41,7 @@
       'Outdoor connections fail far more often than cable does, because water gets in and corrodes the contacts. Real outdoor joints belong in sealed, weatherproof boxes.'],
     L04: ['What a regulator does',
       'Electronics such as a display need one exact, steady voltage. The supply feeds a fuse, and the fuse feeds a regulator. The regulator takes whatever live input it gets and holds its output at that one level, so the display gets the same clean voltage every time.\n\n' +
-      'Here the regulator had died: power reached its input, and nothing came out. The volts gauge read normal because it sits before the regulator. A technician measures both sides of the part. Good in and nothing out puts the fault in the regulator. A low or unsteady output would point to a different kind of failure, and the repair ticket has to say which one it was.\n\n' +
+      'Here the regulator had died: power reached its input, and nothing came out. The volts gauge read normal because it sits before the regulator. A technician measures both sides of the part. Good in and nothing out puts the fault in the regulator. Had the reading before the regulator been pulled low as well, that would have been a different failure of the same part, one that drags its own feed down, and the repair ticket has to say which one it was.\n\n' +
       'Writing down how a part failed, not only which part, matters. It tells the next person whether to look for a cause, such as heat or too much load, or treat it as plain wear.'],
     L05: ['Why a loose contact flickers',
       'Mains power reaches the work light through a fuse and a switch. Every joint along the way has to press metal firmly against metal so current can cross it without a gap.\n\n' +
@@ -53,7 +53,7 @@
       'When something is off, it hides what it knows. Switching a neighbor on, briefly and safely, is often the cheapest test there is.'],
     L07: ['How a sealed controller is tested',
       'A power pack takes the supply, fuses it and lights a power light to show it is live. The controller takes that feed, and a driver inside it switches full power out to the fan through the output lead. In real fans the driver is usually a transistor or relay that turns a small control signal into the full current a motor needs.\n\n' +
-      'The driver had failed, so nothing left the controller even though power arrived. The green light only proves the power pack has its input. A technician reads the terminals where wires leave each box: power out of the pack and nothing out of the controller puts the fault inside the controller, with no cover removed.\n\n' +
+      'The driver had failed, so nothing left the controller even though power arrived. The green light proves only that the power pack is putting power out. It says nothing about the controller. A technician reads the terminals where wires leave each box: power out of the pack and nothing out of the controller puts the fault inside the controller, with no cover removed.\n\n' +
       'Read a sealed box at its terminals before you open it. Opening covers takes time and, on mains equipment, exposes live parts.'],
     L08: ['Why a regulated display can hide low power',
       'The battery feeds a strap and then the main lead, and the main lead splits. One branch goes through a regulator to the display. The other runs straight to the pump. The regulator holds the display at its exact voltage across a wide range of input. The pump gets whatever arrives.\n\n' +
@@ -61,15 +61,15 @@
       'Motors and lamps show low voltage. Regulated electronics hide it until it is very low.'],
     L09: ['Why a switched-off appliance can still drain a line',
       'The supply feeds one shared line. The lamp hangs straight off it. The heater and fan cords also hang off it, each behind its own switch. A switch only stops current beyond itself. The cord between the feed and the switch is live all the time.\n\n' +
-      'The heater cord was shorted before its switch: its two conductors were touching, or nearly, so current flowed through the fault instead of through the heater. That heavy current dragged the shared line down, and the lamp dimmed. Turning the heater off did nothing, because the fault sits on the live side of the switch. A real electrician unplugs or disconnects one branch at a time and watches the lamp come back.\n\n' +
+      'The heater cord was shorted before its switch: its two conductors were touching through damaged insulation, not solidly enough to blow a fuse, so current flowed through the fault instead of through the heater. That heavy current dragged the shared line down, and the lamp dimmed. Turning the heater off did nothing, because the fault sits on the live side of the switch. A real electrician unplugs or disconnects one branch at a time and watches the lamp come back.\n\n' +
       'A cord or plug that feels warm while its appliance is off is a fire risk. Unplug it and replace it, and do not tape over damaged insulation.'],
     L10: ['How an amplifier passes a signal along',
       'Power comes in on the cable, lights the pilot lamp and feeds the amp board. On the board the sound signal flows in stages: the preamp lifts the small input to a working level, a jumper carries it across the board, and the power amp boosts it enough to move the speaker cone.\n\n' +
       'The jumper had lost its connection, so the signal never reached the power amp, and the speaker stayed silent. The pilot lamp proves only that power arrived. A technician traces the signal stage by stage: present after the preamp, missing at the power amp, and the gap lies between them. Swapping the whole board would fix it too, but it costs a board to replace one small link.\n\n' +
       'Swapping whole modules is fast, but you learn nothing, and the old board often has nothing wrong with it except one cheap part.'],
-    L11: ['Why you check the fuse first',
+    L11: ['Why you measure before you buy',
       'The supply feeds the pump through a fuse, the pump driver and the pump lead. A fuse is a deliberate weak point: a thin link that melts if too much current flows, so a fault burns out the fuse instead of the wiring.\n\n' +
-      'The fuse had blown, so nothing went further and the pump sat silent. The owner blamed the expensive driver, but a dead driver and a blown fuse look the same from the pond. A technician checks the fuse first because it is cheap and quick to test. If power reaches the driver and leaves it, the driver is cleared without being replaced.\n\n' +
+      'The fuse had blown, so nothing went further and the pump sat silent. The owner blamed the expensive driver, but a dead driver and a blown fuse look the same from the pond. A technician measures before buying anything. No power arriving at the driver clears it without a cent spent on parts, and the trouble is then nearer the supply, where the fuse is the usual place to look.\n\n' +
       'A fuse blows for a reason. If a new one blows again, look for what is drawing too much current downstream before fitting a third. Never fit a bigger fuse than the circuit is rated for.'],
     L12: ['Why a bulb dies again and again',
       'The battery feeds a regulator, which holds the lamp lead at one steady, normal voltage. The lamp lead carries that to the lamp. A bulb is built for that voltage: at the right level its filament glows hot and lasts for a long time.\n\n' +
@@ -108,8 +108,8 @@
 
     // 2. The meter: the lamp only says "dim". The meter says where the level drops. (Bench basics: b-meter)
     job('L02', { alias: 'b-meter', says: [['Lamp', 'dim']], move: 'walk', idea: 'The meter',
-      scene: 'A plain desk lamp sits in front of you, plugged in and switched on, giving off a faint yellow light. Nothing else is connected to it. Three parts stand between the power and the light you see, and any one of them could be losing some on the way.',
-      note: { h: 'The meter', b: 'A lamp says roughly what reaches it, not where it changed. The meter reads the level at one point for one test. Compare it with the test point table in the manual.' },
+      scene: 'A plain desk lamp sits in front of you, switched on and giving off a faint yellow light. Nothing else is connected to it. There are only three parts on the bench, and the light alone does not say which of them is letting it down.',
+      note: { h: 'The meter', b: 'A lamp says roughly what reaches it, not where it changed. The meter reads the level at one point for one test. Compare it with the test point table in the manual, which lists what a working system reads at each point.' },
       guide: [{ s: 'p0', k: 'meter', why: 'The lamp says dim, not where the level drops. Start at the source.', go: 'Measure it with the meter. One test.' }] },
     { title: 'Dim bench lamp',
       story: 'The bench lamp comes on, but it is dim. I have not changed anything.',
@@ -126,7 +126,7 @@
     job('L03', { says: [['Lamp', 'dark']], move: 'split', idea: 'Half-split',
       scene: 'A garden lamp sits at the end of a long run of cable, joined by six plug-in links along the fence. It is dark. Each link has a test point you can reach without digging anything up. Walking every link from the house would take a while.',
       note: { h: 'Split the problem in half', b: 'In a long chain, measure the middle. Whatever it reads, about half the suspects are cleared. Walking from one end costs a test for every part.' },
-      guide: [{ s: 'p3', k: 'meter', why: 'Any of the eight parts could explain a dark lamp. Walking them one by one from the supply could cost eight tests. This link sits near the middle.', go: 'Measure here. If it reads right, the trouble is after it; if not, it is here or before it. Either way, half the parts are cleared.' }] },
+      guide: [{ s: 'p3', k: 'meter', why: 'The supply, any of six links or the lamp could explain a dark lamp. Walking the links one by one could cost six tests. This link sits near the middle.', go: 'Measure here. If it reads right, the trouble is after it; if not, it is here or before it. Either way, half the parts are cleared.' }] },
     { title: 'Dark garden lamp',
       story: 'The lamp at the far end of the garden run is dark. Nothing else is on that run.',
       parts: [p('supply', 0, 0, 'Supply'), p('fuse', 1, 0, 'Link A', [0]), p('fuse', 2, 0, 'Link B', [1]), p('fuse', 3, 0, 'Link C', [2]), p('fuse', 4, 0, 'Link D', [3]),
@@ -157,7 +157,7 @@
         parts: { 0: 'Supply: normal, steady output.', 1: 'Volts: gauge on the supply.', 2: 'Fuse: passes its input on.', 3: 'Regulator: holds its output at normal from any live input.',
           4: 'Display: needs a normal rail.' },
         notes: ['Tip: the fix asks what is wrong as well as where. Two ways of going wrong can look the same at the display and read differently on the meter.',
-          'Symptom: display blank, volts normal. Measure the feed into the display and the point before it.'] } }),
+          'Symptom: display blank, volts normal. The gauge sits on the supply, so it clears only the supply.'] } }),
 
     // 5. The scope: a flicker at a normal level. Every meter reading is normal; only the pattern tells. (b-scope)
     job('L05', { alias: 'b-scope', says: [['Work light', 'flickering'], ['Volts', 'steady']], move: 'shape', idea: 'The scope',
@@ -173,7 +173,7 @@
         system: 'Mains power feeds a panel gauge and, through a fuse and a switch, the work light. Every point should carry a normal, steady signal. A meter reads only the level. A scope also shows the shape: steady, noisy, gappy and so on.',
         modules: {},
         parts: { 0: 'Mains: normal, steady supply.', 1: 'Volts: panel gauge on the mains side of the fuse.', 2: 'Fuse: passes its input on. Held by a spring clip at each end.',
-          3: 'Switch: front panel control. On passes its input, off gives none.', 4: 'Work light: shows level, and steady or flickering.' },
+          3: 'Switch: front panel control. A sprung contact inside closes when it is on.', 4: 'Work light: shows level, and steady or flickering.' },
         notes: ['Tip: a flicker at a normal level is a shape problem. The meter reads the level, so it reads normal everywhere. The scope costs two and shows the shape.',
           'Symptom table: flicker at full brightness. Causes: noise on the line, or a contact that keeps dropping out.'] } }),
 
@@ -232,7 +232,7 @@
         system: 'A battery feeds a strap and then the main lead. From the main lead one branch goes through a regulator to the display, and the other goes straight to the pump. The regulator holds the display at normal level from any live input, high or low. The pump runs on whatever reaches it.',
         modules: {},
         parts: { 0: 'Battery: normal, steady output.', 1: 'Strap: link from the battery post.', 2: 'Main lead: carries the battery feed to both branches.',
-          3: 'Regulator U1: holds the display rail at normal from any live input. It hides a low or high feed.', 4: 'Pump lead: carries the main feed to the pump plug.',
+          3: 'Regulator: holds the display rail at normal from any live input. It hides a low or high feed.', 4: 'Pump lead: carries the main feed to the pump plug.',
           5: 'Panel lead: carries the regulated rail to the display.', 6: 'Pump plug: connects the pump.', 7: 'Display: needs a normal rail.', 8: 'Pump: speed follows the level it gets.' },
         notes: ['Tip: a regulator makes everything after it look fine. A good reading after it says nothing about the feed before it.',
           'Symptom: display fine, pump slow. Only the parts the display does not depend on are cleared by it.'] } }),
@@ -280,10 +280,10 @@
     // 11. The bill: a part fitted on a guess is charged, right or wrong.
     job('L11', { says: [['Pump', 'dark']], move: 'guess', idea: 'The bill', herring: 'Pump driver',
       scene: 'A garden pump sits silent beside the pond. The owner has already priced a new pump driver at three hundred and eighty dollars and wants it fitted today. Every part on the feed has its own price, and labor runs at ninety dollars an hour. The bill at the end shows what your time and your parts cost.',
-      note: { h: 'Mind the bill', b: 'Every test adds minutes, and every part you fit is charged, right or wrong. The par bill is the cheapest that still guarantees proof. A guess at the dear part can cost more than all the tests.' },
+      note: { h: 'Mind the bill', b: 'Every test adds minutes, and every part you fit is charged, right or wrong. The fair bill is the cheapest that still guarantees proof. A guess at the dear part can cost more than all the tests.' },
       guide: [{ s: 'p2', k: 'meter', why: 'The owner wants this one replaced. It is the most expensive part on the bench.', go: 'Measure it before you buy it. A reading costs two minutes.' }] },
     { title: 'Pump will not run',
-      story: 'The pump will not run. The owner is sure it is the pump driver and wants a new one fitted.',
+      story: 'The pump will not run. I am sure it is the pump driver. Just fit a new one.',
       parts: [p('supply', 0, 0, 'Supply'), p('fuse', 1, 0, 'Fuse', [0], { fix: { min: 2, usd: 2 } }), p('buffer', 2, 0, 'Pump driver', [1], { fix: { min: 45, usd: 380 } }),
         p('wire', 3, 0, 'Pump lead', [2]), p('load', 4, 0, 'Pump', [3])],
       modules: [], fault: [1, 'dead'],
@@ -335,7 +335,7 @@
       scene: 'A reading lamp on the bench glows at half strength. This time, before each reading, say what you expect it to show. The manual\'s test point table tells you what a working system reads at every point. A call costs nothing, and a reading that surprises you is the one that teaches you something.',
       note: { h: 'Call your shot', b: 'Before each reading, say what you expect, from the manual. A reading that matches clears what is behind it. One that surprises you is where the problem starts.' },
       guide: [{ s: 'p0', k: 'meter', why: 'Start at the source.', go: 'Use the meter. It asks for your call first: the manual\'s test point table is where to look.' }] },
-    { title: 'Dim reading lamp',
+    { title: 'Call it first',
       story: 'The reading lamp is dim. It is plugged straight into the wall.',
       parts: [p('supply', 0, 0, 'Supply'), p('wire', 1, 0, 'Cord', [0]), p('fuse', 2, 0, 'Fuse', [1]), p('wire', 3, 0, 'Lead', [2]), p('load', 4, 0, 'Lamp', [3])],
       modules: [], fault: [1, 'weak'],

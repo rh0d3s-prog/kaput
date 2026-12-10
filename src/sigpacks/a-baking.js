@@ -12,18 +12,18 @@
   var SC = (typeof module !== 'undefined' && module.exports) ? require('../signal-content.js') : root.KaputSignalContent;
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
-    'bk-muffin': 'A home baker filling two trays for a school bake sale, blueberry muffins and chocolate chip cookies, baked side by side in the same oven. The cookies come out golden and just right. The muffins come out flat and dense, with tops that never domed. The muffin recipe is new, and it calls for baking powder from a tin at the back of the cupboard.',
+    'bk-muffin': 'A home baker filling two trays for a school bake sale, blueberry muffins and chocolate chip cookies, baked side by side in the same oven. The cookies come out golden and just right. The muffins come out flat and dense, with tops that never domed. The muffin recipe is new, cut from a magazine last week.',
     'bk-rolls': 'A neighborhood bakery making dinner rolls for a holiday order. The rolls are mixed, divided and set to rise in the proof box by the back door, the one the bakers use every day. A spare proof box stands at the far wall, switched off. This week the rolls come out of the oven small and tight, though the dough is mixed the same way as always.',
-    'bk-souffle': 'A home cook making a cheese souffle for a dinner party, from a classic recipe. The cheese sauce base is thick and well seasoned. The egg whites are beaten by hand in the big plastic mixing bowl, then folded into the base. The souffle barely rises above the rim of the dish and comes out heavy.',
-    'bk-cookie': 'A home baker making chocolate chip cookies from the recipe on the bag of chips. This time the dough looked glossy and soft, and the cookies spread into thin, greasy disks with dark, crisp rims. The butter came straight from the fridge and went into the microwave for a minute to save time. A new box of baking soda was opened for this batch.',
-    'bk-bread': 'A home baker who makes a sandwich loaf every Saturday, from a recipe pinned inside the cupboard door. Since the cold weather came, the loaf has come out squat and dense, with a tight crumb. The baker keeps the house cool in winter to save on heating. The recipe gives an hour for the first rise and forty minutes for the second, and the baker goes by the timer.',
+    'bk-souffle': 'A home cook making a cheese souffle for a dinner party, from a classic recipe. The cheese sauce base is made first and left to cool a little. The egg whites are beaten by hand in the biggest bowl in the kitchen, then folded into the base. The souffle barely rises above the rim of the dish and comes out heavy.',
+    'bk-cookie': 'A home baker making chocolate chip cookies from the recipe on the bag of chips. This time the dough looked glossy and soft, and the cookies spread into thin, greasy disks with dark, crisp rims. The baker was in a hurry and had the dough mixed in ten minutes. A new box of baking soda was opened for this batch.',
+    'bk-bread': 'A home baker who makes a sandwich loaf every Saturday, from a recipe pinned inside the cupboard door. Since the cold weather came, the loaf has come out squat and dense, with a tight crumb. The recipe gives an hour for the first rise and forty minutes for the second, and the baker goes by the timer.',
     'bk-pie': 'A cafe that bakes quiche and apple pie every morning from one batch of flour and cold butter. The quiche crust is mixed by hand, and the pie crust in the food processor, to save time on the bigger batch. The quiche crust is flaky and tender. The apple pie crust is hard and tough, and customers leave it on the plate.',
-    'bk-angel': 'A home baker making an angel food cake for a birthday, in a new nonstick tube pan. The whites are beaten to soft peaks, the sugar goes in slowly, and the flour is folded in gently. The cake rises well in the oven, then sinks and pulls away from the sides as it cools upside down on a bottle. The pan was made ready the way the baker does it for a pound cake.',
-    'bk-cake': 'A small bakery known for its lemon pound cake, baked in loaf pans in a gas oven. This month the cakes come out dense, heavy and a little greasy, with a tight, damp crumb. The owner wants the oven thermostat replaced, at a price a repair company quoted over the phone. A new baker started this month and gets the batter made quickly, straight from the morning delivery.',
+    'bk-angel': 'A home baker making an angel food cake for a birthday, with eggs found at the back of the fridge. The whites are beaten to soft peaks, the sugar goes in slowly, and the flour is folded in gently. The cake comes out low and chewy, and it has pulled away from the sides by the time it has cooled upside down on a bottle. The baker follows the same routine as for every other cake.',
+    'bk-cake': 'A small bakery known for its lemon pound cake, baked in loaf pans in a gas oven. This month the cakes come out dense, heavy and a little greasy, with a tight, damp crumb. The owner wants the oven thermostat replaced, at a price a repair company quoted over the phone. A new baker started this month and has the batter made before the oven is hot.',
     'bk-icing': 'A cake shop making Swiss meringue buttercream for a row of wedding cakes. The sugar and egg whites are warmed together over a pot of simmering water, then whipped to a meringue, and soft butter is beaten in a piece at a time. The cake layers bake from the same sack of sugar and come out fine. The buttercream tastes sweet and rich, but it feels gritty on the tongue and will not spread smooth.',
-    'bk-bagel': 'A small bagel shop in its first month, with a secondhand mixer bought at auction. The dough is stiff, as bagel dough is, and the recipe gives the flour in cups. The mixer grinds along, stops partway through kneading, then starts again a minute later. The bagels come out uneven, some dense and some puffy, though the proof box brings every batch to the same rise.',
+    'bk-bagel': 'A small bagel shop in its first month, with a secondhand mixer bought at auction. The dough is stiff, as bagel dough is, and the recipe gives the flour in cups. The mixer grinds along, stops partway through kneading, then starts again a minute later. The bagels come out uneven, smooth on one tray and rough and torn on the next, though every batch leaves the proof box at the same size.',
     'bk-croissant': 'A French bakery that laminates its croissant dough by hand on a long marble bench. The dough is made the day before and rests overnight in the cooler. The butter is pounded into a flat slab and folded into the dough, then rolled and folded three times. The croissants rise and brown on time, but inside, some are full of open layers and others are bready and tight, with streaks of butter.',
-    'bk-caramel': 'A pastry kitchen making salted caramel sauce for a dessert menu on the back burner, while pastry cream cooks on the front. The sugar and water boil in the same pan every day, which is rinsed between batches. Tonight the caramel has turned gritty and cloudy three times. Each time the cook poured it out and started again with fresh sugar and water, and each new batch went the same way.'
+    'bk-caramel': 'A pastry kitchen making salted caramel sauce for a dessert menu on the back burner, while pastry cream cooks on the front. The sugar and water boil in the same heavy pan every day. Tonight the caramel has turned gritty and cloudy three times. Each time the cook poured it out and started again with fresh sugar and water, and each new batch went the same way.'
   };
   var MOVES = { 'bk-muffin': 'free', 'bk-rolls': 'flip', 'bk-souffle': 'twoneeds', 'bk-cookie': 'guess', 'bk-bread': 'split', 'bk-pie': 'compare',
     'bk-angel': 'walk', 'bk-cake': 'ports', 'bk-icing': 'shape', 'bk-bagel': 'hidden', 'bk-croissant': 'shape', 'bk-caramel': 'upstream' };
@@ -48,11 +48,11 @@
   var HOW = {
     'bk-muffin': ['How baking powder makes muffins rise',
       'Baking powder is baking soda mixed with a dry acid. When it gets wet and hot, the two react and make carbon dioxide, and the bubbles lift the batter. In an open tin, damp air sets the reaction off slowly over the months, and the powder loses its lift.\n\n' +
-      'The cookies came out right in the same oven, so the oven was cleared for free. A taste at the tin found the trouble there: the baking powder had little lift left. A baker tests it by stirring a spoonful into hot water. Fresh powder fizzes hard at once.\n\n' +
+      'The cookies came out right in the same oven, so the oven was cleared for free. A proof test at the tin found the trouble there: the baking powder had little lift left. A baker tests it by stirring a spoonful into hot water. Fresh powder fizzes hard at once.\n\n' +
       'Write the date on the tin when you open it, and replace it every six months or so.'],
     'bk-rolls': ['How a proof box helps dough rise',
       'Yeast works fastest when it is warm, around 80 degrees F, and dough rises best in damp air that keeps its skin soft. A proof box is a cabinet that holds that warmth and damp. In a cool box the same dough rises far less in the same time.\n\n' +
-      'Switching on the spare box and moving the rolls to it was the cheap test. The rolls rose well there, so the yeast, the mix and the oven were cleared at once, and only the box by the door was left. A rolling rack had knocked its dial down, so it ran cool.\n\n' +
+      'Switching on the spare box and moving the rolls to it was the cheap test. The rolls rose well there, so the yeast, the mix and the oven were cleared at once, and only the box by the door was left. A passing cart had knocked its dial down, so it ran cool.\n\n' +
       'Keep a thermometer in each proof box, and proof by how big the dough gets, not only by the timer.'],
     'bk-souffle': ['Why egg whites will not beat stiff',
       'Beaten egg whites trap air in a foam of stretched egg protein. A souffle rises because that air swells in the oven heat. A trace of fat, from a speck of yolk or an oily bowl, keeps the proteins from linking up, and the whites stay soft and runny.\n\n' +
@@ -76,7 +76,7 @@
       'Use a plain aluminum tube pan with no coating, and never grease it.'],
     'bk-cake': ['How creaming lifts a pound cake',
       'A classic pound cake has little or no baking powder. Its lift comes from creaming: butter at about 65 degrees F, beaten with sugar, traps a great many tiny air pockets. In the oven those pockets swell with steam and give the cake its fine, light crumb.\n\n' +
-      'The owner wanted a new thermostat, but the heat coming out of the closed oven was right, so the oven was cleared without opening it. The new baker was creaming butter straight from the cooler. Cold butter is too hard to hold air, so the batter went in heavy, and nothing later could put the air back.\n\n' +
+      'The owner wanted a new thermostat, but the heat coming out of the closed oven was right, so the oven was cleared without opening it. The new baker was creaming butter straight from the cooler, with no time on the counter. Cold butter is too hard to hold air, so the batter went in heavy, and nothing later could put the air back.\n\n' +
       'Take the butter out an hour before mixing, and cream until the mix is pale and fluffy.'],
     'bk-icing': ['Why Swiss meringue buttercream turns gritty',
       'Swiss meringue buttercream starts with egg whites and sugar stirred over simmering water. The sugar has to dissolve completely, which takes until the whites reach about 160 degrees F and feel smooth between two fingers. Grains left undissolved stay in the buttercream, and no amount of beating melts them later.\n\n' +
@@ -84,7 +84,7 @@
       'Rub a drop of the warm whites between your fingers. Keep stirring over the water until you feel no grains.'],
     'bk-bagel': ['Why a stiff dough stops a mixer',
       'A mixer motor has an overload that stops it when it works too hard, then lets it start again once it cools. Bagel dough is already stiff, and extra flour makes it stiffer than the mixer can turn. A cup of flour dipped and packed holds up to a quarter more than a cup spooned in lightly.\n\n' +
-      'The proof box brings every batch to the same rise, so the bagels said nothing about how stiff the dough was. A taste before the mixer found the dough far too dry going in. The mixer was doing its job, stopping when overloaded, which left the dough kneaded in fits. A new mixer would have stopped the same way.\n\n' +
+      'The proof box brings every batch to the same rise, so the bagels said nothing about how stiff the dough was. A check on the scale before the mixer found far too much flour going in. The mixer was doing its job, stopping when overloaded, which left the dough kneaded in fits. A new mixer would have stopped the same way.\n\n' +
       'Weigh flour for bread. A cup spooned in lightly is about 4.25 ounces.'],
     'bk-croissant': ['Why the butter has to bend, not break',
       'A croissant is dozens of thin layers of dough and butter. They form only if the butter stays in one sheet as it is rolled and folded. Butter straight from the freezer cannot bend: it cracks into pieces under the rolling pin. Where it breaks, two layers of dough touch and bake into one, and the crumb turns bready.\n\n' +
@@ -148,7 +148,7 @@
         system: 'The cheese base is milk, butter, flour and cheese, cooked thick. The egg whites are separated from the yolks and beaten until they hold stiff peaks. The whites are folded into the base, and the dish goes into a hot oven. The souffle rises only with both a good base and well beaten whites, and then only with the heat.',
         modules: {},
         parts: { 0: 'Milk: whole milk for the base.', 1: 'Cheese base: the thick cheese sauce.', 2: 'Eggs: large eggs from the store.', 3: 'Separate: the whites parted from the yolks.',
-          4: 'Whip: the whites beaten by hand in the plastic bowl.', 5: 'Fold: needs both the base and the whites.', 6: 'Oven: the oven, at the recipe setting.',
+          4: 'Whip: the whites beaten until they hold stiff peaks.', 5: 'Fold: needs both the base and the whites.', 6: 'Oven: the oven, at the recipe setting.',
           7: 'Bake: needs both the folded mix and the heat.', 8: 'Souffle: the souffle as it comes out.' },
         notes: ['Tip: a step that needs two things works only when both arrive. Check each input before you blame the step.',
           'Symptom: a souffle that will not rise. Causes: the base, the whites or the oven.'] } },
@@ -165,7 +165,7 @@
         system: 'Butter is brought to room temperature, then beaten with sugar until light. Baking soda and the eggs go in, then the flour, and the dough is scooped onto trays. The cookies bake for ten minutes. Each step passes on what it was given, and a step that goes too far shows in every step after it.',
         modules: {},
         parts: { 0: 'Butter: salted butter from the fridge.', 1: 'Soften: the butter brought to room temperature, cool and just soft to a press.',
-          2: 'Cream: the butter beaten with white and brown sugar.', 3: 'Baking soda: a teaspoon of baking soda and the eggs.', 4: 'Flour: the flour and the chips, stirred in.',
+          2: 'Cream: the butter beaten with white and brown sugar.', 3: 'Baking soda: the dough once the baking soda and the eggs are in.', 4: 'Flour: the flour and the chips, stirred in.',
           5: 'Scoop: the dough scooped onto trays.', 6: 'Bake: ten minutes in the oven.', 7: 'Cookies: the cookies as they come out.' },
         notes: ['Tip: the baker\'s guess is a lead, not a fact. Taste where it points before you change the recipe.',
           'Symptom: cookies that spread flat. Causes: anything from the butter to the oven.'] } },
@@ -182,7 +182,7 @@
         modules: {},
         parts: { 0: 'Flour: bread flour from the store.', 1: 'Yeast: instant yeast, from the new jar.', 2: 'Mix: the flour, water, salt and yeast mixed.',
           3: 'Knead: ten minutes of kneading by hand.', 4: 'Bulk rise: the first rise, in the bowl on the counter, for the hour the recipe gives.',
-          5: 'Final rise: the shaped loaf rising in the pan.', 6: 'Bake: forty minutes in the oven.', 7: 'Loaf: the loaf as it comes out.' },
+          5: 'Final rise: the shaped loaf rising in the pan on top of the warming oven.', 6: 'Bake: forty minutes in the oven.', 7: 'Loaf: the loaf as it comes out.' },
         notes: ['Tip: on a long recipe with one bad result at the end, taste the middle first. Each taste halves what is left.',
           'Symptom: a dense loaf. Causes: anything from the flour to the oven.'] } },
       { herring: 'Yeast' }),
@@ -208,7 +208,7 @@
 
     // 7. Walk the recipe in order; the oven costs one more to check.
     job('bk-angel', [['Cake', 'dim']], { title: 'Angel food cake falls',
-      story: 'The angel food cake rises, then sinks as it cools and comes out low and chewy. I think the eggs were too old to beat up well.',
+      story: 'The angel food cake comes out low and chewy, not tall and light. I think the eggs were too old to beat up well.',
       parts: [p('supply', 0, 1, 'Eggs'), p('wire', 1, 1, 'Beat', [0]), p('wire', 2, 1, 'Sugar', [1]), p('supply', 2, 3, 'Flour'), p('and', 3, 2, 'Fold', [2, 3]),
         p('wire', 4, 2, 'Pan prep', [4]), p('wire', 5, 2, 'Bake', [5], { b: 1 }), p('wire', 6, 2, 'Cool', [6]), p('load', 7, 2, 'Cake', [7])],
       modules: [], fault: [5, 'weak'],
@@ -226,32 +226,33 @@
     // 8. Read what comes out of the closed oven before paying for a thermostat.
     job('bk-cake', [['Pound cake', 'dim']], { title: 'Dense pound cake',
       story: 'Our pound cake comes out dense and heavy, batch after batch. The oven must run cold. A repair company quoted us for a new thermostat.',
-      parts: [p('supply', 0, 1, 'Gas'), p('regulator', 1, 1, 'Thermostat', [0]), p('wire', 2, 1, 'Oven heat', [1]), p('supply', 0, 3, 'Butter'), p('wire', 1, 3, 'Creaming', [3]),
-        p('wire', 2, 3, 'Eggs', [4]), p('wire', 3, 3, 'Flour', [5]), p('and', 4, 2, 'Bake', [2, 6]), p('wire', 5, 2, 'Cool', [7]), p('load', 6, 2, 'Pound cake', [8])],
+      parts: [p('supply', 0, 1, 'Gas'), p('regulator', 1, 1, 'Thermostat', [0]), p('wire', 2, 1, 'Oven heat', [1]), p('supply', 0, 3, 'Butter'), p('wire', 1, 3, 'Temper', [3]),
+        p('wire', 2, 3, 'Creaming', [4]), p('wire', 3, 3, 'Eggs', [5]), p('wire', 4, 3, 'Flour', [6]), p('and', 5, 2, 'Bake', [2, 7]), p('wire', 6, 2, 'Cool', [8]), p('load', 7, 2, 'Pound cake', [9])],
       modules: [{ id: 'oven', name: 'Oven', line: 'The gas oven, door shut. The heat it gives can be checked from outside; open it to reach the thermostat.', parts: [1, 2] }],
       fault: [4, 'weak'],
       manual: {
-        system: 'The gas oven has a thermostat that holds it at the dial setting. Butter and sugar are beaten together until pale and fluffy, then the eggs and the flour go in. The cake bakes with both the oven heat and the batter, then cools in the pan. The heat that reaches the cake can be read from outside the closed oven.',
+        system: 'The gas oven has a thermostat that holds it at the dial setting. Butter is left out to come to room temperature, then beaten with sugar until pale and fluffy, and the eggs and the flour go in. The cake bakes with both the oven heat and the batter, then cools in the pan. The heat that reaches the cake can be read from outside the closed oven.',
         modules: { oven: 'Oven: the thermostat and the heat it gives. The heat can be read with the door shut; open it to reach the thermostat.' },
         parts: { 0: 'Gas: the gas supply to the oven.', 1: 'Thermostat: holds the oven at the dial setting.', 2: 'Oven heat: the heat the oven gives the cakes.',
-          3: 'Butter: butter from the morning delivery.', 4: 'Creaming: butter and sugar beaten together until pale and fluffy, about five minutes.',
-          5: 'Eggs: the eggs beaten in one at a time.', 6: 'Flour: the flour and lemon zest folded in.', 7: 'Bake: needs both the oven heat and the batter.',
-          8: 'Cool: the cakes cooling in their pans.', 9: 'Pound cake: the cake as it is sliced.' },
+          3: 'Butter: unsalted butter from the morning delivery, kept in the cooler.', 4: 'Temper: the butter left out until it is cool and just soft to a press.',
+          5: 'Creaming: butter and sugar beaten together until pale and fluffy, about five minutes.', 6: 'Eggs: the eggs beaten in one at a time.',
+          7: 'Flour: the flour and lemon zest folded in.', 8: 'Bake: needs both the oven heat and the batter.', 9: 'Cool: the cakes cooling in their pans.',
+          10: 'Pound cake: the cake as it is sliced.' },
         notes: ['Tip: read what comes out of a closed oven before you open it or pay for a repair. If the heat is right, the oven is cleared.',
           'Symptom: a dense cake. Causes: the oven, or the batter before it went in.'] } },
       { herring: 'Thermostat' }),
 
     // 9. Every step tastes right; only a close look along the way says where the grit starts.
-    job('bk-icing', [['Buttercream', 'flickering'], ['Layers', 'steady']], { title: 'Grainy buttercream',
+    job('bk-icing', [['Buttercream', 'flickering'], ['Layers', 'steady']], { title: 'Gritty buttercream',
       story: 'The buttercream feels gritty and will not spread smooth. The cake layers are fine. Maybe the butter was too cold and the buttercream broke.',
       parts: [p('supply', 0, 1, 'Sugar'), p('wire', 1, 0, 'Batter', [0]), p('wire', 2, 0, 'Bake', [1]), p('load', 3, 0, 'Layers', [2]), p('wire', 1, 2, 'Whites', [0]),
-        p('wire', 2, 2, 'Water bath', [4]), p('wire', 3, 2, 'Whip', [5]), p('wire', 4, 2, 'Butter', [6]), p('wire', 5, 2, 'Vanilla', [7]), p('load', 6, 2, 'Buttercream', [8])],
+        p('wire', 2, 2, 'Dissolve', [4]), p('wire', 3, 2, 'Whip', [5]), p('wire', 4, 2, 'Butter', [6]), p('wire', 5, 2, 'Vanilla', [7]), p('load', 6, 2, 'Buttercream', [8])],
       modules: [], fault: [5, 'noisy'],
       manual: {
-        system: 'The sugar feeds both the cake layers and the buttercream. For the buttercream, egg whites and sugar are stirred together over simmering water until the sugar melts, then whipped into a meringue. Soft butter and vanilla are beaten in last. A taste says how sweet and rich a step is, and a close look over time shows how smooth it is.',
+        system: 'The sugar feeds both the cake layers and the buttercream. For the buttercream, egg whites and sugar are stirred together over simmering water until the sugar dissolves, then whipped into a meringue. Soft butter and vanilla are beaten in last. A taste says how sweet and rich a step is, and a close look over time shows how smooth it is.',
         modules: {},
         parts: { 0: 'Sugar: fine white sugar, from one sack.', 1: 'Batter: the cake batter.', 2: 'Bake: the layers baked and cooled.', 3: 'Layers: the cake layers.',
-          4: 'Whites: egg whites and sugar in a metal bowl.', 5: 'Water bath: the bowl stirred over simmering water until the sugar melts.',
+          4: 'Whites: egg whites and sugar in a metal bowl.', 5: 'Dissolve: the bowl stirred over simmering water until the sugar dissolves.',
           6: 'Whip: the warm whites whipped to a stiff meringue.', 7: 'Butter: soft butter beaten in a piece at a time.', 8: 'Vanilla: vanilla and a pinch of salt.',
           9: 'Buttercream: the buttercream on the cakes.' },
         notes: ['Tip: when each step tastes right and the result is still off, a quick taste says nothing. Take a close look at each step in turn.',
@@ -296,14 +297,14 @@
     // 12. Every step tastes done: only a close look along the way finds where the layers go wrong.
     job('bk-croissant', [['Croissants', 'flickering']], { title: 'Bready croissants',
       story: 'Our croissants come out uneven inside, some flaky and some bready, though they brown fine. I think the proof is too warm and the butter melts out.',
-      parts: [p('supply', 0, 1, 'Flour'), p('wire', 1, 1, 'Dough', [0]), p('supply', 0, 3, 'Butter'), p('wire', 1, 3, 'Butter block', [2]), p('and', 2, 2, 'Lock in', [1, 3]),
+      parts: [p('supply', 0, 1, 'Flour'), p('wire', 1, 1, 'Dough', [0]), p('supply', 0, 3, 'Butter'), p('wire', 1, 3, 'Butter slab', [2]), p('and', 2, 2, 'Lock in', [1, 3]),
         p('wire', 3, 2, 'Folds', [4]), p('wire', 4, 2, 'Cut', [5]), p('wire', 5, 2, 'Proof', [6]), p('wire', 6, 2, 'Bake', [7]), p('load', 7, 2, 'Croissants', [8])],
       modules: [], fault: [3, 'gappy'],
       manual: {
         system: 'The dough is mixed the day before and rests overnight in the cooler. Butter is pounded into a flat slab, then locked into the dough, and the two are rolled and folded three times to make thin layers. The croissants are cut, shaped, proofed and baked. A taste says how done a step is, and only a close look over time shows whether the layers are even.',
         modules: {},
-        parts: { 0: 'Flour: French bread flour.', 1: 'Dough: the dough, mixed and rested overnight in the cooler.', 2: 'Butter: European-style butter, in blocks.',
-          3: 'Butter block: the butter pounded into a flat slab, ready to lock in.', 4: 'Lock in: needs both the dough and the butter slab.',
+        parts: { 0: 'Flour: French bread flour.', 1: 'Dough: the dough, mixed and rested overnight in the cooler.', 2: 'Butter: European-style butter, sound whatever its temperature.',
+          3: 'Butter slab: the butter pounded out flat, ready to lock in.', 4: 'Lock in: needs both the dough and the butter slab.',
           5: 'Folds: three rounds of rolling and folding.', 6: 'Cut: the dough cut into triangles and rolled up.', 7: 'Proof: two hours in the proof box.',
           8: 'Bake: the deck oven.', 9: 'Croissants: the croissants as they are sold.' },
         notes: ['Tip: when each step tastes done and the result is still uneven, take a close look over time, step by step.',

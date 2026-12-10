@@ -26,16 +26,16 @@ const LEVEL = { box: 1, port: 1, 'in': 1 };
 const set = SC.sets().find(s => s.id === 'furnace'), raw = RAW.furnace;
 ok(set && set.title === 'The furnace that will not heat' && set.area === 'Around the house' && set.shop === 'hvac', 'the furnace set is registered in Around the house, in the heating and cooling shop');
 ok(raw && raw.blurb && raw.blurb.length > 10 && sentences(raw.blurb).length <= 2, 'the set has a blurb of one or two sentences');
-const IDS = ['fz-filter', 'fz-cap', 'fz-call', 'fz-gas', 'fz-inducer', 'fz-gasrelay'];
+const IDS = ['fz-filter', 'fz-call', 'fz-gas', 'fz-inducer', 'fz-cap', 'fz-gasrelay'];
 ok(set && JSON.stringify(set.jobs.map(j => j.id)) === JSON.stringify(IDS), 'job ids are the stable list ' + IDS.join(', '));
 
 // Pinned per job: par, par kind, opening hypotheses, suspects (parts), culprit board, par bill.
 const PINS = {
   'fz-filter': [4, 'exact', 3, 3, 6, 96],
-  'fz-cap': [4, 'exact', 3, 3, 6, 96],
   'fz-call': [5, 'exact', 7, 5, 0, 74],
   'fz-gas': [5, 'exact', 5, 5, 0, 59],
   'fz-inducer': [5, 'exact', 7, 5, 3, 74],
+  'fz-cap': [6, 'exact', 11, 8, 6, 99],
   'fz-gasrelay': [7, 'exact', 15, 12, 4, 80]
 };
 

@@ -508,7 +508,7 @@ function sigTrayHTML(g) {
   else if (R.meter[i] !== undefined) reading = esc(sigCap(sigTool(sk, 'meter', P[i]))) + ': ' + sigWords('meter', R.meter[i], sk, P[i]) + '.';
   else if (p.s) reading = 'Sealed. It cannot be measured, so test around it.';
   else reading = 'Not measured yet.';
-  if (R.free[i] !== undefined) reading = 'It shows ' + sigWords('free', R.free[i], sk) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (R.scope[i] !== undefined || R.meter[i] !== undefined ? reading : '');
+  if (R.free[i] !== undefined) reading = 'It shows ' + sigWords('free', R.free[i], sk, P[i]) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (R.scope[i] !== undefined || R.meter[i] !== undefined ? reading : '');
   if (p.t === 'switch') reading = 'It is ' + onoff((G.cfg >> C.swBit[i]) & 1).toLowerCase() + '. ' + reading;
   h = '<section class="tray live"><div class="tray-head"><h2>' + esc(p.n) + '</h2><span class="chip">' + esc(sigTypeName(sk, p.t, p)) + '</span>' +
     (p.s ? '<span class="chip">Sealed</span>' : p.b ? '<span class="chip">Buried</span>' : '') + (mi >= 0 ? '<span class="chip">' + esc(M[mi].name) + '</span>' : '') + '</div>' + sigHintTip(g, sel) +
@@ -627,7 +627,7 @@ function sigBrokenHTML(g) {
   var T = C.hyps[C.trueH].sig, sym = [];
   C.free.forEach(function (i) {
     var a = KS.coarse(T[base + i]), b = KS.coarse(C.healthy[base + i]);
-    if (a !== b) sym.push(sigPN(g.rig, P[i].n) + ' showed ' + sigWords('free', a, sk) + ' where a healthy system shows ' + sigWords('free', b, sk));
+    if (a !== b) sym.push(sigPN(g.rig, P[i].n) + ' showed ' + sigWords('free', a, sk, P[i]) + ' where a healthy system shows ' + sigWords('free', b, sk, P[i]));
   });
   var mi = C.modOf[c.p];
   return '<h2>' + t + '.</h2><p class="sig-faultline"><b>' + esc(sigModeName(sk, mode, P[c.p])) + '.</b> ' + esc(sigModeLineFor(sk, mode, P[c.p])) + '</p>' +

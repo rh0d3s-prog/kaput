@@ -40,7 +40,7 @@
       { id: 'order', name: 'Read the ad against the order', on: ['you'], dur: 1, cost: 0, line: 'Every date and price against the order the store signed.', reads: { '': 'Dates and prices match the order.', oldad: 'The sale dates are a month before the order\'s.' } },
       { id: 'shop', name: 'Call the print shop', dur: 0, cost: 0, line: 'Ask when the run can start.', reads: { '': 'They can start as soon as the file comes in.', slowpress: 'There is a long job on the press ahead of yours.' } }
     ],
-    how: ['Why editors read it aloud, and check the ad against the order', 'Reading silently, the eye fills in what it expects: a missing "not", a name spelled the old way. Reading aloud against the copy forces every word through. A paid ad is checked against the signed order, not by eye: last month\'s ad looks just like this month\'s. On deadline day, ask the printer early: if the press is late, the steps you can drop are the ones that cost the least.']
+    how: ['Why editors read aloud and check the ad against the order', 'Reading silently, the eye fills in what it expects: a missing "not", a name spelled the old way. Reading aloud against the copy forces every word through. A paid ad is checked against the signed order, not by eye: last month\'s ad looks just like this month\'s. On deadline day, ask the printer early: if the press is late, the steps you can drop are the ones that cost the least.']
   });
   // Real procedure: producing a printed voter guide. Edit the candidates' answers without changing their meaning, confirm
   // every polling site by phone during office hours, check maps and names against the source, then a final proof and print.
@@ -48,7 +48,7 @@
     id: 'fj-gr-ballot', shop: 'grammar', grade: 5,
     title: 'The school vote guide',
     story: 'A voter guide for a school board vote: each candidate\'s answers, edited, and a page of polling places on a district map. It goes to the mailing house at 6 pm.',
-    scene: 'The district office\'s small press room. A part-time fact-checker calls each polling site; the sites answer the phone only in the morning. The writer who took down the answers is around today. The folder of files was put together from last year\'s guide.',
+    scene: 'The district office\'s small press room. A part-time fact-checker calls each polling site; the sites answer the phone only in the morning. The writer who took down the answers is in the building, with a board meeting to cover at some point today. The folder of files was put together from last year\'s guide.',
     goal: { name: 'Clarity', max: 10 },
     time: { step: 1, unit: 'hour', start: 480 }, ticks: 11,
     words: { card: 'Production list', stock: 'Files', checks: 'Read and ask' },
@@ -92,14 +92,14 @@
   // is the reader: an ambiguity shows only to someone reading for the other meaning, and not on every pass.
   R.add({
     id: 'fj-gr-twoways', shop: 'grammar', grade: 6,
-    title: 'The overtime rule that reads two ways',
-    story: 'Elmport\'s new overtime rule goes to the printer at 6 pm. The clerk has read it ten times and says it reads fine. The drivers\' union has asked for a copy.',
+    title: 'The overtime rule the clerk says is fine',
+    story: 'Elmport\'s new overtime rule must be with the printer by 4 pm to be posted at 6. The clerk has read it ten times and says it reads fine. The drivers\' union has asked for a copy.',
     scene: 'The rule lists work that earns no overtime: "canning, processing, preserving, freezing, drying, marketing, storing, packing for shipment or distribution of" perishable food. Town style runs a macro over every page that trims commas the drafting manual dislikes. You have the drafter\'s own file, the clerk\'s copy and a day.',
     goal: { name: 'Clarity', max: 10 },
     time: { step: 1, unit: 'hour', start: 540 }, ticks: 9,
     words: { card: 'Production list', stock: 'Copy in', checks: 'Read and ask' },
     lanes: [{ id: 'you', name: 'Your desk' }],
-    conds: [{ id: 'other', name: 'Reading for the other meaning' }],
+    conds: [{ id: 'other', name: 'Read as the other side' }],
     stock: [],
     steps: [
       { id: 'rewrite', name: 'Rewrite the list', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Recast the last items so each reads one way only, and get the drafter and the town lawyer to sign off.' },

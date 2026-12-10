@@ -7,11 +7,11 @@
   P.add({
     id: 'en-vintage', shop: 'engines', model: 'restore',
     title: 'Vintage machine revival',
-    story: 'An old engine-driven machine from an auction lot. Bring it back, your way, before the rally.',
+    story: 'An old machine from an auction lot that nobody had started in years. Decide what it needs and have it running for the rally.',
     machines: [
       { name: '1952 grey tractor', value: 7000, line: 'Pulled out of a hedge where it had stood since the farm sold.' },
-      { name: '1960s outboard motor', value: 2200, line: 'Off a boat that sank at its mooring and was raised a week later.' },
-      { name: 'Old stationary engine', value: 3000, line: 'It pumped water on a farm for forty years. A collector wants it running.' }
+      { name: '1960s garden tractor', value: 2200, line: 'From an estate where it cut the same lawn for thirty years.' },
+      { name: 'Old stationary engine', value: 3000, line: 'It ran a saw bench on a farm for forty years, lamp and all.' }
     ],
     systems: [
       { id: 'mag', name: 'Magneto and spark', weight: 3, part: 120, devices: ['Spark plug', 'Magneto', 'Kill button', 'Points'],
@@ -40,7 +40,7 @@
     machines: [
       { name: '1980s steel road bike', value: 1400, line: 'Found in a loft. Good tubes, tired everything else.' },
       { name: 'Delivery bike with a dynamo', value: 900, line: 'From a bakery that closed. The basket is still on it.' },
-      { name: 'Early e-bike', value: 1100, line: 'One of the first. The battery has not been charged in years.' }
+      { name: '1970s touring bike', value: 1100, line: 'Racks, fenders and a dynamo. It crossed a continent once.' }
     ],
     systems: [
       { id: 'brakes', name: 'Brakes', weight: 3, part: 45, devices: ['Front brake', 'Rear brake', 'Brake lever', 'Cable'],
@@ -67,9 +67,9 @@
     title: 'Vintage audio restoration',
     story: 'An old set from an estate sale. Bring it back, your way, before the collectors\' fair.',
     machines: [
-      { name: '1950s valve radio', value: 900, line: 'A walnut cabinet radio. The dial cord has snapped and it smells of dust.' },
-      { name: '1970s stereo receiver', value: 1300, line: 'Silver front, big tuning knob. One channel is silent.' },
-      { name: 'Reel-to-reel deck', value: 1600, line: 'From a recording studio clear-out. The belts have turned to goo.' }
+      { name: '1950s valve radio', value: 900, line: 'A walnut cabinet radio from a front parlor. It smells of dust.' },
+      { name: '1970s stereo receiver', value: 1300, line: 'Silver front, big tuning knob. It was the pride of somebody\'s den.' },
+      { name: '1960s console stereo', value: 1600, line: 'Radio and amplifier in one long cabinet, from an estate sale.' }
     ],
     systems: [
       { id: 'psu', name: 'Power supply', weight: 3, part: 70, devices: ['Power light', 'Main fuse', 'Rectifier', 'Hum filter'],
@@ -96,9 +96,9 @@
     title: 'Retro computer rescue',
     story: 'An old computer from a loft clearance. Bring it back, your way, before the retro show.',
     machines: [
-      { name: '1980s home computer', value: 700, line: 'Boxed, with a tape deck. It has been in a damp loft.' },
+      { name: '1980s home computer', value: 700, line: 'Boxed, with a tape deck. It came down from an attic.' },
       { name: 'Early beige office PC', value: 900, line: 'From a school sale. It still has its floppy drive.' },
-      { name: 'Arcade cabinet', value: 2500, line: 'Out of a seaside arcade. The coin door is jammed.' }
+      { name: 'Early portable computer', value: 2500, line: 'The size of a sewing machine, with two drives and a tiny screen. From an accountant.' }
     ],
     systems: [
       { id: 'psu', name: 'Power supply', weight: 3, part: 90, devices: ['Power light', 'Fan', 'Main board', 'Disk drive'],
@@ -152,11 +152,11 @@
   P.add({
     id: 'av-vintage', shop: 'aviation', model: 'restore',
     title: 'Vintage aircraft back to the air',
-    story: 'An old aircraft out of a barn. Bring it back to the air, your way, before the fly-in.',
+    story: 'An old aircraft out of a barn. Decide what it needs, with an inspector signing every part, and have it flying for the fly-in.',
     machines: [
-      { name: '1946 two-seat tailwheel', value: 45000, line: 'Fabric-covered and stored in a barn since the owner lost his medical.' },
+      { name: '1956 two-seat tailwheel', value: 45000, line: 'Fabric-covered and stored in a barn since the owner lost his medical.' },
       { name: '1960s four-seat tourer', value: 60000, line: 'Parked at a grass strip for eight years under a cover.' },
-      { name: 'Ex-club glider tug', value: 38000, line: 'Retired by the club when its engine hours ran out.' }
+      { name: 'Ex-club glider tug', value: 38000, line: 'Retired by the club when it bought a newer one.' }
     ],
     systems: [
       { id: 'mags', name: 'Magnetos', weight: 3, part: 1800, devices: ['Left mag', 'Right mag', 'Starter', 'Tach'],

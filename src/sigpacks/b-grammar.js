@@ -15,10 +15,10 @@
     'gr-box': 'A note taped to the door of a shared workshop, written by the shop manager at the end of a long day. The members read it on their way in each morning. One of them, a retired teacher, says the sentence makes her wince, but she will not say why. The manager wants it fixed before the new members start on Monday.',
     'gr-its': 'A one-year lease for a ground floor apartment with a small fenced yard. The landlord typed up a list of repairs the tenant can count on, and one clause covers the yard gate. The tenant is reading the lease at the kitchen table before signing it. A friend in law school offered to look it over, but the tenant wants to find the trouble first.',
     'gr-pronoun': 'A kitchen newsletter for a busy downtown restaurant, pinned by the back door every Monday. This week it welcomes a new baker to the pastry station, and one sentence tells how the first day began. The owner wrote it late at night after closing. Two cooks read it over coffee and came away with different pictures of the morning.',
-    'gr-dropped': 'A form letter that an online tea shop prints and tucks into every box it ships. The letter is a template: one optional line about a gift card is switched on only for holiday orders, and this month it is switched off. The owner rewrote the opening last week to save space on the page. A regular customer wrote back to say the letter reads as if a machine wrote it.',
+    'gr-dropped': 'A form letter that an online tea shop prints and tucks into every box it ships. The letter is a template: one optional line about a gift card is switched on only for holiday orders, and this month it is switched off. The owner trimmed the letter last week to save space on the page. A regular customer wrote back to say the letter reads as if a machine wrote it.',
     'gr-dangle': 'Minutes from the monthly meeting of a neighborhood housing board, typed up by the volunteer secretary. The minutes go out by email to every member and get read aloud at the next meeting. One sentence explains how the board settled a long dispute over a parking space. A member asked at the door whether anyone had proofread it.',
     'gr-splice': 'A printed sign taped inside the glass door of a small town library. The new branch manager made it on the office computer and put it up on Saturday. A retired English teacher reads it every morning while waiting for the doors to open. She has not said what bothers her, only that it makes her pause every time.',
-    'gr-redund': 'A memo from the human resources office of a mid-sized insurance company, sent to every department head. The office changed its benefits forms this year and wants every old one turned in. The memo went out on Monday, and two department heads have already replied to ask what it means. The director wants a clean copy sent before the end of the week.',
+    'gr-redund': 'A memo from the human resources office of a mid-sized insurance company, sent to every department head. The office changed its benefits forms this year and wants every old one turned in. The memo went out on Monday, and two department heads have already replied with a joke about the wording. The director wants a clean copy sent before the end of the week.',
     'gr-runon': 'A recipe card for a family pound cake, written out by a grandmother decades ago and typed up by her grandson for a family cookbook. The card is a single paragraph with almost no punctuation. The grandson wants to keep her voice but make the steps easy to follow. His cousin tried the recipe last week and lost her place halfway through.',
     'gr-only': 'A sign by the gate of a neighborhood swimming pool, printed by the pool committee over the winter. The pool opens for the season next week, and the sign will hang there all summer. The committee spent a whole meeting on the rules for guests. A lifeguard read the sign and asked the committee chair what it actually allows.'
   };
@@ -30,7 +30,7 @@
   var QUESTIONS = {
     'gr-their': [['When will the movers get here?', 'Later than we planned. They called from the road.'], ['Is the email for everyone?', 'Yes. The whole staff needs to plan the afternoon.']],
     'gr-whom': [['Did the critics ignore the poet, or the other way around?', 'The critics ignored her, for years.'], ['What is the main point of the sentence?', 'That she won the prize in the end.']],
-    'gr-tense': [['When did all this happen?', 'Last night, during my shift.'], ['Did the crew do anything else?', 'No. Just the truck and the cleanup after.']],
+    'gr-tense': [['When did all this happen?', 'Last night, during my shift.'], ['Did the crew do anything else?', 'No. Just the truck, and the cleanup after it, done before the sun came up.']],
     'gr-box': [['What did you mean to say?', 'That the box is on the bench. The box with the spare parts in it.'], ['Is it one box or several?', 'Just the one box.']],
     'gr-its': [['What does the landlord mean to promise?', 'To fix the gate when the latch on it breaks.'], ['Has the gate been fixed before?', 'Not that I know of.']],
     'gr-pronoun': [['Who handed over the apron?', 'The chef did. It was the first thing on the first day.'], ['Who got the apron?', 'The new baker.']],
@@ -38,7 +38,7 @@
     'gr-dangle': [['Is the date right?', 'Yes. The vote was last week.'], ['What did the board look at?', 'The file on the parking space, before the vote.']],
     'gr-splice': [['Are the hours right?', 'Yes. Those are our weekday hours.'], ['Is this the whole sign?', 'That one line, in big letters.']],
     'gr-redund': [['What do you want people to do?', 'Turn in the old forms to our office by Friday.'], ['Is this the usual deadline?', 'Yes. It is the same every year.']],
-    'gr-runon': [['How many steps are there?', 'Four, I think, from the mixing bowl to the cooling rack.'], ['Do you want to keep it as one paragraph?', 'Yes, but people need to follow it.']],
+    'gr-runon': [['How many steps are there?', 'Three, I think, from the mixing bowl to the oven.'], ['Do you want to keep it as one paragraph?', 'Yes, but people need to follow it.']],
     'gr-only': [['What is the rule meant to be?', 'Members can bring guests, but just on weekends.'], ['Can members swim on weekdays?', 'Of course. Every day the pool is open.']]
   };
   // The how-it-works cards for the Field manual, shown after the job is solved.
@@ -53,7 +53,7 @@
       'The editor\'s test: answer the clause with he or him. If him fits, write whom.'],
     'gr-tense': ['Keep the tense steady',
       'A tense tells when something happens. Within one sentence, or one account of events, the verbs keep the same tense unless the time really changes.\n\n' +
-      'The log is about last night, and "unloaded" is in the past. Then "sweeps" jumps to the present, so the reader feels the time slip. The first action read right, which cleared the subject the two actions share, so only the second action was left to read. The fix is the past tense: swept.\n\n' +
+      'The log is about last night, and "unloaded" is in the past. Then "sweeps" jumps to the present, so the reader feels the time slip. The first action read right, which cleared the subject the two actions share and showed how a verb in this log reads. Only the second action was left, and a reading near its middle halved it. The fix is the past tense: swept.\n\n' +
       'Editors read only the verbs of a passage, in order, to hear a tense shift.'],
     'gr-box': ['Subjects and verbs agree, whatever stands between them',
       'A verb takes its number from its subject, the word the sentence is about. A phrase that sits between them, like "of parts", describes the subject; it is never the subject itself.\n\n' +
@@ -65,7 +65,7 @@
       'The editor\'s test: read it\'s as it is. "If it is latch breaks" makes no sense, so write its.'],
     'gr-pronoun': ['A pronoun needs one clear referent',
       'A pronoun stands in for a noun said earlier, its referent. When two nouns before it could both fit, the reader cannot tell which one is meant, and the sense of the whole clause is lost.\n\n' +
-      'Here the chef and the baker could each be "she", and each be "her". The opening clause read right, so both people were clear. The pronoun needs both of them and a clear choice between them, so with its feeds good and nothing coming out, the pronoun was the word to rewrite: the chef gave the new baker an apron.\n\n' +
+      'Here the chef and the baker could each be "she". The first reader had the chef clear, and a reading on the baker came through right, so both people were named well. The pronoun needs both of them and a clear choice between them, so with its feeds good and nothing coming out, the pronoun was the word to rewrite: the chef handed the new baker an apron.\n\n' +
       'Editors circle every pronoun and draw a line to its referent. A pronoun with two lines is the one to fix.'],
     'gr-dropped': ['Small words that go missing',
       'Little words like the, a, your and of carry little meaning alone, so the eye skips them, and so does a writer cutting a line to fit. When one goes missing, the sense still arrives, but in jumps, and readers feel the text stumble.\n\n' +
@@ -84,7 +84,7 @@
       'Return already means go back, so "will return back" says too much, and every word group after it carried the excess. The reader after "as usual," looked fine because a set phrase like that reads right whatever comes before it, so it cleared nothing. Readings before the set phrase found the extra sense and where it started.\n\n' +
       'Editors cut any word that repeats what another word already says.'],
     'gr-runon': ['When a sentence runs on',
-      'A run-on sentence strings clause after clause together with and or then, or with nothing at all. Each clause is fine, but the reader has no place to rest, and somewhere past the second or third clause loses the thread.\n\n' +
+      'Strictly, a run-on is two sentences fused with nothing between them. Editors also use the word for a sentence like this one, which strings clause after clause together with and or then. Each clause is fine, but the reader has no place to rest, and somewhere past the second or third clause loses the thread.\n\n' +
       'The card broke at "and then bake": that is where the sentence passed its limit, and from there on the reader kept stopping and starting. The level of sense was right all the way, so the readings that mattered were close readings on each side of the limit. The fix ends the sentence before it: stir in the milk. Then bake for an hour.\n\n' +
       'Editors read a long sentence aloud. Where they run out of breath, a period belongs.'],
     'gr-only': ['Put only next to what it limits',
@@ -103,14 +103,14 @@
 
     // 1. Free first: the first reader clears everything before the comma.
     job('gr-their', [['First reader', 'steady'], ['End reader', 'dim']], { title: 'The email about the movers',
-      story: 'The first reader gets through the start of my email fine. The end reader finds the end off. I typed it on my phone in a rush.',
+      story: 'My first reader got through the start of my email fine. The end reader, our hygienist, found the end off. I typed it on my phone in a rush.',
       parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'The movers', [0]), p('wire', 2, 1, 'called,', [1]), p('load', 3, 0, 'First reader', [2]),
         p('wire', 3, 1, 'and', [2]), p('wire', 4, 1, 'their', [4]), p('wire', 5, 1, 'running late.', [5]), p('load', 6, 1, 'End reader', [6])],
       fault: [5, 'weak'],
       manual: {
         system: 'The writer means one thing, and the sentence carries that meaning from word group to word group, left to right. The first clause tells who called. After the comma, the second clause says what the movers told the office. A reader sits at the end of each clause and notices whether it reads right.',
         parts: { 0: 'Meaning: what the office manager means to tell the staff.', 1: 'The movers: the subject of the first clause.', 2: 'called,: the verb of the first clause, and its comma.',
-          3: 'First reader: a reader at the end of the first clause.', 4: 'and: joins the second clause to the first.', 5: 'their: the word that opens the second clause after and.',
+          3: 'First reader: a reader at the end of the first clause.', 4: 'and: joins the second clause to the first.', 5: 'their: stands for the movers and opens the second clause.',
           6: 'running late.: the rest of the second clause.', 7: 'End reader: a reader at the end of the sentence.' },
         notes: ['Tip: read what is free first. A reader that reads right clears everything before it.',
           'Symptom: the first clause reads right, the second does not. Check the word groups after the comma.'] } }),
@@ -131,21 +131,21 @@
           'Symptom: the clause between the commas reads off, the main clause reads right.'] } },
       { herring: 'critics' }),
 
-    // 3. Two actions share one subject: the first reads right, so look only at the second.
+    // 3. Two actions share one subject: the first reads right, so look only at the second, and halve it.
     job('gr-tense', [['First reader', 'steady'], ['End reader', 'dim']], { title: 'The night shift log',
-      story: 'The first reader is happy with the start of my log entry. The end reader finds the second half off. I wrote it at the end of a long night.',
-      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'The crew', [0]), p('wire', 2, 0, 'unloaded', [1]), p('wire', 3, 0, 'the truck', [2]),
-        p('load', 4, 0, 'First reader', [3]), p('wire', 4, 1, 'and then', [1]), p('wire', 5, 1, 'sweeps', [5]), p('wire', 6, 1, 'the dock.', [6]),
-        p('load', 7, 1, 'End reader', [7])],
-      fault: [6, 'weak'],
+      story: 'The day manager, my end reader, says the second half of my log entry is off. A first reader had no trouble with the start. I wrote it at the end of a long night.',
+      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'The crew', [0]), p('wire', 2, 0, 'unloaded a truck', [1]),
+        p('load', 3, 0, 'First reader', [2]), p('wire', 3, 1, 'and then', [1]), p('wire', 4, 1, 'sweeps', [4]), p('wire', 5, 1, 'the dock', [5]),
+        p('wire', 6, 1, 'before sunrise.', [6]), p('load', 7, 1, 'End reader', [7])],
+      fault: [5, 'weak'],
       manual: {
-        system: 'The subject comes first, and the sentence splits into two actions that share it. The first action ends at a reader of its own. The second action runs after the first, to the end reader. Both actions tell what the crew did on the same night.',
-        parts: { 0: 'Meaning: what the shift lead means to report.', 1: 'The crew: the subject both actions share.', 2: 'unloaded: the verb of the first action.',
-          3: 'the truck: what the crew unloaded.', 4: 'First reader: a reader at the end of the first action.', 5: 'and then: joins the second action to the first.',
-          6: 'sweeps: the verb of the second action.', 7: 'the dock.: what the crew cleaned.', 8: 'End reader: a reader at the end of the sentence.' },
-        notes: ['Tip: when one of two matching parts reads right, everything they share is cleared.',
+        system: 'The subject comes first, and the sentence splits into two actions that share it. The first action ends at a reader of its own. The second action runs after the first and goes on to say when it was done, up to the end reader. Both actions tell what the crew did on the same night.',
+        parts: { 0: 'Meaning: what the shift lead means to report.', 1: 'The crew: the subject both actions share.', 2: 'unloaded a truck: the first action, verb and all.',
+          3: 'First reader: a reader at the end of the first action.', 4: 'and then: joins the second action to the first.',
+          5: 'sweeps: the verb of the second action.', 6: 'the dock: what the crew cleaned.', 7: 'before sunrise.: says when the second action was done.',
+          8: 'End reader: a reader at the end of the sentence.' },
+        notes: ['Tip: when one of two matching parts reads right, everything they share is cleared, and it gives a good reading to set the other one against.',
           'Symptom: the first action reads right, the second reads off. Check what the second has to itself.'] } }),
-
     // 4. The nearest noun is the herring: read up to the phrase (fine), then up to the verb (off).
     job('gr-box', [['Reader', 'dim']], { title: 'The note on the workshop door',
       story: 'A reader finds the note on our workshop door off, and nobody can say why. One member blames "of parts" and wants it cut.',
@@ -154,7 +154,7 @@
       fault: [3, 'weak'],
       manual: {
         system: 'A sentence passes its sense from word group to word group, left to right. The subject comes first, then a phrase that describes it, then the verb and the rest. The phrase describes the subject; it is never the subject itself. A reader at the end of the sentence notices whether it reads right.',
-        parts: { 0: 'Meaning: what the manager means to say about the box.', 1: 'The box: the subject, what the sentence is about. One box.',
+        parts: { 0: 'Meaning: what the manager means to say about the box.', 1: 'The box: the subject, what the sentence is about.',
           2: 'of parts: a phrase that describes the box.', 3: 'are: the verb.', 4: 'on the bench.: where the box is.', 5: 'Reader: a reader at the end of the sentence.' },
         notes: ['Tip: walk the sentence in reading order. The trouble sits between the last word group that reads right and the first that does not.',
           'Symptom: the whole sentence reads off at the end. Any word group can be the cause.'] } },
@@ -169,28 +169,27 @@
       manual: {
         system: 'The clause is one sentence that runs in a single line from the landlord to the latch. Each word group passes the sense on to the next. The second half says when the repair happens. A reader at the end of the sentence notices whether it reads right.',
         parts: { 0: 'Meaning: what the landlord means to promise.', 1: 'The landlord: the subject.', 2: 'will repair: the verb.', 3: 'the gate: what gets repaired.',
-          4: 'if: opens the second half, the condition.', 5: 'it\'s: the word after if.', 6: 'latch breaks.: the end of the condition.',
+          4: 'if: opens the second half, the condition.', 5: 'it\'s: stands for the gate.', 6: 'latch breaks.: the end of the condition.',
           7: 'Reader: a reader at the end of the clause.' },
         notes: ['Tip: on a long line with one reader at the end, read up to the middle. Each reading clears half of what is left.',
           'Symptom: the clause reads off at the end. Any word group in it can be the cause.'] } }),
 
-    // 6. The pronoun needs both people; the opening clause reads right, so check what both feed.
+    // 6. The pronoun needs both people; the first reader clears only the chef, so the other feed has to be read.
     job('gr-pronoun', [['First reader', 'steady'], ['End reader', 'dark']], { title: 'The new baker',
-      story: 'The first reader follows the opening of my newsletter sentence. The end reader is lost by the end. I think "gave her" is the trouble.',
-      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'When the chef', [0]), p('wire', 2, 1, 'met the baker,', [1]), p('load', 3, 0, 'First reader', [2]),
-        p('and', 3, 1, 'she', [1, 2]), p('wire', 4, 1, 'gave her', [4]), p('wire', 5, 1, 'an apron', [5]), p('wire', 6, 1, 'and a tour.', [6]),
+      story: 'The first reader follows the opening of my newsletter sentence. The end reader is lost by the end. I think "an apron" needs to be "her apron".',
+      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'When the chef', [0]), p('load', 2, 0, 'First reader', [1]), p('wire', 2, 1, 'met the baker,', [1]),
+        p('and', 3, 1, 'she', [1, 3]), p('wire', 4, 1, 'handed over', [4]), p('wire', 5, 1, 'an apron', [5]), p('wire', 6, 1, 'and a tour.', [6]),
         p('load', 7, 1, 'End reader', [7])],
       fault: [4, 'dead'],
       manual: {
-        system: 'The opening clause names two people: the chef and the baker. The main clause starts with a pronoun that needs both of them, and a clear choice between them, before it can pass the sense on. Then comes what was handed over. A reader sits at the end of each clause.',
+        system: 'The opening clause names two people: the chef and the baker. The main clause starts with a pronoun that needs both of them, and a clear choice between them, before it can pass the sense on. Then comes what was handed over. One reader stops as soon as the chef is named, and one reads to the end of the sentence.',
         parts: { 0: 'Meaning: what the owner means to say about the first day.', 1: 'When the chef: opens the sentence and names the chef.',
-          2: 'met the baker,: names the baker and ends the opening clause.', 3: 'First reader: a reader at the end of the opening clause.',
-          4: 'she: the pronoun that opens the main clause.', 5: 'gave her: the verb and a second pronoun.', 6: 'an apron: the first thing given.',
+          2: 'First reader: a reader who stops once the chef is named.', 3: 'met the baker,: names the baker and ends the opening clause.',
+          4: 'she: the pronoun that opens the main clause.', 5: 'handed over: the verb.', 6: 'an apron: the first thing given.',
           7: 'and a tour.: the second thing given.', 8: 'End reader: a reader at the end of the sentence.' },
         notes: ['Tip: a word that needs two things passes nothing on when either feed brings nothing. Check both of its feeds.',
           'Symptom: the opening reads right, nothing gets through to the end.'] } },
-      { herring: 'gave her' }),
-
+      { herring: 'an apron' }),
     // 7. The set phrase reads right whatever comes in, so the reader after it clears nothing before it.
     job('gr-redund', [['Reader', 'steady']], { title: 'The memo about the forms',
       story: 'A reader gets through my memo fine up to "as usual,". The end reader says the memo goes on too long. My boss wants "by Friday." cut.',
@@ -207,15 +206,15 @@
           'Symptom: the memo says too much at the end, and reads right after the set phrase.'] } },
       { herring: 'by Friday.' }),
 
-    // 8. The committee blames the start; the reading goes off at the emphasis word.
+    // 8. The committee blames the start; read up to it, then halve the rest of the line.
     job('gr-only', [['Reader', 'dim']], { title: 'The pool sign',
       story: 'A reader finds the pool sign off. The chair thinks "Members" is wrong and the sign needs to say "Pool members".',
-      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'Members', [0]), p('buffer', 2, 1, 'only', [1]), p('wire', 3, 1, 'bring', [2]),
+      parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'Members', [0]), p('wire', 2, 1, 'only', [1]), p('wire', 3, 1, 'bring', [2]),
         p('wire', 4, 1, 'guests', [3]), p('wire', 5, 1, 'to the pool', [4]), p('wire', 6, 1, 'on weekends.', [5]), p('load', 7, 1, 'Reader', [6])],
       fault: [2, 'weak'],
       manual: {
-        system: 'The sign is one sentence, a rule about guests. Each word group passes the sense on to the next. One word adds emphasis: it brings what comes in back to reading right, so what follows it can read right even when what feeds it does not. A reader at the end notices whether it reads right.',
-        parts: { 0: 'Meaning: what the committee means the rule to be.', 1: 'Members: the subject.', 2: 'only: an emphasis word.', 3: 'bring: the verb.',
+        system: 'The sign is one sentence, a rule about guests. Each word group passes the sense on to the next. One word limits whatever comes right after it. A reader at the end notices whether it reads right.',
+        parts: { 0: 'Meaning: what the committee means the rule to be.', 1: 'Members: the subject.', 2: 'only: a limiting word.', 3: 'bring: the verb.',
           4: 'guests: who is brought.', 5: 'to the pool: where.', 6: 'on weekends.: when.', 7: 'Reader: a reader at the end of the sign.' },
         notes: ['Tip: the writer\'s guess is a lead, not a fact. Read the words it names before you change them.',
           'Symptom: the sign reads off at the end. Any word group can be the cause.'] } },
@@ -278,7 +277,7 @@
           3: 'and then stir: opens the second step.', 4: 'in the milk: the rest of the second step.', 5: 'and then bake: opens the third step, with a length limit.',
           6: 'for an hour.: the rest of the third step.', 7: 'Reader: a reader at the end of the card.' },
         notes: ['Tip: when the sense arrives but the reading stumbles, read closely on each side of the parts that change the rhythm.',
-          'Symptom: the card stumbles at the end. Any word group can be the cause, or too much sense coming into the limit.'] } },
+          'Symptom: the card stumbles at the end. Any word group can be the cause.'] } },
       { herring: 'and the eggs' })
   ] });
 })(typeof self !== 'undefined' ? self : this);

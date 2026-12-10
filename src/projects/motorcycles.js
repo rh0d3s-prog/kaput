@@ -8,8 +8,8 @@
     title: 'Barn find',
     story: 'A bike that has stood for years. Open up what you must, put it right your way, and sell it before the show.',
     machines: [
-      { name: '1972 British twin', value: 11000, line: 'Thirty years under a tarp in a barn. The tank still has fuel in it.' },
-      { name: '1978 Japanese four', value: 8000, line: 'Parked in a garage when the owner moved. Four carburettors, all stuck.' },
+      { name: '1972 British twin', value: 11000, line: 'Thirty years under a tarp in a barn. The plate on it ran out in 1994.' },
+      { name: '1978 Japanese four', value: 8000, line: 'Parked in a garage when the owner moved away. Four of everything.' },
       { name: '1965 Italian scooter', value: 6000, line: 'Bought in pieces at a farm sale. The panels are there; the rest is a guess.' },
       { name: '1984 trail bike', value: 4500, line: 'Left out behind a shed. The rider says it ran when parked.' }
     ],
@@ -31,9 +31,9 @@
           ['The switches are stiff and one bulb is black.', 'A bullet connector is green.'],
           ['The loom has been chewed.', 'Water stands in the headlamp shell.']] },
       { id: 'brake', name: 'Brakes', weight: 3, part: 180, devices: ['Front brake', 'Rear brake', 'Brake light', 'Brake switch'],
-        looks: [['The lever is firm and the fluid is clear.', 'The shoes have plenty left.'],
-          ['The fluid is brown and the lever goes soft.', 'The rear shoe is glazed.'],
-          ['The caliper is seized solid.', 'The master cylinder is empty and crusted.']] }
+        looks: [['The lever is firm and comes back sharp.', 'The shoes have plenty left.'],
+          ['The lever goes soft and is slow to come back.', 'The rear shoe is glazed.'],
+          ['The front brake is seized solid.', 'The brake arm is rusted to its pivot.']] }
     ]
   });
 })(typeof window !== 'undefined' ? window : this);

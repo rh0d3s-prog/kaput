@@ -56,7 +56,7 @@
     words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
     lanes: [{ id: 'you', name: 'Your hands' }, { id: 'old', name: 'Old server' }, { id: 'new', name: 'New server' }, { id: 'ups', name: 'Battery backup' }],
     stock: [
-      { id: 'disks', name: 'Four new disks', cost: 360, fresh: 130, line: 'From the reseller, one box. A sealed spare from your distributor, sent by courier, is the new price.' },
+      { id: 'disks', name: 'Four new disks', cost: 360, fresh: 130, line: 'From the reseller, one box. Four sealed ones from your distributor, by courier, is the new price.' },
       { id: 'cell', name: 'Backup battery', cost: 40, fresh: 55, line: 'From the reseller, one box.' }
     ],
     steps: [
@@ -116,11 +116,11 @@
     ],
     faults: [
       { id: 'sw', name: 'A switch answering for the router', k: 'cause', when: ['usb'], tries: 2, fix: ['fixip'], loss: 8,
-        why: 'The cheap switch under the desk failed to get an address and fell back to a built-in one: the same as the router\'s. When the PC asks again, sometimes the switch answers. Until it has its own address, the drops come back.' },
+        why: 'The cheap switch under the desk failed to get an address and fell back to a built-in one: the same as the router\'s. Plugging in a phone makes the PC forget which device is the router and ask again, and sometimes the switch answers first. Until it has its own address, the drops come back.' },
       { id: 'dongle', name: 'The USB adapter resetting', k: 'cause', when: ['usb'], fix: ['card'], loss: 8,
-        why: 'A phone on the same USB bus pulls more power than the adapter can share, and the adapter quietly resets. The link light on the switch never goes out. Until it is off USB, the drops come back.' },
+        why: 'A phone on the same USB bus pulls more power than the adapter can share, and the adapter quietly resets. The link is back before anyone looks at the light. Until it is off USB, the drops come back.' },
       { id: 'loop', name: 'A cable looping two wall ports', k: 'cause', tries: 3, fix: ['loop'], loss: 8,
-        why: 'A spare cable joins two wall ports, so the network has a loop. Now and then traffic chases itself round it and floods everything for a minute. Until the loop is pulled, it comes back.' }
+        why: 'A spare cable joins two wall ports, so the network has a loop. Now and then traffic chases itself round it and floods everything, until the switch shuts that port for a minute and tries again. Until the loop is pulled, it comes back.' }
     ],
     cases: [['sw'], ['dongle'], ['loop']],
     checks: [

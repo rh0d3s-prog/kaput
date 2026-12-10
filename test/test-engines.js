@@ -27,7 +27,7 @@ const BRITISH = /\b(colour|centre|metre|favour|behaviour|grey|tyre|programme|ana
 
 const IDS = ['eg-outlets', 'eg-rider', 'eg-trimmer', 'eg-twin', 'eg-dc', 'eg-snow', 'eg-saw', 'eg-mower', 'eg-blower', 'eg-cords', 'eg-float', 'eg-surge'];
 const PARS = { 'eg-outlets': 1, 'eg-rider': 3, 'eg-trimmer': 3, 'eg-twin': 3, 'eg-dc': 3, 'eg-snow': 3, 'eg-saw': 4, 'eg-mower': 4, 'eg-blower': 5,
-  'eg-cords': 3, 'eg-float': 4, 'eg-surge': 6 };
+  'eg-cords': 4, 'eg-float': 4, 'eg-surge': 6 };
 const MOVES = ['free', 'walk', 'split', 'compare', 'shape', 'ports', 'hidden', 'neighbor', 'flip', 'upstream', 'twoneeds', 'every', 'guess'];
 
 const set = SC.sets().find(s => s.id === 'engines'), raw = RAW.engines;

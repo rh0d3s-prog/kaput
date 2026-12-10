@@ -37,7 +37,7 @@
       { k: 'by', a: 'ice', t: 13, loss: 3, why: 'The doors open at 7:00 and the rolls are the first thing people ask for.' }
     ],
     faults: [
-      { id: 'sour', name: 'The cream cheese had turned', k: 'bad', stock: 'cheese', loss: 3, why: 'Opened cream cheese grows mold and sours in a few days. The icing tastes sharp and bitter. A new tub would have been fine.' },
+      { id: 'sour', name: 'The cream cheese had turned', k: 'bad', stock: 'cheese', loss: 3, why: 'Opened cream cheese sours within a week or two, before it looks any different. The icing tastes sharp and bitter. A new tub would have been fine.' },
       { id: 'cool', name: 'The deck ran cool', k: 'slow', lane: 'oven', add: 1, why: 'A worn heating element on one deck runs well under the dial: the rolls need longer to bake through.' }
     ],
     checks: [
@@ -53,7 +53,7 @@
   R.add({
     id: 'fj-bk-cafe', shop: 'baking', grade: 5,
     title: 'Loaves and croissants for the cafe',
-    story: 'One deck oven, two bakes: croissants by 6:40 for the cafe, sandwich loaves by 8:00 for the deli. The flour and butter came from a new supplier.',
+    story: 'One deck oven, two bakes: croissants by 6:40 for the cafe, sandwich loaves by 8:00 for the deli.',
     scene: 'A bakery at 4:00 am. The croissant dough was mixed last night and rests in the cooler; the butter to laminate it and the flour for the bread both came yesterday from a new supplier. The night baker made one test croissant from the delivery. The proof box has a dial that sticks.',
     goal: { name: 'Taste', max: 10 },
     time: { step: 20, unit: 'min', start: 240 }, ticks: 12,
@@ -92,7 +92,7 @@
       { id: 'melt', name: 'Melt a pat of butter', on: [], dur: 1, cost: 0, line: 'Melt it in a glass on the oven top and let it settle.', reads: { '': 'Clear gold fat, a thin white layer at the bottom.', wet: 'A third of the glass is cloudy water.' } },
       { id: 'therm', name: 'Proof box thermometer', on: [], dur: 1, cost: 0, line: 'Hang it in the proof box for twenty minutes.', reads: { '': 'Right where the dial says.', cool: 'Ten degrees under the dial.' } }
     ],
-    how: ['Two bakes, one oven', 'A bakery morning is planned backwards from the oven. Proofed dough cannot wait, so each bake has to land on a free oven the moment its proof ends. Anything that slows one proof pushes its bake into the other\'s slot, so the slow one goes first. With new stock, a pro tests it before it goes into a dough: protein shows when you wash the starch out of flour, and water in butter shows when you melt it.']
+    how: ['Two bakes, one oven', 'A bakery morning is planned backwards from the oven. Proofed dough cannot wait, so each bake has to land on a free oven the moment its proof ends. Anything that slows one proof pushes its bake into the other\'s slot, so the slow one goes first. With new stock, a pro tests it before it goes into a dough: a test bake shows that something is off, and melting the butter shows whether the water is in it. If the butter is clean, it is the flour.']
   });
 
   // Master class. Real case (docs/research/master-class/food-garden.md, Baking B2, the review "Ropiness in Bread"):
@@ -125,7 +125,7 @@
         why: 'Rope bacteria ride in flour as spores that baking does not kill. A dirty lot seeds some batches more than others. Until it is changed, loaves go stringy in warm kitchens.' },
       { id: 'kit', name: 'Spores built up on the mixer and racks', k: 'cause', when: ['warm'], tries: 2, fix: ['clean'], loss: 8,
         why: 'Spores collect in dough left in the mixer and on wooden racks, and seed every batch. New flour does not help. Until the line is stripped and cleaned, it comes back.' },
-      { id: 'core', name: 'The loaf centres are not baked through', k: 'cause', fix: ['bake'], loss: 8,
+      { id: 'core', name: 'The loaf centers are not baked through', k: 'cause', fix: ['bake'], loss: 8,
         why: 'Below about 90 C in the middle, the spores every flour carries wake up in a damp crumb. Loaves stacked warm stay damp longer. Until the bake is longer, it comes back.' }
     ],
     cases: [['flour'], ['kit'], ['core']],

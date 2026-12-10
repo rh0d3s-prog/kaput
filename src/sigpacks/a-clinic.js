@@ -18,11 +18,11 @@
     'cl-iron': 'A family practice on a Monday morning. A woman in her late twenties says she has been worn out for two months and now gets winded on one flight of stairs. She runs three days a week and eats well, mostly chicken, beans and vegetables. She has not had a cold or a fever. ' + PRACTICE,
     'cl-b12': 'A family practice on a Thursday. A man in his sixties says his feet have felt like pins and needles for a few months, and he tires easily on his walks. He does not have diabetes, and his blood sugar was normal at his last checkup. He takes no pills apart from a daily vitamin D. ' + PRACTICE,
     'cl-uti': 'A walk-in clinic on a Tuesday evening. A woman in her thirties has needed to pee every half hour since yesterday, only a little each time, and it stings. She has no fever and no pain in her back or sides. A friend told her kidney trouble starts this way, and she is worried. ' + PRACTICE,
-    'cl-sugar': 'A family practice on a Wednesday. A man in his late fifties has type 2 diabetes and takes a pill for it each morning. Since spring he has lost fifteen pounds by walking every day and eating smaller meals. Now he gets shaky and foggy most days around eleven, and his home meter has read low twice during those spells. ' + PRACTICE,
-    'cl-allergy': 'A family practice in early spring. A man in his forties has had itchy red patches on his arms, chest and back for ten days, flaring in the evening and fading by morning. He switched to a new laundry soap two weeks ago because it was on sale. He has no trouble breathing and no swelling of the lips or tongue. ' + PRACTICE,
+    'cl-sugar': 'A family practice on a Wednesday. A man in his late fifties has had type 2 diabetes for years. Since spring he has lost fifteen pounds by walking every day and eating smaller meals. Now he gets shaky and foggy most days around eleven, and his home meter has read low twice during those spells. ' + PRACTICE,
+    'cl-allergy': 'A family practice in early spring. A man in his forties has had itchy red patches on his arms, chest and back for ten days, flaring up, easing for a day or two, then flaring again. He switched to a new laundry soap two weeks ago because it was on sale. He has no trouble breathing and no swelling of the lips or tongue. ' + PRACTICE,
     'cl-sleep': 'A family practice on a Friday morning. A man in his fifties says he sleeps eight hours but wakes up unrefreshed, with a dry mouth and a dull headache. He has nodded off at his desk twice this month. His wife has moved to the guest room because of his snoring. ' + PRACTICE,
-    'cl-nerve': 'A family practice on a Tuesday. A woman in her forties, an office manager, has had tingling in her right thumb and index finger for a month, coming and going through the day. Her neck has been stiff since she started using a new pillow. She bought a wrist brace online, and it has not helped. ' + PRACTICE,
-    'cl-physical': 'A family practice on a quiet Monday. A man in his thirties wants a checkup before a week of hiking in the mountains with friends. At rest he looks well, and his pulse and oxygen are normal. He has a half hour slot before the next patient. ' + PRACTICE
+    'cl-nerve': 'A family practice on a Tuesday. A woman in her forties, an office manager, has had tingling in her right thumb and index finger for a month, coming and going through the day. She carries a heavy bag on her right shoulder and leans on her elbows at her desk. She bought a wrist brace online, and it has not helped. ' + PRACTICE,
+    'cl-physical': 'A family practice on a quiet Monday. A man in his thirties wants a checkup before a week of hiking in the mountains with friends. He ran track in college and now hikes a few weekends a year. He has a half hour slot before the next patient. ' + PRACTICE
   };
   var MOVES = { 'cl-thirst': 'free', 'cl-ear': 'compare', 'cl-thyroid': 'hidden', 'cl-throat': 'guess', 'cl-iron': 'walk', 'cl-b12': 'twoneeds',
     'cl-uti': 'ports', 'cl-sugar': 'upstream', 'cl-allergy': 'flip', 'cl-sleep': 'shape', 'cl-nerve': 'split', 'cl-physical': 'every' };
@@ -30,18 +30,18 @@
     'cl-sleep': 4, 'cl-nerve': 4, 'cl-physical': 4 };
   // The history: questions the patient can be asked, and what they answer.
   var QUESTIONS = {
-    'cl-thirst': [['How did you spend the day?', 'Mowing, weeding and hauling mulch from noon until five.'], ['Any vomiting or loose stools?', 'No. My stomach feels fine.']],
+    'cl-thirst': [['How did you spend the day?', 'Mowing, weeding and hauling mulch from noon until five. I never stopped for a break.'], ['Any vomiting or loose stools?', 'No. My stomach feels fine.']],
     'cl-ear': [['Any ear pain or fever?', 'A dull ache on the right, and no fever now.'], ['Does the room spin?', 'No. I just feel a bit off when I turn quickly.']],
     'cl-thyroid': [['How is your energy without coffee?', 'On weekends, when I skip it, I can barely get off the couch.'], ['Does anyone in the family have something like this?', 'My mother took a small pill every morning for years. I never asked what for.']],
-    'cl-throat': [['Any fever?', 'A little warm the first night, nothing since.'], ['Is your voice hoarse?', 'A bit scratchy, yes.']],
+    'cl-throat': [['Any fever?', 'A little warm the first night, nothing since.'], ['Any heartburn or a sour taste?', 'Now and then after a late pizza. No more than usual.']],
     'cl-iron': [['How are your periods?', 'Heavier than they used to be, for about a year.'], ['Any chest pain or cough?', 'No. Only the breathlessness on the stairs.']],
     'cl-b12': [['Does anyone in your family have something like this?', 'My mother needed a shot of something once a month. I never asked what.'], ['How are your balance and memory?', 'A little unsteady in the dark. My memory is fine.']],
     'cl-uti': [['Any fever, chills or back pain?', 'None at all.'], ['Have you had this before?', 'Once, years ago. It cleared with a few days of pills.']],
     'cl-sugar': [['When did the spells start?', 'A few weeks after I started walking every day.'], ['Has your pill changed?', 'No. Same pill, same dose, for three years.']],
     'cl-allergy': [['Did anything change in the last month?', 'Only the laundry soap. Oh, and I had shrimp at a party.'], ['Does anyone else at home have it?', 'No. My wife uses the same towels and her skin is fine.']],
-    'cl-sleep': [['Does anyone notice anything while you sleep?', 'My wife says I snore loudly, go quiet, then snort.'], ['Any change in your weight?', 'About twenty pounds over the last three years.']],
-    'cl-nerve': [['Does anything make it worse?', 'Looking up at the top shelf, or turning my head to the right.'], ['Is the arm itself sore?', 'An ache by my shoulder blade now and then.']],
-    'cl-physical': [['How do you feel during hard exercise?', 'Fine, mostly. I cough a bit after a run in the cold.'], ['Any chest pain or fainting?', 'Never.']]
+    'cl-sleep': [['Does anyone notice anything while you sleep?', 'My wife says I am a restless, noisy sleeper. She has not watched closely.'], ['Any change in your weight?', 'About twenty pounds over the last three years.']],
+    'cl-nerve': [['Does anything make it worse?', 'It is hard to say. Some days at the desk, some days driving.'], ['Is the arm itself sore?', 'A dull ache somewhere along it on some days.']],
+    'cl-physical': [['How do you feel during hard exercise?', 'Fine, mostly. I get winded like anyone else.'], ['Any chest pain or fainting?', 'Never.']]
   };
   // The how-it-works cards for the Field manual, shown after the job is solved.
   var HOW = {
@@ -50,16 +50,16 @@
       'Here the appetite was fine, so the diet as a whole was cleared, and the low blood pressure and the dark urine shared one path. The fluid taken in was already low before it reached the blood: he had sweated all afternoon and drunk very little. A real clinician also checks the pulse and blood pressure lying and standing, and may test how concentrated the urine is.\n\n' +
       'Mild cases improve with fluids and rest in the shade. Fainting, confusion or no urine at all need care right away.'],
     'cl-ear': ['How a middle ear fills with fluid',
-      'The middle ear is a small air space behind the eardrum. A narrow tube drains it to the back of the nose. A cold can swell that tube shut, and fluid collects behind the eardrum, so sound reaches the inner ear muffled. The inner ear also senses balance, and when one side is off, the brain gets two reports that do not match.\n\n' +
+      'The middle ear is a small air space behind the eardrum. A narrow tube drains it to the back of the nose. A cold can swell that tube shut, and fluid collects behind the eardrum, so sound reaches the inner ear muffled. The inner ear sits right behind that space and also senses balance. Fluid and pressure next to it can unsettle it, so the brain gets two reports that do not match.\n\n' +
       'The left ear was fine, which cleared what the two sides share. On the right, the canal passed sound normally, so wax was ruled out, and the trouble started behind the eardrum. A real clinician looks at the eardrum with an otoscope and may test how well it moves.\n\n' +
       'Most fluid after a cold clears in a few weeks. Hearing that stays muffled, or real spinning, needs a recheck.'],
     'cl-thyroid': ['How the thyroid sets the pace',
       'The pituitary gland sends a hormone called TSH to the thyroid in the neck. The thyroid answers with its own hormones, which set how fast the body burns fuel. When the thyroid makes too little, people feel cold, gain weight, get dry skin and tire easily.\n\n' +
-      'Here the coffee lifted her energy back to normal, so it cleared nothing. The message from the pituitary was getting through, and the thyroid output was low, so the trouble started at the gland itself. In real life the pituitary answers a quiet thyroid by sending more TSH, so a raised TSH with a low thyroid hormone is the classic blood test result.\n\n' +
+      'Here the coffee lifted her energy back to normal, so the good energy cleared nothing. Her circulation was only passing on what it got: metabolism was slow before the blood ever carried its heat to the skin. The message from the pituitary was getting through, and the thyroid output was low, so the trouble started at the gland itself. In real life the pituitary answers a quiet thyroid by sending more TSH, so a raised TSH with a low thyroid hormone is the classic blood test result.\n\n' +
       'An underactive thyroid is common. It is usually treated with a daily hormone pill and checked with blood tests.'],
     'cl-throat': ['Viral or strep: telling sore throats apart',
       'Most sore throats are caused by viruses, often the same cold that brought the runny nose and cough. Strep throat is a bacterial infection of the throat and tonsils. It usually comes with fever, swollen neck glands and white patches on the tonsils, and usually without a cough.\n\n' +
-      'Here the tonsils tested normal, so strep was ruled out, and the nose was clear by now. The soreness came from the lining at the back of the throat, irritated by the virus. Clinicians use a short checklist of signs, then a rapid strep test or a throat culture, before giving antibiotics.\n\n' +
+      'Here the tonsils tested normal, so strep was ruled out. The ring of muscle above the stomach was holding, so acid coming up, another common cause of a sore throat, was out too, and the nose was clear by now. The soreness came from the lining at the back of the throat, irritated by the virus. Clinicians use a short checklist of signs, then a rapid strep test or a throat culture, before giving antibiotics.\n\n' +
       'Antibiotics do not help a virus. Rest, fluids and lozenges do, and it usually clears in about a week.'],
     'cl-iron': ['How iron becomes red cells',
       'Red cells carry oxygen in hemoglobin, and every hemoglobin needs iron. The gut takes iron from food, the body keeps a store of it, and the bone marrow draws on that store to build red cells. When more iron is lost than taken in, the store runs down first, then red cells come out smaller and fewer.\n\n' +
@@ -70,20 +70,20 @@
       'Here the food held plenty of B12, so the vitamin side was fine. The helper side was low: too little intrinsic factor reached the gut. That is the cause in pernicious anemia, where the immune system attacks the cells that make it, and it runs in families. Long use of some acid and diabetes medicines can lower B12 too.\n\n' +
       'A blood test checks the B12 level. B12 by shot or by high-dose pills treats it, and the nerves often recover when it is caught early.'],
     'cl-uti': ['How a bladder infection shows itself',
-      'Bacteria from the skin can travel up the short urethra into the bladder. The irritated lining tells the brain the bladder is full when it holds very little, which brings urgency, frequent small trips and burning. Infections that climb to the kidneys usually add fever and back or side pain.\n\n' +
+      'Bacteria from the nearby skin, mostly ones that live in the gut, can travel up the short urethra into the bladder. The irritated lining tells the brain the bladder is full when it holds very little, which brings urgency, frequent small trips and burning. Infections that climb to the kidneys usually add fever and back or side pain.\n\n' +
       'Here the kidneys sent out normal urine, so they were cleared without imaging, and the ureters were fine. The trouble started in the bladder wall. A clinician tests a urine sample for signs of infection, and may grow it in a culture to pick the right antibiotic.\n\n' +
       'Fever, back pain or blood in the urine need prompt care. Drinking enough and not holding urine for hours help prevent repeats.'],
     'cl-sugar': ['When a diabetes pill becomes too strong',
       'Some diabetes pills, such as glipizide, make the pancreas release more insulin whatever the blood sugar is. That works while meals and activity stay the same. After weight loss and daily walks, the body needs less help, and the same dose can push sugar too low a few hours after breakfast.\n\n' +
-      'Candy and juice raised the blood sugar for a while, but the low kept coming back, because the cause was further up: the set point that insulin and the pill were holding. Treating each low is the right first step. The lasting fix is to lower or change the pill, which the prescriber decides.\n\n' +
+      'Candy and juice raised the blood sugar for a while, but the low kept coming back, because the cause was further up. The liver was letting sugar out just as it was told to, and the setting it was told was too low: the set point that insulin and the pill were holding. Treating each low is the right first step. The lasting fix is to lower or change the pill, which the prescriber decides.\n\n' +
       'People on these pills learn the rule of 15: take 15 grams of fast sugar and recheck in 15 minutes. Never stop or change a diabetes medicine without the prescriber.'],
     'cl-allergy': ['How an allergic skin rash works',
       'The immune system is meant to react to germs and ignore harmless things. In an allergy it reacts to something harmless, such as a fragrance or a preservative in a soap, as if it were a threat. Each time contact builds up again it flares, so the rash comes and goes.\n\n' +
       'Switching back to the old soap settled the skin, which cleared the diet and the inside path. On the outside path the soap itself passed through as usual, and the reaction started at the immune response: his wife used the same towels with no rash. Clinicians call this allergic contact dermatitis, and a patch test on the back can name the exact ingredient.\n\n' +
-      'Food allergies usually cause hives within two hours of eating, not ten days of evening flares. Trouble breathing or a swollen face needs care right away.'],
+      'Food allergies usually cause hives within two hours of eating, not ten days of flares that come and go. Trouble breathing or a swollen face needs care right away.'],
     'cl-sleep': ['How sleep apnea steals rest',
       'In sleep the throat muscles relax. In obstructive sleep apnea the airway narrows or closes over and over, the oxygen dips, and the brain wakes just enough to reopen it, often with a snort. The sleeper rarely remembers, but deep sleep keeps breaking up, so the day feels tired.\n\n' +
-      'A daytime oxygen check was normal, and so was a single reading at night: on average the level was fine. Only a trace over the night showed it dropping out again and again, starting at the airway in sleep. A real clinician asks about snoring and pauses and orders a sleep study, at home or in a sleep lab.\n\n' +
+      'A daytime oxygen check was normal, and so was a single reading at night: on average the level was fine. Only a trace over the night showed it dropping out again and again, starting at the airway in sleep. The thyroid was a fair guess, but a slow thyroid tires a person all day, not on and off. A real clinician asks about snoring and pauses and orders a sleep study, at home or in a sleep lab.\n\n' +
       'Treatment such as a CPAP mask works well. Drowsy driving is dangerous, so anyone dozing off by day needs a check.'],
     'cl-nerve': ['How a pinched nerve in the neck reaches the hand',
       'Each nerve root leaves the spine through a small opening between two neck bones. A bulging disc or arthritis can narrow it, and the root gets pressed on and off as the neck moves. The trouble is felt where the nerve ends, not where it is pressed, so a root in the neck can make the thumb tingle.\n\n' +
@@ -117,7 +117,7 @@
           2: 'Fluid intake: the water and other drinks taken in, set against what is lost in sweat.', 3: 'Blood volume: the fluid in the bloodstream.',
           4: 'Blood pressure: the vital sign, taken standing.', 5: 'Urine: how much there is and how pale it is.' },
         notes: ['Tip: read what is free first. A sign that is fine clears everything it shares with the signs that are off.',
-          'Symptom: dizzy on standing and dark urine, appetite fine. Check from the point where they split.'] } }),
+          'Symptom: dizzy on standing and dark urine, appetite fine. Start with what the two low signs share.'] } }),
 
     // 2. The left ear clears what both sides share; balance takes the lower of the two inner ears.
     job('cl-ear', [['Right hearing', 'dim'], ['Steadiness', 'dim'], ['Left hearing', 'steady']], { title: 'Muffled ear, off balance',
@@ -137,39 +137,42 @@
           'Symptom: one ear muffled and balance off, the other ear fine. Causes: anything on the muffled side.'] } },
       { herring: 'Right canal' }),
 
-    // 3. Coffee brings her energy back to normal, so the energy reading clears nothing before it.
+    // 3. Coffee brings her energy back to normal, so the energy reading clears nothing before it; her guess sits after it.
     job('cl-thyroid', [['Warmth', 'dim'], ['Skin', 'dim'], ['Energy', 'steady']], { title: 'Always cold',
-      story: 'Even in a sweater I get no warmth, and my skin is dry. My energy is fine as long as I keep up the coffee. Maybe all that coffee is the problem.',
-      parts: [p('supply', 0, 1, 'Diet'), p('wire', 1, 1, 'Pituitary', [0]), p('wire', 2, 1, 'Thyroid', [1]), p('wire', 3, 1, 'Metabolism', [2]),
-        p('load', 4, 0, 'Warmth', [3]), p('load', 4, 1, 'Skin', [3]), p('buffer', 4, 2, 'Coffee', [3]), p('load', 5, 2, 'Energy', [6])],
-      modules: [], fault: [2, 'weak'],
+      story: 'I cannot find any warmth, even in a sweater, and my skin is dry. My energy is fine as long as I keep up the coffee. My hands are like ice, so I think it is poor circulation.',
+      parts: [p('supply', 0, 1, 'Pituitary'), p('wire', 1, 1, 'Thyroid', [0]), p('wire', 2, 1, 'Metabolism', [1]), p('wire', 3, 0, 'Circulation', [2]),
+        p('load', 4, 0, 'Warmth', [3]), p('load', 4, 1, 'Skin', [3]), p('buffer', 3, 2, 'Coffee', [2]), p('load', 4, 2, 'Energy', [6])],
+      modules: [], fault: [1, 'weak'],
       manual: {
-        system: 'The diet brings in what the body runs on. The pituitary, at the base of the brain, sends a message to a gland in the neck, and that gland sets the pace of metabolism. Metabolism keeps her warm and her skin healthy. Coffee lifts how alert she feels back to normal from any starting point, so her energy can look fine while metabolism is running slow.',
+        system: 'The pituitary, at the base of the brain, sends a message to a gland in the neck, and that gland sets the pace of metabolism. Metabolism makes the body\'s heat, and the circulation carries that heat, and what the skin lives on, out to the skin. Coffee lifts how alert she feels back to normal from any starting point, so her energy can look fine whatever metabolism is doing. Each sign shows what reaches it.',
         modules: {},
-        parts: { 0: 'Diet: what she eats and drinks.', 1: 'Pituitary: the gland at the base of the brain that sends the message to the neck.',
-          2: 'Thyroid: the gland in the front of the neck that sets the pace of metabolism.', 3: 'Metabolism: how fast the body burns its fuel.',
+        parts: { 0: 'Pituitary: the gland at the base of the brain that sends the message to the neck.',
+          1: 'Thyroid: the gland in the front of the neck that sets the pace of metabolism.', 2: 'Metabolism: how fast the body burns its fuel and makes heat.',
+          3: 'Circulation: the blood carrying heat and supplies out to the skin, the hands and the feet.',
           4: 'Warmth: whether she feels warm enough.', 5: 'Skin: how soft and moist her skin is.', 6: 'Coffee: four cups a day, which lift alertness back to normal from any starting point.',
           7: 'Energy: how alert and lively she feels.' },
         notes: ['Tip: something that lifts a reading back to normal hides what feeds it. A good reading after it says nothing about what comes before.',
-          'Symptom: cold and dry skin, energy fine on coffee. Check what the signs share before the coffee.'] } },
-      { herring: 'Coffee' }),
+          'Symptom: cold and dry skin, energy fine on coffee. Causes: anything on the path to the warmth and the skin.'] } },
+      { herring: 'Circulation' }),
 
-    // 4. She is sure it is strep: test the tonsils first, then go on to the nose and the lining behind it.
-    job('cl-throat', [['Swallowing', 'dim'], ['Breathing', 'steady']], { title: 'Sore throat after a cold',
-      story: 'Swallowing hurts, though my breathing is fine. I had a runny nose and a cough last week. I am sure it is strep in my tonsils, so I need antibiotics.',
-      parts: [p('supply', 0, 2, 'Airway'), p('load', 1, 0, 'Breathing', [0]), p('wire', 1, 1, 'Tonsils', [0]), p('wire', 1, 3, 'Nose', [0]),
-        p('wire', 2, 3, 'Throat lining', [3]), p('and', 3, 2, 'Throat', [2, 4]), p('load', 4, 2, 'Swallowing', [5])],
+    // 4. She is sure it is strep: test the tonsils first, then the nose side and the acid side are left.
+    job('cl-throat', [['Swallowing', 'dim'], ['Breathing', 'steady'], ['Appetite', 'steady']], { title: 'Sore throat after a cold',
+      story: 'Swallowing hurts, though my breathing is fine and my appetite is normal. I had a runny nose and a cough last week. I am sure it is strep in my tonsils, so I need antibiotics.',
+      parts: [p('supply', 0, 1, 'Airway'), p('load', 1, 0, 'Breathing', [0]), p('wire', 1, 1, 'Tonsils', [0]), p('wire', 1, 2, 'Nose', [0]),
+        p('wire', 2, 2, 'Throat lining', [3]), p('and', 3, 1, 'Whole throat', [2, 4]), p('supply', 0, 4, 'Stomach'), p('load', 1, 3, 'Appetite', [6]),
+        p('wire', 1, 4, 'Stomach valve', [6]), p('and', 4, 2, 'Food pipe', [5, 8]), p('load', 5, 2, 'Swallowing', [9])],
       modules: [], fault: [4, 'weak'],
       manual: {
-        system: 'Air comes in through the airway, and breathing shows how that is going. Behind the mouth, the tonsils guard one side of the throat. The nose warms and moistens the air, and then the air and mucus pass over the lining at the back of the throat. A comfortable swallow needs both the tonsils and that lining to be calm, so it follows whichever is worse.',
+        system: 'Air comes in through the airway, and breathing shows how that is going. At the back of the mouth the tonsils sit on either side of the throat, and air and mucus from the nose pass over the lining behind them. Below the throat the food pipe runs down to the stomach, where a ring of muscle keeps the acid from coming back up. A comfortable swallow needs the tonsils, the lining and that ring of muscle all doing their job, so it follows whichever is worst. Appetite shows how the stomach itself is doing.',
         modules: {},
         parts: { 0: 'Airway: the air coming in through the mouth and nose.', 1: 'Breathing: how easily she breathes.', 2: 'Tonsils: the two tonsils at the back of the mouth.',
           3: 'Nose: the inside of the nose, which warms and moistens the air.', 4: 'Throat lining: the lining at the back of the throat, behind the nose.',
-          5: 'Throat: where the tonsils and the lining meet when she swallows.', 6: 'Swallowing: how comfortable it is to swallow.' },
+          5: 'Whole throat: where the tonsils and the lining meet when she swallows.', 6: 'Stomach: the stomach and the acid it makes.',
+          7: 'Appetite: how hungry she is and how meals sit.', 8: 'Stomach valve: the ring of muscle at the top of the stomach, which keeps the acid down.',
+          9: 'Food pipe: the tube from the throat to the stomach, comfortable only with a calm throat above and no acid from below.', 10: 'Swallowing: how comfortable it is to swallow.' },
         notes: ['Tip: the patient\'s guess is a lead, not a fact. Test it like any other idea before you treat it.',
-          'Symptom: painful swallowing, breathing fine. Causes: the tonsils, or the nose and the throat behind it.'] } },
+          'Symptom: painful swallowing, breathing and appetite fine. Causes: the tonsils, the nose and the throat behind it, or acid coming up from below.'] } },
       { herring: 'Tonsils' }),
-
     // 5. The finger clip clears the lungs; walk the path from the diet to the red cells.
     job('cl-iron', [['Energy', 'dim'], ['Skin color', 'dim'], ['Oxygen level', 'steady']], { title: 'Tired and out of breath',
       story: 'My energy is gone and I get out of breath on the stairs. Friends say my skin color is pale. The finger clip says my oxygen level is fine, but I still think it is my lungs.',
@@ -191,15 +194,15 @@
     // 6. Taking up B12 needs the vitamin and the helper from the stomach together: find which one is missing.
     job('cl-b12', [['Feet', 'dim'], ['Energy', 'dim']], { title: 'Tingling feet and tired',
       story: 'My feet tingle and my energy is low. I eat meat and eggs most days. I think my nerves are just getting old.',
-      parts: [p('supply', 0, 1, 'Diet'), p('wire', 1, 0, 'Food B12', [0]), p('wire', 1, 2, 'Stomach', [0]), p('wire', 2, 2, 'Intrinsic factor', [2]),
+      parts: [p('supply', 0, 1, 'Diet'), p('wire', 1, 0, 'Food B12', [0]), p('wire', 1, 2, 'Stomach', [0]), p('wire', 2, 2, 'Helper protein', [2]),
         p('and', 3, 1, 'Absorption', [1, 3]), p('wire', 4, 1, 'B12 level', [4]), p('wire', 5, 0, 'Nerves', [5]), p('load', 6, 0, 'Feet', [6]),
         p('wire', 5, 2, 'Marrow', [5]), p('load', 6, 2, 'Energy', [8])],
       modules: [], fault: [3, 'weak'],
       manual: {
-        system: 'The diet brings in vitamin B12, carried in food. The stomach digests the food and makes a helper protein. The gut can take B12 up only when the vitamin and the helper arrive together. From the blood, B12 goes to the nerves and to the bone marrow, which builds red cells.',
+        system: 'The diet brings in vitamin B12, carried in food. The stomach digests the food, and cells in its lining make a helper for the vitamin. The gut can take B12 up only when the vitamin and the helper arrive together. From the blood, B12 goes to the nerves and to the bone marrow, which builds red cells.',
         modules: {},
-        parts: { 0: 'Diet: what he eats.', 1: 'Food B12: the vitamin B12 in his meals.', 2: 'Stomach: digests food and makes the helper protein.',
-          3: 'Intrinsic factor: the helper protein from the stomach lining that the gut needs to take up B12.', 4: 'Absorption: the end of the small gut, taking B12 up.',
+        parts: { 0: 'Diet: what he eats.', 1: 'Food B12: the vitamin B12 in his meals.', 2: 'Stomach: the stomach and its acid, which break the food down.',
+          3: 'Helper protein: intrinsic factor, made by the stomach lining, which the gut needs to take up B12.', 4: 'Absorption: the end of the small gut, taking B12 up.',
           5: 'B12 level: the B12 in the blood.', 6: 'Nerves: the long nerves to the feet.', 7: 'Feet: how the feet feel.', 8: 'Marrow: the bone marrow, which builds red cells.',
           9: 'Energy: how long he lasts on his walks.' },
         notes: ['Tip: a step that needs two things stays low when either one is low. Check both of its inputs.',
@@ -208,7 +211,7 @@
 
     // 7. Test what leaves the kidneys before imaging them: normal output clears them.
     job('cl-uti', [['Urination', 'steady'], ['Thirst', 'steady']], { title: 'Always rushing to the bathroom',
-      story: 'My urination is all day long and it burns. My thirst is normal and I drink the same as always. I am scared it is my kidneys.',
+      story: 'I am in the bathroom all day long, and urination burns. My thirst is normal and I drink the same as always. I am scared it is my kidneys.',
       parts: [p('supply', 0, 1, 'Fluids'), p('load', 1, 0, 'Thirst', [0]), p('wire', 1, 1, 'Kidney filters', [0]), p('wire', 2, 1, 'Kidney outflow', [2]), p('wire', 3, 1, 'Ureters', [3]),
         p('wire', 4, 1, 'Bladder wall', [4]), p('wire', 5, 1, 'Urethra', [5]), p('load', 6, 1, 'Urination', [6])],
       modules: [{ id: 'kid', name: 'Kidneys', line: 'The two kidneys, with their filters and their outflow. What leaves them can be tested without imaging.', parts: [2, 3] }],
@@ -226,20 +229,21 @@
     // 8. Juice brings the blood sugar back, but the low returns: the cause is further up.
     job('cl-sugar', [['Hands', 'dim'], ['Focus', 'dim']], { title: 'Shaky before lunch',
       story: 'Late in the morning my hands shake and my focus goes. Candy or juice brings my blood sugar back up for a while, so I think I just need more snacks.',
-      parts: [p('supply', 0, 1, 'Meals'), p('wire', 1, 1, 'Digestion', [0]), p('regulator', 2, 1, 'Sugar control', [1], { b: 1 }), p('wire', 3, 1, 'Blood sugar', [2]),
-        p('wire', 4, 1, 'Circulation', [3]), p('wire', 5, 0, 'Brain fuel', [4]), p('load', 6, 0, 'Focus', [5]), p('wire', 5, 2, 'Muscle fuel', [4]), p('load', 6, 2, 'Hands', [7])],
-      modules: [], fault: [2, 'weak'], kills: [{ p: 3 }],
+      parts: [p('supply', 0, 1, 'Meals'), p('wire', 1, 1, 'Digestion', [0]), p('regulator', 2, 1, 'Sugar control', [1], { b: 1 }), p('wire', 3, 1, 'Liver', [2]),
+        p('wire', 4, 1, 'Blood sugar', [3]), p('wire', 5, 1, 'Circulation', [4]), p('wire', 6, 0, 'Brain fuel', [5]), p('load', 7, 0, 'Focus', [6]),
+        p('wire', 6, 2, 'Muscle fuel', [5]), p('load', 7, 2, 'Hands', [8])],
+      modules: [], fault: [2, 'weak'], kills: [{ p: 4 }],
       manual: {
-        system: 'Meals are digested and their sugar enters the blood. Insulin from the pancreas, helped by his diabetes pill, holds the blood sugar near a set point. The blood carries sugar to the brain and the muscles. Focus and steady hands show how well they are fueled.',
+        system: 'Meals are digested and their sugar enters the body. Insulin from the pancreas, helped by his diabetes pill, sets how much sugar stays in the blood, whatever a meal brings in. The liver follows that setting: it stores sugar after a meal and lets it out between meals. The blood carries sugar to the brain and the muscles. Focus and steady hands show how well they are fueled.',
         modules: {},
         parts: { 0: 'Meals: what he eats, now smaller than before.', 1: 'Digestion: the gut breaking meals down into sugar.',
           2: 'Sugar control: insulin from the pancreas and the diabetes pill together, holding blood sugar at a set point. Hard to test directly: testing it costs one more.',
-          3: 'Blood sugar: the sugar in the bloodstream.', 4: 'Circulation: the blood carrying sugar around the body.', 5: 'Brain fuel: the sugar reaching the brain.',
-          6: 'Focus: how clearly he thinks.', 7: 'Muscle fuel: the sugar reaching the muscles.', 8: 'Hands: how steady his hands are.' },
+          3: 'Liver: stores sugar after a meal and lets it out between meals, as insulin directs.',
+          4: 'Blood sugar: the sugar in the bloodstream.', 5: 'Circulation: the blood carrying sugar around the body.', 6: 'Brain fuel: the sugar reaching the brain.',
+          7: 'Focus: how clearly he thinks.', 8: 'Muscle fuel: the sugar reaching the muscles.', 9: 'Hands: how steady his hands are.' },
         notes: ['Tip: if a quick fix makes the symptom go away for a while, it may only treat a victim. Look for what keeps pushing it back.',
-          'Symptom: shaky and foggy late in the morning. Causes: anything that sets or carries the blood sugar.'] } },
+          'Symptom: shaky and foggy late in the morning. Causes: anything that sets, stores or carries the blood sugar.'] } },
       { herring: 'Blood sugar' }),
-
     // 9. Change back to the old soap and watch: the skin settling says the trouble is on the outside path.
     job('cl-allergy', [['Skin', 'flickering']], { title: 'Itchy rash that comes and goes',
       story: 'My skin breaks out in itchy patches that come and go, mostly on my arms and chest. I think it is something in my diet, maybe the shrimp I had last week.',
@@ -247,7 +251,7 @@
         p('switch', 1, 3, 'New soap', [3], { on: 1 }), p('limit', 2, 3, 'Immune trigger', [4], { b: 1 }), p('or', 3, 2, 'Skin layer', [2, 5]), p('load', 4, 2, 'Skin', [6])],
       modules: [], fault: [5, 'trips'],
       manual: {
-        system: 'The diet is digested in the gut, and the bloodstream carries what the body needs to the skin from inside. From outside, the skin meets whatever touches it, now including clothes washed in the new soap. The immune system watches what touches the skin and stays quiet unless something passes its threshold. The skin shows the worse of what reaches it from inside and from outside.',
+        system: 'The diet is digested in the gut, and the bloodstream carries what the body needs to the skin from inside. From outside, the skin meets whatever touches it, now including clothes washed in the new soap. The immune system watches what touches the skin and stays quiet unless something passes its threshold. The skin is fed from inside and from outside, and a flare on either side shows on it.',
         modules: {},
         parts: { 0: 'Diet: what he eats, shrimp included.', 1: 'Gut: digests food and takes it up.', 2: 'Bloodstream: carries what the body needs to the skin. Blood tests for it cost one more.',
           3: 'Skin contact: whatever touches his skin through the day.', 4: 'New soap: clothes washed in the new laundry soap, worn now. Going back to the old soap turns this off.',
@@ -260,21 +264,21 @@
     // 10. Every quick reading is normal; only watching the night over time shows where the dropouts start.
     job('cl-sleep', [['Day energy', 'flickering'], ['Day oxygen', 'steady']], { title: 'Tired all day',
       story: 'My day energy comes and goes, and I doze off at my desk after lunch. The day oxygen reading at the pharmacy was fine. I think it is my thyroid, like my mother had.',
-      parts: [p('supply', 0, 0, 'Diet'), p('wire', 1, 0, 'Thyroid', [0]), p('load', 2, 0, 'Warmth', [1]), p('supply', 0, 2, 'Breathing'), p('wire', 1, 1, 'Awake airway', [3]),
-        p('meter', 2, 1, 'Day oxygen', [4]), p('wire', 1, 3, 'Night airway', [3]), p('wire', 2, 3, 'Night oxygen', [6]), p('wire', 3, 3, 'Deep sleep', [7]),
-        p('wire', 4, 3, 'Alertness', [8]), p('load', 5, 3, 'Day energy', [9])],
-      modules: [], fault: [6, 'gappy'],
+      parts: [p('supply', 0, 0, 'Thyroid'), p('supply', 0, 2, 'Breathing'), p('wire', 1, 1, 'Awake airway', [1]),
+        p('meter', 2, 1, 'Day oxygen', [2]), p('wire', 1, 3, 'Night airway', [1]), p('wire', 2, 3, 'Night oxygen', [4]), p('wire', 3, 3, 'Deep sleep', [5]),
+        p('wire', 4, 3, 'Alertness', [6]), p('and', 5, 2, 'Wakefulness', [7, 0]), p('load', 6, 2, 'Day energy', [8])],
+      modules: [], fault: [4, 'gappy'],
       manual: {
-        system: 'The diet feeds the thyroid, which keeps him warm. The breathing drive moves air through the airway, awake and asleep. Awake, the open airway keeps the day oxygen up. Asleep, the throat relaxes, and the airway still has to stay open to keep the night oxygen up and allow deep sleep. Deep sleep restores the brain, and its alertness sets how much energy the day has.',
+        system: 'The breathing drive moves air through the airway, awake and asleep. Awake, the open airway keeps the day oxygen up. Asleep, the throat relaxes, and the airway still has to stay open to keep the night oxygen up and allow deep sleep. Deep sleep restores the brain and sets its alertness for the next day. Staying awake through the day takes a rested brain and a thyroid that keeps the body running at its pace, and the day energy shows the two together.',
         modules: {},
-        parts: { 0: 'Diet: what he eats.', 1: 'Thyroid: the gland in the neck that sets the pace of metabolism.', 2: 'Warmth: whether he feels warm enough.',
-          3: 'Breathing: the drive to breathe, from the brain.', 4: 'Awake airway: the airway in the daytime, with the throat muscles awake.', 5: 'Day oxygen: a finger clip reading taken awake.',
-          6: 'Night airway: the airway at the back of the throat during sleep, held open by the throat muscles.', 7: 'Night oxygen: the oxygen in the blood while he sleeps.',
-          8: 'Deep sleep: the restful stages of sleep.', 9: 'Alertness: how rested the brain is the next day.', 10: 'Day energy: how awake he feels through the day.' },
+        parts: { 0: 'Thyroid: the gland in the neck that sets the pace the body runs at.',
+          1: 'Breathing: the drive to breathe, from the brain.', 2: 'Awake airway: the airway in the daytime, with the throat muscles awake.', 3: 'Day oxygen: a finger clip reading taken awake.',
+          4: 'Night airway: the airway at the back of the throat during sleep, held open by the throat muscles.', 5: 'Night oxygen: the oxygen in the blood while he sleeps.',
+          6: 'Deep sleep: the restful stages of sleep.', 7: 'Alertness: how rested the brain is the next day.',
+          8: 'Wakefulness: staying awake through the day, which needs a rested brain and a normal pace from the thyroid together.', 9: 'Day energy: how awake he feels through the day.' },
         notes: ['Tip: when the level is right and the sign still comes and goes, a quick reading says nothing. Watch the pattern over time, point by point.',
-          'Symptom: daytime energy comes and goes, day oxygen fine. Causes: anything on the path from night breathing to the day.'] } },
+          'Symptom: daytime energy comes and goes, day oxygen fine. Causes: the thyroid, or anything on the path from night breathing to the day.'] } },
       { herring: 'Thyroid' }),
-
     // 11. A long nerve with nothing to see along it: watch it over time near the middle.
     job('cl-nerve', [['Fingers', 'flickering'], ['Left hand', 'steady']], { title: 'Tingling fingers',
       story: 'My right fingers tingle on and off, mostly on the thumb side. My left hand is fine. I type all day, so I am sure it is carpal tunnel in my wrist.',

@@ -13,11 +13,11 @@
     'lg-start': 'A small conveyor at the end of a packing line. It has a hinged guard over the belt and a green start button on a post beside it. This morning the operator closed the guard and pressed start, and nothing moved. The lamp that shows the guard is closed is lit. The lamp beside the start button has not come on all day.',
     'lg-drive': 'A plant room on the roof of a workshop, with an extract fan run from a drive in a steel cabinet. The fan stopped some time yesterday and nobody noticed until the paint shop began to smell. On the cabinet door two lamps are lit, one for mains and one for run. A fitter worked inside the cabinet on Monday to tighten a gland.',
     'lg-hall': 'A long hallway in an office, with a light that can be turned on from either end. The switch by the front door has been left on and the hall stays unlit. Nobody has tried the one by the back door, because the back office has been empty for a month. The lamp in the fixture was changed yesterday and it made no difference.',
-    'lg-door': 'A walk-in cold room behind a restaurant kitchen, with an inner door and an outer door. A buzzer on the wall is there to sound whenever a door is left unlatched. Since last night it has not stopped, even with both doors pulled shut and latched. A small lamp over the inner door shows that its latch is made. The cooks have taped a towel over the buzzer.',
+    'lg-door': 'A walk-in cold room behind a restaurant kitchen, with an inner door and an outer door. A buzzer on the wall is there to sound whenever a door is left unlatched. Since last night it has not stopped, even with both doors pulled shut and latched. A small lamp over the inner door shows that it is latched. The cooks have taped a towel over the buzzer.',
     'lg-press': 'A stamping press in a small metal shop. Before the motor can run, four things have to be right: the guard down, oil pressure up, the die clamped and the key turned. This morning all four look right from the operator side and the motor does nothing. The lamp that shows the guard is down is lit. There is no lamp for the other three.',
     'lg-backup': 'A stairwell in a three-story office building, with an exit light over the door. It runs from the building supply, and from its own battery when the supply goes off. During the monthly test the caretaker switched the stairwell breaker off, and the exit light went out and stayed out. The charge gauge on the battery box reads normal. The battery was replaced in the spring.',
     'lg-probes': 'A dye bath in a textile plant, with three temperature probes in the same tank. The display shows whichever reading at least two of them agree on, so one bad probe cannot spoil a batch. The display reads normal and the batches are fine. For two days, though, the amber lamp that warns of a disagreement between the probes has been lit. The night shift wants to know if it can be left alone.',
-    'lg-stairs': 'A staircase in a town house, with a light controlled from a switch downstairs and a switch upstairs. Changing either one is meant to change the light, whichever way the other is set. For a week the light has only followed the downstairs one. Right now both are set to on and the light is lit. An electrician fitted the unit in the ceiling last year.',
+    'lg-stairs': 'A staircase in a town house, with a light controlled from a switch downstairs and a switch upstairs. Changing either one is meant to change the light, whichever way the other is set. For a week it has done as it pleases, and the family has given up guessing which way to set them. Right now both are set to on and the light is lit. An electrician fitted the unit in the ceiling last year.',
     'lg-level': 'A rinse tank on a plating line, kept full by a pump. A control compares the level in the tank with a fixed reference and runs the pump only while the tank is low. This morning the tank was found overflowing onto the floor with the pump still running. The water is plainly over the top mark. The operator has shut the supply valve by hand for now.',
     'lg-twohand': 'A small trimming press at a print shop. It has two buttons set wide apart, one for each hand, so the operator cannot reach under the blade while it comes down. A new operator noticed yesterday that the blade comes down with only the left one pressed. Right now the left one is held with a clamp and the right one is not touched, and the valve that drives the blade is open.',
     'lg-guard': 'The yearly safety check on a stamping press, before the insurance visit. Nobody has reported anything wrong, and the press has run every shift this month. The motor is supposed to run only with the guard down, the side door shut and the key turned. All three are in place now and the motor is running. The sheet for the check asks for each one to be proven, not assumed.'
@@ -34,7 +34,7 @@
       'With an AND, look at each input before you blame the gate. The gate is usually right.'],
     'lg-drive': ['A drive needs more than its signal',
       'A motor drive has one job, to turn its run signal into power for the motor, but it needs three things to do it: the run signal, mains power, and a go-ahead that says it is safe. Take any one away and the fan is still. From the fan alone you cannot tell which.\n\n' +
-      'The two lamps cleared two of the three for free: mains was reaching the drive and so was the run signal. That left the go-ahead from the cabinet door. The door contact was sending it, and it was lost on the way to the drive.\n\n' +
+      'The two lamps cleared two of the three for free: mains was reaching the drive and so was the run signal. That left the go-ahead from the cabinet door. The door contact had been knocked out of line when the fitter worked in the cabinet, and it sent nothing with the door shut.\n\n' +
       'Before you condemn an expensive part, check that it has everything it needs to work.'],
     'lg-hall': ['Either switch can light the hall',
       'An OR passes power when any one of its inputs has it. Two switches into an OR give a light that either end of the hall can turn on. It also means one side can cover for the other: with one side broken the light still works from the other end.\n\n' +
@@ -42,7 +42,7 @@
       'When two paths feed one thing, use the good path to clear what they share.'],
     'lg-door': ['An alarm that sounds unless all is well',
       'A NAND is an AND turned upside down: it gives nothing only while every input has a signal, and a signal the rest of the time. That makes it a natural alarm. Both doors latched means quiet, anything else means noise, and a broken wire also means noise, which is the safe way to fail.\n\n' +
-      'The buzzer was doing its job. It could not tell an unlatched door from a signal that never arrived. The lamp over the inner door cleared that side, so the readings went to the outer side: the latch was sending its signal, and it was lost on the way to the logic.\n\n' +
+      'The buzzer was doing its job. It could not tell an unlatched door from a signal that never arrived. The lamp over the inner door cleared that side, so the readings went to the outer side: the outer door was latched, and its latch switch was sending nothing.\n\n' +
       'A fail-safe alarm that will not stop is often reporting a lost signal, not the thing it watches.'],
     'lg-press': ['Finding the one missing permit',
       'An interlock chain is one wide AND: guard, oil pressure, clamp and key all have to be true. When the motor will not run, one of them is not reaching the gate, and the gate cannot tell you which. Each input you prove good removes its sensor and its wire from the list.\n\n' +
@@ -96,7 +96,7 @@
           3: 'Guard lead: the wire from the guard switch to the permit.', 4: 'Start lead: the wire from the button to the permit.', 5: 'Guard lamp: lit by the guard signal.',
           6: 'Run permit: passes power on only with both signals present.', 7: 'Motor: the conveyor drive.', 8: 'Start lamp: lit by the start signal.' },
         notes: ['Tip: read what is free first. A lit lamp clears everything between the supply and that lamp.',
-          'Symptom: the motor silent with one lamp lit and one unlit. Causes: anything on the unlit side, or the permit, or the motor.'] } },
+          'Symptom: the motor silent with one lamp lit and one unlit. Causes: anything between the supply and the unlit lamp.'] } },
       { herring: 'Motor' }),
 
     // 2. NAND, the fail-safe alarm. The lamp clears the inner side; the alarm reports a lost signal, not an open door.
@@ -105,7 +105,7 @@
       parts: [p('supply', 0, 1, 'Control power'), p('switch', 1, 0, 'Inner latch', [0], { on: 1 }), p('switch', 1, 2, 'Outer latch', [0], { on: 1 }),
         p('wire', 2, 0, 'Inner lead', [1]), p('wire', 2, 2, 'Outer lead', [2]), p('load', 3, 0, 'Inner lamp', [3]), p('nand', 3, 1, 'Door logic', [3, 4]),
         p('load', 4, 1, 'Buzzer', [6])],
-      modules: [], fault: [4, 'dead'],
+      modules: [], fault: [2, 'dead'],
       manual: {
         system: 'Control power feeds a latch switch on each door. Each sends its signal down its own wire to the door logic, and the inner wire also lights a lamp. The door logic gives nothing only while both signals are present, and powers the buzzer the rest of the time. The lamp and the buzzer show what reaches them.',
         modules: {},
@@ -122,13 +122,13 @@
       parts: [p('supply', 0, 0, 'Mains'), p('supply', 0, 2, 'Control power'), p('switch', 1, 0, 'Isolator', [0], { on: 1 }), p('switch', 1, 1, 'Door contact', [1], { on: 1 }),
         p('switch', 1, 2, 'Run switch', [1], { on: 1 }), p('load', 2, 0, 'Mains lamp', [2]), p('wire', 2, 1, 'Permit lead', [3]), p('load', 2, 2, 'Run lamp', [4]),
         p('buffer', 3, 1, 'Drive', [4, 2, 6], { u: ['power', 'enable'] }), p('load', 4, 1, 'Fan', [8])],
-      modules: [], fault: [6, 'dead'],
+      modules: [], fault: [3, 'dead'],
       manual: {
         system: 'The drive turns the fan when the run switch asks. To work it also needs mains power through the isolator, and a go-ahead from the contact on the cabinet door, which comes down its own wire. A lamp shows the mains after the isolator and another shows the run signal. The fan shows what reaches it.',
         modules: {},
         parts: { 0: 'Mains: the power feed for the drive.', 1: 'Control power: the supply for the control signals.', 2: 'Isolator: the mains isolator on the cabinet, on.',
           3: 'Door contact: closed while the cabinet door is shut.', 4: 'Run switch: the run switch on the panel, on.', 5: 'Mains lamp: lit by the mains after the isolator.',
-          6: 'Permit lead: the wire from the door contact to the drive.', 7: 'Run lamp: lit by the run signal.', 8: 'Drive: runs the fan from the run signal, given power and a go-ahead.',
+          6: 'Permit lead: the wire that carries the go-ahead from the door contact to the drive.', 7: 'Run lamp: lit by the run signal.', 8: 'Drive: runs the fan from the run signal, given power and a go-ahead.',
           9: 'Fan: the extract fan.' },
         notes: ['Tip: a part that needs several things to work stops when any one is missing. Find which one before you blame the part.',
           'Symptom: the fan still with both lamps lit. Causes: the go-ahead, the drive, or the fan.'] } },
@@ -140,7 +140,7 @@
         p('wire', 2, 0, 'Front lead', [1]), p('wire', 2, 2, 'Back lead', [2]), p('or', 3, 1, 'Either relay', [3, 4]), p('load', 4, 1, 'Hall light', [5])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'The panel feeds a switch at each end of the hall. Each switch sends its signal down its own wire to a relay box in the ceiling. The relay passes power to the light when either signal is present. The light shows what reaches it.',
+        system: 'The panel feeds a switch at each end of the hall. Each switch sends its signal down its own wire to a relay box in the ceiling. The relay passes power to the light while either switch is on, so the light goes off only with both off. The light shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the supply for the hall circuit.', 1: 'Front switch: the switch by the front door, on.', 2: 'Back switch: the switch by the back door, off.',
           3: 'Front lead: the wire from the front switch to the relay box.', 4: 'Back lead: the wire from the back switch to the relay box.',
@@ -166,8 +166,8 @@
       { herring: 'Battery' }),
 
     // 6. XOR with an ignored input. The switches are the test inputs: change one at a time.
-    job('lg-stairs', [['Stair light', 'steady']], { title: 'Stair light obeys one switch',
-      story: 'The stair light only follows the downstairs switch now. Both switches are on at the moment and the stair light is lit. I think the upper switch is worn out, it is the one everybody uses.',
+    job('lg-stairs', [['Stair light', 'steady']], { title: 'Stair light has a mind of its own',
+      story: 'The stair light has stopped obeying its switches properly. Both switches are on at the moment and the stair light is lit. I think the upper switch is worn out, it is the one everybody uses.',
       parts: [p('supply', 0, 1, 'Panel'), p('switch', 1, 0, 'Lower switch', [0], { on: 1 }), p('switch', 1, 2, 'Upper switch', [0], { on: 1 }),
         p('xor', 2, 1, 'Control box', [1, 2]), p('wire', 3, 1, 'Light feed', [3]), p('load', 4, 1, 'Stair light', [4])],
       modules: [], fault: [3, 'deaf2'],
@@ -177,7 +177,7 @@
         parts: { 0: 'Panel: the supply for the stair circuit.', 1: 'Lower switch: the switch at the foot of the stairs.', 2: 'Upper switch: the switch at the top of the stairs.',
           3: 'Control box: gives power while exactly one of the two signals is present.', 4: 'Light feed: the wire from the box to the fixture.', 5: 'Stair light: the fixture over the stairs.' },
         notes: ['Tip: change one input at a time and watch the output. An input the output never reacts to is where to look.',
-          'Symptom: the light following only one of its two switches. Causes: the other switch, or the box that combines them.'] } },
+          'Symptom: a two-way light that does not follow both switches. Causes: either switch, or the box that combines them.'] } },
       { herring: 'Upper switch' }),
 
     // 7. Bridged inputs on a two-input AND (rig.modes3 turns the input faults on). The mirror-image test tells them apart.
@@ -198,14 +198,14 @@
     // 8. Compare, fed by a sensor that reads low. The control is right about a wrong number.
     job('lg-level', [['Fill pump', 'steady']], { title: 'Rinse tank overflows',
       story: 'The rinse tank overflowed this morning with the fill pump still running. The water is over the top mark. I would swap the level control, it is the brain of the thing.',
-      parts: [p('supply', 0, 0, 'Reference'), p('supply', 0, 2, 'Rinse water'), p('switch', 1, 0, 'Control switch', [0], { on: 1 }), p('switch', 1, 2, 'Top mark', [1], { on: 1 }),
+      parts: [p('supply', 0, 0, 'Reference'), p('supply', 0, 2, 'Sensor supply'), p('switch', 1, 0, 'Control switch', [0], { on: 1 }), p('switch', 1, 2, 'Float', [1], { on: 1 }),
         p('sensor', 2, 2, 'Level sensor', [3]), p('wire', 3, 2, 'Sensor lead', [4]), p('cmp', 4, 1, 'Level control', [2, 5]), p('load', 5, 1, 'Fill pump', [6])],
       modules: [], fault: [4, 'drift'],
       manual: {
-        system: 'A fixed reference goes through the control switch to the level control. Water at the top mark reaches a float unit in the tank, which sends its reading down a second wire. The control runs the fill pump only while the reference is above the level reading. The pump shows what reaches it.',
+        system: 'A fixed reference goes through the control switch to the level control. A float unit in the tank senses the water at the top mark and sends its reading down a second wire. The control runs the fill pump only while the reference is above the level reading. The pump shows what reaches it.',
         modules: {},
-        parts: { 0: 'Reference: a fixed level for the control to work from.', 1: 'Rinse water: the water in the tank.', 2: 'Control switch: turns the reference to the control on and off.',
-          3: 'Top mark: on while the water is at the top mark.', 4: 'Level sensor: reports how much water it senses.', 5: 'Sensor lead: the wire from the sensor to the control.',
+        parts: { 0: 'Reference: a fixed level for the control to work from.', 1: 'Sensor supply: the supply the float unit works from.', 2: 'Control switch: turns the reference to the control on and off.',
+          3: 'Float: rides on the water, lifted while the tank is at the top mark.', 4: 'Level sensor: reports how much water it senses.', 5: 'Sensor lead: the wire from the sensor to the control.',
           6: 'Level control: gives power while the reference is above the level reading.', 7: 'Fill pump: fills the tank.' },
         notes: ['Tip: when a control acts wrongly, read what it is being told before you blame it.',
           'Symptom: the pump running with the tank full. Causes: a level reading that arrives low, a reference that arrives high, or the control.'] } },

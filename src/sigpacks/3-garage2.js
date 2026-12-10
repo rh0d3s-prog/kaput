@@ -12,11 +12,11 @@
   var SCENES = {
     'g2-bulbs': 'A twelve-year-old pickup that tows a camper every summer. With the engine running, the headlights shimmer on the shop wall, and the radio hums a tone that rises and falls with the engine speed. The owner has fitted new headlight bulbs twice since the spring, each time from the parts store. The battery is two years old and starts the truck fine.',
     'g2-tails': 'A compact SUV with a trailer hitch, back from a weekend at the lake. With the light switch on, the headlights throw a bright beam on the shop wall, but the gauges are unlit and nothing glows at the rear. The owner towed a small boat trailer on Saturday and unplugged it in the rain on Sunday. Nothing else on the car has been touched.',
-    'g2-dome': 'A ten-year-old sedan in the bay with the driver door wide open. The dome light over the mirror stays dark. The owner put in a new bulb from the parts store this morning. The lamp has a rocker on its lens, set to the door position, and the clock on the dash shows the right time.',
+    'g2-dome': 'A ten-year-old sedan in the bay with the driver door wide open. The dome light over the mirror stays dark. The owner put in a new bulb from the parts store this morning. The lamp has its own roof switch, a rocker on the lens, set to the door position, and the clock on the dash shows the right time.',
     'g2-dim': 'An older pickup with a bench seat and round gauges. With the engine idling and the lights on, the beams on the shop wall look yellow and faint beside the truck in the next bay. The fuel needle sits where it always does. The owner fitted new headlight bulbs last week and saw no change.',
     'g2-blower': 'A small crossover on a chilly morning. The fan knob is on the first speed and nothing moves behind the vents. The owner says the top speed still blows hard, and that the lower speeds quit one at a time over the last month. The blower sits behind the glove box, under the dash.',
     'g2-defrost': 'A hatchback on a frosty morning, the rear window white over. Pressing the defrost button lights the little lamp in it, but after ten minutes the glass is still cold and the frost has not moved. Last weekend the owner hauled a load of boards home through the hatch. The relays sit in the fuse box under the hood.',
-    'g2-horn': 'A midsize sedan, back from the body shop a week ago with a new front bumper cover. Pressing the center of the steering wheel brings no sound at all from the front of the car. The clock on the dash keeps time. The horn sits behind the grille, and the bumper cover had to come off during the repair.',
+    'g2-horn': 'A midsize sedan, back from the body shop a week ago with a new front bumper cover. Pressing the center of the steering wheel brings no sound at all from the front of the car. The brake lamps come on with the pedal. The horn sits behind the grille, and the bumper cover had to come off during the repair.',
     'g2-window': 'A seven-year-old minivan that does deliveries all day, with the driver in and out at every stop. Holding the driver window switch down brings no sound and no movement from the door. The passenger window runs up and down from its own switch. Last week the driver window went down slowly and once stopped halfway.'
   };
   var MOVES = { 'g2-tails': 'free', 'g2-dome': 'flip', 'g2-dim': 'hidden', 'g2-blower': 'guess', 'g2-defrost': 'walk', 'g2-horn': 'twoneeds', 'g2-window': 'ports', 'g2-bulbs': 'shape' };
@@ -29,15 +29,15 @@
     'g2-dim': [['Is the battery slow to start?', 'It has been slow some mornings lately.'], ['Any work done lately?', 'A rebuilt alternator went in two years ago. Nothing since.']],
     'g2-blower': [['Does the top speed always work?', 'Every time. It is loud and strong.'], ['Any work done lately?', 'A new cabin air filter last fall.']],
     'g2-defrost': [['Did it ever work?', 'It worked fine all last winter.'], ['Has anything touched the glass?', 'The boards I hauled home rubbed along the inside of the hatch.']],
-    'g2-horn': [['When did it stop?', 'I first noticed it the day I picked the car up from the body shop.'], ['Does it ever work?', 'Not once since then.']],
+    'g2-horn': [['When did it stop?', 'I first noticed it the day I picked the car up from the body shop.'], ['Does it ever work?', 'Not once since then.'], ['Any warning lights on the dash?', 'The airbag light came on for a day last month, then went out.']],
     'g2-window': [['Does it ever move?', 'Last week it stopped halfway once. Now it does nothing.'], ['Do the door locks work?', 'I use the key fob. I have not tried the button on the door.']]
   };
   // The how-it-works cards for the Field manual, shown after the job is solved.
   var HOW = {
     'g2-bulbs': ['How an alternator smooths its own output',
       'An alternator makes alternating current, and a set of diodes inside it turns that into the steady direct current a car runs on. A regulator, also inside the case, holds the voltage at the right level. When one of them fails, a ripple rides on the charge: lights shimmer with the engine, and the radio whines.\n\n' +
-      'Here the battery and its cables passed the power on unchanged, so the ripple was already there where the charge leaves the alternator. A recorder watched the pattern at each point, a flip of the light switch cleared the headlight side, and opening the alternator found where the smooth output turned rough. The spikes kept burning out the bulbs.\n\n' +
-      'A shop checks for ripple with a scope or a meter on its AC setting at the battery while the engine runs. If the bulbs keep failing, find the ripple before you buy more bulbs.'],
+      'Here the regulator inside the alternator had stopped holding the voltage steady and let it surge and dip many times a second. The charge cable and the fuse box passed that on unchanged, so the lights shimmered, the radio hummed, and the surges overheated the filaments until the bulbs failed. Watching the pattern at the battery and then where the charge leaves the alternator showed it was rough from the start, and taking the rear cover off found the part that made it so.\n\n' +
+      'A shop checks for ripple with a scope or a meter on its AC setting at the battery while the engine runs.'],
     'g2-tails': ['Why the dash and the tail lamps go out together',
       'In many cars the parking lamp circuit feeds the tail lamps, the plate light and the dash lights from one fuse, and the trailer socket takes its running lamp power from it too. When that fuse opens, the rear of the car and the gauges go dark together, while the headlights, on their own fuse, keep working.\n\n' +
       'The headlights cleared the battery and the light switch. A meter at the tail fuse found nothing coming out of it. A wet trailer plug or a pinched trailer wire can draw enough current to blow it. A technician fits a new fuse of the same rating, then checks the trailer wiring before the next tow, because a new fuse blows too if the cause is still there.\n\n' +
@@ -64,7 +64,7 @@
       'The clock spring also carries the airbag circuit. Disconnect the battery and wait before you work near the steering wheel.'],
     'g2-window': ['Why door wires break at the hinge',
       'Every wire to a door, for the window, the locks and the mirror, crosses from the body into the door through a rubber boot near the hinge. Each time the door opens and closes, those wires flex. After many thousands of openings, the copper strands break inside the insulation, first now and then, then for good.\n\n' +
-      'The right window cleared the fuse. The meter found power leaving the master switch and nothing coming out of the boot, so the motor never got power and a new motor would not have moved the glass. A technician peels back the boot and flexes the wires while watching a meter, then splices in new wire with sealed connectors.\n\n' +
+      'The passenger window cleared the fuse. The meter found power leaving the master switch and nothing coming out of the hinge wiring, so the motor never got power and a new motor would not have moved the glass. A technician peels back the boot and flexes the wires while watching a meter, then splices in new wire with sealed connectors.\n\n' +
       'Delivery vans and taxis break these wires most often, because their doors open all day.']
   };
   function job(id, says, rig, more) {
@@ -76,7 +76,7 @@
     return j;
   }
 
-  SC.addSet({ id: 'garage2', area: 'Vehicles', title: 'Quick jobs in the garage', blurb: 'Short car jobs for a first shift in the bay: lamps, the blower, the horn, a window and the rear defroster. Read what is free before you pick up the meter.', jobs: [
+  SC.addSet({ id: 'garage2', area: 'Vehicles', title: 'Quick jobs in the garage', blurb: 'Short car jobs for a first shift in the bay: lamps, the blower, the horn, a window and the rear defroster, and one long job to finish. Read what is free before you pick up the meter.', jobs: [
 
     // 1. Grade 1. Both dark loads share one fuse; the headlights clear the switch. One reading settles it.
     job('g2-tails', [['Tail lamps', 'dark'], ['Dash lights', 'dark'], ['Headlights', 'steady']], { title: 'Dash and tail lamps out',
@@ -104,7 +104,7 @@
         system: 'The battery feeds the dome fuse, which also keeps the dash clock running. From the fuse, two paths reach the lamp socket. One runs through the plunger switch in the door jamb, which closes while the door is open. The other runs through the roof switch on the lamp, which lights it whenever it is on. Either path lights the dome light, and the roof switch is off.',
         modules: {},
         parts: { 0: 'Battery: normal, steady output.', 1: 'Dome fuse: protects the dome light and the clock.', 2: 'Door switch: the plunger switch in the driver door jamb, closed while the door is open.',
-          3: 'Roof switch: the on position of the rocker on the lamp, off.', 4: 'Lamp socket: holds the bulb and joins the two paths.', 5: 'Dome light: the bulb, new this morning.',
+          3: 'Roof switch: the rocker on the lamp. Its on position lights the lamp whatever the doors do. It is set to door, so this path is off.', 4: 'Lamp socket: holds the bulb and joins the two paths.', 5: 'Dome light: the bulb, new this morning.',
           6: 'Clock: the dash clock, on the dome fuse.' },
         notes: ['Tip: when two paths feed one lamp, turn on the other path. If the lamp lights, everything the two paths share is cleared.',
           'Symptom: dome light dark with the door open, clock fine. Check from the fuse to the lamp.'] } },
@@ -160,55 +160,56 @@
       { herring: 'Defrost relay' }),
 
     // 6. The relay needs the feed and the command: read both, then follow its output to the horn.
-    job('g2-horn', [['Horn', 'dark'], ['Clock', 'steady']], { title: 'Horn is silent',
-      story: 'The horn makes no sound at all when I press the pad. The dash clock works. I think the horn button in the wheel is gone.',
-      parts: [p('supply', 0, 1, 'Battery'), p('fuse', 1, 1, 'Horn fuse', [0]), p('meter', 2, 0, 'Clock', [1]), p('switch', 1, 3, 'Horn button', [0], { on: 1 }),
+    job('g2-horn', [['Horn', 'dark'], ['Brake lamps', 'steady']], { title: 'Horn is silent',
+      story: 'The horn makes no sound at all when I press the pad. The brake lamps work. I think the horn button in the wheel is gone.',
+      parts: [p('supply', 0, 1, 'Battery'), p('fuse', 1, 1, 'Horn fuse', [0]), p('meter', 2, 0, 'Brake lamps', [1]), p('switch', 1, 3, 'Horn button', [0], { on: 1 }),
         p('wire', 2, 3, 'Clock spring', [3], { b: 1 }), p('and', 3, 2, 'Horn relay', [1, 4]), p('wire', 4, 2, 'Horn lead', [5]), p('load', 5, 2, 'Horn', [6])],
       modules: [], fault: [6, 'dead'],
       manual: {
-        system: 'The battery feeds the horn fuse, which also keeps the dash clock running, and the horn button in the steering wheel. Pressing the button sends a command through the clock spring, a coiled ribbon in the steering column, to the horn relay. The relay runs the horn only when it has both the fused feed and the command. A lead carries the relay output to the horn behind the grille. The clock spring sits inside the column, so a meter on it costs an extra test.',
+        system: 'The battery feeds the horn fuse, which also feeds the brake lamps, and the horn button in the steering wheel. Pressing the button sends a command through the clock spring, a coiled ribbon in the steering column, to the horn relay. The relay runs the horn only when it has both the fused feed and the command. A lead carries the relay output to the horn behind the grille. The clock spring sits inside the column, so a meter on it costs an extra test.',
         modules: {},
-        parts: { 0: 'Battery: normal, steady output.', 1: 'Horn fuse: protects the horn and the clock.', 2: 'Clock: the dash clock, on the horn fuse.',
+        parts: { 0: 'Battery: normal, steady output.', 1: 'Horn fuse: protects the horn and the brake lamps.', 2: 'Brake lamps: the stop lamps at the back, on the horn fuse.',
           3: 'Horn button: the pad on the steering wheel, held down.', 4: 'Clock spring: carries the button command through the turning column. Buried: probing it costs one more.',
           5: 'Horn relay: on only with both the fused feed and the command.', 6: 'Horn lead: relay to the horn, behind the bumper cover.', 7: 'Horn: sounds on what the relay gives it.' },
         notes: ['Tip: a relay needs two things to work. Read both inputs before you blame the relay or the part that feeds one of them.',
-          'Symptom: no horn, clock fine. Causes: anything from the button to the horn.'] } },
+          'Symptom: no horn, brake lamps fine. Causes: anything from the button to the horn.'] } },
       { herring: 'Horn button' }),
 
     // 7. Read what reaches the motor before swapping it: the power stops in the hinge, outside the door.
-    job('g2-window', [['Left window', 'dark'], ['Right window', 'steady']], { title: 'Driver window will not move',
-      story: 'The left window will not go up or down from the driver door. The right window works from its own switch. The last shop says it needs a new window motor.',
-      parts: [p('supply', 0, 1, 'Battery'), p('fuse', 1, 1, 'Window fuse', [0]), p('switch', 2, 0, 'Right switch', [1], { on: 1 }), p('load', 3, 0, 'Right window', [2]),
-        p('switch', 2, 2, 'Master switch', [1], { on: 1 }), p('wire', 3, 2, 'Door boot', [4], { b: 1 }), p('wire', 4, 2, 'Motor plug', [5]), p('load', 5, 2, 'Left window', [6])],
+    job('g2-window', [['Driver window', 'dark'], ['Passenger window', 'steady']], { title: 'Driver window will not move',
+      story: 'The driver window will not go up or down from the driver door. The passenger window works from its own switch. The last shop says it needs a new window motor.',
+      parts: [p('supply', 0, 1, 'Battery'), p('fuse', 1, 1, 'Window fuse', [0]), p('switch', 2, 0, 'Right switch', [1], { on: 1 }), p('load', 3, 0, 'Passenger window', [2]),
+        p('switch', 2, 2, 'Master switch', [1], { on: 1 }), p('wire', 3, 2, 'Hinge wiring', [4], { b: 1 }), p('wire', 4, 2, 'Motor plug', [5]), p('load', 5, 2, 'Driver window', [6])],
       modules: [{ id: 'motor', name: 'Window motor', line: 'The motor plug and the motor, inside the driver door. Swapping it costs four.', parts: [6, 7] }],
       fault: [5, 'dead'],
       manual: {
-        system: 'The battery feeds the window fuse. The right switch on the passenger door runs the right window. The master switch on the driver door sends power through a rubber sleeve, where the wires cross from the body into the door, to the window motor. The motor is a closed unit, but you can probe its port without opening the door panel. The wires in the sleeve sit under the rubber, so a meter on them costs an extra test.',
-        modules: { motor: 'Window motor: the motor plug and the motor. Port: the left window. Swap cost: four.' },
+        system: 'The battery feeds the window fuse. The right switch on the passenger door runs the passenger window. The master switch on the driver door sends power through a rubber sleeve, where the wires cross from the body into the door, to the window motor. The motor is a closed unit, but you can probe its port without opening the door panel. The wires in the sleeve sit under the rubber, so a meter on them costs an extra test.',
+        modules: { motor: 'Window motor: the motor plug and the motor. Port: the driver window. Swap cost: four.' },
         parts: { 0: 'Battery: normal, steady output.', 1: 'Window fuse: protects both windows.', 2: 'Right switch: the switch on the passenger door, held.',
-          3: 'Right window: the passenger window.', 4: 'Master switch: the driver door switch for the left window, held.',
-          5: 'Door boot: the wires in the rubber sleeve between the pillar and the door. Buried: probing it costs one more.',
-          6: 'Motor plug: the plug at the motor, inside the door.', 7: 'Left window: the driver window.' },
+          3: 'Passenger window: the glass in the passenger door.', 4: 'Master switch: the driver door switch for the driver window, held.',
+          5: 'Hinge wiring: the wires in the rubber sleeve between the pillar and the door. Buried: probing it costs one more.',
+          6: 'Motor plug: the plug at the motor, inside the door.', 7: 'Driver window: the glass in the driver door.' },
         notes: ['Tip: a window motor is an expensive swap. Read what reaches the box first. If nothing arrives, the motor is not the problem.',
-          'Symptom: left window still, right window fine. The right window clears the fuse.'] } },
+          'Symptom: driver window still, passenger window fine. The passenger window clears the fuse.'] } },
       { herring: 'Window motor', decoy: 'motor' }),
 
     // 8. A comeback: the bulbs are the victims. The ripple starts inside the alternator, behind the battery.
     job('g2-bulbs', [['Headlights', 'flickering'], ['Radio', 'flickering']], { title: 'Headlights keep burning out',
-      story: 'The headlights shimmer with the engine and the radio hums along. I have put a new headlight bulb in each side twice this year. The parts store bulbs must be cheap.',
-      parts: [p('supply', 0, 1, 'Stator'), p('regulator', 1, 1, 'Regulator', [0]), p('wire', 2, 1, 'Charge cable', [1]), p('wire', 3, 1, 'Battery', [2]),
-        p('wire', 4, 1, 'Fuse box', [3]), p('switch', 5, 1, 'Light switch', [4], { on: 1 }), p('wire', 6, 1, 'Headlight bulb', [5]), p('load', 7, 1, 'Headlights', [6]),
-        p('wire', 5, 2, 'Radio feed', [4]), p('load', 6, 2, 'Radio', [8])],
-      modules: [{ id: 'alt', name: 'Alternator', line: 'The alternator on the engine. Take off its rear cover to reach the parts inside.', parts: [0, 1] }],
-      fault: [1, 'noisy'], kills: [{ p: 6 }],
+      story: 'The headlights shimmer with the engine and the radio hums along. I have put new bulbs in both headlights twice this year. The parts store bulbs must be cheap.',
+      parts: [p('supply', 0, 1, 'Stator'), p('wire', 1, 1, 'Rectifier', [0]), p('regulator', 2, 1, 'Regulator', [1]), p('wire', 3, 1, 'Charge cable', [2]),
+        p('fuse', 4, 1, 'Fuse box', [3]), p('wire', 5, 0, 'Battery', [4]), p('meter', 6, 0, 'Volt gauge', [5]),
+        p('switch', 5, 1, 'Light switch', [4], { on: 1 }), p('load', 6, 1, 'Headlights', [7]), p('wire', 5, 2, 'Radio feed', [4]), p('load', 6, 2, 'Radio', [9])],
+      modules: [{ id: 'alt', name: 'Alternator', line: 'The alternator on the engine. Take off its rear cover to reach the parts inside.', parts: [0, 1, 2] }],
+      fault: [2, 'noisy'], kills: [{ p: 8 }],
       manual: {
-        system: 'The stator inside the alternator makes the charging current, and the electronics beside it turn that into a steady, smooth output. The charge cable runs to the battery, which feeds the fuse box. From the fuse box, the light switch sends power to the headlight bulbs, and the radio has its own feed. Each load shows what reaches it.',
-        modules: { alt: 'Alternator: the stator and the regulator, behind the rear cover. Its output reaches the charge cable.' },
-        parts: { 0: 'Stator: the windings that make the charging current.', 1: 'Regulator: the regulator and rectifier inside the alternator case.', 2: 'Charge cable: the heavy cable from the alternator to the battery.',
-          3: 'Battery: two years old, charged by the alternator.', 4: 'Fuse box: the fuses under the hood.', 5: 'Light switch: the headlight switch, on.',
-          6: 'Headlight bulb: the bulbs in the headlamps, fitted last week.', 7: 'Headlights: the beams on the shop wall.', 8: 'Radio feed: the radio fuse and its wire.', 9: 'Radio: the sound from the speakers.' },
+        system: 'The stator inside the alternator makes the charging current, and the electronics beside it turn that into a steady, smooth output. The charge cable carries it to the main fuse in the fuse box under the hood. From the fuse box, the battery, the light switch and the radio each take a branch of their own, and a volt gauge on the dash watches the battery. Each load shows what reaches it.',
+        modules: { alt: 'Alternator: the stator, the rectifier and the regulator, behind the rear cover. Its output reaches the charge cable.' },
+        parts: { 0: 'Stator: the windings that make the charging current.', 1: 'Rectifier: the diodes that turn the stator current one way.', 2: 'Regulator: holds the alternator output at the charging voltage.',
+          3: 'Charge cable: the heavy cable from the alternator to the fuse box.', 4: 'Fuse box: the main fuse under the hood, where the charge cable ends and the branches begin.',
+          5: 'Battery: two years old, on a cable of its own from the fuse box.', 6: 'Volt gauge: the dash gauge that watches the battery.', 7: 'Light switch: the headlight switch, on.',
+          8: 'Headlights: both low beams, with bulbs fitted last week.', 9: 'Radio feed: the radio fuse and its wire.', 10: 'Radio: the sound from the speakers.' },
         notes: ['Tip: when the level is right and everything still shimmers, a quick reading says nothing. Watch the pattern, and find where smooth turns rough.',
           'Symptom: every load shimmering with the engine speed. Causes: anything they share, from the alternator to the fuse box.'] } },
-      { herring: 'Headlight bulb' })
+      { herring: 'Headlights' })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

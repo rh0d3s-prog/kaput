@@ -36,7 +36,7 @@
       { k: 'by', a: 'talk', t: 10, loss: 2, why: 'The room is booked for the next patient at 9:40.' }
     ],
     faults: [
-      { id: 'damp', name: 'The dipsticks had taken on damp', k: 'bad', stock: 'strips', loss: 3, why: 'A bottle left uncapped by the sink soaks up moisture, and the pads change color on their own. The strip showed an infection he did not have.' },
+      { id: 'damp', name: 'The dipsticks had taken on damp', k: 'bad', stock: 'strips', loss: 3, why: 'A bottle that stood open by the sink, even for a morning, soaks up moisture and stays spoiled after the cap goes back on, and the pads change color on their own. The strip showed an infection he did not have.' },
       { id: 'slow', name: 'The analyzer ran its calibration first', k: 'slow', lane: 'lab', add: 2, why: 'After a service the analyzer runs its calibration before the first sample of the day, so his panel came out twenty minutes later.' }
     ],
     checks: [
@@ -103,7 +103,7 @@
   R.add({
     id: 'fj-cl-potassium', shop: 'clinical', grade: 6,
     title: 'A high potassium in a well baby',
-    story: 'Leo, 10 months, is mending from a chest infection. His potassium read high twice today, yet he is playing on the floor. Is it him, or the sample? The clinic shuts at 6.',
+    story: 'Leo, 10 months, is mending from a chest infection. His potassium read high twice today, yet he is playing on the floor. The clinic shuts at 6.',
     scene: 'A practice case, not medical advice. A family clinic at 4 pm. Leo\'s two results: potassium 6.9, then 7.1, where about 3.5 to 4.5 is normal. Both came from his right arm, a tourniquet on, two nurses holding him while he kicked. The lab says its controls are fine. A blood gas machine sits in the treatment room. The draw station got a new tube rack this week.',
     goal: { name: 'Patient', max: 10 },
     time: { step: 30, unit: 'min', start: 960 }, ticks: 8,

@@ -30,7 +30,7 @@ const ELECTRIC = /\b(voltage|volts?|ripple|clock|edges|scope|wire|wires|wiring|c
 const MOVES = ['free', 'walk', 'split', 'compare', 'shape', 'ports', 'hidden', 'neighbor', 'flip', 'upstream', 'twoneeds', 'every', 'guess'];
 
 // Stable ids and pinned pars, in set order.
-const PARS = { 'mc-brake': 2, 'mc-crank': 2, 'mc-reserve': 2, 'mc-charge': 2, 'mc-stand': 3, 'mc-flicker': 6, 'bk-clutch': 6, 'mc-pump': 7 };
+const PARS = { 'mc-brake': 2, 'mc-crank': 2, 'mc-reserve': 2, 'mc-charge': 3, 'mc-stand': 3, 'mc-flicker': 6, 'bk-clutch': 6, 'mc-pump': 7 };
 
 const set = SC.sets().find(s => s.id === 'motos');
 ok(!!set, 'the motos set is registered');

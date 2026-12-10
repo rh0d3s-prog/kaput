@@ -52,7 +52,7 @@ ok(g1 >= 2 && g2 >= 5, 'Automotive has two or more grade 1 jobs and five or more
 
 /* ---------- Quick jobs in the garage ---------- */
 const IDS = ['g2-tails', 'g2-dome', 'g2-dim', 'g2-blower', 'g2-defrost', 'g2-horn', 'g2-window', 'g2-bulbs'];
-const PARS = { 'g2-tails': 1, 'g2-dome': 2, 'g2-dim': 2, 'g2-blower': 3, 'g2-defrost': 4, 'g2-horn': 4, 'g2-window': 4, 'g2-bulbs': 6 };
+const PARS = { 'g2-tails': 1, 'g2-dome': 2, 'g2-dim': 2, 'g2-blower': 3, 'g2-defrost': 4, 'g2-horn': 4, 'g2-window': 4, 'g2-bulbs': 4 };
 const set = sets.find(s => s.id === 'garage2'), raw = RAW.garage2;
 ok(!!set, 'the garage2 set is registered');
 if (set) {

@@ -6,12 +6,12 @@
   P.add({
     id: 'au-vintage', shop: 'auto', model: 'restore',
     title: 'Vintage car restoration',
-    story: 'An old car bought as a project. Open up what you must, put it right your way, and sell it before the show.',
+    story: 'An old car bought unseen at auction. Find out what you really bought, decide what is worth doing, and sell it before the show.',
     machines: [
       { name: '1967 roadster', value: 24000, line: 'Bought from a widow who said it was her husband\'s pride. It has not moved in twelve years.' },
       { name: '1973 muscle coupe', value: 32000, line: 'Numbers matching, the ad said. It came in on a trailer.' },
-      { name: '1959 small saloon', value: 12000, line: 'A one-owner car from a garage in the country. Dusty, dry and complete.' },
-      { name: '1985 hot hatch', value: 15000, line: 'A youngtimer that was a daily driver until the clutch went. Then it sat.' }
+      { name: '1959 small sedan', value: 12000, line: 'A one-owner car from a garage in the country. Dusty, dry and complete.' },
+      { name: '1985 hot hatch', value: 15000, line: 'A daily driver until its owner got a company car. Then it sat in the driveway.' }
     ],
     systems: [
       { id: 'start', name: 'Starting', weight: 2, part: 450, devices: ['Starter', 'Solenoid', 'Ignition', 'Dash lights'],
@@ -28,11 +28,11 @@
           ['The tank has rusted through at a seam.', 'The pump diaphragm is torn.']] },
       { id: 'lights', name: 'Lights and wiring', weight: 2, part: 380, devices: ['Headlamps', 'Tail lamps', 'Indicators', 'Horn'],
         looks: [['The loom is supple and its tape is tight.', 'The fuse box clips are bright.'],
-          ['A fuse holder is green.', 'Someone has added wiring with tape and a choc block.'],
+          ['A fuse holder is green.', 'Someone has added wiring with tape and a screw connector.'],
           ['The loom has melted behind the dash.', 'Mice have nested in the fuse box.']] },
       { id: 'brakes', name: 'Brakes', weight: 3, part: 480, devices: ['Brake lights', 'Front brakes', 'Rear brakes', 'Handbrake'],
         looks: [['The fluid is clear and the pedal is firm.', 'The pipes are clean.'],
-          ['The pedal sinks slowly under your foot.', 'The fluid is the colour of tea.'],
+          ['The pedal sinks slowly under your foot.', 'The fluid is the color of tea.'],
           ['A wheel cylinder has seized.', 'A brake pipe has rusted to flakes.']] }
     ]
   });

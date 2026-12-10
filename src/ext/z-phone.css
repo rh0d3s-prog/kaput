@@ -84,3 +84,16 @@
   /* :not(#no-id) lifts this above the class selectors other sheets size fields with, without !important */
   :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select):not(#no-id) { font-size: max(16px, 1em); }
 }
+
+/* The bench on a phone is exactly the height left under the ticket, and the board shrinks to fit it. Before, a
+   five-row board kept its full height: the page ran 14px past a 360x640 screen, and on an inspection the bottom row
+   sat under the sign-off bar. The bar now has its own room under the bench (the hint pill gives way to it). */
+@media (max-width: 899px) {
+  .wrap.screen-sigplay { height: 100vh; height: 100dvh; box-sizing: border-box; }
+  .wrap.screen-sigplay > .sig-play, .sig-play .sheetstack { min-height: 0; }
+  .sig-play .bench.sig-bench { min-height: 9rem; grid-template-rows: minmax(0, auto) 1fr; }
+  .sig-play .sig-scroll { min-height: 0; display: flex; flex-direction: column; }
+  .sig-play .sig-scroll > .sig-board { flex: 0 1 auto; min-height: 0; }
+  .wrap.screen-sigplay:has(.sig-play:not(.has-sel) .play-side > .tray:not(.live) .sig-end) { padding-bottom: 6.6rem; }
+  .sig-play:not(.has-sel):has(.play-side > .tray:not(.live) .sig-end) .bench.sig-bench::after { display: none; }
+}

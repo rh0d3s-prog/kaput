@@ -10,18 +10,18 @@
   var SC = (typeof module !== 'undefined' && module.exports) ? require('../signal-content.js') : root.KaputSignalContent;
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
-    'ck-pasta': 'A small apartment kitchen with a four-burner gas stove. Dinner is spaghetti with a tomato sauce, the sauce on the front burner and the spaghetti on the back. The spaghetti went in as soon as the water was bubbling, and the timer was set for the minutes printed on the box. The sauce tastes just right, and the spaghetti is still chalky in the middle.',
-    'ck-soup': 'A family kitchen on a weeknight, and a pot of tomato soup from a recipe that has worked for years. The soup tastes flat, as if something is missing, though it is hot and smooth. It is winter, and the tomatoes came from the supermarket. Last month the cook started buying a big box of coarse kosher salt instead of the usual table salt.',
-    'ck-stock': 'A home kitchen with an older gas range. A big pot of chicken stock sits on the back burner, and it has been creeping toward a boil for over an hour. The front burner is off, and the kettle sits on it, cold. Last week a pot of beans spilled over on the back burner and was wiped up once the stove cooled.',
-    'ck-stirfry': 'A home cook making a chicken stir-fry in a wok on the big burner. At the end, a spoonful of cornstarch stirred into cold water goes in to thicken the sauce, the way the recipe says. The cook turns the burner down as soon as the slurry goes in, so nothing scorches, and serves a minute later. The sauce pools in the bowl, thin and watery.',
+    'ck-pasta': 'A small apartment kitchen with a four-burner gas stove. Dinner is spaghetti with a tomato sauce, the sauce on the front burner and the spaghetti on the back. The spaghetti is a brand the cook has not tried before. It went in as soon as the water was bubbling, and the timer was set for the minutes printed on the box. The sauce tastes just right, and the spaghetti is still chalky in the middle.',
+    'ck-soup': 'A family kitchen on a weeknight, and a pot of tomato soup from a recipe that has worked for years. The soup tastes flat, as if something is missing, though it is hot and smooth. It is winter, and the tomatoes came from the supermarket. The cook measures everything with the same spoons and never tastes the pot until it is in the bowl.',
+    'ck-stock': 'A home kitchen with an older gas range. A big pot of chicken stock sits on the back burner, and it has been creeping toward a boil for over an hour. The front burner is off, and the kettle sits on it, cold. The stock pot is new, wide and heavy, and it covers the whole grate.',
+    'ck-stirfry': 'A home cook making a chicken stir-fry in a wok on the big burner. At the end, a spoonful of cornstarch stirred into cold water goes in to thicken the sauce, the way the recipe says. The box of cornstarch has sat in the cupboard for a couple of years. The sauce pools in the bowl, thin and watery.',
     'ck-onion': 'A cafe kitchen with two soups on the lunch menu, tomato and French onion, both made from one big pot of beef stock. The tomato soup tastes right and sells well. The onion soup tastes thin and flat, and customers leave it half eaten. A new cook took over the onion soup this week and gets it done well before the lunch rush.',
-    'ck-chili': 'A home cook who makes a big pot of chili every Sunday, from the same recipe for years. This month the chili has come out far too salty every time. The broth is the same brand, and the salt is measured with the same spoon. The cook has started leaving the lid off and letting the chili bubble away all afternoon, because it gets thicker that way.',
+    'ck-chili': 'A home cook who makes a big pot of chili every Sunday, from the same recipe for years. This month the chili has come out far too salty every time. The broth is the same brand, and the salt is measured with the same spoon. The cook likes a thick chili, and this month it has come out thicker than ever.',
     'ck-roast': 'A family Sunday dinner with a beef roast in the oven. The outside of the roast browns nicely, but the middle comes out raw and cold, and it has happened twice now. The oven door stays shut while it cooks. The roast is bought on sale and frozen, then moved to the fridge the night before.',
     'ck-butter': 'A small restaurant on a busy night, with fish on one burner and a white wine butter sauce on the other. The sauce starts with wine and shallots boiled down in a pan, then cold butter is whisked in a piece at a time. Tonight it has split into a greasy mess three times. Each time the cook threw it out and started again with fresh butter from the cooler.',
-    'ck-braise': 'A home cook making a beef pot roast for guests, from a recipe card handed down in the family. The beef is browned, the pan is scraped out with wine, and the pot goes into the oven with the lid on. The meat comes out tough and chewy, and the carrots are soft. The recipe card was written for a smaller roast than the one in the pot today.',
+    'ck-braise': 'A home cook making a beef pot roast for guests, from a recipe card handed down in the family. The beef is browned, the pan is scraped out with wine, and the pot goes into the oven with the lid on. The meat comes out tough and chewy, and the carrots are soft. The roast came from a new butcher across town.',
     'ck-cheese': 'A diner kitchen that makes its gravy and its cheese sauce from one batch of roux each morning. The gravy is poured through a fine sieve before it goes into the warmer, and it comes out smooth. The cheese sauce is not sieved, and today it is full of little clumps. The kitchen switched to a cheaper bag of shredded cheese last week.',
-    'ck-steak': 'A home cook searing six steaks for a dinner party in one big cast iron skillet. The skillet heats for ten minutes on the big burner first, and the oil is shimmering when the steaks go in. Instead of a brown crust, the steaks come out gray and blotchy, with liquid pooling around them. Last time, for two people, the same skillet gave a perfect crust.',
-    'ck-pancake': 'A weekend breakfast on an electric stove with coil burners. Bacon cooks on the left burner and pancakes on the right, from a boxed mix. The bacon comes out crisp and even, but the pancakes come out blotchy, dark in some spots and pale in others, batch after batch. The pan for the pancakes was rinsed under the cold tap while it was still hot last weekend.'
+    'ck-steak': 'A home cook searing steaks for a dinner party in one big cast iron skillet. The skillet heats for ten minutes on the big burner first, and the oil is shimmering when the steaks go in. Instead of a brown crust, the steaks come out gray and blotchy, with liquid pooling around them. The steaks came out of a store tray with a good deal of juice in it.',
+    'ck-pancake': 'A weekend breakfast on an electric stove with coil burners. Bacon cooks on the left burner and pancakes on the right, from a boxed mix. The bacon comes out crisp and even, but the pancakes come out blotchy, dark in some spots and pale in others, batch after batch. The box of mix was opened this morning, and the batter was whisked just before cooking.'
   };
   var MOVES = { 'ck-pasta': 'free', 'ck-soup': 'walk', 'ck-stock': 'flip', 'ck-stirfry': 'twoneeds', 'ck-onion': 'compare', 'ck-chili': 'guess',
     'ck-roast': 'ports', 'ck-butter': 'upstream', 'ck-braise': 'split', 'ck-cheese': 'hidden', 'ck-steak': 'shape', 'ck-pancake': 'shape' };
@@ -31,26 +31,26 @@
   var QUESTIONS = {
     'ck-pasta': [['When did the timer start?', 'As soon as the spaghetti went in.'], ['How big is the pot?', 'The small one. The big one was in the dishwasher.']],
     'ck-soup': [['Is anything new in the recipe?', 'Only the salt. I bought the big box of kosher salt.'], ['Do you taste it at the end?', 'No. I measure everything, so I never need to.']],
-    'ck-stock': [['Does the front burner work?', 'I have not used it tonight.'], ['What does the flame look like?', 'Smaller than I remember, and a bit yellow at the tips.']],
+    'ck-stock': [['Does the front burner work?', 'I have not used it tonight.'], ['What does the flame look like?', 'Smaller than I remember. A pot of beans boiled over on that side last week.']],
     'ck-stirfry': [['When does the cornstarch go in?', 'Right at the end, once the chicken is done.'], ['What happens to the heat then?', 'I turn it down low, so nothing catches.']],
     'ck-onion': [['How long do the onions cook?', 'About fifteen minutes, until they go soft.'], ['Is the stock the same for both soups?', 'Yes, one pot of stock for both.']],
     'ck-chili': [['How much salt goes in?', 'One tablespoon, the same as always.'], ['How long does it cook?', 'Most of the afternoon now, with the lid off.']],
     'ck-roast': [['How long does it spend in the fridge?', 'Overnight, about twelve hours.'], ['Is the oven new?', 'No. It bakes cakes fine, as far as I can tell.']],
-    'ck-butter': [['How hot is the pan when the butter goes in?', 'Still bubbling hard. We are in a hurry tonight.'], ['Is the butter new?', 'A fresh block from the cooler every time.']],
+    'ck-butter': [['How hot is the pan when the butter goes in?', 'Still bubbling hard, and boiled down to a glaze. We are in a hurry tonight.'], ['Is the butter new?', 'A fresh block from the cooler every time.']],
     'ck-braise': [['How long was it in the oven?', 'Two hours, as the card says.'], ['How big is the roast?', 'Almost twice the size the card asks for.']],
     'ck-cheese': [['Is the gravy smooth?', 'Smooth as ever, once it goes through the sieve.'], ['What changed this week?', 'The cheaper cheese, and a new canister by the stove for the roux.']],
-    'ck-steak': [['How many steaks went in?', 'All six at once, to save time.'], ['Did the pan go quiet?', 'It hissed, then went quiet and started to steam.']],
+    'ck-steak': [['How many steaks went in?', 'All six at once, to save time. Last time there were only two.'], ['Did the pan go quiet?', 'It hissed, then went quiet and started to steam.']],
     'ck-pancake': [['Does the pan sit flat?', 'It rocks a little on the counter now.'], ['Is the batter new?', 'A new box of the same mix.']]
   };
   // The how-it-works cards for the Field manual, shown after the job is solved.
   var HOW = {
     'ck-pasta': ['How pasta cooks in boiling water',
       'Pasta cooks from the outside in. The cooking time on the box assumes the pot comes back to a rolling boil soon after the pasta goes in. A big pot of water holds enough heat to do that, and a small pot does not.\n\n' +
-      'The sauce on the front burner was right, so the gas was fine. In the small pot the cold spaghetti dropped the water well below a boil, and it sat there for minutes while the timer ran. The pasta got less cooking than the box expects, so the middle stayed hard. A cook tastes a strand a minute before the time is up and goes by the bite, not the time on the box.\n\n' +
-      'Use about four quarts of water for a pound of pasta, and start the timer when it boils again.'],
+      'The sauce on the front burner was right, so the gas was fine, and the spaghetti in the box was as good as any. In the small pot the cold spaghetti dropped the water well below a boil, and it sat there for minutes while the timer ran. The pasta got less cooking than the box expects, so the middle stayed hard. A cook tastes a strand a minute before the time is up and goes by the bite, not the time on the box.\n\n' +
+      'Use about four quarts of water for a pound of pasta, so the pot comes back to a boil in moments. The minutes on the timer were right. The water was not.'],
     'ck-soup': ['Why salt measures differ',
       'Salt brings out flavor. A recipe that says a teaspoon of salt usually means table salt, which has fine, dense grains. Coarse kosher salt has big, hollow flakes, so a spoonful holds much less salt.\n\n' +
-      'The tomatoes were the cook\'s guess, but tasting along the way showed the soup was already flat right after the salt went in. The same spoon of kosher salt gave about half the salt the recipe expected. A cook tastes at each step and adds salt a pinch at a time until the flavor comes up.\n\n' +
+      'The tomatoes were the cook\'s guess, but tasting along the way showed the soup was already flat right after the salt went in. The same spoon of kosher salt gave as little as half the salt the recipe expected. A cook tastes at each step and adds salt a pinch at a time until the flavor comes up.\n\n' +
       'When you change salt, change the amount. Weighing salt avoids the problem.'],
     'ck-stock': ['How a gas burner makes its flame',
       'Gas flows through a valve to each burner. At the burner head it mixes with air and comes out through a ring of small ports, where it burns as a crisp blue flame. Each burner has its own head and ports.\n\n' +
@@ -74,7 +74,7 @@
       'Use a probe thermometer in the thickest part. It tells you when the middle is done, whatever the timer says.'],
     'ck-butter': ['How a butter sauce holds together',
       'A butter sauce such as beurre blanc is an emulsion: tiny drops of butterfat held in a little wine reduction. It holds only while it is warm, not hot. Above about 140 degrees F the drops run together, and the fat separates out as a greasy layer.\n\n' +
-      'Each new batch of butter split the same way, because the trouble was before it: the reduction was still boiling hard when the butter went in. Fresh butter could never fix that, so every remake came back. A cook takes the pan off the heat and lets the reduction stop bubbling, then whisks in cold butter a piece at a time.\n\n' +
+      'Each new batch of butter split the same way, because the trouble was before it: the reduction had boiled down to almost nothing and was still boiling hard when the butter went in. With so little liquid and so much heat, the butterfat had nothing to hold on to. Fresh butter could never fix that, so every remake came back. A cook takes the pan off the heat and lets the reduction stop bubbling, then whisks in cold butter a piece at a time.\n\n' +
       'If a butter sauce starts to split, whisk it into a spoonful of cold cream or a splash of cold reduction, off the heat.'],
     'ck-braise': ['Why braised meat goes tough before it goes tender',
       'Cuts for braising, such as chuck, are full of tough connective tissue. In a low oven over several hours it melts into gelatin and the meat turns tender. Partway through, the meat is at its toughest, as the muscle has tightened and the tissue has not melted yet.\n\n' +
@@ -109,19 +109,19 @@
 
     // 1. The sauce on the other burner clears the gas: only the pasta side is left.
     job('ck-pasta', [['Pasta', 'dim'], ['Sauce', 'steady']], { title: 'Pasta still hard',
-      story: 'The spaghetti is still hard in the middle after the time on the box. The sauce on the front burner is just right. Maybe this pasta is a poor brand.',
+      story: 'The pasta is still hard in the middle after the full time on the timer. The sauce on the front burner is just right. Maybe this new spaghetti box is a poor brand.',
       parts: [p('supply', 0, 1, 'Gas'), p('switch', 1, 0, 'Front burner', [0], { on: 1 }), p('wire', 2, 0, 'Sauce pan', [1]), p('load', 3, 0, 'Sauce', [2]),
-        p('switch', 1, 2, 'Back burner', [0], { on: 1 }), p('wire', 2, 2, 'Pasta pot', [4]), p('wire', 3, 2, 'Boil time', [5]), p('load', 4, 2, 'Pasta', [6])],
+        p('switch', 1, 2, 'Back burner', [0], { on: 1 }), p('wire', 2, 2, 'Pasta pot', [4]), p('supply', 2, 3, 'Spaghetti box'), p('and', 3, 2, 'Cook', [5, 6]), p('load', 4, 2, 'Pasta', [7])],
       modules: [], fault: [5, 'weak'],
       manual: {
-        system: 'The gas feeds both burners. The front burner heats the sauce pan. The back burner heats the pot of water, and the spaghetti cooks in it for the time on the box. Each dish shows how it came out.',
+        system: 'The gas feeds both burners. The front burner heats the sauce pan. The back burner heats the pot of water, and the spaghetti from the box cooks in it for the minutes on the timer. Each dish shows how it came out.',
         modules: {},
         parts: { 0: 'Gas: the gas supply to the stove.', 1: 'Front burner: on, under the sauce.', 2: 'Sauce pan: the tomato sauce cooking.', 3: 'Sauce: the tomato sauce as it is served.',
-          4: 'Back burner: on, under the pot.', 5: 'Pasta pot: the pot of salted water, at a boil, with the spaghetti in it.', 6: 'Boil time: the minutes on the timer.',
-          7: 'Pasta: the spaghetti as it is served.' },
+          4: 'Back burner: on, under the pot.', 5: 'Pasta pot: the pot of salted water on the back burner, at a boil when the spaghetti goes in.', 6: 'Spaghetti box: dried spaghetti, a brand new to this kitchen.',
+          7: 'Cook: the spaghetti boiled for the minutes on the timer. Needs both the pot and the spaghetti.', 8: 'Pasta: the spaghetti as it is served.' },
         notes: ['Tip: read what is free first. A dish that came out right clears everything it shares with the one that did not.',
           'Symptom: one dish not cooked through, the other on the same stove fine. Check what the two do not share.'] } },
-      { herring: 'Pasta' }),
+      { herring: 'Spaghetti box' }),
 
     // 2. Walk the recipe in order, tasting as you go.
     job('ck-soup', [['Soup', 'dim']], { title: 'Flat tomato soup',
@@ -140,14 +140,14 @@
     // 3. Turn on the other burner: if it boils, the gas and the valve are cleared.
     job('ck-stock', [['Stock', 'dim']], { title: 'Stock will not boil',
       story: 'The stock on the back burner has been creeping toward a boil for an hour. The front burner is off. Maybe the new stock pot is too heavy for this stove.',
-      parts: [p('supply', 0, 1, 'Gas'), p('wire', 1, 1, 'Gas valve', [0]), p('switch', 2, 0, 'Front burner', [1], { on: 0 }), p('wire', 3, 0, 'Front flame', [2]), p('load', 4, 0, 'Kettle', [3]),
-        p('switch', 2, 2, 'Back burner', [1], { on: 1 }), p('wire', 3, 2, 'Back flame', [5]), p('wire', 4, 2, 'Stock pot', [6]), p('load', 5, 2, 'Stock', [7])],
+      parts: [p('supply', 0, 1, 'Gas'), p('wire', 1, 1, 'Gas valve', [0], { b: 1 }), p('switch', 2, 0, 'Front knob', [1], { on: 0, s: 1 }), p('wire', 3, 0, 'Front flame', [2]), p('load', 4, 0, 'Kettle', [3]),
+        p('switch', 2, 2, 'Back knob', [1], { on: 1, s: 1 }), p('wire', 3, 2, 'Back flame', [5]), p('wire', 4, 2, 'Stock pot', [6]), p('load', 5, 2, 'Stock', [7])],
       modules: [], fault: [6, 'weak'],
       manual: {
         system: 'Gas comes in through the main valve behind the stove and feeds every burner. Each burner knob lets gas to its own burner head, where it burns in a ring of small ports. The back burner heats the stock pot, and the front burner heats the kettle when it is on. Each pot shows how it is coming along.',
         modules: {},
-        parts: { 0: 'Gas: the gas supply to the house.', 1: 'Gas valve: the main valve behind the stove.', 2: 'Front burner: the front knob, off.', 3: 'Front flame: the front burner head and its ports.',
-          4: 'Kettle: the kettle on the front burner.', 5: 'Back burner: the back knob, on high.', 6: 'Back flame: the back burner head and its ports.',
+        parts: { 0: 'Gas: the gas supply to the house.', 1: 'Gas valve: the main valve behind the stove. Checking it costs one more, as the stove has to be pulled out.', 2: 'Front knob: the knob for the front burner, off. There is nothing to check at a knob.', 3: 'Front flame: the front burner head and its ports.',
+          4: 'Kettle: the kettle on the front burner.', 5: 'Back knob: the knob for the back burner, on high. There is nothing to check at a knob.', 6: 'Back flame: the back burner head and its ports.',
           7: 'Stock pot: the big new pot, full of stock.', 8: 'Stock: the stock as it comes along.' },
         notes: ['Tip: when two burners share a supply, turn the other one on. If it works, everything they share is cleared.',
           'Symptom: one pot slow to boil, the other burner untried. Causes: anything from the gas to the pot.'] } },
@@ -162,7 +162,7 @@
       manual: {
         system: 'The gas feeds the wok burner, and the burner heats the wok. Cornstarch is stirred into cold water to make a slurry. The slurry goes into the sauce in the wok. The sauce thickens only with both the starch and enough heat.',
         modules: {},
-        parts: { 0: 'Gas: the gas supply.', 1: 'Wok burner: the big burner, on.', 2: 'Wok heat: the heat in the wok after the slurry goes in.', 3: 'Cornstarch: from the box in the cupboard.',
+        parts: { 0: 'Gas: the gas supply.', 1: 'Wok burner: the big burner, on.', 2: 'Wok heat: the heat in the wok under the sauce.', 3: 'Cornstarch: from the box in the cupboard.',
           4: 'Slurry: the cornstarch stirred smooth in cold water.', 5: 'Thicken: needs both the slurry and the heat.', 6: 'Sauce: the sauce in the bowl.' },
         notes: ['Tip: a step that needs two things works only when both arrive. Check each input before you blame the step.',
           'Symptom table: a sauce that will not thicken. Causes: the starch, the slurry, or the heat.'] } },
@@ -193,10 +193,10 @@
       parts: [p('supply', 0, 1, 'Broth'), p('wire', 1, 1, 'Salting', [0]), p('wire', 2, 1, 'Spices', [1]), p('wire', 3, 1, 'Simmer', [2]), p('wire', 4, 1, 'Ladle', [3]), p('load', 5, 1, 'Chili', [4])],
       modules: [], fault: [3, 'high'],
       manual: {
-        system: 'Beef, beans and boxed broth go into the pot. The salt goes in next, then the chili powder and spices. The pot cooks for the afternoon and is ladled into bowls. Each step passes on what it was given, and a step that goes too far shows in every step after it.',
+        system: 'Beef, beans and boxed broth go into the pot. The salt goes in next, then the chili powder and spices. The pot cooks gently under a lid and is ladled into bowls. Each step passes on what it was given, and a step that goes too far shows in every step after it.',
         modules: {},
         parts: { 0: 'Broth: boxed beef broth, the low salt kind.', 1: 'Salting: one tablespoon of salt.', 2: 'Spices: chili powder, cumin and oregano.',
-          3: 'Simmer: the pot bubbling for the afternoon.', 4: 'Ladle: the chili served into bowls.', 5: 'Chili: the chili in the bowl.' },
+          3: 'Simmer: the pot bubbling gently under its lid.', 4: 'Ladle: the chili served into bowls.', 5: 'Chili: the chili in the bowl.' },
         notes: ['Tip: the cook\'s guess is a lead, not a fact. Taste where it points before you change the recipe.',
           'Symptom: a dish too salty. Causes: anything from the broth to the bowl.'] } },
       { herring: 'Salting' }),
@@ -261,12 +261,12 @@
       manual: {
         system: 'One batch of roux is cooked in butter each morning and split between two sauces. For the gravy, stock is whisked into the roux, and the gravy is poured through a fine sieve. For the cheese sauce, milk is whisked into the roux and the cheese is melted in. The sieve takes out any clumps, so the gravy comes out smooth whatever goes into it.',
         modules: {},
-        parts: { 0: 'Flour: from the new canister by the stove.', 1: 'Roux: cooked in butter until it smells nutty.', 2: 'Stock: chicken stock.', 3: 'Add stock: needs both the roux and the stock.',
+        parts: { 0: 'Flour: all-purpose flour for the roux.', 1: 'Roux: cooked in butter until it smells nutty.', 2: 'Stock: chicken stock.', 3: 'Add stock: needs both the roux and the stock.',
           4: 'Sieve: a fine sieve. Takes out clumps; passes the gravy on just as thick.', 5: 'Gravy: the gravy in the warmer.', 6: 'Milk: whole milk.',
           7: 'Add milk: needs both the roux and the milk.', 8: 'Cheese: the new bag of shredded cheese.', 9: 'Melt cheese: needs both the milk sauce and the cheese.',
           10: 'Cheese sauce: the cheese sauce in the warmer.' },
         notes: ['Tip: a sieve makes everything after it look smooth. A smooth sauce after a sieve says nothing about what went into it.',
-          'Symptom: one sauce with clumps, the sieved one smooth. Check what the two share before the sieve, too.'] } },
+          'Symptom: one sauce with clumps, the other smooth. Causes: anything that goes into the cheese sauce.'] } },
       { herring: 'Cheese' }),
 
     // 11. The skillet is hot and the steaks are dry: only watching the sear says where it starts.
@@ -279,7 +279,7 @@
         system: 'The gas feeds the big burner, which heats the cast iron skillet. The steaks are patted dry with paper towels. The sear needs both the hot skillet and dry steaks. The skillet has room for a set number of steaks at once, and past that the pan stops searing and starts again as it recovers. The steaks rest before they are served.',
         modules: {},
         parts: { 0: 'Gas: the gas supply.', 1: 'Burner: the big burner, on.', 2: 'Skillet: the cast iron skillet, heated for ten minutes.', 3: 'Steaks: strip steaks from the store.',
-          4: 'Pat dry: the steaks patted dry.', 5: 'Sear: needs both the hot skillet and the dry steaks.', 6: 'Pan space: the room in the skillet. Set for four steaks.',
+          4: 'Pat dry: the steaks patted dry.', 5: 'Sear: needs both the hot skillet and the dry steaks.', 6: 'Pan space: the room in the skillet for steaks to sear at once.',
           7: 'Rest: the steaks resting on a board.', 8: 'Steak: the steaks as they are served.' },
         notes: ['Tip: when each step tastes done and the dish is still uneven, a quick taste says nothing. Take a close look at each step in turn.',
           'Symptom: a sear that browns in spots. Causes: anything from the burner to the board.'] } },

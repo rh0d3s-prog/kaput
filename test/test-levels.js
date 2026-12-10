@@ -140,7 +140,7 @@ ok(JSON.stringify(L.toRig(L.decode(S.encode2(plain)))) === JSON.stringify(S.deco
   ok(L.act(G, { k: 'fix', b: 1, p: 5, mode: 'dead' }) === null, 'no fix on a board not entered yet');
   ok(L.act(G, { k: 'meter', p: 2, b: 1 }) === null, 'no probe on a board not entered yet');
   const s1 = L.act(G, { k: 'meter', p: 4 });
-  ok(s1 && s1.val === 0 && G.tests === 1, 'the CPU power port reads at the top');
+  ok(s1 && s1.val === 0 && G.tests === 1, 'the CPU start port reads at the top');
   const r0 = L.readings(G, 0).meter.find(x => x.p === 4);
   ok(r0 && r0.level === 0 && r0.from === 1, 'the port reading is the node inside the motherboard (from board 1)');
   const s2 = L.act(G, { k: 'enter', box: 3 });
@@ -171,7 +171,7 @@ ok(JSON.stringify(L.toRig(L.decode(S.encode2(plain)))) === JSON.stringify(S.deco
 }
 
 /* ---------- the four PC jobs: pinned pars, lines, manuals per board ---------- */
-const PINS = { 'pc-power': [1, 66, 'b0'], 'pc-hot': [2, 81, 'b1'], 'pc-restart': [4, 90, 'b2'], 'pc-picture': [5, 99, 'b1'] };
+const PINS = { 'pc-power': [1, 66, 'b0'], 'pc-hot': [3, 81, 'b1'], 'pc-restart': [4, 90, 'b2'], 'pc-picture': [5, 99, 'b1'] };
 const table = [];
 for (const j of pcSet.jobs) {
   const ts = Date.now(), v = L.validate(j.tree, 200000), vf = S.validate(j.rig, 400000), pin = PINS[j.id];

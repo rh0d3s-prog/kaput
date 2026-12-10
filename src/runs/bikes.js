@@ -7,7 +7,7 @@
   // Real procedure: a shop tune before an event: hydraulic bleed with a bleed block in place of the pads, new pads, cassette in the parts washer, new chain checked against the cassette's speed, test ride.
   R.add({
     id: 'fj-bi-raceprep', shop: 'bikes', grade: 4,
-    title: 'Race-day prep before the group ride',
+    title: 'Tune-up before the group ride',
     story: 'A road bike in for a brake bleed, new pads, a clean drivetrain and a new chain. The rider picks it up at 9:00 for the group ride.',
     scene: 'The shop at 7:00, before opening. One repair stand, a heated parts bath, and you. The bottle of brake fluid on the bench was left with its cap loose last week. The new chain came from a bulk box someone else sorted.',
     goal: { name: 'Ride', max: 10 },
@@ -23,7 +23,7 @@
       { id: 'strip', name: 'Strip the drivetrain', on: ['stand', 'you'], dur: 1, line: 'Old chain off, cassette off.' },
       { id: 'soak', name: 'Soak the cassette', on: ['bath'], dur: 3, after: ['strip'], line: 'In the warm degreaser. It looks after itself.' },
       { id: 'pads', name: 'Fit the new pads', on: ['stand', 'you'], dur: 1, uses: ['pads'], line: 'Old pads out, new pads in, spring clip back.' },
-      { id: 'bleed', name: 'Bleed the rear brake', on: ['stand', 'you'], dur: 2, uses: ['fluid'], line: 'Syringe at the caliper, bleed cup at the lever.' },
+      { id: 'bleed', name: 'Bleed the rear brake', on: ['stand', 'you'], dur: 2, uses: ['fluid'], line: 'A syringe at the caliper and one at the lever, a bleed block where the pads go.' },
       { id: 'refit', name: 'Refit cassette and chain', on: ['stand', 'you'], dur: 2, after: ['soak', 'strip'], uses: ['chain'], line: 'Rinse, dry, torque the lockring, size and join the chain.' },
       { id: 'ride', name: 'Index and test ride', on: ['you'], dur: 1, after: ['refit', 'bleed', 'pads'], line: 'Barrel adjuster, then a lap of the lot with hard stops.' }
     ],
@@ -60,7 +60,7 @@
       { id: 'tires', name: 'Two tubular tires', cost: 120, fresh: 130, line: 'The box from the back.' }
     ],
     steps: [
-      { id: 'true', name: 'True the wheels', on: ['true', 'you'], dur: 1, line: 'Spoke key, a quarter turn at a time.' },
+      { id: 'true', name: 'True the wheels', on: ['true', 'you'], dur: 1, line: 'Spoke key, a quarter turn at a time. The stand touches the rim sides, not the glue bed, so it can be done while a coat dries.' },
       { id: 'coat1', name: 'First coat of glue', on: ['you'], dur: 1, uses: ['glue'], line: 'A thin coat on each rim bed.' },
       { id: 'dry', name: 'Let the first coat dry', on: ['rack'], dur: 3, after: ['coat1'], line: 'Six hours on the rack in a warm shop. It looks after itself.' },
       { id: 'coat2', name: 'Second coat, rim and tire', on: ['you'], dur: 1, after: ['dry'], uses: ['glue'], line: 'Rim and tire base tape both.' },
@@ -96,7 +96,7 @@
     id: 'fj-bi-skip', shop: 'bikes', grade: 6,
     title: 'Skips on the road, perfect in the stand',
     story: 'A gravel bike jumps cogs when ridden hard. In the stand it shifts perfectly. Another shop re-indexed it and checked the hanger: straight. The rider races on Saturday.',
-    scene: 'A gravel bike with a thru-axle rear wheel. The chain is barely worn and the cable tension looks right. The other shop\'s ticket says the hanger gauge read within 2 mm all round. The rider says it is worst climbing out of the saddle.',
+    scene: 'A gravel bike with a thru-axle rear wheel and a rear dropout that can be set short or long; it is set long. The hanger is the small tab the rear derailleur bolts to. The chain is barely worn and the cable tension looks right. The other shop\'s ticket says the hanger gauge read within 2 mm all round. The rider says it is worst climbing out of the saddle.',
     goal: { name: 'Ride', max: 10 },
     time: { step: 10, unit: 'min', start: 590 }, ticks: 10,
     words: { card: 'Work order', stock: 'Parts bin', checks: 'Tests' },
@@ -126,7 +126,7 @@
         reads: { '': 'Within 2 mm all the way round.', hanger: 'Within 2 mm all the way round.' } },
       { id: 'ride', name: 'Ride it hard up the hill', dur: 2, cost: 5, again: 3, adds: ['axle', 'load'], line: 'Twenty minutes on the hill behind the shop, out of the saddle, every gear.',
         reads: { '': 'Twenty minutes of hard climbing and it never skipped.', hanger: 'Out of the saddle it skips with a clunk and a jolt, now and then.', hub: 'Out of the saddle it skips with a clunk and a jolt, now and then.', house: 'Out of the saddle it skips with a clunk and a jolt, now and then.' } },
-      { id: 'brake', name: 'Pedal hard against the brake', dur: 1, cost: 5, again: 2, adds: ['axle', 'load'], line: 'In the stand, the rear brake held on, standing on the pedals and watching the chain.',
+      { id: 'brake', name: 'Pedal hard against the brake', dur: 1, cost: 5, again: 2, adds: ['axle', 'load'], line: 'On the floor by the bench, the rear brake held on, your weight on the forward pedal, watching the chain.',
         reads: { '': 'The chain holds its cog under every push.', hanger: 'The chain climbs onto the next cog and drops back.', house: 'The chain climbs onto the next cog and drops back.', hub: 'The chain holds its cog; the cassette jerks forward on the hub.' } },
       { id: 'sight', name: 'Sight the derailleur, axle tight', dur: 1, cost: 0, adds: ['axle'], line: 'Wheel in and tight, crouched behind the bike, sighting down the derailleur against the cog.',
         reads: { '': 'The cage hangs straight below the cog.', hanger: 'The cage leans in toward the spokes at the bottom.' } }

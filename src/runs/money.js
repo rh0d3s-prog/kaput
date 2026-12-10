@@ -20,8 +20,8 @@
       { id: 'chk', name: 'Client check', cost: 0, fresh: 15, line: 'New: ask the client to send it by wire instead. The bank charges a fee for an incoming wire.' }
     ],
     steps: [
-      { id: 'dep', name: 'Deposit the check', on: ['you', 'bank'], dur: 1, uses: ['chk'], line: 'At the branch counter after work.' },
-      { id: 'hold', name: 'Deposit hold', on: ['bank'], dur: 2, after: ['dep'], line: 'The money shows in the app but cannot be spent yet.' },
+      { id: 'dep', name: 'Bank the client money', on: ['you', 'bank'], dur: 1, uses: ['chk'], line: 'At the branch counter after work.' },
+      { id: 'hold', name: 'Bank hold', on: ['bank'], dur: 2, after: ['dep'], line: 'The money shows in the app but cannot be spent yet.' },
       { id: 'write', name: 'Write the rent check', on: ['you'], dur: 1, line: 'Fill it in, sign it, address the envelope.' },
       { id: 'post', name: 'Rent in the mail', on: ['post'], dur: 2, after: ['write'], line: 'Across town to the landlord. The rent is drawn on money already in checking.' },
       { id: 'card', name: 'Pay the card online', on: ['you'], dur: 1, line: 'From checking, in full. It needs the client money.' }
@@ -80,10 +80,10 @@
     cases: [[], ['bounce'], ['oldacct'], ['slowpay'], ['bounce', 'slowpay'], ['oldacct', 'slowpay']],
     checks: [
       { id: 'inbox', name: 'Skim the inbox', dur: 0, cost: 0, line: 'Subject lines only.', reads: { '': 'Nothing new since Friday.', oldacct: 'An unread notice: "Changes to how we handle your payments."', slowpay: 'An unread notice: "Changes to how we handle your payments."' } },
-      { id: 'verify', name: 'Verify the catering check', on: ['bank'], dur: 1, cost: 5, line: 'The branch asks the paying bank, for a small fee, and holds the counter till the answer comes next morning.', reads: { '': 'The paying bank says it would clear today.', bounce: 'The paying bank will not say it would clear.' } },
+      { id: 'verify', name: 'Verify the catering check', on: ['bank'], dur: 1, cost: 5, line: 'The branch asks the paying bank, for a small fee. It will not take the deposit until the answer comes next morning.', reads: { '': 'The paying bank says it would clear today.', bounce: 'The paying bank will not say it would clear.' } },
       { id: 'callsup', name: 'Call the supplier', on: ['you'], dur: 1, cost: 0, line: 'On the number you already have, not the one on the new letterhead. Read back the bank details.', reads: { '': 'Same details as last month.', oldacct: 'They read out an account number you do not have on file.' } }
     ],
-    how: ['Money in, money out, and the days between', 'Every payment out of a small business draws on money that must already be available, not just deposited. Wages and bills are timed off the deposit: bank first, then send. A week goes wrong when one piece moves: a check that bounces, a payee that changed banks, a payroll firm that takes a day longer. Each has its own check, and a notice in the inbox only says something changed, not what.']
+    how: ['Money in, money out, and the days between', 'Every payment out of a small business draws on money that must already be available, not just deposited. Wages and bills are timed off the deposit: bank first, then send. A week goes wrong when one piece moves: a check that bounces, a payee that changed banks, a payroll firm that takes a day longer. Each has its own check. A notice only says something changed, not what, and new bank details are confirmed on a number you already had, never the one on the new letter.']
   });
 
   // Master class. Real cases (docs/research/master-class/precision.md): M1, a QuickBooks file whose book balance
@@ -96,7 +96,7 @@
     id: 'fj-mn-recon', shop: 'money', grade: 6,
     title: 'Books match, the month will not close',
     story: 'A new client\'s last two month ends would not reconcile; the old bookkeeper forced them through. Today the books match the bank to the cent. The tax return is due in 12 weeks.',
-    scene: 'A small Elmport print shop on accounting software with a bank feed. The old bookkeeper left in June. Customer payments go into a holding account, Undeposited Funds, until they are banked. The bank feed drops out now and then and reconnects on its own. Your fee is billed by the hour.',
+    scene: 'A small Elmport print shop on accounting software with a bank feed. The old bookkeeper left in June. Customer payments sit in a holding account until they are banked. The bank feed drops out now and then and reconnects on its own. Your fee is billed by the hour.',
     goal: { name: 'Fees', money: true, fail: 4000 },
     time: { unit: 'week' }, ticks: 16,
     words: { card: 'The job', stock: 'Papers', checks: 'Look and ask' },
@@ -128,8 +128,8 @@
         reads: { '': 'Every line ticks off and it closes.', dup: 'The month starts $48,000 off before a single line is ticked.' } },
       { id: 'mend', name: 'Reconcile at month end', on: [], dur: 4, cost: 40, again: 3, adds: ['close'], line: 'Wait for the month to end and the statement to arrive, then reconcile it. Each try is another month.',
         reads: { '': 'Every line ticks off and it closes.', dup: 'The month starts $48,000 off before a single line is ticked.', undep: 'It will not close: $9,600 more in deposits on the books than on the statement.', twice: 'It will not close: $9,600 more in deposits on the books than on the statement.' } },
-      { id: 'hold', name: 'Look at the holding account', dur: 0, cost: 30, line: 'Undeposited Funds, month by month this year: what came in and what was banked.',
-        reads: { '': 'Undeposited Funds is at zero every month.', undep: 'Undeposited Funds holds $41,000, more every month this year.' } }
+      { id: 'hold', name: 'Look at the holding account', dur: 0, cost: 30, line: 'The holding account, month by month this year: what came in and what was banked.',
+        reads: { '': 'The holding account is at zero every month.', undep: 'The holding account holds $41,000, more every month this year.' } }
     ],
     how: ['When the balance matches and the books are still wrong', 'A balance that matches the bank today says nothing about last month. Reconciling ticks every line against the statement, starting from last month\'s closing figure. A gap that stays the same each month is an old error; one that grows is a habit still running; one that comes and goes is timing or a feed. Look at where the money waits, like a holding account, before you correct anything.']
   });

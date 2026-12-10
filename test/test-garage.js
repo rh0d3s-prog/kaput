@@ -18,7 +18,7 @@ let fails = 0, checks = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; if (fails <= 40) console.log('  FAIL: ' + msg); } }
 
 const IDS = ['g-lamp', 'g-radio', 'g-bulbs', 'g-crank', 'g-fan', 'g-nocrank', 'g-wipers', 'g-blower', 'g-fuelpump'];
-const PARS = { 'g-lamp': 1, 'g-radio': 1, 'g-bulbs': 1, 'g-crank': 2, 'g-fan': 3, 'g-nocrank': 4, 'g-wipers': 6, 'g-blower': 2, 'g-fuelpump': 2 };
+const PARS = { 'g-lamp': 1, 'g-radio': 2, 'g-bulbs': 2, 'g-crank': 2, 'g-fan': 3, 'g-nocrank': 4, 'g-wipers': 6, 'g-blower': 2, 'g-fuelpump': 2 };
 // The sense jobs come after the meter-and-scope jobs, ordered among themselves (a later chapter, easiest first again).
 const SENSE_JOBS = ['g-blower', 'g-fuelpump'];
 // The same rig with every sense taken away, for comparing pars.

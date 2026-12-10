@@ -1582,21 +1582,21 @@
     },
     process: {
       unit: 'work', meter: 'count check', scope: 'flow trace', outs: 'outputs and tallies', steady: 'steady', flicker: 'uneven',
-      levels: ['nothing', 'a trickle', 'normal throughput', 'a surge'], chip: ['none', 'trickle', 'normal', 'surge'],
+      levels: ['nothing', 'less than normal', 'a normal amount', 'more than normal'], chip: ['none', 'low', 'normal', 'high'],
       shapes: ['steady', 'batches', 'late batches', 'erratic', 'items going missing', 'slow cycle'],
       glow: ['idle', 'behind', 'on time', 'swamped'],
       modes: {
         dead: ['Stopped', 'Passes nothing on, whatever comes in.', 'had stopped'],
-        stuck: ['Rubber-stamping', 'Sends normal, steady throughput on, whatever comes in.', 'was rubber-stamping'],
-        weak: ['Slow', 'Its throughput drops one step: a surge to normal, normal to a trickle. A trickle stays a trickle.', 'had slowed down'],
+        stuck: ['Rubber-stamping', 'Sends the normal amount on, steady, whatever comes in.', 'was rubber-stamping'],
+        weak: ['Slow', 'What it passes on drops one step: more than normal to normal, normal to less. Less than normal stays as it is.', 'had slowed down'],
         noisy: ['Erratic', 'Work leaves it at an erratic pace. The amount stays the same.', 'was erratic'],
         gappy: ['Losing items', 'Items go missing on the way through.', 'was losing items'],
         rounded: ['Delayed', 'Batches come out late. Steady work passes as it is.', 'was delaying batches'],
         slow: ['Slow cycle', 'Runs its cycle less often, so its batches come out on a slow cycle.', 'was on a slow cycle'],
         'short': ['Overloading', 'Passes nothing on and drags down the shared queue that feeds it. Everything else on that queue gets one step less.', 'was overloading'],
-        high: ['Surging', 'Its throughput rises one step: a trickle to normal, normal to a surge. A surge stays a surge.', 'was surging'],
+        high: ['Surging', 'What it passes on rises one step: less than normal to normal, normal to more. More than normal stays as it is.', 'was surging'],
         trips: ['Caps early', 'Stops work one step below its cap, so work keeps stopping and starting.', 'was capping early'],
-        drift: ['Miscounting', 'Counts one step low: a surge counts as normal, normal as a trickle, a trickle as nothing.', 'was miscounting']
+        drift: ['Miscounting', 'Counts one step low: more than normal counts as normal, normal as less, less as nothing.', 'was miscounting']
       },
       types: { supply: 'Intake', clock: 'Scheduler', wire: 'Handoff', 'switch': 'Hold', fuse: 'Checkpoint', regulator: 'Leveler', buffer: 'Expediter',
         filter: 'Smoothing queue', divider: 'Batcher', and: 'Sign-off', or: 'Either route', not: 'Backup step', load: 'Output', meter: 'Tally', limit: 'Approval cap', sensor: 'Counter' },

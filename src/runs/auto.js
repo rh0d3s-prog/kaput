@@ -83,7 +83,7 @@
       { k: 'by', a: 'test', t: 14, loss: 3, why: 'The driver has an evening route and comes back at 3:20.' }
     ],
     faults: [
-      { id: 'cond', name: 'The new condenser had a pinhole', k: 'bad', stock: 'cond', loss: 4, why: 'A tube cracked in shipping leaks the charge out in days: the van comes back warm.' },
+      { id: 'cond', name: 'The new condenser had a pinhole', k: 'bad', stock: 'cond', loss: 4, why: 'A tube cracked in shipping leaks too slowly to show on a ten-minute vacuum hold, and the charge is gone in days: the van comes back warm.' },
       { id: 'oil', name: 'The oil had taken on water', k: 'bad', stock: 'oil', loss: 3, why: 'Compressor oil soaks water from the air. Wet oil makes acid in the system and shortens the compressor\'s life.' },
       { id: 'slow', name: 'The machine was pulling down slowly', k: 'slow', lane: 'mach', add: 1, why: 'Spent oil in the machine\'s vacuum pump: every job on it runs long.' }
     ],
@@ -93,7 +93,7 @@
       { id: 'press', name: 'Pressure-test the condenser', dur: 1, cost: 0, line: 'Cap it, fill it with dry nitrogen, watch the gauge.', reads: { '': 'The gauge holds steady.', cond: 'The gauge creeps down.' } },
       { id: 'strip', name: 'Moisture test on the oil', dur: 1, cost: 0, line: 'A drop of oil in the test vial, shaken, and ten minutes for the color.', reads: { '': 'The fluid stays blue.', oil: 'The fluid turns pink.' } }
     ],
-    how: ['Why an open AC system is on the clock', 'An AC system must be dry inside. The drier holds a bead that soaks up water, and it starts the moment it is uncapped. A deep vacuum boils the rest of the water out, but only if the pump is pulling well. Water left inside mixes with the oil and makes acid, which eats the compressor from the inside. That is why the oil bottle stays capped and the vacuum goes on right away.']
+    how: ['Why an open AC system is on the clock', 'An AC system must be dry inside. The drier is full of beads that soak up water, and it starts the moment it is uncapped. A deep vacuum boils the rest of the water out, but only if the pump is pulling well. Water left inside mixes with the oil and makes acid, which eats the compressor from the inside. That is why the oil bottle stays capped and the vacuum goes on right away.']
   });
 
   // Master class. Real cases (docs/research/master-class/vehicles.md): a Volvo XC60 whose mid-speed CAN wire rubbed
@@ -104,7 +104,7 @@
     id: 'fj-au-canbus', shop: 'auto', grade: 6,
     title: 'Half the car goes dead',
     story: 'Radio, climate and windows quit now and then, then come back. The engine runs fine. The last shop fitted a new door module. The owner needs it by noon.',
-    scene: 'The scan tool shows lost-communication codes in nine modules: every module on the comfort network has lost every other one. The last shop\'s invoice is on the seat: a new left door module, fitted and programmed last month, "fault not found". You have a scope, the wiring diagram and a morning.',
+    scene: 'The scan tool shows lost-communication codes in nine modules: every module on the comfort network, the pair of wires they talk on (the bus), has lost every other one. The last shop\'s invoice is on the seat: a new left door module, fitted and programmed last month, "fault not found". You have a scope, the wiring diagram and a morning.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 480 }, ticks: 16,
     words: { card: 'Repair order', stock: 'Parts', checks: 'Tests' },

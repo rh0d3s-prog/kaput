@@ -41,9 +41,10 @@ function sigCap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 // A reading in words. With a part, a part that reads in its own terms says so (src/ext/signal-tools.js: a fuel line
 // reads fuel pressure, not voltage); the pattern words stay the skin's.
 function sigWords(kind, v, skin, part) {
-  var L = part && kind !== 'free' ? sigLevelWords(skin, part) : null;
+  var L = part ? sigLevelWords(skin, part) : null;
   if (kind === 'meter') return L ? L[v] : KS.sayLevel(skin, v);
-  if (kind === 'free') return KS.sayCoarse(skin, v);
+  // What an output shows for free, in its own terms where it has them: a drum is 'not running', never 'no voltage'.
+  if (kind === 'free') return !L ? KS.sayCoarse(skin, v) : v === 0 ? L[0] : L[v >> 1] + ', ' + (v & 1 ? sigW(skin).flicker : sigW(skin).steady);
   if (!L) return KS.sayCode(skin, v);
   var base = KS.sayCode(skin, v), lv = KS.sayLevel(skin, v >> 3);
   return base.indexOf(lv) === 0 ? L[v >> 3] + base.slice(lv.length) : base;
@@ -148,7 +149,7 @@ function sigModCells(rig, k, C) {
 function sigPartAria(g, i, R) {
   var p = g.rig.parts[i], C = g.G.C, sk = g.rig.skin, s = esc(p.n) + ', ' + sigTypeName(sk, p.t, p).toLowerCase();
   if (p.t === 'switch') s += ', switched ' + onoff((g.G.cfg >> C.swBit[i]) & 1).toLowerCase();
-  if (R.free[i] !== undefined) s += ', shows ' + sigWords('free', R.free[i], sk);
+  if (R.free[i] !== undefined) s += ', shows ' + sigWords('free', R.free[i], sk, p);
   if (R.scope[i] !== undefined) s += ', ' + sigTool(sk, 'scope', p) + ' reads ' + sigWords('scope', R.scope[i], sk, p);
   else if (R.meter[i] !== undefined) s += ', ' + sigTool(sk, 'meter', p) + ' reads ' + sigWords('meter', R.meter[i], sk, p);
   (R.sense && R.sense['p' + i] || []).forEach(function (e) { s += ', ' + sigSenseName(sk, e.s).toLowerCase() + ': ' + sigSenseWord(sk, e.s, e.code); });
@@ -246,7 +247,7 @@ function sigTextBoard(g, o) {
   words.forEach(function (i) { h += '<span class="sig-word t-' + P[i].t + cls(i) + '"' + attrs(i) + '><span class="sig-word-t">' + esc(P[i].n) + '</span>' + chip(i) + '</span> '; });
   h += '</p><div class="sig-readers">';
   outs.forEach(function (i) {
-    var k = R.free[i], seen = k === undefined ? '' : sigWords('free', k, sk);
+    var k = R.free[i], seen = k === undefined ? '' : sigWords('free', k, sk, P[i]);
     h += '<span class="sig-reader k' + ((k | 0) >> 1) + cls(i) + '"' + attrs(i) + '><b>' + esc(P[i].n) + '</b>' + (seen ? ' <span class="muted">' + esc(seen) + '</span>' : '') + chip(i) + '</span>';
   });
   return h + '</div></div>';

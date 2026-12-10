@@ -85,7 +85,7 @@
     checks: [
       { id: 'therm', name: 'Oven thermometer', on: [], dur: 1, cost: 0, line: 'Hang it on the rack and give it ten minutes.', reads: { '': 'Close to what the dial says.', cold: 'Well under what the dial says.' } },
       { id: 'look', name: 'Look over the pantry', dur: 0, cost: 0, line: 'A quick look at the sack and the carton.', reads: { '': 'Firm potatoes, a carton in date.', spuds: 'Firm potatoes, a carton in date.', broth: 'Firm potatoes, a carton in date.' } },
-      { id: 'taste', name: 'Taste the broth', dur: 0, cost: 0, line: 'A spoonful, cold.', reads: { '': 'Plain and savoury.', broth: 'Sharp and sour.' } },
+      { id: 'taste', name: 'Taste the broth', dur: 0, cost: 0, line: 'A spoonful, cold.', reads: { '': 'Plain and savory.', broth: 'Sharp and sour.' } },
       { id: 'cut', name: 'Cut a potato open', on: ['you'], dur: 1, cost: 0, line: 'Peel one and cut it in half.', reads: { '': 'White all the way through.', spuds: 'Green under the skin.' } }
     ],
     how: ['Why a cold oven upsets the whole meal', 'Everything else in a roast dinner is timed off the bird. If the oven runs cold, the bird is late, so the gravy (which needs its juices) is late, and anything you started by the clock sits waiting. Find out early, with a thermometer, and start the potatoes by the bird, not by the clock.']
@@ -99,7 +99,7 @@
     id: 'fj-ck-fries', shop: 'cooking', grade: 6,
     title: 'Fries dark outside, raw inside',
     story: 'Since Monday the fries go brown in two minutes and stay raw in the middle. Same fryer, same recipe, says the cook. Some baskets are worse than others. Service is at 5.',
-    scene: 'A busy diner kitchen with one deep fryer. The potatoes came Monday on the supplier\'s refrigerated truck and sit in sacks in the cool room. The oil was last changed nine days ago and is filtered every night. Between rushes the fryer sits idle, heating, for half an hour or more. The cook already turned the dial down from 350 to 325 and it did not help.',
+    scene: 'A busy diner kitchen with one deep fryer. The potatoes come twice a week on the supplier\'s refrigerated truck and sit in sacks in the cool room. The oil man came the same day. The oil was changed last week and is filtered every night. Between rushes the fryer sits idle, heating, for half an hour or more. The cook already turned the dial down from 350 to 325 and it did not help.',
     goal: { name: 'Taste', max: 10 },
     time: { step: 15, unit: 'min', start: 780 }, ticks: 16,
     words: { card: 'Recipe card', stock: 'Pantry', checks: 'Look and test' },

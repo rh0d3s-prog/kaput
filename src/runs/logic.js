@@ -9,7 +9,7 @@
   // out), drain, swap the float, check its contact with a meter, refill, and lift the float by hand before restarting.
   R.add({
     id: 'fj-lg-float', shop: 'logic', grade: 4,
-    title: 'New float switch in the lunch stop',
+    title: 'New float switch over the lunch stop',
     story: 'The rinse tank\'s level control has been overfilling. Swap its float switch while the line is stopped for lunch, and have the line running again by 1:00.',
     scene: 'A parts-washing line in a small plant. The rinse tank has a heater, a fill valve and a float switch that tells the level relay when to stop filling. Stores sent up a spare float from the shelf. The drain was slow to empty the last time the tank was cleaned.',
     goal: { name: 'Uptime', max: 10 },
@@ -62,12 +62,12 @@
     ],
     steps: [
       { id: 'pull', name: 'Pull the old relay, supply', on: ['you', 'helper'], dur: 1, line: 'Label every wire before it comes off.' },
-      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Main isolator off, your lock on, test it dead.' },
+      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Press drive isolator off, your lock on, test it dead. The controller keeps its own supply.' },
       { id: 'fit', name: 'Fit the new relay and supply', on: ['you', 'helper'], dur: 2, after: ['pull'], uses: ['relay', 'psu'], line: 'On the rail, wired to the labels.' },
       { id: 'load', name: 'Load the new program', on: ['plc'], dur: 2, after: ['fit'], line: 'From the laptop, over the cable.' },
       { id: 'doors', name: 'Wire the door switches', on: ['you'], dur: 2, after: ['fit'], line: 'Two channels from each door to the relay.' },
-      { id: 'test', name: 'Open every door, running', on: ['you', 'helper'], dur: 1, after: ['load', 'doors'], opt: true, line: 'One at the press, one at the doors: each must stop it.' },
-      { id: 'restart', name: 'Hand the press back', on: ['you'], dur: 1, after: ['load', 'doors'], line: 'Locks off, sign the work order.' }
+      { id: 'test', name: 'Open every door, running', on: ['you', 'helper'], dur: 1, after: ['load', 'doors'], opt: true, line: 'Lock off, press running: one at the press, one at the doors. Each door must stop it.' },
+      { id: 'restart', name: 'Hand the press back', on: ['you'], dur: 1, after: ['load', 'doors'], line: 'Sign the work order and give the key back.' }
     ],
     rules: [
       { k: 'first', a: 'lock', b: 'pull', loss: 5, why: 'The old relay\'s terminals are live until the press is locked out. A slip shorts the supply and takes the controller down with it.' },
@@ -97,7 +97,7 @@
     id: 'fj-lg-voter', shop: 'logic', grade: 6,
     title: 'Three alarms at once, and no fire',
     story: 'A gas turbine tripped on fire, gas and stop all at once. No fire, no gas, nobody pressed stop. It has tripped twice this month. Have it back on line by 10:00.',
-    scene: 'A turbine on a 2oo3 safety system: three controllers, R, S and T, vote on every signal, so one bad channel should never trip it. The fire, gas and stop inputs share one field junction box on the skid, which is hosed down every morning. The sync alarms from R in the log were cleared last week as nuisance.',
+    scene: 'A turbine on a two-out-of-three safety system: three controllers, R, S and T, vote on every signal, so one bad channel should never trip it. The fire, gas and stop inputs share one field junction box on the skid, which is hosed down every morning. The sync alarms from R in the log were cleared last week as nuisance.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 15, unit: 'min', start: 360 }, ticks: 18,
     words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
@@ -125,11 +125,11 @@
     checks: [
       { id: 'soe', name: 'Read the trip log', dur: 0, cost: 0, line: 'The sequence-of-events log: every signal with its time, to the millisecond.',
         reads: { '': 'Fire, gas and stop all tripped in the same millisecond.', cpux: 'Fire, gas and stop all tripped in the same millisecond.' } },
-      { id: 'run', name: 'Run at full load, watch the vote', on: ['you'], dur: 2, cost: 20, again: 3, adds: ['load'], line: 'Half an hour at full load with the trip outputs bypassed under permit, watching how R, S and T vote.',
+      { id: 'run', name: 'Run at full load, watch the vote', on: ['you'], dur: 2, cost: 20, again: 3, adds: ['load'], line: 'Half an hour at full load, watching on the diagnostics screen how R, S and T vote.',
         reads: { '': 'R, S and T agree the whole run.', cpux: 'R drops to safe for a moment; S and T carry the vote.', psux: 'R drops to safe for a moment; S and T carry the vote.' } },
       { id: 'volts', name: 'Meter R\'s 24 V at full load', on: ['you'], dur: 1, cost: 10, adds: ['load'], line: 'A meter on R\'s rack supply while the turbine runs at full load and the fans cycle.',
         reads: { '': 'A steady 24.1 V as the fans start and stop.', cpux: 'A steady 24.1 V, but R drops to safe for a moment.', psux: 'Sags to 19 V each time the fans start.' } },
-      { id: 'hose', name: 'Hose the skid, watch the inputs', on: ['you'], dur: 1, cost: 10, again: 2, adds: ['wet'], line: 'Turbine stopped, trips bypassed under permit, the morning wash done by hand while you watch the inputs.',
+      { id: 'hose', name: 'Hose the skid, watch the inputs', on: ['you'], dur: 1, cost: 10, again: 2, adds: ['wet'], line: 'Turbine stopped and isolated, the morning wash done by hand while you watch the inputs.',
         reads: { '': 'Every input holds steady through the wash.', boxx: 'Fire, gas and stop drop together while the water runs on the box.' } },
       { id: 'trend', name: 'Trend R, S and T for two hours', on: ['trend'], dur: 8, cost: 100, watch: true, adds: ['load'], line: 'The recorder on every channel and R\'s diagnostics while the turbine runs at full load.',
         reads: { '': 'Two clean hours: no alarms, all three agree.', cpux: 'R\'s sync alarms climb for ten minutes, then R drops to safe.', psux: 'R\'s 24 V dips at each fan start, and R drops to safe once.' } }

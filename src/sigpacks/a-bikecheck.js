@@ -10,10 +10,10 @@
   var SCENES = {
     'bc-clean': 'A donated city bike on the stand at a community bike shop, freshly washed by a volunteer. Before it goes on the sale rack it gets a full safety check. The front wheel spins freely when flicked. The brake levers are at rest and the pedals are still, so nothing else has been tried yet.',
     'bc-rear': 'A hybrid bike that spent two winters chained outside a train station before it was donated. The frame is sound and the tires hold air. The front wheel spins freely when flicked. Nobody has squeezed the brake levers or turned the pedals since it came in.',
-    'bc-front': 'A road bike with drop handlebars, its brake cables running under the bar tape and along the frame. A rider brought it in after a crash into a curb, shaken but unhurt. The front wheel spins freely when flicked. The levers are at rest, and the cable runs are hidden under tape for most of their length.',
-    'bc-drag': 'A commuter bike with disc brakes, sold secondhand after a fall that bent nothing you can see. The owner rode it home without trouble. The front wheel spins freely when flicked. The rear wheel only turns when the pedals do, and the pedals are still.',
+    'bc-front': 'A road bike with drop handlebars and narrow tires. A rider brought it in after a crash into a curb, shaken but unhurt. The front wheel spins freely when flicked. The levers are at rest and the pedals are still.',
+    'bc-drag': 'A commuter bike with derailleur gears, donated after a fall onto its right side that bent nothing you can see. The owner rode it home without trouble. The front wheel spins freely when flicked. The chain is dry and has seen some rain. The pedals are still, and the shifter and the rear lever are at rest.',
     'bc-grind': 'A touring bike that came back from a long trip on wet roads, with mud dried into every corner. It has been washed outside, but not taken apart. The front wheel spins freely when flicked. The pedals are still, and the levers are at rest.',
-    'bc-hub': 'A Dutch-style bike with gears sealed inside the rear hub, so there is no derailleur to look at. The hub shell is closed and takes special tools to strip. The front wheel spins freely when flicked. The grip shifter is in its first position and the pedals are still.'
+    'bc-hub': 'A Dutch-style bike with gears sealed inside the rear hub, so there is no derailleur to look at. The hub shell is closed and takes special tools to strip. The front wheel spins freely when flicked. The grip shifter sits between two clicks and the pedals are still.'
   };
   var MOVES = { 'bc-clean': 'every', 'bc-rear': 'every', 'bc-front': 'walk', 'bc-drag': 'neighbor', 'bc-grind': 'shape', 'bc-hub': 'ports' };
   // Planned grade: safety checks against the clock, some bikes sound.
@@ -31,17 +31,18 @@
     'bc-front': ['How a mechanic walks a brake cable',
       'On a road bike the front brake cable leaves the lever under the bar tape, runs in a housing to a stop on the frame, then as bare cable to the caliper, which closes the pads on the rim. Each stage passes the pull on to the next.\n\n' +
       'The bar housing had been crushed in the crash, so it soaked up part of the pull and the front brake gripped too little. The caliper and pads looked fine, which tempts a quick swap. A mechanic squeezes the lever and checks the pull at each stage in turn, from the lever toward the brake: the trouble sits between the last good stage and the first poor one.\n\n' +
-      'After a crash, check the bars, the levers and the cable runs as well as the wheels. The front brake does most of the stopping.'],    'bc-drag': ['How a rubbing rotor slows the whole wheel',
-      'On a disc brake bike the rotor is bolted to the rear hub and turns with the wheel. The pads sit either side of it with a small gap. When the pedals turn, the chain drives the hub, and the hub turns both the wheel and the rotor.\n\n' +
-      'The rotor was rubbing hard on a pad after the fall, and the drag held back the hub it shares with the wheel. Pedaling, the wheel turned too little and the rotor barely moved. A new chain or hub would not have helped. A mechanic spins the wheel, listens for the rub, and looks through the caliper gap against a light. A rotor can be trued or the caliper realigned.\n\n' +
-      'A rotor is sharp and hot after a ride. Keep fingers clear when the wheel is turning.'],
+      'After a crash, check the bars, the levers and the cable runs as well as the wheels. The front brake does most of the stopping.'],
+    'bc-drag': ['How a bent cage holds back the whole drive',
+      'The pedals drive the chain over the cogs on the rear hub, and the hub turns the wheel. On its way back to the front the chain threads through the cage under the derailleur, around two small pulleys. To change gear, the shift cable moves the cage sideways, and the running chain follows it to the next cog.\n\n' +
+      'The cage had been bent in the fall and was pinching the chain. Pedaling, the drag held the chain back, so the rear wheel got too little, and the chain would not follow the shifter at all. A new chain or a hub service would not have helped: the wheel was only the victim. A mechanic turns the cranks by hand and watches the chain run through the cage, then sights the cage against the cogs from behind.\n\n' +
+      'A bent cage or hanger can often be straightened with the right gauge. Left alone, it can throw the chain into the spokes.'],
     'bc-grind': ['How a mechanic hears a rough hub',
       'Pedaling drives the chain, the chain drives the rear hub, and the hub turns the wheel. Inside the hub, bearings let the axle turn smoothly. Grit or water inside makes them grind.\n\n' +
       'The rear hub was grinding after wet roads, so the wheel turned roughly when pedaled. The chain looked muddy too, so it was a suspect. A mechanic turns the cranks slowly and feels each part in turn: a smooth chain with a rough wheel points at the hub. Off the bike, a hub axle turned by hand feels gritty or notchy when the bearings are rough.\n\n' +
       'Many hubs can be opened, cleaned and regreased. Sealed bearings are pressed out and replaced.'],
     'bc-hub': ['How an internal gear hub is checked from outside',
       'An internal gear hub keeps its gears inside the rear hub shell, out of the rain. The chain turns the hub driver, the grip shifter pulls a cable that picks the gear, and the hub gears need both to turn the wheel in the chosen gear.\n\n' +
-      'This bike was sound. With the pedals still and the shifter in first, nothing showed whether the hub worked in every gear, and the shell hid the gears themselves. A mechanic turns the pedals and works through each gear, watching the wheel and listening for slips. Good drive out of the hub in each gear clears it without stripping it.\n\n' +
+      'This bike was sound. With the pedals still and the shifter between gears, nothing showed whether the hub worked in every gear, and the shell hid the gears themselves. A mechanic turns the pedals and works through each gear, watching the wheel and listening for slips. Good drive out of the hub in each gear clears it without stripping it.\n\n' +
       'Most internal hubs have a mark or a window that shows when the shift cable is adjusted right.']
   };
   function job(id, says, rig) {
@@ -76,22 +77,24 @@
       story: 'A hybrid that lived two winters at a train station. The front wheel spins freely and the tires hold air. Safety check, please.',
       parts: bike(), modules: [], fault: [11, 'weak'], limit: { min: 30 }, manual: man() }),
 
-    // The rotor turns with the wheel off the same hub: whatever holds the hub back shows on the wheel.
-    job('bc-drag', [['Front wheel', 'steady']], { title: 'Check the disc commuter',
-      story: 'A disc brake commuter, bought secondhand after a small fall. The front wheel spins freely. Check it before it goes out again, please.',
+    // The chain turns the hub and runs back through the cage: whatever holds the chain back shows on the wheel first.
+    job('bc-drag', [['Front wheel', 'steady']], { title: 'Check the commuter bike',
+      story: 'A commuter bike with derailleur gears, donated after a small fall. The front wheel spins freely. Check it before it goes out again, please.',
       parts: [p('supply', 0, 2, 'Rider'), p('wire', 1, 0, 'Front hub', [0]), p('load', 2, 0, 'Front wheel', [1]),
-        p('switch', 1, 2, 'Pedals', [0], { on: 0 }), p('wire', 2, 2, 'Chain', [3]), p('wire', 3, 2, 'Rear hub', [4]),
-        p('load', 4, 1, 'Rear wheel', [5]), p('load', 4, 3, 'Rear rotor', [5]),
-        p('switch', 1, 4, 'Rear lever', [0], { on: 0 }), p('wire', 2, 4, 'Brake hose', [8]), p('load', 3, 4, 'Rear brake', [9])],
+        p('switch', 1, 2, 'Pedals', [0], { on: 0 }), p('wire', 2, 2, 'Chain', [3]), p('wire', 3, 1, 'Rear hub', [4]), p('load', 4, 1, 'Rear wheel', [5]),
+        p('wire', 3, 3, 'Pulley cage', [4]), p('switch', 1, 4, 'Right shifter', [0], { on: 0 }), p('wire', 2, 4, 'Shift cable', [8]),
+        p('and', 4, 3, 'Derailleur', [7, 9]), p('load', 5, 3, 'Gear change', [10]),
+        p('switch', 1, 5, 'Rear lever', [0], { on: 0 }), p('wire', 2, 5, 'Rear cable', [12]), p('load', 3, 5, 'Rear brake', [13])],
       modules: [], fault: [7, 'short'], limit: { min: 30 },
       manual: {
-        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain, which turns the rear hub. The hub turns the rear wheel and the rotor bolted to it, so both share what the hub passes on. The rear brake hangs off its lever and hose. With a lever at rest or the pedals still, nothing after it shows anything, sound or not.',
+        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain, which turns the rear wheel through the rear hub. On its way back the chain runs through the two small pulleys that hang below the derailleur. The derailleur changes gear only while the chain is running through them and the shift cable pulls. The rear brake hangs off its lever and cable. With a lever at rest or the pedals still, nothing after it shows anything, sound or not.',
         modules: {},
         parts: { 0: 'Rider: a steady, right amount of effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely at the right amount.',
-          3: 'Pedals: turned or still.', 4: 'Chain: pedals to the rear hub.', 5: 'Rear hub: turns the rear wheel and the rotor.', 6: 'Rear wheel: turns at the right amount when pedaled.',
-          7: 'Rear rotor: the brake disc, turns with the rear wheel.', 8: 'Rear lever: squeezed or at rest.', 9: 'Brake hose: rear lever to the rear caliper.',
-          10: 'Rear brake: grips the rotor at the right amount.' },
-        notes: ['Tip: two things turned by one hub share what it passes on. When one slows and the other stops, look at what holds the hub back.', BACK] } }),
+          3: 'Pedals: turned or still.', 4: 'Chain: pedals to the rear hub, and back through the pulley cage.', 5: 'Rear hub: turns the rear wheel.', 6: 'Rear wheel: turns at the right amount when pedaled.',
+          7: 'Pulley cage: carries the returning chain on two small pulleys under the derailleur.', 8: 'Right shifter: clicked or at rest.', 9: 'Shift cable: right shifter to the derailleur.',
+          10: 'Derailleur: moves the chain to the next cog. It needs the chain running through the cage and a pull from the shift cable.', 11: 'Gear change: the chain climbs to the next cog at the right amount.',
+          12: 'Rear lever: squeezed or at rest.', 13: 'Rear cable: rear lever to the rear brake.', 14: 'Rear brake: grips the rim at the right amount.' },
+        notes: ['Tip: everything the chain runs through shares the chain. A part that looks poor may only be the victim of a neighbor, so read both before you blame one.', BACK] } }),
 
     // The front brake's pull passes through four stages: walk the pull from the lever.
     job('bc-front', [['Front wheel', 'steady']], { title: 'Check the road bike',
@@ -131,6 +134,6 @@
           3: 'Pedals: turned or still.', 4: 'Chain: pedals to the hub driver.', 5: 'Hub driver: takes the drive into the hub.', 6: 'Grip shifter: picks the gear.',
           7: 'Shift cable: grip shifter to the hub gears.', 8: 'Hub gears: need the drive and the shift cable before they turn the wheel.', 9: 'Rear wheel: turns at the right amount when pedaled.',
           10: 'Rear lever: squeezed or at rest.', 11: 'Rear cable: rear lever to the rear brake.', 12: 'Rear brake: grips the rim at the right amount.' },
-        notes: ['Tip: a sealed box is checked by what comes out of it. Turn the pedals and work the shifter, and read the wheel.', BACK] } })
+        notes: ['Tip: a sealed box is checked by what comes out of it. Turn the pedals, work the shifter, then stop the pedals, and read the wheel each time.', BACK] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

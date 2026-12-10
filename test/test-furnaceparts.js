@@ -89,7 +89,7 @@ if (set) {
   // Cut from the deep furnace: every real part here has the name of a part in the tree, or is a feed named after a port.
   const F = require('../src/sigpacks/d-furnace.js'), tree = F.furnaceTree([0, 5, 'dead'], 't', 's'), names = {};
   tree.boards.forEach(b => b.parts.forEach(q => { names[q.n] = 1; }));
-  const extra = { 'Gas line': 1, 'Gas gauge': 1, 'Draft': 1, 'Board input': 1, 'Cabinet light': 1, 'Heat signal': 1 };
+  const extra = { 'Gas line': 1, 'Gas gauge': 1, 'Draft': 1, 'Ready light': 1, 'Cabinet light': 1, 'Heat signal': 1 };
   set.jobs.forEach(j => j.rig.parts.forEach(q => ok(names[q.n] || extra[q.n], j.id + ': ' + q.n + ' is a part of the deep furnace')));
   ok(set.jobs.filter(j => (j.rig.modules || []).length).map(j => j.id).join() === 'fp-valve', 'one job has a closed box to read before opening');
 }

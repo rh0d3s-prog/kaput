@@ -27,8 +27,8 @@ const BRITISH = /\b(colour|centre|metre|favour|behaviour|grey|tyre|programme|ana
 
 const IDS = ['ap-micro', 'ap-disposal', 'ap-washer', 'ap-dryer', 'ap-oven', 'ap-garage', 'ap-defrost', 'ap-front', 'ap-nuke', 'ap-dish', 'ap-high', 'ap-lock'];
 // Par is part of each job's identity: a change to the engine or a rig that moves it should be noticed.
-const PARS = { 'ap-micro': 1, 'ap-disposal': 3, 'ap-washer': 3, 'ap-dryer': 3, 'ap-oven': 3, 'ap-garage': 3, 'ap-defrost': 3, 'ap-front': 4, 'ap-nuke': 5,
-  'ap-dish': 3, 'ap-high': 5, 'ap-lock': 6 };
+const PARS = { 'ap-micro': 1, 'ap-disposal': 3, 'ap-washer': 3, 'ap-dryer': 3, 'ap-oven': 3, 'ap-garage': 3, 'ap-defrost': 3, 'ap-front': 4, 'ap-nuke': 6,
+  'ap-dish': 4, 'ap-high': 5, 'ap-lock': 6 };
 
 const set = SC.sets().find(s => s.id === 'appliance'), raw = RAW.appliance;
 ok(!!set, 'the appliance set is registered');
