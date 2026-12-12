@@ -77,14 +77,12 @@ T.expect(!/sig-setdone/.test(T.html()), 'a set with jobs left says nothing of th
 
 // Today: with a shop picked and a job solved in it, the shop's next job leads, and the Academy is one press away.
 const T5 = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'plumbing' }, signal: { jobs: { [jobs[0].id]: { stars: 3, total: 1, par: 1, verdict: 'proven' } } } } }) } });
-T5.expect(new RegExp('tcard-next[\\s\\S]*Next in Home plumbing[\\s\\S]*data-id="' + jobs[1].id + '"').test(T5.html()), 'Today leads with the shop once a shop job is solved');
-T5.expect(/tcard-next[\s\S]*data-to="academy"/.test(T5.html()), 'and keeps the Academy one press away');
-T5.hash('#work');
-T5.expect(new RegExp('shop-line[\\s\\S]*data-id="' + jobs[1].id + '"[^>]*>Next job<').test(T5.html()), 'Work offers the next job of your shop beside its name');
+T5.expect(new RegExp('pl-hero[\\s\\S]*Next in Home plumbing[\\s\\S]*data-id="' + jobs[1].id + '"').test(T5.html()), 'Today leads with the shop once a shop job is solved');
+T5.expect(/pl-hero[\s\S]*data-act="acad-lesson" data-i="0">Lesson 1</.test(T5.html()), 'and keeps the Academy one press away');
 T5.hash('#trades');
 T5.expect(/1\/\d+ done/.test(T5.html()) || /Your shop/.test(T5.html()), 'a shop tile shows progress once started');
 const T6 = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'plumbing' } } }) } });
-T6.expect(/tcard-next[\s\S]*Start lesson 1/.test(T6.html()), 'a shop with nothing solved still starts with the Academy');
+T6.expect(/pl-hero[\s\S]*Start lesson 1/.test(T6.html()), 'a shop with nothing solved still starts with the Academy');
 
 // A random job is not from a set: no Next job.
 const T4 = boot({});
@@ -95,7 +93,7 @@ T4.expect(!/Something is off: check/.test(T4.html()), 'a random job tells its st
 const T7 = boot({ hash: '#jobs-plumbing' });
 T7.key('Escape'); T7.expect(T7.sandbox.location.hash === '#shop-plumbing' || /Make it my shop|shop-line|shell-blurb/.test(T7.html()) && T7.html().includes('Home plumbing'), 'Escape on a set goes to its shop');
 T7.key('Escape'); T7.expect(T7.html().includes('>All shops</h1>'), 'Escape on a shop goes to All shops');
-T7.key('Escape'); T7.expect(/<h1 class="shell-title">Work<\/h1>/.test(T7.html()), 'Escape on All shops goes to Work');
+T7.key('Escape'); T7.expect(/<h1 class="sr-only">Play<\/h1>/.test(T7.html()), 'Escape on All shops goes to Play');
 // Make: Your shared jobs opens the players' page on its Your jobs tab.
 const T8 = boot({ hash: '#make' });
 T8.click('make-shared');

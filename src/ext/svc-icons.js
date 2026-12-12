@@ -6,8 +6,8 @@
    attributes, and gets a picture, its cost as pips (one per test) or a price, an aria-label with the old words, and
    data-tip, the text of its tip. Nothing else about the button changes, so every action, key and guide still works.
 
-   Words or icons: save.x.ui = { labels: 'auto' | 'words' | 'icons' } (Settings, Play). Auto shows words in the
-   Academy and until IC_AFTER jobs are solved, then icons. IC_FORCE overrides it (the test harness sets 'words', so
+   Words or icons: save.x.ui = { labels: 'auto' | 'words' | 'icons' } (Settings, Play). Auto shows each
+   picture with its name under it (v77: names stay for good, they fit and read better than pictures alone). IC_FORCE overrides it (the test harness sets 'words', so
    tests written against the words read the page as they always did).
 
    Tips: one floating element (#ic-tip). A mouse shows it on hover after a short wait, the keyboard on focus, a
@@ -75,9 +75,10 @@ function icMode(g) {
   if (IC_FORCE === 'words' || IC_FORCE === 'icons') return IC_FORCE;
   var p = icPref();
   if (p !== 'auto') return p;
-  if (g && g.src && g.src.set === 'academy') return 'caps';
-  return sigData().solved >= IC_AFTER ? 'icons' : 'caps';
+  return 'caps';
 }
+// Past the first jobs (and outside the Academy) the empty tray's instructions give way to the docked Suspects board.
+function icKnown(g) { return !(g && g.src && g.src.set === 'academy') && sigData().solved >= IC_AFTER; }
 function icText(html) { return String(html).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
 // The cost in a button's words ("Meter · 1 test", "Fix this part · $5", "Swap the module · counts as 4 · $200"):
 // tests as pips, money as it reads, and minutes as they read on a job scored by its bill (where they are the only
@@ -109,7 +110,7 @@ function icDecorate(h, caps) {
     } else extra = icCost(parts.slice(1));
     var tip = text + (M[1] ? '. ' + M[1] : '');
     return '<button class="' + cls + ' ic" data-act="' + act + '"' + attrs.replace(/ title="[^"]*"/, '') + ' data-tip="' + tip + '"' + (/ aria-label="/.test(attrs) ? '' : ' aria-label="' + text + '"') + '>' +
-      pic + (caps ? '<span class="ic-cap" aria-hidden="true">' + parts[0].replace(/\s*\d+\/\d+$/, '') + '</span>' : '') + extra + '</button>';
+      pic + (caps ? '<span class="ic-cap" aria-hidden="true">' + parts[0].replace(/\s*\d+\/\d+$/, '').replace('Bench log', 'Log') + '</span>' : '') + extra + '</button>';
   });
   // Wrong fixes as strikes: one mark for each spare, filled once it is used.
   h = h.replace(/<b>(\d)\/(\d)<\/b><span>wrong fixes<\/span>/, function (all, a, b) {
@@ -151,20 +152,21 @@ AFTER_RENDER.push(function () {
   if (app.screen !== 'sigplay') return;
   var g = app.sig;
   if (!g || g.G.solved || g.G.failed) return;
-  var h = $app.innerHTML, was = h, mode = icMode(g), icons = mode === 'icons';
+  var h = $app.innerHTML, was = h, mode = icMode(g), icons = mode === 'icons' || (mode === 'caps' && icKnown(g));
   // The dock comes with the icons: in words the empty tray holds the instructions a new player needs, and both do not fit.
   if (icons && icWide() && !g.sel && !g.endArm && !g.drawer && !g.manual && !g.fixing) {
     var dock = icDockHTML(g);
     if (dock) h = h.replace('<section class="log sig-log"', function (m) { return dock + m; }).replace('class="play sig-play ', 'class="play sig-play has-dock ');
   }
   if (mode !== 'words') h = icDecorate(h, mode === 'caps');
+  if (mode === 'caps' && icons) h = h.replace('ic-on ic-caps ', 'ic-on ic-caps ic-known ');
   if (h !== was) $app.innerHTML = h;
 });
 
 /* ---------- Settings: words or icons ---------- */
 function icSettingHTML() {
   var p = icPref(), opts = [['auto', 'Auto'], ['words', 'Words'], ['icons', 'Icons']];
-  return '<div class="set-row"><div><b>Buttons on the bench</b><p class="muted">Auto names each icon for your first ' + IC_AFTER + ' jobs and in the Academy. Hover or hold an icon to read what it does.</p></div>' +
+  return '<div class="set-row"><div><b>Buttons on the bench</b><p class="muted">Auto shows a picture and a name. Hover or hold a button to read what it does.</p></div>' +
     '<span class="ic-set" role="group" aria-label="Buttons on the bench">' + opts.map(function (o) {
       return '<button class="btn small' + (p === o[0] ? ' on' : '') + '" data-act="ic-labels" data-v="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</span></div>';

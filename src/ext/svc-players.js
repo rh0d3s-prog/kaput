@@ -801,30 +801,19 @@ function plyRowMeta() {
   var M = plyModel(), nf = plyFreshCount(M), ns = M.series.filter(function (s) { return !s.broken; }).length;
   return nf ? nf + ' fresh to test' : plural(M.jobs.filter(plySeen).length, 'job', 'jobs') + ' shared' + (ns ? ' · ' + plural(ns, 'series', 'series') : '');
 }
-HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 85, html: function () {
-  return rowButton('players', 'Made by players', 'Jobs other players built.', plyRowMeta());
-} });
 HOME_ROWS.push({ section: 'make', group: 'Play', order: 10, html: function () {
   return rowButton('players', 'Play what players made', 'Jobs other players built and shared.', plyRowMeta());
 } });
-// The back arrow of Made by players leads where the player came from: a shop's page, Build, else Work.
+// The back arrow of Made by players leads where the player came from: a shop's page, else Community.
 AFTER_RENDER.push(function () {
   var s = String(app.screen || '');
-  if (/^shop-[a-z0-9-]+$/.test(s) || s === 'make' || s === 'work' || s === 'home') app.plyFrom = s === 'home' ? 'work' : s;   // from Today: Work, which lists it
+  if (/^shop-[a-z0-9-]+$/.test(s) || s === 'make') app.plyFrom = s;
 });
 Object.defineProperty(BACK_TO, 'players', { configurable: true, enumerable: true, get: function () {
   var f = app.plyFrom;
   if (typeof f === 'string' && /^shop-[a-z0-9-]+$/.test(f) && SCREENS[f]) return [f, plyShopName(f.slice(5))];
-  if (f === 'make') return ['make', SHELL_LABEL.make];
-  return ['work', 'Work'];
+  return ['make', SHELL_LABEL.make];
 } });
-// Today, for a player who holds the maker licence, while their shop has no player board yet: an ask to build the first.
-function plyBuildFirstCard(M) {
-  var shop = typeof shellShop === 'function' ? shellShop() : '';
-  if (!shop || !PLY.me || !plyLicence().ok || plyShopJobs(M, shop).length) return '';
-  return '<section class="tcard tcard-small tcard-ply"><p class="eyebrow">From players</p><p class="tcard-title">No ' + esc(plyShopName(shop)) + ' board from a player yet</p>' +
-    '<p class="muted">You have proven enough jobs to make one. Build the first, and it shows on the shop page for everyone.</p><div class="actions"><button class="btn small" data-act="go" data-to="write">Build one</button></div></section>';
-}
 // Every shop's page has a card for its player boards: first among the shop's sets once it has some, last while it has
 // none (then it asks for the first one). Not shown on a page with no shared list.
 function plyShopRowHTML(id) {
@@ -847,15 +836,6 @@ function plyShopRowHTML(id) {
   HOME_ROWS.push({ section: 'trades', group: p.name, get order() { return PLY.got.shelf && plyShopJobs(plyModel(), p.id).length ? 5 : 95; },
     when: function () { return PLY.state !== 'off'; }, html: function () { return plyShopRowHTML(p.id); } });
 });
-// Today: the card after the job of the week, while fresh boards wait for testers (src/ext/shell.js asks for it).
-function plyTodayCard() {
-  if (!PLY.got.shelf || !PLY.got.plays) return '';
-  var M = plyModel(), pool = plyPool(M, true);
-  if (!pool.length) return (typeof plySerTodayCard === 'function' && plySerTodayCard()) || plyBuildFirstCard(M);
-  return '<section class="tcard tcard-small tcard-ply"><p class="eyebrow">From players · fresh boards</p><p class="tcard-title">' + plural(pool.length, 'board needs', 'boards need') + ' testers</p>' +
-    '<p class="muted">Be one of the first ' + PLY_FRESH + ' to try a new board.</p><div class="actions"><button class="btn small" data-act="ply-test">Test one</button><button class="btn small quiet" data-act="go" data-to="players">See all</button></div></section>';
-}
-
 /* ---------- actions ---------- */
 ACT['ply-open'] = function (el) { var st = plyUi(), j = plyFind(el && el.getAttribute('data-key')); if (j && plySeen(j)) { st.open = j.key; st.otab = 'about'; st.arm = ''; st.rep = ''; st.maker = ''; st.filters = false; render(); } };
 ACT['ply-close'] = function () { var st = plyUi(); st.open = ''; st.arm = ''; st.rep = ''; render(); };

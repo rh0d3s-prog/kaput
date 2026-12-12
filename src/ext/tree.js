@@ -14,6 +14,7 @@
    The framing (src/ext/framing.js) is: the customer's question after a solve, the Suspects drawer (the board on
    screen), skills and the field manual card. */
 var KL = window.KaputLevels;
+var TREE_UP = 330;   // the height in px that a phone's level screen takes around the board
 var TREE_MIN_COLS = 4, TREE_MIN_ROWS = 2;        // a tiny board keeps this much room, so three parts are not drawn huge
 
 /* ---------- the job on screen ---------- */
@@ -131,6 +132,17 @@ function treePartAria(g, b, i, R) {
    culpritCls. Everything that can be picked carries data-act="tree-sel" and data-s. */
 function treeBoardSVG(g, b, o) {
   o = o || {};
+  // On a phone the board stands upright when that shows all of it at a readable size (sgUpright, signal-board.js);
+  // a board too big for that lies down and pans, as before.
+  var x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  g.T.B[b].parts.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  var up = sgUpright(Math.max(x1 - x0 + 1, 3), y1 - y0 + 1, { up: TREE_UP }, g.T.B[b]);
+  if (up && up.s < .52) up = null;
+  if (!up) return treeBoardDraw(g, b, o);
+  SG_UP = up;
+  try { return treeBoardDraw(g, b, o); } finally { SG_UP = null; }
+}
+function treeBoardDraw(g, b, o) {
   var T = g.T, G = g.G, bd = T.B[b], P = bd.parts, M = bd.modules || [], sk = g.rig.skin, R = treeReadMap(g, b), s = [], i, j, k;
   var hid = 'treehatch' + (++uidSeq), vis = [], outs = bd.outs || [];
   for (i = 0; i < P.length; i++) vis.push(treeVis(g, b, i, o.reveal));
@@ -138,17 +150,18 @@ function treeBoardSVG(g, b, o) {
   function under(q) { var m = T.modOf[b][q]; return m >= 0 && closed(m) ? m : -1; }
   var x0 = 99, x1 = -1, y0 = 99, y1 = -1;
   P.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
-  var bw = x1 - x0 + 1, bh = y1 - y0 + 1, vw = Math.max(bw, TREE_MIN_COLS), vh = Math.max(bh, TREE_MIN_ROWS);
-  s.push('<svg class="board sig-board tree-board" viewBox="' + sgn(x0 * SG_W - (vw - bw) * SG_W / 2) + ' ' + sgn(y0 * SG_H - (vh - bh) * SG_H / 2) + ' ' + (vw * SG_W) + ' ' + (vh * SG_H) +
+  var bw = x1 - x0 + 1, bh = y1 - y0 + 1, vw = Math.max(bw, TREE_MIN_COLS), vh = Math.max(bh, TREE_MIN_ROWS), up = SG_UP, ur = up ? sgRect(x0, y0, x1, y1) : null;
+  if (up) s.push('<svg class="board sig-board tree-board sig-up' + (up.side ? ' sig-up-side' : '') + '" viewBox="' + ur.x + ' ' + ur.y + ' ' + ur.w + ' ' + ur.h + '" style="max-width:' + Math.ceil(ur.w * up.s) + 'px" role="group" aria-label="' + esc(treeBName(g, b)) + '">');
+  else s.push('<svg class="board sig-board tree-board" viewBox="' + sgn(x0 * SG_W - (vw - bw) * SG_W / 2) + ' ' + sgn(y0 * SG_H - (vh - bh) * SG_H / 2) + ' ' + (vw * SG_W) + ' ' + (vh * SG_H) +
     '" style="--tmin:' + (vw * 62) + 'px;min-width:' + (vw * 62) + 'px;max-width:' + (vw * 128) + 'px" role="group" aria-label="' + esc(treeBName(g, b)) + '">');
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern></defs>');
   // Open modules of this board: a labelled dashed outline under their parts.
   for (k = 0; k < M.length; k++) {
     if (closed(k)) continue;
-    var ob = treeModCells(bd, k);
+    var ob = treeModCells(bd, k), or = sgRect(ob.x0, ob.y0, ob.x1, ob.y1);
     s.push('<g class="sig-mod open d1' + (o.sel === 'm' + k ? ' sel' : '') + '"' + (o.act ? ' data-act="tree-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k].name) + ', open module">' +
-      '<rect class="sig-mod-open" x="' + (ob.x0 * SG_W + 3) + '" y="' + (ob.y0 * SG_H + 3) + '" width="' + ((ob.x1 - ob.x0 + 1) * SG_W - 6) + '" height="' + ((ob.y1 - ob.y0 + 1) * SG_H - 6) + '" rx="8"/>' +
-      '<text class="sig-mod-name" x="' + ((ob.x0 + ob.x1 + 1) * SG_W / 2) + '" y="' + ((ob.y1 + 1) * SG_H + 1) + '">' + esc(M[k].name) + '</text></g>');
+      '<rect class="sig-mod-open" x="' + (or.x + 3) + '" y="' + (or.y + 3) + '" width="' + (or.w - 6) + '" height="' + (or.h - 6) + '" rx="8"/>' +
+      '<text class="sig-mod-name" x="' + (or.x + or.w / 2) + '" y="' + (or.y + or.h + 1) + '">' + esc(M[k].name) + '</text></g>');
   }
   // Wires, except those running entirely inside one closed module. A unit takes its feeds on its left edge; a port
   // hangs off the right edge of its unit.
@@ -167,7 +180,12 @@ function treeBoardSVG(g, b, o) {
       var wx1 = sgx(a) + edgeOut(ins[j]), wy1 = sgy(a), wx2 = sgx(P[i]) - edgeIn(i), wy2 = sgy(P[i]);
       if (vis[i] === 'full' && P[i].t === 'box') wy2 += (j - (ins.length - 1) / 2) * 13;
       else if (vis[i] === 'full' && !KL.LEVEL_PARTS[P[i].t]) wy2 += sigInY(P[i], j);
-      var supw = !KL.LEVEL_PARTS[P[i].t] ? sigSupWire(P[i], j, wx1, wy1, sgx(P[i]), sgy(P[i]), vis[i] === 'full') : '';
+      if (up) {
+        // Down the screen: x is the way the flow runs, y is across it (sgRoute turns them back).
+        wx1 = sgy(a) + (edgeOut(ins[j]) === 9 && up.side ? 9 : up.side ? edgeOut(ins[j]) : up.gap); wy1 = sgx(a);
+        wy2 += sgx(P[i]) - sgy(P[i]); wx2 = sgy(P[i]) - edgeIn(i);
+      }
+      var supw = !up && !KL.LEVEL_PARTS[P[i].t] ? sigSupWire(P[i], j, wx1, wy1, sgx(P[i]), sgy(P[i]), vis[i] === 'full') : '';
       if (supw) { s.push(supw); continue; }
       wjobs.push({ net: ins[j], to: i, ca: a.x, ra: a.y, cb: P[i].x, rb: P[i].y, x1: wx1, y1: wy1, x2: wx2, y2: wy2, cls: P[i].t === 'port' ? ' tree-portwire' : '', fx: Math.max(0, P[i].x - x0) });
     }
@@ -180,16 +198,17 @@ function treeBoardSVG(g, b, o) {
     if (!closed(k)) continue;
     var c = treeModCells(bd, k), body = '', nPorts = Object.keys(T.mports[b][k]).length;
     if (c.rect) {
-      var rx = c.x0 * SG_W + 4, ry = c.y0 * SG_H + 4, rw = (c.x1 - c.x0 + 1) * SG_W - 8, rh = (c.y1 - c.y0 + 1) * SG_H - 8;
+      var cr = sgRect(c.x0, c.y0, c.x1, c.y1), rx = cr.x + 4, ry = cr.y + 4, rw = cr.w - 8, rh = cr.h - 8;
       body = '<rect class="hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '"/><rect class="sig-mod-body" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
         '<rect class="hatch" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9" fill="url(#' + hid + ')"/>';
     } else {
       c.cells.forEach(function (p) {
-        var cx = p.x * SG_W + 2, cy = p.y * SG_H + 2;
-        body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6"/><rect class="hatch" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6" fill="url(#' + hid + ')"/>';
+        var pr = sgRect(p.x, p.y, p.x, p.y), cx = pr.x + 2, cy = pr.y + 2, at = '" width="' + (pr.w - 4) + '" height="' + (pr.h - 4) + '" rx="6"';
+        body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + at + '/><rect class="hatch" x="' + cx + '" y="' + cy + at + ' fill="url(#' + hid + ')"/>';
       });
     }
-    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H + 1 : (c.cells[0].y + 1) * SG_H + 3;   // on the block's bottom edge, clear of its ports' names
+    var nb = c.rect ? sgRect(c.x0, c.y0, c.x1, c.y1) : sgRect(c.cells[0].x, c.cells[0].y, c.cells[0].x, c.cells[0].y);
+    var lx = c.rect || up ? nb.x + nb.w / 2 : sgx(c.cells[0]), ly = nb.y + nb.h + (c.rect ? (up && up.side ? -9 : 1) : 3);   // on the block's bottom edge, clear of its ports' names
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + '"' + (o.act ? ' data-act="tree-sel" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
@@ -203,7 +222,7 @@ function treeBoardSVG(g, b, o) {
       'sig-part t-' + p.t + (p.t === 'box' ? ' tree-box' + (treeVisited(g, p.b) || o.reveal ? ' entered' : '') : '');
     var gg = '<g class="' + kind + cls + '"' + (o.act ? ' data-act="tree-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + treePartAria(g, b, i, R) +
       (vis[i] === 'port' ? ', port of ' + esc(M[T.modOf[b][i]].name) : '') + '" transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + Math.max(0, p.x - x0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
-    gg += '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
+    gg += up ? '<rect class="hit" x="' + (-up.tx) + '" y="' + (-up.ty) + '" width="' + up.w + '" height="' + up.h + '"/>' : '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += p.t === 'box' && vis[i] === 'full' ? '<rect class="selbox" x="-35" y="-35" width="70" height="70" rx="13"/>' : '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
     if (vis[i] === 'port' || p.t === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
     else if (p.t === 'in') gg += '<path class="tree-arrow" d="M-27 0 H-12 M-17 -5 L-12 0 L-17 5"/><circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
@@ -223,13 +242,13 @@ function treeBoardSVG(g, b, o) {
     }
     // A part whose output leaves this board, up to a port of its unit: an arrow off its top right corner.
     if (vis[i] === 'full' && outs.indexOf(i) >= 0) gg += '<path class="tree-arrow tree-outmark" d="M22 -22 L33 -33 M26 -33 H33 V-26"/>';
-    gg += labelSVG(p.n) + '</g>';
+    gg += (up ? sgUpLabel(p.n, R.scope[i] !== undefined || R.meter[i] !== undefined) : labelSVG(p.n)) + '</g>';
     s.push(gg);
   }
   // Instrument chips at the points that have a reading. A carried reading is drawn dashed.
   for (i = 0; i < P.length; i++) {
     if (vis[i] === 'hidden') continue;
-    var cx2 = sgx(P[i]) - 30, cy2 = P[i].y * SG_H + 3, cc = R.carried[i] ? 'chip-carried' : 'chip-read', from = R.carried[i] ? ', carried from ' + T.B[R.carried[i].b].parts[R.carried[i].p].n : '';
+    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? sgy(P[i]) + (up.side ? 5 : -37) : P[i].y * SG_H + 3, cc = R.carried[i] ? 'chip-carried' : 'chip-read', from = R.carried[i] ? ', carried from ' + T.B[R.carried[i].b].parts[R.carried[i].p].n : '';
     if (R.scope[i] !== undefined) s.push(sigChipG('scope', R.scope[i], cx2, cy2, sigCap(sigTool(sk, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], sk, P[i]) + from, cc, sk));
     else if (R.meter[i] !== undefined) s.push(sigChipG('meter', R.meter[i], cx2, cy2, sigCap(sigTool(sk, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], sk, P[i]) + from, cc, sk));
   }

@@ -171,12 +171,11 @@ function viewHow() {
     '<li><span>Comebacks: a new part where the trouble shows can die the same way. Then the customer comes back, and you look upstream.</span></li>' +
     '<li><span>Inspections: sometimes nothing is wrong. Check enough to be sure, then sign it off, before the time runs out.</span></li></ol></section>';
   R.play = fitTopics('how-play', [['Academy', 'Fourteen short lessons, one idea each, with a guide the first time and a field note at the end.'],
-      ['Today', 'One service job a day, the same for everyone. Automotive adds the Garage daily.'],
-      ['Shops', 'Pick your shop under Work: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
+      ['Today’s job', 'One service job a day, the same for everyone, on Play. Every shop has a daily of its own too.'],
+      ['Shops', 'Pick your shop on Play: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
       ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
-      ['Community', 'What players make. Play: boards other players built, by shop, rating and length, and series of them played in a row. Build: a job of your own; put parts on a board, break one, and the game checks it is fair, or remix a job you solved. Share it with players, or copy it as a code.'],
-      ['Rated and Sprint', 'Under Work, Challenges: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
-      ['Made by players', 'Under Community, on every shop page, and under Work: jobs other players built. Test the fresh ones, play, vote, run a series.'],
+      ['Community', 'What players make. Play: boards other players built, by shop, rating and length, and series of them played in a row. Build: a job of your own; put parts on a board, break one, and the game checks it is fair, or remix a job you solved. Share it with players, or copy it as a code. Every shop page has the boards players made for it.'],
+      ['Rated and Sprint', 'Under More ways to play: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
       ['Deep systems', 'A whole machine, such as a car, a PC or a furnace, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
       ['At a keyboard', 'Arrow keys move between parts. M measures, S scopes, F flips, O opens a cover, X fixes, H asks for a hint, I looks inside a unit, U goes up, Escape closes what is open, and on the shop pages it steps back up, from a set to its shop to All shops. During a call, 1 to 4 pick a level and 0 means no idea. After a fix, 1 to 4 pick the explanation, and on the result N opens the next job of the set.']
     ].map(function (w, i) { return ['w' + i, w[0], '<p>' + w[1] + '</p>']; }), 'Ways to play');
@@ -194,11 +193,7 @@ function viewHow() {
 }
 SCREENS.rules = viewHow;
 
-/* ---------- Learn and Work cards ---------- */
-HOME_ROWS.push({ section: 'learn', group: 'Path', order: 10, html: function () {
-  var p = acadProgress();
-  return rowButton('academy', 'Academy', 'Short jobs, one idea each, with a guide.', p.done + '/' + p.of + ' done<br><span class="stars">' + p.stars + ' ★</span>');
-} });
+/* ---------- cards on Learn (its lesson path is in src/ext/play.js) ---------- */
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 10, html: function () {
   var p = acadProgress();
   return rowButton('guide', 'Field notes', 'The idea of each lesson you finish.', p.done + '/' + p.of + ' notes');

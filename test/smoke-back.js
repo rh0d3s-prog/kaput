@@ -8,7 +8,7 @@ const keyOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return keyOf(d); };
 const KEY = ago(0);
 const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id: 'logic' }, shell: { seen: 1 } }, x) }) });
-const next = T => (/<section class="tcard[^"]*tcard-next[^"]*"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+const next = T => (/<section class="pl-hero[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
 const g = (J, verdict, kind) => ({ recorded: true, G: { verdict, solved: true }, src: { kind: kind || 'job', set: J.set, id: J.id } });
 
 {
@@ -33,7 +33,7 @@ const g = (J, verdict, kind) => ({ recorded: true, G: { verdict, solved: true },
   const P = boot({ hash: '#home', store: store({}), ext: EXT }), J = P.sandbox.__b.pick();
   const T = boot({ hash: '#home', store: store({ shift: { seeded: 1, pts: 0 }, back: { list: [{ set: J.set, id: J.id, day: ago(1), v: 'hunch' }, { set: 'gone', id: 'gone-1', day: ago(3), v: 'failed' }] } }), ext: EXT });
   const B = T.sandbox.__b, c = next(T);
-  T.expect(/Callback · never proven/.test(c) && c.includes('the customer is back') && new RegExp('data-act="sig-job" data-set="' + J.set + '" data-id="' + J.id + '">Prove it this time').test(c), 'the next day Today leads with the callback; a job that no longer exists is passed over');
+  T.expect(/Callback · never proven/.test(c) && /the customer is back/i.test(c) && new RegExp('data-act="sig-job" data-set="' + J.set + '" data-id="' + J.id + '">Prove it this time').test(c), 'the next day Today leads with the callback; a job that no longer exists is passed over');
   T.sane('today, callback due');
   T.click('sig-job', { set: J.set, id: J.id });
   T.expect(T.els.app.className.indexOf('screen-sigplay') >= 0 || /sig-/.test(T.html()), 'its button opens the job');

@@ -82,7 +82,3 @@ SCREENS.myshop = function () {
 };
 BACK_TO.myshop = ['you', 'You'];
 ROW_ICON.myshop = 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6M3 10h18';
-HOME_ROWS.push({ section: 'you', group: 'Record', order: 5, html: function () {
-  var t = msTakings(), lv = msLevel(t.sum), c = msPlaques(), pl = c.g + c.s + c.b;
-  return rowButton('myshop', 'Your shop', esc(lv.name) + '. ' + sigMoney(t.sum) + ' in bills' + (pl ? ', ' + plural(pl, 'plaque', 'plaques') + ' on the wall.' : '.'), (lv.i + 1) + ' of ' + MS_LEVELS.length);
-} });

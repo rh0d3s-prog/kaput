@@ -5,8 +5,13 @@
 var KS = window.KaputSignal;
 var SG_W = 96, SG_H = 124, SG_TY = 54, SG_HALF = 25;
 var SIG_GLOW = ['dark', 'dim', 'bright', 'very bright'];
-function sgx(p) { return p.x * SG_W + SG_W / 2; }
-function sgy(p) { return p.y * SG_H + SG_TY; }
+function sgx(p) { return SG_UP ? p.y * SG_UP.w + SG_UP.tx : p.x * SG_W + SG_W / 2; }
+function sgy(p) { return SG_UP ? p.x * SG_UP.h + SG_UP.ty : p.y * SG_H + SG_TY; }
+// The box on the board that covers the cells from column x0 to x1 and row y0 to y1 of the rig, whichever way it stands.
+function sgRect(x0, y0, x1, y1) {
+  return SG_UP ? { x: y0 * SG_UP.w, y: x0 * SG_UP.h, w: (y1 - y0 + 1) * SG_UP.w, h: (x1 - x0 + 1) * SG_UP.h }
+    : { x: x0 * SG_W, y: y0 * SG_H, w: (x1 - x0 + 1) * SG_W, h: (y1 - y0 + 1) * SG_H };
+}
 function sgn(v) { return Math.round(v * 10) / 10; }
 function sigIsOut(t) { return t === 'load' || t === 'meter'; }
 
@@ -66,7 +71,7 @@ function sigChipInner(kind, v, skin) {
   return g + '<path class="sig-trace" transform="translate(4 3)" d="' + sigWave(v, 52, 16) + '"/>';
 }
 function sigChipG(kind, v, x, y, label, cls, skin) {
-  return '<g class="sig-chip ' + cls + ' sig-chip-' + kind + '" transform="translate(' + x + ' ' + y + ')" style="--fx-x:' + (x + 30) + 'px;--fx-y:' + (y + 22) + 'px" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</g>';
+  return '<g class="sig-chip ' + cls + ' sig-chip-' + kind + '" transform="translate(' + x + ' ' + y + ')" style="--fx-x:' + (x + sgPivot()[0]) + 'px;--fx-y:' + (y + sgPivot()[1]) + 'px" role="img" aria-label="' + esc(label) + '">' + sigChipInner(kind, v, skin) + '</g>';
 }
 // The same chip as a standalone picture for HTML (the manual's test point table, the tray, the legend).
 function sigChipSVG(kind, v, label, cls, skin) {
@@ -260,6 +265,49 @@ function sigTextBoard(g, o) {
    wires and readings are the same. sgWith() sets the cell for one draw and puts it back. */
 var SG_NARROW = 0;                               // 0, or the most lines a name may take on a narrow board
 function sgPhone() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 520px)').matches); } catch (e) { return false; } }
+/* Upright boards. A phone is tall and a board is wide, so on a phone's bench a board stands up: what feeds comes from
+   above, the rig's columns run down the screen and its rows run across. Two ways to stand, and each board takes the one
+   that draws it largest: 'side' puts a part's name (and its reading) to the right of it, which suits long boards with
+   few rows; 'under' keeps the name below, which suits boards with four rows or more. Over the 296 authored boards
+   the middle one is drawn 45 percent larger than lying down on a 390 x 844 phone. Only the drawing changes: the rig, its
+   wires and its readings are the same. SG_UP is null for a board lying down, else the cell: w and h (its size), tx and
+   ty (the part's middle in it), gap (from the part's middle to where its wire starts). Set for one draw, then put back.
+   Asked for with o.up: the height in px that the rest of the screen takes. A board with support wires stays lying down. */
+var SG_UP = null;
+// Where a chip grows from on a phone: the middle of its bottom edge, or its corner beside an upright part, so that it
+// never grows over the part or the name above it.
+function sgPivot() { return SG_UP && SG_UP.side ? [0, 0] : [30, 22]; }
+function sgUpright(bw, bh, o, rig) {
+  if (!o.up || !sgPhone() || bw < 3 || sigHasSupports(rig)) return null;
+  var W = Number(window.innerWidth) - 22, H = Number(window.innerHeight) - Number(o.up);
+  if (!(W > 0 && H > 120)) return null;
+  var lie = Math.min(W / (bw * (bw >= 8 ? 72 : bw >= 7 ? 80 : SG_W)), H / (bh * SG_H)), best = null;
+  [{ side: 1, w: 130, h: 84, tx: 30, ty: 28, gap: SG_HALF }, { side: 0, w: 88, h: 114, tx: 44, ty: 37, gap: SG_HALF + 37 }].forEach(function (u) {
+    var s = Math.min(W / (u.w * bh), H / (u.h * bw), 1.3);
+    if (!best || s > best.s) { best = u; best.s = s; }
+  });
+  if (best.s <= lie * 1.05) return null;
+  // Room left over spreads the cells, so the board fills the bench instead of sitting in a corner of it.
+  best.h = Math.max(best.h, Math.min(best.h * 1.45, Math.floor(H / (best.s * bw))));
+  var w2 = Math.max(best.w, Math.min(best.w * 1.35, Math.floor(W / (best.s * bh))));
+  best.tx += best.side ? Math.round((w2 - best.w) / 4) : (w2 - best.w) / 2; best.w = w2;
+  return best;
+}
+// A name on an upright board: to the right of the part, or under it. Up to three lines of nine letters; with a reading
+// beside the part (chip), the name moves up to make room.
+function sgUpLabel(name, chip) {
+  var words = String(name).split(' '), lines = [], cur = '', i, max = 9, n;
+  for (i = 0; i < words.length; i++) {
+    if (cur && (cur + ' ' + words[i]).length > max) { lines.push(cur); cur = words[i]; }
+    else cur = cur ? cur + ' ' + words[i] : words[i];
+  }
+  if (cur) lines.push(cur);
+  n = chip || !SG_UP.side ? 2 : 3;
+  if (lines.length > n) lines = lines.slice(0, n - 1).concat(lines.slice(n - 1).join(' '));
+  var side = SG_UP.side, x = side ? 31 : 0, y = side ? (chip ? (lines.length > 1 ? -17 : -5) : 6 - (lines.length - 1) * 8) : SG_HALF + 15, room = side ? 64 : SG_UP.w - 4, out = '<text class="lbl' + (side ? ' lbl-side' : '') + '" y="' + y + '">';
+  for (i = 0; i < lines.length; i++) out += '<tspan x="' + x + '" dy="' + (i ? '1em' : 0) + '"' + (lines[i].length > (side ? 9 : 11) ? ' textLength="' + room + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(lines[i]) + '</tspan>';
+  return out + '</text>';
+}
 function sgWith(bw, bh, draw) {
   if (!(bw >= 7 && sgPhone())) return draw();
   var w0 = SG_W, h0 = SG_H;
@@ -292,7 +340,13 @@ function sgLabel(name) {
    the usual sign that the two cross and do not join. Where one part's wire splits, a DOT marks the join.
    jobs: [{ net, ca, ra, cb, rb, x1, y1, x2, y2 }] (columns and rows of the two parts, and the two end points).
    occ: 'col,row' of every cell that holds a part. Returns { d: [a path for each job], dots: [{ x, y }] }. */
+/* On an upright board the same routing runs with its two axes swapped: "across" is down the screen. Positions along the
+   flow come from chanAt, positions across it from laneAt, and P writes a point the right way round. */
 function sgRoute(jobs, occ, maxRow) {
+  var up = SG_UP;
+  function P(x, y) { return up ? y + ' ' + x : x + ' ' + y; }
+  function chanAt(c) { return up ? [c * up.h + up.ty + up.gap + 3, (c + 1) * up.h + up.ty - SG_HALF - 5] : [c * SG_W + SG_W / 2 + SG_HALF + mL, (c + 1) * SG_W + SG_W / 2 - SG_HALF - mR]; }
+  function laneAt(l, i) { return up ? (l + 1) * up.w - 3 - i * 4 : (l + 1) * SG_H - 5 - i * 5; }
   var tight = SG_W < 90, mL = tight ? 3 : 5, mR = tight ? 8 : 10, chan = {}, lane = {}, src = {};
   function free(r, c0, c1) { for (var c = c0; c <= c1; c++) if (occ[c + ',' + r]) return false; return true; }
   function use(map, k, net) { if (!map[k]) map[k] = []; if (map[k].indexOf(net) < 0) map[k].push(net); }
@@ -342,8 +396,8 @@ function sgRoute(jobs, occ, maxRow) {
     });
   });
   Object.keys(lane).forEach(function (l) { order(lane[l]); });                    // doglegs may have added to the lanes
-  function X(c, net) { var xl = c * SG_W + SG_W / 2 + SG_HALF + mL, xr = (c + 1) * SG_W + SG_W / 2 - SG_HALF - mR, n = chan[c].length; return r1(xl + (chan[c].indexOf(net) + 1) * (xr - xl) / (n + 1)); }
-  function Y(l, net) { return r1((l + 1) * SG_H - 5 - lane[l].indexOf(net) * 5); }
+  function X(c, net) { var e = chanAt(c), xl = e[0], xr = e[1], n = chan[c].length; return r1(xl + (chan[c].indexOf(net) + 1) * (xr - xl) / (n + 1)); }
+  function Y(l, net) { return r1(laneAt(l, lane[l].indexOf(net))); }
   var segs = [];                                             // every straight piece: { net, a: [x, y], b: [x, y] }
   jobs.forEach(function (w) {
     var A = [w.x1, w.y1], B = [w.x2, w.y2], pts;
@@ -366,17 +420,17 @@ function sgRoute(jobs, occ, maxRow) {
     return out.sort(function (p, q) { return p - q; });
   }
   var d = jobs.map(function (w) {
-    if (w.kind === 'x') { var bz = Math.max(14, (w.x2 - w.x1) * 0.5); return 'M' + w.x1 + ' ' + w.y1 + ' C' + (w.x1 + bz) + ' ' + w.y1 + ' ' + (w.x2 - bz) + ' ' + w.y2 + ' ' + w.x2 + ' ' + w.y2; }   // not left to right: the old curve
-    var p = w.pts, n = p.length - 1, cut = [0], k, out = 'M' + r1(p[0][0]) + ' ' + r1(p[0][1]);
+    if (w.kind === 'x') { var bz = Math.max(14, (w.x2 - w.x1) * 0.5); return 'M' + P(w.x1, w.y1) + ' C' + P(w.x1 + bz, w.y1) + ' ' + P(w.x2 - bz, w.y2) + ' ' + P(w.x2, w.y2); }   // not left to right: the old curve
+    var p = w.pts, n = p.length - 1, cut = [0], k, out = 'M' + P(r1(p[0][0]), r1(p[0][1]));
     function len(u, v) { return Math.abs(u[0] - v[0]) + Math.abs(u[1] - v[1]); }
     for (k = 1; k < n; k++) cut.push(Math.min(3, len(p[k], p[k - 1]) / 2, len(p[k + 1], p[k]) / 2));
     cut.push(0);
     for (k = 1; k <= n; k++) {
       var u = p[k - 1], v = p[k], L = len(u, v) || 1, dx = (v[0] - u[0]) / L, dy = (v[1] - u[1]) / L;
       var e = [v[0] - dx * cut[k], v[1] - dy * cut[k]];
-      if (Math.abs(dy) < 0.01 && dx > 0) hops(w.net, u[1], u[0] + cut[k - 1], e[0]).forEach(function (hx) { out += ' L' + r1(hx - 3) + ' ' + r1(u[1]) + ' A3 3 0 0 1 ' + r1(hx + 3) + ' ' + r1(u[1]); });
-      out += ' L' + r1(e[0]) + ' ' + r1(e[1]);
-      if (k < n) { var t = p[k + 1], L2 = len(v, t) || 1; out += ' Q' + r1(v[0]) + ' ' + r1(v[1]) + ' ' + r1(v[0] + (t[0] - v[0]) / L2 * cut[k]) + ' ' + r1(v[1] + (t[1] - v[1]) / L2 * cut[k]); }
+      if (Math.abs(dy) < 0.01 && dx > 0) hops(w.net, u[1], u[0] + cut[k - 1], e[0]).forEach(function (hx) { out += ' L' + P(r1(hx - 3), r1(u[1])) + ' A3 3 0 0 ' + (up ? 0 : 1) + ' ' + P(r1(hx + 3), r1(u[1])); });
+      out += ' L' + P(r1(e[0]), r1(e[1]));
+      if (k < n) { var t = p[k + 1], L2 = len(v, t) || 1; out += ' Q' + P(r1(v[0]), r1(v[1])) + ' ' + P(r1(v[0] + (t[0] - v[0]) / L2 * cut[k]), r1(v[1] + (t[1] - v[1]) / L2 * cut[k])); }
     }
     return out;
   });
@@ -394,7 +448,7 @@ function sgRoute(jobs, occ, maxRow) {
         if (hz) { if (Math.abs(h.a[1] - v[1]) > 0.05) return; lo = Math.min(h.a[0], h.b[0]); hi = Math.max(h.a[0], h.b[0]); if (v[0] < lo - 0.05 || v[0] > hi + 0.05) return; if (v[0] > lo + 0.05) dir.L = 1; if (v[0] < hi - 0.05) dir.R = 1; }
         else { if (Math.abs(h.a[0] - v[0]) > 0.05) return; lo = Math.min(h.a[1], h.b[1]); hi = Math.max(h.a[1], h.b[1]); if (v[1] < lo - 0.05 || v[1] > hi + 0.05) return; if (v[1] > lo + 0.05) dir.U = 1; if (v[1] < hi - 0.05) dir.D = 1; }
       });
-      if (Object.keys(dir).length >= 3) dots.push({ x: r1(v[0]), y: r1(v[1]) });
+      if (Object.keys(dir).length >= 3) dots.push(up ? { x: r1(v[1]), y: r1(v[0]) } : { x: r1(v[0]), y: r1(v[1]) });
     });
   });
   return { d: d, dots: dots };
@@ -408,6 +462,8 @@ function sigBoardSVG(g, o) {
   if (sigIsText(g.rig)) return sigTextBoard(g, o);
   var x0 = 99, x1 = -1, y0 = 99, y1 = -1;
   g.rig.parts.forEach(function (q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  var up = sgUpright(x1 - x0 + 1, y1 - y0 + 1, o, g.rig);
+  if (up) { SG_UP = up; try { return sigBoardDraw(g, o); } finally { SG_UP = null; } }
   return sgWith(x1 - x0 + 1, y1 - y0 + 1, function () { return sigBoardDraw(g, o); });
 }
 function sigBoardDraw(g, o) {
@@ -425,7 +481,8 @@ function sigBoardDraw(g, o) {
   P.forEach(function (q) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); by0 = Math.min(by0, q.y); by1 = Math.max(by1, q.y); });
   if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
   var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
-  s.push('<svg class="board sig-board' + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + (bx0 * SG_W) + ' ' + (by0 * SG_H) + ' ' + (bw * SG_W) + ' ' + (bh * SG_H) + '" style="min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px;--d-face:url(#' + hid + 'f)" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  var vb = sgRect(bx0, by0, bx1, by1), up = SG_UP;
+  s.push('<svg class="board sig-board' + (up ? ' sig-up' + (up.side ? ' sig-up-side' : '') : '') + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h + '" style="' + (up ? 'max-width:' + Math.ceil(vb.w * up.s) + 'px' : 'min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px') + ';--d-face:url(#' + hid + 'f)" role="group" aria-label="' + esc(rig.title || 'System') + '">');
   var aid = o.arrows ? 'sigarr' + uidSeq : '';
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern>' +
     (aid ? '<marker id="' + aid + '" class="wire-arrow" viewBox="0 0 8 8" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>' : '') +
@@ -435,12 +492,12 @@ function sigBoardDraw(g, o) {
   // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
   byDepth.forEach(function (k2) {
     if (closed(k2) || !shown(k2)) return;
-    var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5;
+    var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5, br = sgRect(b.x0, b.y0, b.x1, b.y1);
     s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
-      '<rect class="sig-mod-open" x="' + (b.x0 * SG_W + ins2) + '" y="' + (b.y0 * SG_H + ins2) + '" width="' + ((b.x1 - b.x0 + 1) * SG_W - 2 * ins2) + '" height="' + ((b.y1 - b.y0 + 1) * SG_H - 2 * ins2) + '" rx="8"/>' +
+      '<rect class="sig-mod-open" x="' + (br.x + ins2) + '" y="' + (br.y + ins2) + '" width="' + (br.w - 2 * ins2) + '" height="' + (br.h - 2 * ins2) + '" rx="8"/>' +
       // The name sits on the outline's bottom edge, like a legend: inside the box, a part's name of two or three lines
       // ran into it.
-      '<text class="sig-mod-name" x="' + ((b.x0 + b.x1 + 1) * SG_W / 2) + '" y="' + ((b.y1 + 1) * SG_H + 4 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
+      '<text class="sig-mod-name" x="' + (br.x + br.w / 2) + '" y="' + (br.y + br.h + 4 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
   });
   // Wires, except those running entirely inside one closed module.
   // Wires. Supports keep their dashed curve; every other wire is routed at right angles (sgRoute), so wires from
@@ -457,7 +514,12 @@ function sigBoardDraw(g, o) {
       var x1 = sgx(a) + (vis[ins[j]] === 'port' ? 9 : SG_HALF), y1 = sgy(a);
       var x2 = sgx(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF);
       var y2 = sgy(P[i]) + (vis[i] === 'full' ? sigInY(P[i], j) : 0);
-      var sup = sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
+      if (up) {
+        // Down the screen: x is the way the flow runs, y is across it (sgRoute turns them back).
+        x1 = sgy(a) + (vis[ins[j]] === 'port' ? (up.side ? 9 : up.gap) : up.gap); y1 = sgx(a);
+        x2 = sgy(P[i]) - (vis[i] === 'port' ? 9 : P[i].t === 'load' ? 21 : SG_HALF); y2 = sgx(P[i]) + (vis[i] === 'full' ? sigInY(P[i], j) : 0);
+      }
+      var sup = up ? '' : sigSupWire(P[i], j, x1, y1, sgx(P[i]), sgy(P[i]), vis[i] === 'full');
       if (sup) { s.push(sup); continue; }
       jobs.push({ net: ins[j], to: i, ca: a.x, ra: a.y, cb: P[i].x, rb: P[i].y, x1: x1, y1: y1, x2: x2, y2: y2, fx: P[i].x - bx0 });
     }
@@ -469,16 +531,17 @@ function sigBoardDraw(g, o) {
     if (!closed(k) || !shown(k)) continue;
     var c = sigModCells(rig, k, C), body = '', nPorts = KS.bits(C.mods[k].ports).length;
     if (c.rect) {
-      var rx = c.x0 * SG_W + 4, ry = c.y0 * SG_H + 4, rw = (c.x1 - c.x0 + 1) * SG_W - 8, rh = (c.y1 - c.y0 + 1) * SG_H - 8;
+      var cr = sgRect(c.x0, c.y0, c.x1, c.y1), rx = cr.x + 4, ry = cr.y + 4, rw = cr.w - 8, rh = cr.h - 8;
       body = '<rect class="hit" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '"/><rect class="sig-mod-body" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9"/>' +
         '<rect class="hatch" x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rh + '" rx="9" fill="url(#' + hid + ')"/>';
     } else {
       c.cells.forEach(function (p) {
-        var cx = p.x * SG_W + 2, cy = p.y * SG_H + 2;
-        body += '<rect class="sig-mod-cell" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6"/><rect class="hatch" x="' + cx + '" y="' + cy + '" width="' + (SG_W - 4) + '" height="' + (SG_H - 4) + '" rx="6" fill="url(#' + hid + ')"/>';
+        var pr = sgRect(p.x, p.y, p.x, p.y), cx = pr.x + 2, cy = pr.y + 2, at = '" x="' + cx + '" y="' + cy + '" width="' + (pr.w - 4) + '" height="' + (pr.h - 4) + '" rx="6"';
+        body += '<rect class="sig-mod-cell' + at + '/><rect class="hatch' + at + ' fill="url(#' + hid + ')"/>';
       });
     }
-    var lx = c.rect ? (c.x0 + c.x1 + 1) * SG_W / 2 : sgx(c.cells[0]), ly = c.rect ? (c.y1 + 1) * SG_H + 1 : (c.cells[0].y + 1) * SG_H + 3;   // on the block's bottom edge, clear of its ports' names
+    var c0 = c.cells[0], nb = c.rect ? sgRect(c.x0, c.y0, c.x1, c.y1) : sgRect(c0.x, c0.y, c0.x, c0.y);
+    var lx = c.rect || up ? nb.x + nb.w / 2 : sgx(c0), ly = nb.y + nb.h + (c.rect ? (up && up.side ? -9 : up ? 1 : 4) : 3);   // on the block's bottom edge, clear of its ports' names
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
@@ -489,7 +552,7 @@ function sigBoardDraw(g, o) {
     var cls = (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (sel ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : '') + (o.sym && o.sym[i] ? ' fx-sym' : '');
     var attrs = (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[C.modOf[i]].name) : '') + '"';
     var gg = '<g class="' + (vis[i] === 'port' ? 'sig-port-g' : 'sig-part t-' + p.t) + cls + '"' + attrs + ' transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + (p.x - bx0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
-    gg += '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
+    gg += up ? '<rect class="hit" x="' + (-up.tx) + '" y="' + (-up.ty) + '" width="' + up.w + '" height="' + up.h + '"/>' : '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
     if (vis[i] === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
     else if (p.t === 'load') {
@@ -501,31 +564,34 @@ function sigBoardDraw(g, o) {
       gg += sigPartIcon(p.t, on, R.free[i], rig.skin, p);
       if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
-    gg += sgLabel(p.n) + '</g>';
+    var chipped = R.scope[i] !== undefined || R.meter[i] !== undefined || !!R.sense['p' + i] || (o.dev && sigIsOut(p.t) && R.free[i] !== undefined);
+    gg += (up ? sgUpLabel(p.n, chipped) : sgLabel(p.n)) + '</g>';
     s.push(gg);
   }
   // Instrument chips at the points where readings were taken.
   for (i = 0; i < P.length; i++) {
     if (vis[i] === 'hidden') continue;
-    var cx2 = sgx(P[i]) - 30, cy2 = P[i].y * SG_H + 3;
+    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? sgy(P[i]) + (up.side ? 5 : -37) : P[i].y * SG_H + 3;
     if (R.scope[i] !== undefined) s.push(sigChipG('scope', R.scope[i], cx2, cy2, sigCap(sigTool(rig.skin, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], rig.skin, P[i]), 'chip-read', rig.skin));
     else if (R.meter[i] !== undefined) s.push(sigChipG('meter', R.meter[i], cx2, cy2, sigCap(sigTool(rig.skin, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], rig.skin, P[i]), 'chip-read', rig.skin));
     else if (o.dev && (P[i].t === 'load' || P[i].t === 'meter') && R.free[i] !== undefined) {
       var dw = sigDevWord(rig.skin, P[i], R.free[i]);
-      s.push('<g class="sig-chip sig-chip-dev' + (dw.length > 8 ? ' sig-chip-long' : dw.length > 6 ? ' sig-chip-mid' : '') + '" transform="translate(' + cx2 + ' ' + cy2 + ')" style="--fx-x:' + (cx2 + 30) + 'px;--fx-y:' + (cy2 + 22) + 'px" role="img" aria-label="' + esc(P[i].n + ': ' + dw) + '"><rect class="sig-chip-bg" width="60" height="22" rx="11"/><text class="sig-chip-word" x="30" y="14.5">' + esc(dw) + '</text></g>');
+      s.push('<g class="sig-chip sig-chip-dev' + (dw.length > 8 ? ' sig-chip-long' : dw.length > 6 ? ' sig-chip-mid' : '') + '" transform="translate(' + cx2 + ' ' + cy2 + ')" style="--fx-x:' + (cx2 + sgPivot()[0]) + 'px;--fx-y:' + (cy2 + sgPivot()[1]) + 'px" role="img" aria-label="' + esc(P[i].n + ': ' + dw) + '"><rect class="sig-chip-bg" width="60" height="22" rx="11"/><text class="sig-chip-word" x="30" y="14.5">' + esc(dw) + '</text></g>');
     }
   }
   // Sense chips (a sense rig): under the instrument chip if there is one, else in its place.
   for (i = 0; i < P.length; i++) {
     var sl = R.sense['p' + i];
     if (!sl || vis[i] === 'hidden') continue;
-    s.push(sigSenseChips(rig.skin, sl, sgx(P[i]), P[i].y * SG_H + (R.scope[i] !== undefined || R.meter[i] !== undefined ? 26 : 5), P[i].n));
+    var instr = R.scope[i] !== undefined || R.meter[i] !== undefined;
+    if (up && up.side) sl.forEach(function (e, n) { s.push(sigSenseChipG(rig.skin, e, sgx(P[i]) + 31, sgy(P[i]) + (instr ? 29 : 7) + n * 15, P[i].n)); });
+    else s.push(sigSenseChips(rig.skin, sl, sgx(P[i]), up ? sgy(P[i]) - 37 + (instr ? 23 : 0) : P[i].y * SG_H + (instr ? 26 : 5), P[i].n));
   }
   for (k = 0; k < M.length; k++) {
     var ml = R.sense['m' + k];
     if (!ml || !shown(k)) continue;
-    var mc = sigModCells(rig, k, C), mx = mc.rect ? (mc.x0 + mc.x1 + 1) * SG_W / 2 : sgx(mc.cells[0]), my = mc.rect ? mc.y0 * SG_H + 8 : mc.cells[0].y * SG_H + 6;
-    if (!closed(k)) { mx = (mc.x1 + 1) * SG_W - 30; my = (mc.y1 + 1) * SG_H - 22 - (ml.length > 2 ? 15 : 0); }
+    var mc = sigModCells(rig, k, C), m0 = mc.cells[0], mr = mc.rect || !closed(k) ? sgRect(mc.x0, mc.y0, mc.x1, mc.y1) : sgRect(m0.x, m0.y, m0.x, m0.y), mx = mr.x + mr.w / 2, my = mr.y + (mc.rect ? 8 : 6);
+    if (!closed(k)) { mx = mr.x + mr.w - 30; my = mr.y + mr.h - 22 - (ml.length > 2 ? 15 : 0); }
     s.push(sigSenseChips(rig.skin, ml, mx, my, M[k].name));
   }
   s.push('</svg>');
@@ -544,3 +610,38 @@ function sigLegend(rig) {
   if (rig && rig.parts.some(function (p) { return p.s; })) h += '<span><svg viewBox="0 0 26 10" aria-hidden="true"><rect class="tile" x="8" y="0" width="10" height="10" rx="2"/><path class="gl thin" d="M9.5 8.5 L16.5 1.5 M9.5 4.5 L12.5 1.5 M13.5 8.5 L16.5 5.5"/></svg>sealed: cannot be measured</span>';
   return h + '</div>';
 }
+
+/* An upright board fills the bench, so the part panel that rises from the bottom can cover the part it is about. The
+   board then slides up just far enough to show that part above the panel, and back when the panel goes. Only for the
+   player's eyes: no state, and nothing happens with no layout to measure (the tests). */
+var SIG_UP_BENCH = 206;                          // px the bench's ticket, bill strip and margins take on a phone
+var sgShift = 0;
+function sgReveal() {
+  try {
+    var svg = document.querySelector('.sig-play .sig-board.sig-up');
+    if (!svg || !svg.getBoundingClientRect) { sgShift = 0; return; }
+    var box = svg.parentElement.getBoundingClientRect(), part = svg.querySelector('.sel'), tray = document.querySelector('.sig-play .tray.live'), by = 0;
+    if (part && tray) {
+      svg.style.transition = 'none'; svg.style.translate = '0 0';
+      var p = part.getBoundingClientRect(), t = tray.getBoundingClientRect();
+      if (t.top > box.top && t.top < box.bottom) by = Math.max(0, Math.min(p.bottom + 10 - t.top, p.top - box.top - 4));
+      by = Math.round(by);
+    }
+    if (by !== sgShift) {
+      svg.style.transition = 'none'; svg.style.translate = '0 ' + (-sgShift) + 'px';
+      svg.getBoundingClientRect();
+      svg.style.transition = '';
+    }
+    svg.style.translate = by ? '0 ' + (-by) + 'px' : '';
+    sgShift = by;
+  } catch (e) { sgShift = 0; }
+}
+AFTER_RENDER.push(function () { if (app.screen === 'sigplay') sgReveal(); else sgShift = 0; });
+// A phone turned on its side (or back) draws its board the other way round.
+try {
+  var sgWas = sgPhone();
+  window.addEventListener('resize', function () {
+    var now = sgPhone();
+    if (now !== sgWas) { sgWas = now; if (app.screen === 'sigplay' && app.sig) render(); }
+  });
+} catch (e) { /* no window to watch */ }

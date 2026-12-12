@@ -4,12 +4,12 @@
 
 /* 1. The start screen: three icons say the whole game; one big Start; the other ways in sit under "Or jump in". */
 .start-steps { list-style: none; margin: .2rem 0 .4rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; counter-reset: st; }
-.start-steps li { display: grid; justify-items: center; gap: .15rem; padding: .55rem .3rem; border: 1px solid var(--rule); border-radius: 6px; background: color-mix(in srgb, var(--ink) 4%, transparent); text-align: center; counter-increment: st; position: relative; }
+.start-steps li { display: grid; justify-items: center; gap: .15rem; padding: .55rem .3rem; border: 1px solid var(--rule); border-radius: var(--r2); background: color-mix(in srgb, var(--ink) 4%, transparent); text-align: center; counter-increment: st; position: relative; }
 .start-steps li::before { content: counter(st); position: absolute; top: .3rem; left: .45rem; font: 700 .7rem var(--f-data); color: var(--tool); }
 .start-steps svg { width: 30px; height: 30px; fill: none; stroke: var(--tool); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.start-steps b { font: 700 1.05rem/1 var(--f-head); text-transform: uppercase; letter-spacing: .04em; }
+.start-steps b { font: 700 1.05rem/1 var(--f-head); }
 .start-steps span { font-size: .78rem; color: var(--ink-2); line-height: 1.2; }
-.start-or { grid-column: 1 / -1; margin: .3rem 0 -.1rem; text-align: center; font: 600 .72rem var(--f-data); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: .6rem; }
+.start-or { grid-column: 1 / -1; margin: .3rem 0 -.1rem; text-align: center; font: 600 .72rem var(--f-data); color: var(--ink-2); display: flex; align-items: center; gap: .6rem; }
 .start-or::before, .start-or::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
 .start-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .start-choice:first-child { grid-column: 1 / -1; }
@@ -21,7 +21,7 @@
 
 /* 2. The Academy guide: the loudest thing on the bench while it speaks. A solid card with a yellow edge, larger
    words, and the next step on its own line. */
-.acad-guide { border: 0; border-left: 5px solid var(--tool); background: color-mix(in srgb, var(--tool) 10%, var(--tray, var(--sheet))); box-shadow: 0 0 0 1px var(--tool-edge); border-radius: 6px; padding: .6rem .75rem .7rem; }
+.acad-guide { border: 0; border-left: 5px solid var(--tool); background: color-mix(in srgb, var(--tool) 10%, var(--tray, var(--sheet))); box-shadow: 0 0 0 1px var(--tool-edge); border-radius: var(--r2); padding: .6rem .75rem .7rem; }
 .acad-guide.acad-float { border-style: solid; border-width: 0 0 0 5px; box-shadow: 0 0 0 1px var(--tool-edge), 0 10px 30px rgba(0, 0, 0, .45); }
 .acad-guide-head .eyebrow { font-weight: 700; }
 .acad-guide-text { font-size: 1.02rem; line-height: 1.4; }
@@ -55,18 +55,16 @@
   .tab[aria-current="page"] svg { background: color-mix(in srgb, var(--th, var(--tool)) 18%, transparent); border-radius: 999px; padding: 2px 10px; box-sizing: content-box; }
 }
 
-/* 6. Today for a new player: the lesson card leads; the rest steps back until it is done. */
-.today.st-new > .tcard:not(.tcard-learn) { opacity: .78; }
-.today.st-new > .tcard:not(.tcard-learn):hover, .today.st-new > .tcard:not(.tcard-learn):focus-within { opacity: 1; }
-.today.st-new > .tcard-learn { box-shadow: 0 0 0 2px var(--tool-edge), 0 12px 30px -10px color-mix(in srgb, var(--tool) 45%, transparent); }
 
-/* 7. "Start here" on the tile a new player should open. */
-.row.way-rec { position: relative; border-color: var(--tool-edge); box-shadow: 0 0 0 1px var(--tool-edge); }
-.way-badge { position: absolute; top: -.55rem; right: .6rem; padding: .1rem .45rem; border-radius: 3px; background: var(--tool); color: var(--tool-ink); font: 700 .66rem var(--f-data); letter-spacing: .1em; text-transform: uppercase; z-index: 1; }
+
+
+
+
+
 
 /* 8. The Academy: the lesson up next is lit and says so. */
 .fit-tile[aria-current="step"] { position: relative; background: color-mix(in srgb, var(--tool) 14%, transparent); border-color: var(--tool-edge); }
-.fit-tile[aria-current="step"]::after { content: 'Next'; position: absolute; top: -.5rem; right: .4rem; padding: .05rem .4rem; border-radius: 3px; background: var(--tool); color: var(--tool-ink); font: 700 .62rem var(--f-data); letter-spacing: .1em; text-transform: uppercase; }
+.fit-tile[aria-current="step"]::after { content: 'Next'; position: absolute; top: -.5rem; right: .4rem; padding: .05rem .4rem; border-radius: var(--r1); background: var(--tool); color: var(--tool-ink); font: 700 .62rem var(--f-data); }
 
 /* 9. Short windows (a laptop at 720, small phones): the three steps lie flat, one line each. */
 @media (max-height: 800px) {
@@ -80,7 +78,7 @@
 /* the two links under the choices stay on one line on a narrow phone */
 @media (max-width: 420px) {
   .start .start-foot { gap: .6rem; flex-wrap: nowrap; }
-  .start .start-foot .start-skip { padding: .5rem .4rem; font-size: .7rem; letter-spacing: .05em; white-space: nowrap; }
+  .start .start-foot .start-skip { padding: .5rem .4rem; font-size: .7rem; white-space: nowrap; }
 }
 @media (max-width: 420px) and (max-height: 700px) {
   .start .start-rig { max-height: 58px; }

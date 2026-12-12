@@ -4,9 +4,9 @@
 .fr-sub { margin: .1rem 0; }
 .fr-opts { display: grid; gap: .4rem; margin: .5rem 0; }
 .fr-opt { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; text-align: left; white-space: normal; line-height: 1.35; padding: .5rem .6rem;
-  text-transform: none; letter-spacing: 0; font-family: var(--f-body, inherit); font-weight: 400; font-size: .92rem; }
+  text-transform: none; font-family: var(--f-body, inherit); font-weight: 400; font-size: .92rem; }
 .fr-opt b, .fr-exline b { font-weight: 700; }
-.fr-evbtn { text-transform: none; letter-spacing: 0; font-family: var(--f-body, inherit); font-weight: 400; }
+.fr-evbtn { text-transform: none; font-family: var(--f-body, inherit); font-weight: 400; }
 .fr-opt kbd { margin-top: .1rem; }
 .fr-arrow { color: var(--ink-2); padding: 0 .15rem; }
 .fr-exline { margin: .3rem 0; padding: .4rem .55rem; border-left: 3px solid var(--rule); line-height: 1.4; }
@@ -22,8 +22,8 @@
 .fr-evbtn { display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; width: 100%; text-align: left; white-space: normal; line-height: 1.35; font-size: .85rem; padding: .35rem .5rem; }
 .fr-evbtn .n { font-weight: 700; color: var(--ink-2); }
 
-.fr-lv { font: 600 .72rem var(--f-body, inherit); text-transform: none; letter-spacing: 0; color: var(--ink-2); margin-left: .35rem; }
-.fr-bar { display: block; height: 5px; margin-top: .3rem; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.fr-lv { font: 600 .72rem var(--f-body, inherit); text-transform: none; color: var(--ink-2); margin-left: .35rem; }
+.fr-bar { display: block; height: 5px; margin-top: .3rem; border-radius: var(--r1); background: var(--rule); overflow: hidden; }
 .fr-bar i { display: block; height: 100%; background: var(--tool-edge, var(--ink)); }
 
 @media (max-width: 600px) {
@@ -40,4 +40,4 @@
 /* A sheet opened from the result (Details, How it works) must cover the tab bar. On phones the result is a fixed
    panel with its own layer under the tab bar, so it rises while a sheet in it is open. */
 .sig-play .play-side > .sig-result:has(> .fit-sheet-back:not([hidden])) { z-index: 45; }
-.fm-pick { display: grid; gap: .2rem; margin-bottom: .5rem; font-weight: 600; font-size: .85rem; } .fm-pick select { font: inherit; font-weight: 500; padding: .4rem .5rem; border: 2px solid var(--ink); border-radius: 6px; background: var(--tile); color: var(--ink); min-height: 40px; }
+.fm-pick { display: grid; gap: .2rem; margin-bottom: .5rem; font-weight: 600; font-size: .85rem; } .fm-pick select { font: inherit; font-weight: 500; padding: .4rem .5rem; border: 2px solid var(--line); border-radius: var(--r2); background: var(--tile); color: var(--ink); min-height: 40px; }

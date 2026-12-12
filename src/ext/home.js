@@ -1,6 +1,6 @@
 /* home: places every HOME_ROWS entry in one of the app's sections and draws a section's cards.
    A row says where it goes: HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 20, html })
-     section  'learn', 'work', 'make' or 'you' (Today is fixed: it holds no rows)
+     section  'learn', 'work', 'make' or 'you' (Play, src/ext/play.js, holds no rows; 'work' is More ways to play)
      group    a heading, or a sub-tab when the section holds more than SHELL_MAX cards. The known groups come first,
               in the order of SHELL_GROUPS; a new group name is added after them.
      order    the place within the group, smallest first
@@ -10,10 +10,10 @@
 var SHELL_MAX = 6;                                     // cards in one view; past this, groups become sub-tabs
 var SHELL_GROUPS = {
   learn: ['Path', 'Reference'],
-  work: ['Jobs', 'Random', 'Challenges'],
+  work: ['Challenges', 'Random', 'Jobs'],
   make: ['Play', 'Build'],          // Community (the id stays make): what players made, then building your own
   you: ['Record', 'Dailies', 'Settings'],
-  // #trades (All shops): every set of jobs, by shop. Not a tab of its own: Work opens it with its All shops card.
+  // #trades (All shops): every set of jobs, by shop. Not a tab of its own: Play opens it with All shops.
   // src/ext/shell.js replaces this list with its shop names (SHELL_SHOPS).
   trades: ['Vehicles', 'Field calls', 'Around the house', 'Machines and tech', 'Office and money', 'Kitchen']
 };

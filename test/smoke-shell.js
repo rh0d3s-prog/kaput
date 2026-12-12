@@ -34,7 +34,7 @@ T.click('go', { to: 'start' }); T.click('start-job'); T.sane('today\'s job');
 T.expect(screenOf(T) === 'sigplay' && /Service daily/.test(T.html()), 'Today\'s job opens today\'s service job');
 T.click('sig-leave');
 T.click('go', { to: 'start' }); T.click('start-trade'); T.sane('pick a trade');
-T.expect(screenOf(T) === 'work' && /aria-pressed="true">Jobs</.test(T.html()) && T.html().includes('data-act="shop-set"') && !T.html().includes('data-to="jobs-garage"'), 'Pick a trade opens Work with the shop picker, and no trade in front');
+T.expect(screenOf(T) === 'home' && T.html().includes('data-act="shop-set"') && !T.html().includes('data-to="jobs-garage"'), 'Pick a shop opens Play with the shop picker, and no trade in front');
 T.click('shop-close'); T.expect(!T.html().includes('data-act="shop-set"') && T.html().includes('Pick your shop'), 'the picker closes without picking');
 T.click('go', { to: 'you' });
 T.expect(/data-to="start"><span class="row-title">About</.test(T.index()), 'the start screen is reachable again from You, About');
@@ -42,25 +42,25 @@ T.expect(/data-to="start"><span class="row-title">About</.test(T.index()), 'the 
 /* ---------- sections and the tab bar ---------- */
 console.log('sections');
 T = boot({ hash: '#home', ext: SHOW });
-const TABS = { home: 'Today', learn: 'Learn', work: 'Work', make: 'Community', you: 'You' };
+const TABS = { home: 'Play', learn: 'Learn', make: 'Community', you: 'You' };
 Object.keys(TABS).forEach(s => {
   T.click('go', { to: s }); T.sane('section ' + s);
   T.expect(lit(T) === s && (T.html().match(/aria-current="page"/g) || []).length === 1, s + ': its tab is marked, and only it');
-  T.expect(/<nav class="tabs" aria-label="Sections">/.test(T.html()) && Object.keys(TABS).every(t => new RegExp('<button class="tab" data-act="go" data-to="' + t + '"[^>]*><svg[^>]*aria-hidden="true"[\\s\\S]*?<span>' + TABS[t] + '</span></button>').test(T.html())), s + ': a labelled nav of five buttons, each an icon and a label');
+  T.expect(/<nav class="tabs" aria-label="Sections">/.test(T.html()) && Object.keys(TABS).every(t => new RegExp('<button class="tab" data-act="go" data-to="' + t + '"[^>]*><svg[^>]*aria-hidden="true"[\\s\\S]*?<span>' + TABS[t] + '</span></button>').test(T.html())), s + ': a labelled nav of four buttons, each an icon and a label');
   T.expect(/wrap screen-[a-z]+ has-tabs/.test(T.els.app.className), s + ': room is left for the tab bar');
 });
 const OWNER = { academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn', 'jobs-basics': 'learn',
-  service: 'work', trades: 'work', 'jobs-garage': 'work', 'jobs-field': 'work', record: 'you', achievements: 'you', settings: 'you' };
+  service: 'home', trades: 'home', work: 'home', 'jobs-garage': 'home', 'jobs-field': 'home', record: 'you', achievements: 'you', settings: 'you' };
 Object.keys(OWNER).forEach(s => { T.click('go', { to: s }); T.sane(s); T.expect(screenOf(T) === s && lit(T) === OWNER[s], s + ' lights ' + OWNER[s] + ' (lit: ' + lit(T) + ')'); });
 // Play screens keep the tab they were opened from; during a live case the bar steps aside on phones.
 T.click('go', { to: 'academy' }); T.click('acad-lesson', { i: 2 }); T.sane('lesson from Learn');
 T.expect(screenOf(T) === 'sigplay' && lit(T) === 'learn', 'an Academy lesson opened from Learn keeps Learn lit');
 T.click('sig-leave');
 T.click('go', { to: 'jobs-garage' }); T.click('sig-job', { set: 'garage', id: (/data-act="sig-job" data-set="garage" data-id="([^"]+)"/.exec(T.html()) || [])[1] });
-T.sane('garage job'); T.expect(screenOf(T) === 'sigplay' && lit(T) === 'work', 'a garage job keeps Work lit');
+T.sane('garage job'); T.expect(screenOf(T) === 'sigplay' && lit(T) === 'home', 'a garage job keeps Play lit');
 T.expect(/<nav class="tabs live"/.test(T.html()) && !/has-tabs/.test(T.els.app.className), 'during a live job the tab bar is collapsed');
 T.click('go', { to: 'home' });
-T.expect(/Continue[\s\S]*data-act="go" data-to="sigplay">Back to the job/.test(T.html()), 'Today offers to continue the job in progress');
+T.expect(/In progress[\s\S]*data-act="go" data-to="sigplay">Back to the job/.test(T.html()), 'Today offers to continue the job in progress');
 T.click('go', { to: 'sigplay' }); T.expect(screenOf(T) === 'sigplay' && lit(T) === 'home', 'Continue from Today lights Today');
 T.click('go', { to: 'home' }); T.click('sig-daily'); T.expect(screenOf(T) === 'sigplay' && lit(T) === 'home', 'the daily job opened from Today lights Today'); T.click('sig-leave');
 T.click('go', { to: 'jobs-garage' }); T.click('sig-job', { set: 'garage', id: (/data-act="sig-job" data-set="garage" data-id="([^"]+)"/.exec(T.html()) || [])[1] });
@@ -71,17 +71,17 @@ T.click('sig-leave');
 
 /* ---------- Today ---------- */
 console.log('today');
-T.click('go', { to: 'work' }); T.click('shop-pick'); T.click('shop-set', { shop: 'auto' });
+T.click('sig-leave'); T.click('go', { to: 'home' }); T.click('shop-pick'); T.click('shop-set', { shop: 'auto' });
 T.click('go', { to: 'home' });
 let h = T.html();
-T.expect(h.indexOf('tcard-job') >= 0 && h.indexOf('tcard-job') < h.indexOf('tcard-rig') && h.indexOf('tcard-rig') < h.indexOf('tcard-streak') && h.indexOf('tcard-streak') < h.indexOf('tcard-next'), 'Today: service job, the whole car, streak, next step, in that order');
-T.expect(/Today’s job/.test(h) && /data-act="sig-daily">(Play today’s job|Back to the job|Practice run)/.test(h) && /tcard-deep[\s\S]*(data-to="jobs-car">Open it|>Take the job)/.test(h), 'the daily job can be played from Today, and the whole car opened');
+T.expect(h.indexOf('pl-hero') >= 0 && h.indexOf('pl-hero') < h.indexOf('class="pl-shop') && h.indexOf('class="pl-shop') < h.indexOf('class="pl-today'), 'Play: the next step, your shop, Today, in that order');
+T.expect(/data-act="sig-daily"/.test(h) && /data-act="tri-open"/.test(h) && /data-act="shp-walk"/.test(h) && /data-to="garage-daily"/.test(h), 'the daily job, Sprint, a walk-in and the garage daily are one tap away');
 T.expect(!/blueprint/i.test(h), 'no blueprint wording on Today');
 T.expect((h.match(/class="row[ "]/g) || []).length === 0, 'Today holds no index rows');
-T.expect(/Learn the basics[\s\S]*data-act="acad-lesson" data-i="0">Start lesson 1/.test(h), 'a new player is pointed at the first Academy lesson');
+T.expect(/pl-hero[\s\S]*data-act="acad-lesson" data-i="0">Start lesson 1/.test(h), 'a new player is pointed at the first Academy lesson');
 // After lesson 1, the next step is lesson 2.
 const solved = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' } } } } }) } });
-solved.expect(/Next in the Academy[\s\S]*data-act="acad-lesson" data-i="1">Start lesson 2/.test(solved.html()) && !/Start lesson 1/.test(solved.html()), 'after lesson 1, the next step is lesson 2');
+solved.expect(/Next lesson[\s\S]*data-act="acad-lesson" data-i="1">Start lesson 2/.test(solved.html()) && !/Start lesson 1/.test(solved.html()), 'after lesson 1, the next step is lesson 2');
 const graduate = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs: Object.fromEntries(Array.from({ length: 14 }, (_, i) => ['L' + String(i + 1).padStart(2, '0'), { stars: 2, total: 3, par: 3, verdict: 'proven' }])) } } }) } });
 graduate.expect(/Next in Field jobs[\s\S]*data-act="sig-job" data-set="field"/.test(graduate.html()) && !/tcard-deep/.test(graduate.html()), 'after the Academy, with no shop, the next step is a field call and no deep system shows');
 const carGrad = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'auto' }, signal: { jobs: Object.fromEntries(Array.from({ length: 14 }, (_, i) => ['L' + String(i + 1).padStart(2, '0'), { stars: 2, total: 3, par: 3, verdict: 'proven' }])) } } }) } });
@@ -92,8 +92,9 @@ kitGrad.expect(/data-act="sig-job" data-set="cooking"/.test(kitGrad.html()) && !
 const key = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 const played = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { signal: { daily: { [key]: { stars: 3, total: 4, par: 4, verdict: 'proven', share: 'y' } } } } }) } });
 played.sane('today, played');
+played.click('pl-day');
 const ph = played.html();
-played.expect(/tcard-job[\s\S]*Proven<\/b> in 4 tests against par 4[\s\S]*data-act="sig-share-daily">Share result/.test(ph), 'the service daily shows its result and Share result');
+played.expect(/pl-res[\s\S]*Proven<\/b> in 4 tests against par 4[\s\S]*data-act="sig-share-daily">Share result/.test(ph), 'the service daily shows its result and Share result');
 played.expect(/tcard-streak[\s\S]*1 day/.test(ph), 'the streak counts today');
 
 /* ---------- every screen within two steps of a section ---------- */
@@ -113,11 +114,11 @@ function controls(html) {
 }
 const SAFE = /^(go|acad-lesson|sig-random|sig-job|sig-daily|run-start|pj-new|shell-sub|start-learn|start-job|start-trade|sig-manual|sig-back)$/;
 const reached = new Set(), views = [];
-// #trades is a section too (src/ext/home.js SHELL_GROUPS.trades), one step from Work's All trades card: its area
+// #trades is a section too (src/ext/home.js SHELL_GROUPS.trades), one step from Play's All shops button: its area
 // sub-tabs count like any section's sub-tabs. Checked here that it really is one step from Work, and that every trade
 // set has its card under its own area there.
-R.click('go', { to: 'work' });
-R.expect(controls(R.html()).some(c => c.act === 'go' && c.attrs.to === 'trades'), 'Work opens #trades in one step (All trades)');
+R.click('go', { to: 'home' });
+R.expect(controls(R.html()).some(c => c.act === 'go' && c.attrs.to === 'trades'), 'Play opens #trades in one step (All shops)');
 {
   // All shops is a directory of shop tiles; each opens the shop's page (#shop-<id>) with its sets.
   R.click('go', { to: 'trades' });

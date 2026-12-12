@@ -195,7 +195,7 @@ function ptPer() {
 ACT['pt-page'] = function (el) { app.ptPage = (Number(app.ptPage) || 0) + (el && el.getAttribute('data-d') === '-1' ? -1 : 1); render(); };
 ACT['pt-copy'] = function () { copyText(ptReportText(ptData()), 'Report copied. Paste it into an issue on GitHub, or a message to the makers.'); };
 SCREENS.playtest = viewPlaytest;
-HOME_ROWS.push({ section: 'you', group: 'Record', order: 40, html: function () {
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 15, html: function () {
   var n = ptData().plays.length;
   return rowButton('playtest', 'Playtest report', 'How each job went, to share.', n ? plural(n, 'play', 'plays') : 'Empty');
 } });

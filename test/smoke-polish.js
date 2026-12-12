@@ -8,12 +8,12 @@ const T = boot();
 const top = () => (/<div class="top">[\s\S]*?<\/nav>[\s\S]*?<\/div><\/div>/.exec(T.html()) || [''])[0];
 
 /* ---------- one way back ---------- */
-['home', 'learn', 'work', 'make', 'you'].forEach(s => {
+['home', 'learn', 'make', 'you'].forEach(s => {
   T.hash('#' + s);
   T.expect(!/class="top-back"/.test(T.html()), s + ': a section has no back arrow');
   T.sane('section ' + s);
 });
-const back = { academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn', fieldmanual: 'learn', trades: 'work', 'svc-rated': 'work', sprint: 'work',
+const back = { academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn', fieldmanual: 'learn', work: 'home', trades: 'home', 'svc-rated': 'work', sprint: 'work',
   write: 'make', remix: 'make', record: 'you', skills: 'you', achievements: 'you', playtest: 'you', settings: 'you', alpha: 'you',
   'shop-auto': 'trades', 'jobs-garage': 'shop-auto', 'jobs-field': 'shop-field' };
 Object.keys(back).forEach(s => {
@@ -51,7 +51,7 @@ T.expect(/<p class="lede">How each job went\./.test(T.html()) && !/info-btn/.tes
 /* ---------- cards: a picture, and a bar for a count ---------- */
 T.hash('#learn');
 h = T.html();
-T.expect(/data-to="academy"><span class="row-title">Academy<\/span>[\s\S]*?<span class="row-bar" aria-hidden="true"><i style="width:0%"><\/i><\/span><svg class="row-ic"/.test(h), 'the Academy card: its count as a bar, and a picture');
+T.expect(/data-to="guide"><span class="row-title">Field notes<\/span>[\s\S]*?<span class="row-bar" aria-hidden="true"><i style="width:0%"><\/i><\/span><svg class="row-ic"/.test(h), 'a card with a count: the count as a bar, and a picture');
 T.expect((h.match(/<svg class="row-ic"/g) || []).length >= 5, 'every Learn card has a picture');
 T.expect(!/data-to="service"/.test(T.index()), 'no card leads to All service jobs');
 T.hash('#service');
@@ -67,6 +67,7 @@ if (/tcard-shift"/.test(T.html())) {
   const d = new Date(), key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const U = boot({ store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'logic' }, signal: { jobs: {}, daily: { [key]: { verdict: 'proven', stars: 3, tests: 2, par: 2 } }, played: 1, solved: 1, proven: 1 }, shell: { seen: 1 } } }) } });
   U.hash('#home');
+  U.click('pl-day');
   U.expect(/aria-label="1 of the last 7 days worked"/.test(U.html()) && /<i class="on now">/.test(U.html()), 'a played day is filled');
   U.sane('today with a streak');
   [{ daily: 7 }, { daily: { [key]: '<b>' } }, { daily: null }].forEach((sig, i) => {

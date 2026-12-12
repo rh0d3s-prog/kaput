@@ -28,7 +28,7 @@ function sigSwitchLine(rig, C, cfg) {
 // without it, or with SIG_MAN_PAGED false, every section is drawn at once (the tests that read the manual whole).
 var SIG_MAN_PAGED = true, SIG_MAN_ROWS = 8;
 // Rows of the test point table on one page: fewer on a short window, so a page fits a phone without scrolling.
-function sigManRows() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 700 ? 3 : h > 0 && h < 900 ? 5 : SIG_MAN_ROWS; }
+function sigManRows() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 761 ? 3 : h > 0 && h < 900 ? 5 : SIG_MAN_ROWS; }
 function sigManState(g) { if (!g.man || typeof g.man !== 'object') g.man = { tab: 'overview', part: 0, tp: 0 }; return g.man; }
 /* The whole manual as HTML. C is the compiled rig, cfg the switch setting the test point table is written for.
    opts.head: the heading level for section titles. opts.state: the page to show. */
@@ -45,7 +45,7 @@ function sigManualHTML(rig, C, cfg, opts) {
   var srcs = [], outs = [];
   P.forEach(function (p) { if (p.t === 'supply' || p.t === 'clock') srcs.push(esc(p.n) + ' (' + sigTypeName(sk, p.t, p).toLowerCase() + ')'); if (sigIsOut(p.t)) outs.push(esc(p.n)); });
   ov += sec('Theory of operation', (X.system ? '<p>' + esc(X.system) + '</p>' : '') +
-    '<p>' + sigCap(W.unit) + ' starts at ' + sigAnd(srcs) + ' and moves left to right, part by part, to ' + sigAnd(outs) + '. ' +
+    '<p>' + sigCap(W.unit) + ' starts at ' + sigAnd(srcs) + ' and moves part by part to ' + sigAnd(outs) + '. ' +
     (M.length ? 'The system is built from ' + plural(M.length, 'module', 'modules') + '. Each comes with its cover on. ' : '') + sigSwitchLine(rig, C, C.cfg0).replace('Switch setting:', 'As delivered, the switches are set:') + '</p>', 'sig-man-theory');
   if (X.notes.length) says += sec('Notes', '<ul class="sig-notes">' + X.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>', 'sig-man-notes');
   // Paged, the story and the notes are a page of their own, so no page runs long; whole, they come first as before.

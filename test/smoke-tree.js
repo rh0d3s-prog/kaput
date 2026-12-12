@@ -276,6 +276,6 @@ function fix(T, b, p, mode) {
   // With no job on the bench, #treeplay shows the list instead of an empty screen.
   T.hash('#treeplay');
   T.sane('treeplay with no job');
-  T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && /aria-current="page"[^>]*>[\s\S]{0,400}?Today/.test(T.html()), '#treeplay with no job open (a reload) opens Today, not the old list');
+  T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && /aria-current="page"[^>]*>[\s\S]{0,400}?Play/.test(T.html()), '#treeplay with no job open (a reload) opens Play, not the old list');
   T.done('tree');
 }

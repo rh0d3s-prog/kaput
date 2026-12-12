@@ -36,7 +36,7 @@ for (const [how, close] of [['x', () => click('fit-topic-close')], ['outside', o
   expect(!/fit-topic-sheet/.test(html()) && shown()[0] === 'rules', 'the popup closes by ' + how + ', and the screen is as it was');
 }
 click('fit-tab', { view: 'how', tab: 'play' }); sane('how play');
-expect(shown()[0] === 'play' && count(/data-act="fit-topic" data-view="how-play"/g) === 9, 'Ways to play: nine cards');
+expect(shown()[0] === 'play' && count(/data-act="fit-topic" data-view="how-play"/g) === 8, 'Ways to play: eight cards');
 click('fit-tab', { view: 'how', tab: 'nope' }); sane('how odd tab'); expect(shown()[0] === 'rules', 'an unknown tab falls back to the first');
 
 // A panel: open it, then close it each way; nothing else on the screen may change.

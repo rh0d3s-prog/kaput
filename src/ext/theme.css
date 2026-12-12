@@ -1,5 +1,5 @@
 /* theme: the palettes picked in Settings, Look (src/ext/theme.js). The root carries data-kp-palette and data-kp-mode
-   (light or dark, the brightness in effect). Workshop is the base in style.css and z-depth.css and needs nothing here.
+   (light or dark, the brightness in effect). Bright (saved as workshop) is the base in style.css and z-depth.css and needs nothing here.
    Each rule names both attributes, so it outranks the light and dark sets in those files whatever order they load in.
    Only the shared tokens change: a shop's own accent (svc-themes.css, signal.css skins) stays its own. */
 
@@ -9,7 +9,7 @@
 /* Blueprint: cool blue drawing paper by day, a navy blueprint by night. */
 :root[data-kp-palette="blueprint"][data-kp-mode="light"] {
   --paper: #DCE5F0; --sheet: #EEF3F9; --grid: rgba(30, 84, 170, .14);
-  --ink: #0E1D3A; --ink-2: #43577A; --rule: #A3B5CF;
+  --ink: #0E1D3A; --ink-2: #43577A; --rule: #A3B5CF; --line: #A3B5CF;
   --tile: #F8FAFD; --unlit: #24324A; --unlit-glyph: #90A0B8;
   --tray: #0E1D3A; --tray-ink: #E6EEF9; --tray-2: #A9BCD6;
   --shadow: rgba(14, 29, 58, .18);
@@ -17,7 +17,7 @@
 }
 :root[data-kp-palette="blueprint"][data-kp-mode="dark"] {
   --paper: #08111F; --sheet: #0D1A2E; --grid: rgba(130, 180, 255, .10);
-  --ink: #DCE7F7; --ink-2: #8DA3C4; --rule: #24395A;
+  --ink: #DCE7F7; --ink-2: #A3B6D3; --rule: #24395A; --line: #24395A;
   --tile: #13243E; --unlit: #040811; --unlit-glyph: #5C7092;
   --tray: #13243E; --tray-ink: #DCE7F7; --tray-2: #8DA3C4;
   --d-lamp: rgba(140, 190, 255, .07);
@@ -50,13 +50,12 @@
 /* The picker: three swatches, each showing its palette's paper, ink and signal. */
 .th-pick { display: inline-flex; gap: .4rem; flex: none; }
 .th-sw { display: grid; justify-items: center; gap: .2rem; min-width: 4.6rem; min-height: 44px; padding: .35rem .45rem; cursor: pointer;
-  border: 2px solid var(--rule); border-radius: 10px; background: var(--sheet); color: var(--ink); font: 600 .82rem/1.1 var(--f-head);
-  text-transform: uppercase; letter-spacing: .03em; }
+  border: 2px solid var(--rule); border-radius: var(--r2); background: var(--sheet); color: var(--ink); font: 600 .82rem/1.1 var(--f-head); }
 .th-sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--tool); }
 .th-sw:focus-visible { outline: 3px solid var(--tool); outline-offset: 2px; }
-.th-sw i { display: flex; width: 2.6rem; height: 1.1rem; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .35); }
+.th-sw i { display: flex; width: 2.6rem; height: 1.1rem; border-radius: var(--r1); overflow: hidden; border: 1px solid rgba(0, 0, 0, .35); }
 .th-sw s { flex: 1; text-decoration: none; }
-.th-sw-workshop s:nth-child(1) { background: #E3ECDC; } .th-sw-workshop s:nth-child(2) { background: #12223A; } .th-sw-workshop s:nth-child(3) { background: #FFC02E; }
+.th-sw-workshop s:nth-child(1) { background: #E3F0FF; } .th-sw-workshop s:nth-child(2) { background: #1F2460; } .th-sw-workshop s:nth-child(3) { background: #FFCB2E; }
 .th-sw-blueprint s:nth-child(1) { background: #DCE5F0; } .th-sw-blueprint s:nth-child(2) { background: #0D1A2E; } .th-sw-blueprint s:nth-child(3) { background: #49B6FF; }
 .th-sw-contrast s:nth-child(1) { background: #FFFFFF; } .th-sw-contrast s:nth-child(2) { background: #000000; } .th-sw-contrast s:nth-child(3) { background: #FF8A4C; }
 @media (max-width: 560px) {

@@ -100,21 +100,6 @@ function gdDayName(k, today) {
   var p = keyParts(k), d = new Date(p[0], p[1], p[2]);
   return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] || esc(k);
 }
-// For Today (src/ext/shell.js): a compact card with the day's car: title, level, a one-line complaint, and Play, or
-// the result and Copy result. Before GD_FIRST it says when the daily opens. Builds the day off the click path.
-function gdCardHTML() {
-  var today = todayKey(), D = gdData(), rec = D.days[today];
-  var h = '<section class="tcard gd-card"><p class="eyebrow">Garage daily</p>';
-  if (today < GD_FIRST) return h + '<h2>Opens on December 1</h2><p class="tcard-line">One car a day, the same for everyone.</p><div class="actions"><button class="btn small" data-act="go" data-to="garage-daily">More</button></div></section>';
-  var day = gdCache[today];
-  if (!day) { gdPrepare([today]); return h + '<h2>Preparing today’s car…</h2></section>'; }
-  if (day.none) return h + '<h2>No car today</h2></section>';
-  h += '<h2>' + esc(day.rig.title || 'Today’s car') + '</h2><p class="chips"><span class="chip">' + LEVELS[Math.min(2, Math.max(0, day.level - 2))] + '</span><span class="chip">par ' + day.par + '</span>' +
-    (rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' : '') + '</p>';
-  if (rec) return h + '<p class="tcard-line">' + esc(SIG_VERDICT[rec.verdict] || rec.verdict) + ' · bill ' + sigMoney(rec.bill) + '</p><div class="actions"><button class="btn small tool" data-act="gd-share">Share result</button><button class="btn small" data-act="go" data-to="garage-daily">This week</button></div></section>';
-  return h + '<p class="tcard-line">' + esc(day.rig.story || '') + '</p><div class="actions"><button class="btn small tool" data-act="gd-play" data-key="' + today + '">Play</button></div></section>';
-}
-window.KaputGarageDaily = { card: gdCardHTML };
 ACT['gd-play'] = function (el) {
   var key = el && el.getAttribute('data-key'), today = todayKey(), d = key ? gdCache[key] : null;
   if (!d || d.none || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
@@ -130,7 +115,3 @@ ACT['gd-random'] = function () {
   sigStart(R.rig, { kind: 'random', level: 2, seed: seed });
 };
 // On the Automotive page it is the first tile of the shop's strip (src/ext/workshop.js). On Work only when your shop is Automotive (src/ext/shell.js); it is always listed under All shops, Automotive.
-HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 9, when: function () { return typeof shellShop === 'function' && shellShop() === 'auto'; }, html: function () {
-  var D = gdData(), t = todayKey(), r = D.days[t];
-  return rowButton('garage-daily', 'Garage daily', 'One car a day, the same for everyone.', t < GD_FIRST ? 'From Dec 1' : r ? starStr(r.stars) : 'Today');
-} });

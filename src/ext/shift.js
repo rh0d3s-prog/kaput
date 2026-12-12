@@ -1,4 +1,4 @@
-/* The shift: what a day of Kaput is. Shown as one card on Today (shCard, called by src/ext/shell.js).
+/* The shift: what a day of Kaput is. Shown in the Today sheet on Play (shCard, called by src/ext/play.js).
 
    A shift is up to three tasks:
      Job     today's service job (the daily, the same for everyone)
@@ -148,7 +148,7 @@ function shWeek(d, sd, key, st) {
 }
 function shTaskHTML(t) {
   if (t.done) return '<span class="shift-task on"><i aria-hidden="true">✓</i>' + t.name + '<span class="sr"> done</span></span>';
-  var act = t.k === 'j' ? 'data-act="sig-daily"' : t.k === 't' ? 'data-act="go" data-to="sprint"' : 'data-act="go" data-to="work"';
+  var act = t.k === 'j' ? 'data-act="sig-daily"' : t.k === 't' ? 'data-act="go" data-to="sprint"' : 'data-act="pl-shop-go"';
   return '<button class="shift-task" ' + act + '>' + t.name + '</button>';
 }
 // The card on Today, in the streak card's place.

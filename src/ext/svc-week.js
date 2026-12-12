@@ -65,18 +65,6 @@ function wkWatch(g) {
 AFTER_RENDER.push(function () { wkWatch(app.tree); wkWatch(app.sig); });
 function wkLeftText() { var n = wkDaysLeft(todayKey()); return n === 1 ? 'last day' : n + ' days left'; }
 function wkStartBtn(w, cls) { return '<button class="btn ' + cls + '" data-act="sig-job" data-set="' + esc(w.set) + '" data-id="' + esc(w.id) + '">' + (w.done ? 'Play it again' : 'Take the job') + '</button>'; }
-// The card on Today, in the deep-system card's place, until the week's job is done ('' then, and the shop's own card returns).
-function wkCard() {
-  var w = null;
-  try { w = wkNow(); } catch (e) { w = null; }
-  if (!w || w.done) return '';
-  var mine = false;
-  try { mine = !!shellShop() && shellShopSets(shellShop()).some(function (s) { return s.id === w.set; }); } catch (e) { mine = false; }
-  if (!mine) return '';
-  var c = sigJobCard(w.f.job);
-  return '<section class="tcard tcard-rig tcard-deep tcard-week"><div class="tcard-body"><p class="eyebrow">Job of the week · ' + wkLeftText() + '</p><h2>' + esc(c.title) + '</h2>' +
-    '<p class="tcard-line">' + esc(c.story || w.f.set.title || '') + '</p><div class="actions">' + wkStartBtn(w, 'small tool') + '</div></div></section>';
-}
 SCREENS.week = function () {
   var w = null, h = topBar() + '<header class="section fit-head"><h1>Job of the week</h1><p class="lede fit-lede">One big system a week, the same for everyone.</p></header>';
   try { w = wkNow(); } catch (e) { w = null; }
@@ -89,7 +77,7 @@ SCREENS.week = function () {
     '<div class="actions">' + wkStartBtn(w, 'tool') + '</div>' +
     '<p class="muted">' + (w.done ? 'Done. A new one on Monday. ' : 'Solve it before Monday for ' + WK_PAY + ' shift points. ') + plural(past, 'week', 'weeks') + ' done so far.</p></section>';
 };
-BACK_TO.week = ['work', 'Work'];
+BACK_TO.week = ['work', 'More ways to play'];
 ROW_ICON.week = 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4M8.500 13h7M8.500 16.500h4';
 HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 4, html: function () {
   var w = null;

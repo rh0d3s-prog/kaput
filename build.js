@@ -35,7 +35,7 @@ const DESC = 'A troubleshooting game. Something is broken: read what you can see
 fs.mkdirSync(at('dist/site'), { recursive: true });
 fs.writeFileSync(at('dist/site/index.html'),
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
-  '<title>Kaput</title><meta name="description" content="' + DESC + '"><meta name="theme-color" content="#0A120F">' +
+  '<title>Kaput</title><meta name="description" content="' + DESC + '"><meta name="theme-color" content="#E3F0FF">' +
   '<meta property="og:title" content="Kaput"><meta property="og:description" content="' + DESC + '"><meta property="og:type" content="website">' +
   '<link rel="icon" href="' + ICON + '">' +
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>');

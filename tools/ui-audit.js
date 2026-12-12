@@ -95,9 +95,11 @@
     boxes.forEach(function (b) {
       var r = b.r;
       // What shows of the box: the part inside every ancestor that hides or scrolls its overflow.
-      var v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, cut = null;
+      var v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, cut = null, fixed = false;
       for (var a = b.el; a && a !== document.documentElement; a = a.parentElement) {
         var as = getComputedStyle(a);
+        if (fixed) break;                        // a fixed panel is not clipped by the boxes it was written in
+        fixed = as.position === 'fixed';
         if (!/(hidden|clip|auto|scroll)/.test(as.overflowX + as.overflowY) || (a.clientWidth <= 2 && a.clientHeight <= 2)) continue;
         var ar = a.getBoundingClientRect();
         if (!cut && /(hidden|clip)/.test(as.overflowX + as.overflowY) && !/(auto|scroll)/.test(as.overflowX + as.overflowY) &&

@@ -785,7 +785,7 @@ function viewSigPlay() {
   // Solved: the system is drawn working again (healthy free readings), and it wakes up once, the first time it is drawn.
   var wake = !!G.solved && !g.woke;
   if (G.solved) g.woke = true;
-  var board = sigBoardSVG(g, { layer: g.layer || '', sel: done ? '' : g.sel, act: !done, reveal: done && !hide, cleared: cleared, culprit: done && !hide && g.cul ? g.cul.p : -1, fixed: !!G.solved, wake: wake, culpritCls: G.solved ? 'fixed' : 'bust' });
+  var board = sigBoardSVG(g, { up: done ? 0 : SIG_UP_BENCH, layer: g.layer || '', sel: done ? '' : g.sel, act: !done, reveal: done && !hide, cleared: cleared, culprit: done && !hide && g.cul ? g.cul.p : -1, fixed: !!G.solved, wake: wake, culpritCls: G.solved ? 'fixed' : 'bust' });
   var skin = SKIN_LABEL.hasOwnProperty(rig.skin) && /^[a-z]+$/.test(rig.skin) ? rig.skin : 'electric';
   var starter = stBench(g);
   var cls = (g.sel && !done ? ' has-sel' : '') + (done ? ' is-done' : '') + (g.drawer === 'log' ? ' log-open' : '') + (starter ? ' st-on' + (stBillShown(g) ? '' : ' st-nobill') : ''), K = sigKind(g.src);

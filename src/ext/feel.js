@@ -175,8 +175,8 @@ function fxIntroHTML(g) {
   var cols = x1 >= x0 ? x1 - x0 + 1 : 1;
   var t1 = full ? Math.max(fxReadS(c1), Math.round((cols * FX_COL + 1.5) * 10) / 10) : 0, t2 = fxReadS(story);
   var h = '<aside class="sig-drawer fx-intro' + (full ? '' : ' fx-short') + '" role="dialog" aria-label="How it works" data-dismissible="sig-drawer-close" data-n="' + (g.fxIntroN | 0) + '" style="--fx-d0:' + FX_D0 + 's;--fx-col:' + FX_COL + 's;--fx-t1:' + t1 + 's;--fx-t2:' + t2 + 's"><div class="tray-head"><h3>' + (full ? 'How it works' : 'The complaint') + '</h3>' + closeX('sig-drawer-close') + '</div>' +
-    '<div class="fx-stage" aria-hidden="true">' + (full ? '<div class="fx-b fx-b1">' + sigBoardSVG(g, { R: R1, wake: true }) + '</div>' : '') +
-    '<div class="fx-b fx-b2">' + sigBoardSVG(g, { R: R2, sym: sym }) + '</div></div>' +
+    '<div class="fx-stage" aria-hidden="true">' + (full ? '<div class="fx-b fx-b1">' + sigBoardSVG(g, { up: 330, R: R1, wake: true }) + '</div>' : '') +
+    '<div class="fx-b fx-b2">' + sigBoardSVG(g, { up: 330, R: R2, sym: sym }) + '</div></div>' +
     '<div class="fx-caps">' + (full ? '<p class="fx-cap fx-c1">' + esc(c1) + '</p>' : '') + '<p class="fx-cap fx-c2">' + esc(story) + '</p></div>' +
     '<div class="fx-prog" aria-hidden="true"><i></i></div>' +
     '<div class="actions"><button class="btn tool" data-act="sig-drawer-close">Start</button><button class="btn" data-act="fx-intro-replay">Replay</button><button class="btn" data-act="fx-intro-brief">Briefing</button></div></aside>';

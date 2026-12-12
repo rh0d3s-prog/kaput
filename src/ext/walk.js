@@ -1,5 +1,5 @@
 /* walk: a first-time look around the shop. The first time a new player (src/ext/starter.js) lands on Today, a short
-   tour lights the parts of the screen one at a time: Today's big card, then the four other tabs, each with one line
+   tour lights the parts of the screen one at a time: Play's big card, your shop, then the three other tabs, each with one line
    on what is there. Nothing is clicked for the player and nothing in a job changes.
 
    - Who sees it: a new player (stNewcomer) whose save has no walk.done, on Today, with no other panel open.
@@ -13,11 +13,11 @@
    Saved: save.x.walk = { done: 1 }, read defensively. The harness sets WALK_FORCE = 'off' unless boot({ walk: true }). */
 var WALK_FORCE = null;
 var WALK_STEPS = [
-  { sel: '.shell-sec.today > .tcard', title: 'Today', body: 'Your next step is always the big card here. Start with it.' },
+  { sel: '.pl-hero', title: 'Play', body: 'Your next step is always the big card here. Start with it.' },
+  { sel: '.pl-shop', title: 'Your shop', body: 'Pick what you work on. Its jobs climb from first jobs to the hardest ones.' },
   { sel: '.tabs .tab[data-to="learn"]', title: 'Learn', body: 'Short lessons, one idea each. Stuck on a job? The how-to for every tool is here too.' },
-  { sel: '.tabs .tab[data-to="work"]', title: 'Work', body: 'Every shop and its jobs, from first jobs to the hardest ones.' },
   { sel: '.tabs .tab[data-to="make"]', title: 'Community', body: 'Jobs other players made. You can make your own and share it with a code.' },
-  { sel: '.tabs .tab[data-to="you"]', title: 'You', body: 'Your record and medals, and Settings for sound and music.' }
+  { sel: '.tabs .tab[data-to="you"]', title: 'You', body: 'Your record and medals. The gear opens Settings for sound, music and colors.' }
 ];
 function walkData() { var d = save.x.walk; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
 function walkDone() { if (!walkData().done) { save.x.walk = { done: 1 }; persist(); } }
@@ -45,7 +45,7 @@ ACT['walk-start'] = function () {
 ACT['walk-again'] = function () { if (app.walk) { app.walk.i = 0; app.walk.again = 1; render(); } };
 // The big card's bright button, read from Today as drawn: its act, its data- attributes and its words.
 function walkLead(h) {
-  var m = /<div class="shell-sec today[^"]*"[^>]*>\s*<section class="tcard[^"]*">([\s\S]*?)<\/section>/.exec(h);
+  var m = /<section class="pl-hero[^"]*">([\s\S]*?)<\/section>/.exec(h);
   var b = m && /<button class="btn tool"([^>]*)>([\s\S]*?)<\/button>/.exec(m[1]);
   if (!b) return null;
   var a = {}, re = /([a-z-]+)="([^"]*)"/g, x;
@@ -110,5 +110,5 @@ AFTER_RENDER.push(function () {
 
 // You, Settings: play it again.
 HOME_ROWS.push({ section: 'you', group: 'Settings', order: 25, html: function () {
-  return '<button class="row" data-act="walk-replay"><span class="row-title">Show me around</span><span class="row-desc">A quick look at the five tabs.</span><span class="row-meta"></span>' + rowBar('') + rowIcon('start') + '</button>';
+  return '<button class="row" data-act="walk-replay"><span class="row-title">Show me around</span><span class="row-desc">A quick look at the menus.</span><span class="row-meta"></span>' + rowBar('') + rowIcon('start') + '</button>';
 } });

@@ -14,8 +14,9 @@ const store = shop => ({ 'kaput.v1': JSON.stringify({ sound: false, x: shop ? { 
 /* ---------- the Build section ---------- */
 let T = H.boot({ hash: 'make', ext, store: store('') });
 let h = T.html();
-T.expect(/data-act="ws-go" data-k="shops"><span class="row-title">Start from a template</.test(h) && /data-act="ws-go" data-k="import"><span class="row-title">Bring one in</.test(h) &&
-  /data-to="write"[^>]*>\s*<span class="row-title">Build a scenario</.test(h), 'Build offers a scenario from scratch, a template and bringing one in');
+T.expect(/data-to="write"[^>]*>\s*<span class="row-title">Build a scenario</.test(h), 'Community offers Build a scenario');
+T.click('go', { to: 'write' }); h = T.html();
+T.expect(/data-act="ws-scratch"/.test(h) && /data-act="ws-sheet" data-k="shops"/.test(h) && /Bring one in/.test(h), 'its first step offers scratch, a template and bringing one in');
 T.expect((h.match(/class="row"/g) || []).length <= 6, 'Build holds at most six cards');
 T.sane('build section');
 const ids = T.sandbox.__ws.shops.map(p => p.id);

@@ -106,3 +106,16 @@
 }
 /* A tall phone has room: the fullest part panel of a deep job (a note under its tools) was 18px short at 390x844. */
 @media (max-width: 899px) and (min-height: 800px) { .sig-play .play-side > .tray { max-height: 50dvh; } }
+
+/* On a phone a level's board stands upright and is shown whole (treeBoardSVG); only one too big for that pans. */
+@media (max-width: 520px) {
+  .tree-play .sig-scroll .tree-board.sig-up { min-width: 0 !important; width: 100%; max-height: calc(100dvh - 22rem); margin: 0 auto; }
+  .tree-play .sig-scroll:has(.sig-up) { overflow: clip; display: flex; justify-content: center; }
+  .ic-caps.tree-play .sig-bar { gap: .2rem; }
+  .ic-caps.tree-play .sig-bar .btn.ic.small { padding-inline: .05rem; }
+  .ic-caps.tree-play .sig-bar .btn.ic .ic-cap { font-size: .64rem; overflow: visible; }
+}
+@media (max-width: 899px) {
+  .tree-crumbs li { overflow: hidden; } .tree-crumbs li:last-child { flex: 0 0 auto; max-width: 62%; }
+  .tree-crumbs li .link { overflow: hidden; text-overflow: ellipsis; }
+}

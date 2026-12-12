@@ -116,7 +116,7 @@ function anSpot(a, w, h, avoid, order, box) {
   });
   cands.forEach(function (c) {
     var s = cover(c.l, c.t, a) * 50, i;
-    for (i = 0; i < avoid.length; i++) s += cover(c.l, c.t, avoid[i]);
+    for (i = 0; i < avoid.length; i++) s += cover(c.l, c.t, avoid[i]) * (avoid[i].k || 1);
     var dx = Math.max(0, c.l - a.r, a.l - (c.l + w)), dy = Math.max(0, c.t - a.b, a.t - (c.t + h));
     s += (dx + dy) * 6 + c.rank;
     if (dx + dy > 280) s += 1e9;   // too far to read as belonging to what was touched: only if nothing nearer fits
@@ -160,6 +160,9 @@ function anPlace(p, isNew) {
     p.play.classList.add('an-float');
     var avoid = [], parts = $app.querySelectorAll('.sig-bench [data-s]'), i;
     for (i = 0; i < parts.length; i++) if (parts[i] !== p.part) { var r = anRect(parts[i]); if (r && r.w < 400) avoid.push(r); }
+    // The complaint and the bill stay in view: covering the ticket counts for more than covering a part.
+    var tk = anRect(p.play.querySelector('.ticket')), bh = anRect(p.play.querySelector('.bench'));
+    if (tk && bh) avoid.push({ l: tk.l, t: tk.t, r: tk.r, b: bh.t, w: tk.w, k: 4 });
     var tw = p.el.offsetWidth, th = Math.min(p.el.scrollHeight, window.innerHeight - 16);
     p.el.style.maxHeight = (window.innerHeight - 16) + 'px';
     var at = anSpot(a, tw, th, avoid, ['right', 'left', 'below', 'above'], anBox(null));

@@ -7,7 +7,7 @@
   box-shadow: 0 0 0 3px var(--tool), 0 0 0 200vmax rgba(4, 8, 12, .68); }
 .walk-card { position: fixed; z-index: 74; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(21rem, calc(100vw - 16px)); box-sizing: border-box; margin: 0; padding: .7rem .9rem .8rem;
-  background: var(--sheet, #fff); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,.3)); }
+  background: var(--sheet, #fff); color: var(--ink); border: 2px solid var(--line); border-radius: 12px; box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,.3)); }
 /* Each step draws a new card and ring, so neither slides: they appear where they belong. */
 .walk-card.walk-pinned { transform: none; }
 @keyframes walk-in { from { opacity: 0; } }

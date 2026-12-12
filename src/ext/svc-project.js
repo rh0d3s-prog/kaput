@@ -324,7 +324,7 @@ function pjNow() { var s = pjShop(app.pjShop) || pjData().last; return pjShop(s)
 SCREENS.project = function () {
   var shop = pjNow();
   BACK_TO.project = shop ? ['proj-' + shop, 'Projects'] : ['trades', 'Shops'];
-  if (typeof SHELL_OWNER !== 'undefined') SHELL_OWNER.project = 'work';
+  if (typeof SHELL_OWNER !== 'undefined') SHELL_OWNER.project = 'today';
   return shop && pjCur(shop) ? pjPlayView(shop)() : SCREENS.trades();
 };
 BACK_TO.project = ['trades', 'Shops'];
@@ -421,12 +421,12 @@ ACT['pj-share-res'] = function (el) {
     o.c.sys.map(function (s) { return !s.open ? '⬜' : !s.way ? '🟩' : s.bench ? '⬛' : s.stars ? ['', '🟥', '🟧', '🟨'][s.stars] : '❌'; }).join(''));
 };
 
-/* ---------- on the shop's page, and Today ---------- */
+/* ---------- on the shop's page ---------- */
 if (KPJ && typeof SHELL_SHOPS !== 'undefined') {
   SHELL_SHOPS.forEach(function (p) {
     var id = p.id;
     SCREENS['proj-' + id] = pjListView(id);
-    if (typeof SHELL_OWNER !== 'undefined') { SHELL_OWNER['proj-' + id] = 'work'; }
+    if (typeof SHELL_OWNER !== 'undefined') { SHELL_OWNER['proj-' + id] = 'today'; }
     BACK_TO['proj-' + id] = ['shop-' + id, p.name];
     ROW_ICON['proj-' + id] = 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6';
     HOME_ROWS.push({ section: 'trades', group: p.name, order: 38, html: function () {
@@ -437,12 +437,4 @@ if (KPJ && typeof SHELL_SHOPS !== 'undefined') {
         o && !o.c.done ? 'In progress' : done + '/' + ks.length + ' done');
     } });
   });
-}
-// Today: your own shop's project, while one is going.
-function pjTodayCard() {
-  var shop = typeof shellShop === 'function' ? shellShop() : '', o = shop ? pjCur(shop) : null;
-  if (!o || o.c.done) return '';
-  var P = o.R.P, left = pjLeft(o.K, P, o.c), opened = o.c.sys.filter(function (s) { return s.open; }).length;
-  return '<section class="tcard tcard-rig tcard-proj"><div class="tcard-body"><p class="eyebrow">Project · ' + esc(o.K.title) + ' · ' + opened + '/' + o.K.systems.length + ' opened</p><h2>' + esc(o.K.machines[P.machine].name) + '</h2>' +
-    '<p class="tcard-line">For ' + esc(pjBuyer(o.K, P).name.toLowerCase()) + '. ' + pjMoney(left.money) + ' and ' + pjDays(left.days) + ' left.</p><div class="actions"><button class="btn small" data-act="pj-go" data-shop="' + esc(shop) + '">Carry on</button></div></div></section>';
 }

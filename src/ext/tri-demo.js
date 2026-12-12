@@ -60,7 +60,7 @@ function tdBeats(type, b) {
   var nm = function (k) { return '<b>' + esc(P[k].n) + '</b>'; }, up = function (s) { return '<b>' + esc(String(s).toUpperCase()) + '</b>'; };
   var chip = W.chip || ['none', 'low', 'normal', 'high'], glow = W.glow || ['off', 'weak', 'working', 'too strong'];
   var hasDev = P.some(function (p) { return p.t === 'load'; });
-  var first = { h: 'When it works', cap: 'This is the machine with nothing wrong. Everything runs left to right, along the arrows. ' + (hasDev ? 'Each device at the end says what it is doing: ' + up(glow[2]) + ' is a healthy one.' : 'The gauge at the end reads ' + up(chip[2]) + '.'), opt: { fixed: true } };
+  var first = { h: 'When it works', cap: 'This is the machine with nothing wrong. Follow the arrows: that is the way it runs. ' + (hasDev ? 'Each device at the end says what it is doing: ' + up(glow[2]) + ' is a healthy one.' : 'The gauge at the end reads ' + up(chip[2]) + '.'), opt: { fixed: true } };
   var words = { h: 'The words', cap: 'The word over a part is what comes out of it: ' + up(chip[2]) + ', ' + up(chip[1]) + ' or ' + up(chip[0]) + '. No word means nobody measured there. It is not a bad sign.', opt: {} };
   if (type === 'half') {
     var sus = {}, end = -1;
@@ -113,7 +113,7 @@ function triDemoHTML() {
   var dm = app.triDemo, S = tdPages(dm);
   if (!S) return '';
   var type = dm.type, n = S.beats.length, i = Math.max(0, Math.min(n - 1, dm.i | 0)), bt = S.beats[i], last = i === n - 1;
-  var o = { act: false, reveal: true, dev: true, arrows: true };
+  var o = { act: false, reveal: true, dev: true, arrows: true, up: 330 };
   Object.keys(bt.opt).forEach(function (k) { o[k] = bt.opt[k]; });
   var secs = tdSecs(String(bt.cap).replace(/<[^>]*>/g, '')), auto = !!dm.auto && tdMoving() && !last;
   var daily = type === 'tri' && !triToday(triData()), dots = '';

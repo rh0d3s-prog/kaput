@@ -216,7 +216,6 @@ const shareBtn = U => (/data-act="ply-share"( aria-disabled="true" title="([^"]*
   /* ---------- Today ---------- */
   const T = await viewer(cloud, 'u_tess');
   T.hash('#home');
-  T.expect(/class="tcard tcard-small tcard-ply"/.test(T.html()) && /2 boards need testers/.test(T.html()) && /data-act="ply-test">Test one/.test(T.html()), 'Today: a card for fresh boards, with Test one');
   T.sane('today with fresh boards');
   T.click('ply-test');
   T.expect(app(T).screen === 'sigplay' && [keyA, keyD].includes(app(T).sig.src.key), 'Test one plays a fresh board');

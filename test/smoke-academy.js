@@ -25,7 +25,7 @@ T.sane('learn');
 let h = T.html();
 const order = ['data-to="academy"', 'data-to="guide"', 'data-to="service-guide"', 'data-to="rules"'].map(s => h.indexOf(s));
 T.expect(order.every((x, i) => x >= 0 && (i === 0 || x > order[i - 1])), 'Learn: Academy, then Field notes, How to troubleshoot, How it works');
-T.expect(/<h2>Path<\/h2>[\s\S]*<h2>Reference<\/h2>/.test(h) && /0\/14 done/.test(h), 'Learn has the path and the reference shelf, with Academy progress');
+T.expect(/data-group="Path"[\s\S]*<h2>Look it up<\/h2>/.test(h) && /0 of 14 done/.test(h) && (h.match(/class="lr-dot/g) || []).length >= 14, 'Learn has the path and the reference shelf, with Academy progress');
 T.expect(!/data-to="jobs-basics"|Bench basics/.test(h), 'no Bench basics card in Learn');
 // No ON/OFF wording in Learn and everything it leads to, Today, or the start screen.
 const shown = [['learn', h]];

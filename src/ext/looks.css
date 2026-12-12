@@ -72,4 +72,4 @@
 .shop-tile { position: relative; }
 .shop-tile .shop-ic { position: absolute; right: .5rem; top: .45rem; opacity: .75; }
 .shop-tile .shop-tile-n { padding-right: 1.4rem; }
-.shop-line .shop-ic, .shell-head .shop-ic { margin-right: .3rem; }
+.shell-head .shop-ic { margin-right: .3rem; }

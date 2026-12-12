@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v77', 'A new look and fewer places to hunt through. Brighter, rounder and bigger, with a picture and a color for every shop. Four tabs instead of five: Today and Work are now one Play page with your next step on top, your shop under it and the day’s quick things below. Learn shows the lessons as a path, and You is one page with Settings behind the gear. On phones the board stands upright, so it fills the screen and its words are larger. The buttons over the bench keep their names for good. The game starts in light colors; Settings, Look has Auto and Dark.'],
   ['v76', 'Every job was read through and about 90 were rebuilt. Thin jobs have more parts to suspect, and the customer’s guess is now a part you can test. Stories and manuals no longer hand you the answer. Readings use each trade’s own words: money reads less than normal, not a trickle. Some jobs have a new target number of tests. On phones, tall boards fit the screen and the sign-off bar no longer covers the bottom row.'],
   ['v75', 'Easier to keep your eyes on the board on a computer. A job’s briefing opens over the middle of the board, not in a corner. In the Academy, the guide says each step right next to the part it means. On very wide screens the board and its side column stay together in the middle.'],
   ['v74', 'New Look tab in Settings: pick Light, Dark or Auto (follows your device), and three colour sets: Workshop, Blueprint and High contrast, where faults and OK show in orange and blue so they are easy to tell apart. Panels now grow from what you tapped and sit beside it on a computer; on a phone the board slides up so the part you tapped stays in view above the panel. Some faint amber text in light mode is now easy to read.'],
@@ -62,10 +63,10 @@ function alTopics() {
       '<p>Fix a part when the evidence leaves one explanation. Proof at or under par (in a shop, a bill at or under the fair bill), no wrong fix and a right explanation give three stars.</p>'],
     ['try', 'What to try',
       '<ol><li>The Academy: fourteen short lessons, one idea each.</li><li>Today’s job, the same for everyone.</li>' +
-      '<li>Pick your shop under Work, then its jobs. They climb from grade 1 to grade 4. Automotive adds the Garage daily.</li><li>After a fix, answer the customer: “So what was it?”</li>' +
+      '<li>Pick your shop on Play, then its jobs. They climb from grade 1 to grade 4. Automotive adds the Garage daily.</li><li>After a fix, answer the customer: “So what was it?”</li>' +
       '<li>On a hard job, open Suspects and cross parts off as your readings clear them.</li><li>On a result, Next job (or N) goes straight on through the set.</li></ol>'],
     ['send', 'Send your report',
-      '<p>Go to You, then Playtest report, and press Send report. It opens an issue on GitHub with your report filled in: add your own words and submit it. No GitHub account? Press Copy report and send it any way you like.</p>' +
+      '<p>Go to You, then Playtest report at the bottom, and press Send report. It opens an issue on GitHub with your report filled in: add your own words and submit it. No GitHub account? Press Copy report and send it any way you like.</p>' +
       '<p>Add a line or two of your own: what confused you, what felt unfair, and what you would play next.</p>' +
       '<p>The report holds job names, tests, times and answers. Nothing else, and nothing leaves this device until you send it. An issue on GitHub is public.</p>'],
     ['new', 'What is new', changes],

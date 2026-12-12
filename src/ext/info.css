@@ -3,7 +3,7 @@
 .info-btn {
   display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-left: .35rem; padding: 0; vertical-align: middle; position: relative;
   border: 1.5px solid var(--ink-2); border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer;
-  font: italic 700 .9rem/1 Georgia, "Times New Roman", serif; text-transform: none; letter-spacing: 0;
+  font: italic 700 .9rem/1 Georgia, "Times New Roman", serif; text-transform: none;
 }
 header.section:has(> .info-btn) { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .2rem; }
 header.section:has(> .info-btn) > :not(h1):not(.info-btn) { flex: 1 1 100%; }
@@ -14,7 +14,7 @@ header.section:has(> .info-btn) > :not(h1):not(.info-btn) { flex: 1 1 100%; }
 
 .top-back, .top-snd {
   flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
-  border: 0; border-radius: 4px; background: none; color: var(--ink); cursor: pointer;
+  border: 0; border-radius: var(--r1); background: none; color: var(--ink); cursor: pointer;
 }
 .top-back svg, .top-snd svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .top-back:hover, .top-snd:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }

@@ -13,11 +13,11 @@ T.sane('today, the look around');
 let c = card(T);
 T.expect(!!c, 'a new player gets the look around on Today');
 T.expect(/data-dismissible="walk-close"/.test(c) && /class="x-close" data-act="walk-close"/.test(c), 'it is a panel with an x');
-T.expect(/A quick look around · 1 of 5/.test(c) && /<h2 id="walk-h">Today<\/h2>/.test(c), 'it opens on Today, step 1 of 5');
+T.expect(/A quick look around · 1 of 5/.test(c) && /<h2 id="walk-h">Play<\/h2>/.test(c), 'it opens on Play, step 1 of 5');
 T.expect(/data-act="walk-close">Skip/.test(c) && /data-act="walk-next">Next/.test(c), 'Skip and Next');
 T.expect(/class="walk-back"/.test(T.html()), 'the page behind is covered, so a click outside closes it');
 
-const names = ['Today', 'Learn', 'Work', 'Community', 'You'];
+const names = ['Play', 'Your shop', 'Learn', 'Community', 'You'];
 for (let i = 1; i < names.length; i++) {
   T.click('walk-next');
   c = card(T);
@@ -31,10 +31,10 @@ T.expect(/<h2 id="walk-h">Community<\/h2>/.test(card(T)), 'Back goes back a step
 T.click('walk-next');
 T.click('walk-again');
 c = card(T);
-T.expect(/<h2 id="walk-h">Today<\/h2>/.test(c) && /1 of 5/.test(c), 'Replay starts it again from step 1');
+T.expect(/<h2 id="walk-h">Play<\/h2>/.test(c) && /1 of 5/.test(c), 'Replay starts it again from step 1');
 for (let i = 1; i < 5; i++) T.click('walk-next');
 T.click('walk-close');
-T.expect(!card(T) && /shell-sec today/.test(T.html()), 'Exit ends it and stays on Today');
+T.expect(!card(T) && /class="shell-sec pl/.test(T.html()), 'Exit ends it and stays on Today');
 T.expect(saved(T).walk && saved(T).walk.done === 1, 'and it is saved as done');
 T.sane('today after the look around');
 
@@ -70,7 +70,7 @@ T.click('go', { to: 'you' }); T.click('shell-sub', { sec: 'you', sub: 'Settings'
 T.expect(/data-act="walk-replay"><span class="row-title">Show me around/.test(T.html()), 'You has Show me around');
 T.click('walk-replay');
 c = card(T);
-T.expect(/shell-sec today/.test(T.html()), 'it goes to Today');
+T.expect(/class="shell-sec pl/.test(T.html()), 'it goes to Today');
 T.expect(!!c && /1 of 5/.test(c) && !/A quick look around/.test(c), 'and plays it from the start');
 T.sane('the look around again');
 

@@ -98,8 +98,8 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   for (const how of ['no claude', 'db null']) {
     const cloud = makeCloud(), U = how === 'no claude' ? boot({ ext }) : await viewer(cloud, 'u_alice', { noDb: true });
     await flush();
-    U.expect(/data-to="players"><span class="row-title">Made by players<\/span>[\s\S]*?row-meta">Play from a code</.test(U.index()), how + ': the Work card offers Play from a code');
-    U.expect(U.where('data-to="players"') === 'work/Jobs', how + ': the card sits in Work, with the jobs');
+    U.expect(/data-to="players"><span class="row-title">Play what players made<\/span>[\s\S]*?row-meta">Play from a code</.test(U.index()), how + ': the Community card offers Play from a code');
+    U.expect(U.where('data-to="players"') === 'make/Play', how + ': the card sits in Community');
     U.hash('#players');
     U.expect(/id="fp-players-code" data-panel="code">/.test(U.html()) && /id="fp-players-popular" data-panel="popular" hidden>/.test(U.html()), how + ': #players opens on Play a code');
     U.sane(how + ': play a code');

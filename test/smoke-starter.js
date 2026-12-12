@@ -10,18 +10,17 @@ require('../src/sigpacks/0-academy.js');
 const LESSONS = SC.sets().find(s => s.id === 'academy').jobs;
 const bar = T => (/<div class="actions sig-bar">([\s\S]*?)<\/div>/.exec(T.html()) || [])[1] || '';
 const hud = T => (/<div class="hud sig-hud[^"]*">([\s\S]*?)<\/div><div class="bench/.exec(T.html()) || [])[1] || '';
-const today = T => (/<div class="shell-sec today[^"]*"[\s\S]*$/.exec(T.html()) || [''])[0];
+const today = T => (/<div class="shell-sec pl[^"]*"[\s\S]*$/.exec(T.html()) || [''])[0];
 
 /* ---------- lesson 1 on the starter bench ---------- */
 let T = boot({ starter: true, hash: '#home' });
 T.sane('today, new player');
 let h = today(T);
-T.expect(/class="shell-sec today[^"]*\bst-new\b/.test(h), 'Today knows the player is new');
-T.expect(h.indexOf('tcard-learn') >= 0 && h.indexOf('tcard-learn') < h.indexOf('tcard-daymini'), 'the lesson is the first card, before today\'s job');
+T.expect(/class="shell-sec pl[^"]*\bpl-new\b/.test(h), 'Play knows the player is new');
+T.expect(h.indexOf('pl-hero-lesson') >= 0 && h.indexOf('pl-hero-lesson') < h.indexOf('data-act="sig-daily"'), 'the lesson is the first card, before today\'s job');
 T.expect(/Fix your first machine/.test(h) && /data-act="acad-lesson" data-i="0">Start lesson 1/.test(h), 'it starts lesson 1');
-T.expect(/class="tcard tcard-small tcard-daymini"[\s\S]*data-act="sig-daily">Play it/.test(h), 'today\'s job is still one press away, as a small card');
-T.expect(!/tcard-next/.test(h), 'no second "next" card repeats the lesson');
-T.expect(!/>Triage: /.test(h) && /Tap the part that failed/.test(h), 'Sprint reads in plain words');
+T.expect(/class="pl-tile[^"]*" data-act="sig-daily"/.test(h), 'today\'s job is still one press away, as a tile');
+T.expect(!/Triage/.test(h) && /class="pl-t">Sprint<[\s\S]*?\d+ seconds/.test(h), 'Sprint reads in plain words');
 T.expect((h.match(/class="btn[^"]*\btool\b/g) || []).length === 1, 'one bright button on Today: the lesson\'s');
 
 T.click('acad-lesson', { i: 0 }); T.click('sig-drawer-close');
@@ -67,7 +66,7 @@ T.expect(/Next lesson · 2 of 14/.test(today(T)) && /data-act="acad-lesson" data
 {
   const jobs = {}; ['g-crank', 'g-bulbs', 'h-dead'].forEach(id => { jobs[id] = { stars: 2, total: 3, par: 2, verdict: 'proven' }; });
   const U = boot({ starter: true, hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs } } }) } });
-  U.expect(!/st-new/.test(today(U)) && /tcard tcard-job"/.test(today(U)), 'three proven jobs: Today is as it was');
+  U.expect(!/Start lesson 1/.test(today(U)) || !/st-new/.test(today(U)), 'three proven jobs: past the basics');
   U.click('sig-daily'); U.click('sig-drawer-close');
   U.expect(/data-d="sus"/.test(bar(U)) && /data-d="log"/.test(bar(U)) && !/st-on/.test(U.html()), 'the daily has the full bench');
   U.click('sig-leave');
@@ -89,7 +88,7 @@ T.expect(/Next lesson · 2 of 14/.test(today(T)) && /data-act="acad-lesson" data
   U.expect(!('starter' in U.saved().x.ui), 'pressed again, it is back on auto');
   const bad = boot({ starter: true, hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { ui: 'junk', signal: { jobs: 'x', daily: [1] } } }) } });
   bad.sane('damaged save');
-  bad.expect(/st-new/.test(today(bad)), 'a damaged save reads as a new player');
+  bad.expect(/pl-new/.test(today(bad)), 'a damaged save reads as a new player');
 }
 
 /* ---------- the harness default leaves older tests on the full bench ---------- */

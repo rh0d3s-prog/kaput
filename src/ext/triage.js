@@ -21,7 +21,7 @@
    no result already made.
 
    The run lives in app.tri; best and totals in save.x.tri = { best, runs, right, last, days }. Leaving the screen ends
-   the run and banks it. Open from the first visit, with a card on Today (triCard). */
+   the run and banks it. Open from the first visit, with a tile on Play (src/ext/play.js). */
 var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SKIP_MS = 2000, TRI_SKIPS = 3, TRI_SHOW_MS = 700, TRI_LOG = 24;
 var TRI_TIERS = [[150, 'Gold', 'g'], [50, 'Silver', 's'], [15, 'Bronze', 'b']];   // boards read right in a shop
 var TRI_DAYS = 60, TRI_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -248,7 +248,7 @@ function triPips(step) {
 function triRunHTML(r) {
   var left = Math.max(0, r.endsAt - triNow()), b = r.b, g = { rig: b.rig, G: b.G, layer: '' };
   var ty = triType(r.type), call = ty === 'call';
-  var board = sigBoardSVG(g, { act: !r.lock && !call, actName: 'tri-tap', reveal: true, dev: true, arrows: true, culprit: r.lock && !(call && !b.proven) ? b.cul : -1, culpritCls: 'fixed' });
+  var board = sigBoardSVG(g, { act: !r.lock && !call, actName: 'tri-tap', reveal: true, dev: true, arrows: true, up: 300, culprit: r.lock && !(call && !b.proven) ? b.cul : -1, culpritCls: 'fixed' });
   var mult = 1 + Math.min(10, r.streak) / 10;
   var skip = r.skips === 0 ? '' : '<button class="btn small tri-skipb" data-act="tri-skip">Skip' + (r.skips > 0 ? ' (' + r.skips + ')' : '') + '</button>';
   var told = ty === 'half' ? 'Best first reading: <b>' + esc(b.rig.parts[b.cul].n) + '</b>.' : call ? (b.proven ? 'It was proven.' : 'Not yet: ' + b.left + ' parts fit.') : 'It was <b>' + esc(b.rig.parts[b.cul].n) + '</b>.';
@@ -278,7 +278,7 @@ function triDoneHTML(r, d) {
    answer marked and a line of why (triWhy). Nothing here scores or saves anything. */
 function triReviewHTML(r) {
   var n = r.log.length, i = Math.max(0, Math.min(n - 1, r.rev | 0)), e = r.log[i], b = e.b, ty = triType(e.type);
-  var board = sigBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, dev: true, arrows: true, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
+  var board = sigBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, dev: true, arrows: true, up: 320, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
   var yours = e.kind === 'skip' ? 'Skipped' : ty === 'call' ? 'You said ' + (b.proven ? 'Not yet' : 'Proven') : e.tapped >= 0 && e.tapped < b.rig.parts.length ? 'You tapped ' + esc(b.rig.parts[e.tapped].n) : 'Missed';
   return '<div class="tri-run tri-rev"><div class="tri-revhead"><p class="eyebrow">Review · ' + (i + 1) + ' of ' + n + ' · ' + TRI_TYPES[ty].name + ', step ' + e.step + '</p><p class="tri-yours">' + yours + '</p></div>' +
     '<p class="tri-ask tri-why" role="status">' + e.why + '</p>' +
@@ -339,13 +339,7 @@ function triStartHTML(d) {
   return h + triStartHTML(d) + (app.triParts ? triPartsSheet() : '') + (app.triDemo && typeof triDemoHTML === 'function' ? triDemoHTML() : '');
 }
 // The card on Today, right under the day's job: the run of the day until it is played, then its score and a free run.
-function triCard() {
-  var d = triData(), day = triToday(d);
-  return '<section class="tcard tcard-small tcard-sprint"><p class="eyebrow">Sprint · ' + (TRI_MS / 1000) + ' seconds</p><p class="tcard-title">Tap the part that failed</p>' +
-    '<p class="muted">' + (day ? 'Today’s run: <b>' + day.score + '</b>. A new one tomorrow.' : 'The same boards for everyone.') + '</p>' +
-    '<div class="actions"><button class="btn small tool" data-act="tri-open">' + (day ? 'Free run' : 'Today’s run') + '</button></div></section>';
-}
-// From Today's card: Triage's first screen, where the card's button is. A finished run left in memory would open on
+// From Play's Sprint tile: Triage's first screen, where the card's button is. A finished run left in memory would open on
 // its end screen instead, whose only button starts a free run: the day's run could not be reached from Today.
 // The same for every other way in (the shift's Sprint task, the Challenges row on Work, the address): a finished run
 // is forgotten once the player is elsewhere, so Sprint always opens on its first screen. A run still going is kept
@@ -353,7 +347,7 @@ function triCard() {
 AFTER_RENDER.push(function () { var r = app.tri; if (app.screen !== 'sprint' && r && !r.active) app.tri = null; });
 ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; app.triVisit = ''; go('sprint'); };
 SCREENS.sprint = viewSprint;
-BACK_TO.sprint = ['work', 'Work'];
+BACK_TO.sprint = ['home', 'Play'];
 ROW_ICON.sprint = 'M13 3L5 13.500h6L10 21l8-10.500h-6z';
 ACT['tri-copy'] = function () { var r = app.tri; if (r && !r.active) shareText(triShare(r)); };
 HOME_ROWS.push({ section: 'work', group: 'Challenges', order: 5, html: function () {

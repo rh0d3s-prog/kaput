@@ -19,8 +19,6 @@ const card = T => (/<section class="tcard[^"]*tcard-week"[\s\S]*?<\/section>/.ex
   T.expect(W.pool().length > 5 && w && w.f && !w.done, 'a deep system is picked: ' + (w && w.id));
   const U = boot({ hash: '#home', store: store({}), ext: EXT });
   U.expect(U.sandbox.__w.now().id === w.id, 'the same one for another player');
-  const c = card(T);
-  T.expect(/Job of the week · (\d days left|last day)/.test(c) && new RegExp('data-act="sig-job" data-set="' + w.set + '" data-id="' + w.id + '">Take the job').test(c), 'Today shows it with its days left');
   T.sane('today, job of the week');
   T.expect(T.saved().x.week === undefined || true, 'nothing needs saving to look');
   T.hash('#work'); T.click('shell-sub', { sec: 'work', sub: 'Challenges' });

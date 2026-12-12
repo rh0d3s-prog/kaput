@@ -40,7 +40,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   G.click('go', { to: 'shop-logic' });
   G.expect(/Logic/.test(G.html()) && G.els.app.className.indexOf('screen-shop-logic') >= 0, 'a plaque opens its shop');
   G.hash('#you');
-  G.expect(/data-to="myshop"/.test(G.html()) && /1 plaque on the wall/.test(G.html()), 'You lists it with the plaques');
+  G.expect(/data-to="myshop"/.test(G.html()), 'You opens it from the big card');
   G.sane('you');
 }
 [{ signal: 's' }, { signal: { jobs: [1] } }, { signal: { jobs: { 'lg-start': { stars: 3, bill: '<script>' }, 'lg-drive': { stars: 2, bill: -5 }, '__proto__': { stars: 3, bill: 1e99 } } } }].forEach((x, i) => {

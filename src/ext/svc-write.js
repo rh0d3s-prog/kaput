@@ -35,7 +35,7 @@ function wsSetText(t) { var st = wsState(); st.text = String(t || '').slice(0, W
    shape "  word    what it does" is drawn as a term and its meaning, so nothing depends on a fixed-width font. */
 var WS_TOPIC_LINES = 5;
 // A short window (a 360x640 phone) takes three lines a card: five of the longest ran 138px past the sheet.
-function wsTopicLines() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 700 ? 3 : WS_TOPIC_LINES; }
+function wsTopicLines() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 761 ? 3 : WS_TOPIC_LINES; }
 function wsTopics() {
   var out = [], per = wsTopicLines();
   WSK.SPEC.split('\n\n').slice(1).forEach(function (para, i) {
@@ -297,19 +297,6 @@ SCREENS.write = viewWrite;
 HOME_ROWS.push({ section: 'make', order: 41, html: function () {
   var n = wsSaved().length;
   return rowButton('write', 'Build a scenario', 'Put parts on a board, break one.', n ? plural(n, 'scenario', 'scenarios') + ' saved' : 'New');
-} });
-// Two more ways in, straight from the Build section: a shop's template, and something brought in.
-ROW_ICON['write-tpl'] = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z';
-ROW_ICON['write-imp'] = 'M12 4v11M7 10l5 5 5-5M4 15v5h16v-5';
-function wsRow(k, title, desc, meta) {
-  return '<button class="row" data-act="ws-go" data-k="' + k + '"><span class="row-title">' + title + '</span><span class="row-desc">' + desc + '</span><span class="row-meta">' + meta + '</span>' + rowIcon(k === 'shops' ? 'write-tpl' : 'write-imp') + '</button>';
-}
-HOME_ROWS.push({ section: 'make', order: 41.2, when: function () { return !!WST; }, html: function () {
-  var mine = wsMyShop();
-  return wsRow('shops', 'Start from a template', 'A working machine to break.', mine ? esc(wsShopName(mine)) + ' and more' : plural(wsStarterIds().length, 'shop', 'shops'));
-} });
-HOME_ROWS.push({ section: 'make', order: 41.4, html: function () {
-  return wsRow('import', 'Bring one in', 'A file, AI text or a job code.', 'File, text or code');
 } });
 ACT['ws-go'] = function (el) {
   var k = el && el.getAttribute('data-k');

@@ -1,29 +1,28 @@
-/* shell: the app's frame. A start screen on the first visit (#start), five sections with a tab bar, and Today.
-     Today  #home    today's service job, the Garage daily, the whole car, the shift (src/ext/shift.js), what is in progress, one next step
-     Learn  #learn   Academy (src/ext/tutor.js); then Field notes, How to troubleshoot, How it works
-     Work   #work    your shop's jobs, random jobs, challenges (Rated, Sprint)
-     Community #make Play: Made by players, Your shared jobs; Build: Build a scenario, Remix a job (the id stays make)
-     You    #you     record, achievements, settings, About (the start screen again)
-   The cards of Learn, Work, Make and You come from HOME_ROWS (placed by src/ext/home.js). Every screen belongs to a
-   section so its tab stays lit (SHELL_OWNER); a screen with no owner (sigplay, treeplay, manual, anything new) keeps
+/* shell: the app's frame. A start screen on the first visit (#start), and four sections with a tab bar.
+     Play      #home    one next step, your shop, Today's quick things (src/ext/play.js). All shops (#trades), a shop's
+                        page (#shop-<id>), its sets (#jobs-<id>) and More ways to play (#work) belong to it
+     Learn     #learn   the lessons as a path (src/ext/tutor.js), then the reference shelf (src/ext/play.js)
+     Community #make    Play: Made by players, Your shared jobs; Build: Build a scenario, Remix a job (the id stays make)
+     You       #you     your shop and rank, record, medals; Settings behind the gear (src/ext/play.js)
+   The cards of Learn, More ways, Community and You come from HOME_ROWS (placed by src/ext/home.js). Every screen belongs
+   to a section so its tab stays lit (SHELL_OWNER); a screen with no owner (sigplay, treeplay, manual, anything new) keeps
    the tab it was opened from. During a live job the tab bar steps aside on phones to keep the board large.
    Saved: save.x.shell = { seen: 1 } once the start screen has been shown. */
-var SHELL_LABEL = { today: 'Today', learn: 'Learn', work: 'Work', make: 'Community', you: 'You', trades: 'All shops' };
+var SHELL_LABEL = { today: 'Play', learn: 'Learn', work: 'More ways to play', make: 'Community', you: 'You', trades: 'All shops' };
 var SHELL_TABS = [
-  { sec: 'today', to: 'home', icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
+  { sec: 'today', to: 'home', icon: '<path d="M7 4.500l12 7.500-12 7.500z"/>' },
   { sec: 'learn', to: 'learn', icon: '<path d="M3 6c3-1.3 6-1.3 9 0v13c-3-1.3-6-1.3-9 0zM21 6c-3-1.3-6-1.3-9 0v13c3-1.3 6-1.3 9 0z"/>' },
-  { sec: 'work', to: 'work', icon: '<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>' },
   { sec: 'make', to: 'make', icon: '<circle cx="9" cy="8.5" r="3"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 6a3 3 0 0 1 0 5.5M17.5 14.5c1.9.6 3.1 2.1 3.5 4.5"/>' },
   { sec: 'you', to: 'you', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>' }
 ];
 var SHELL_OWNER = {
   home: 'today', learn: 'learn', academy: 'learn', guide: 'learn', rules: 'learn', 'service-guide': 'learn',
   'jobs-academy': 'learn', 'jobs-basics': 'learn',
-  work: 'work', trades: 'work', service: 'work',
+  work: 'today', trades: 'today', service: 'today',
   make: 'make', write: 'make', remix: 'make',
   you: 'you', record: 'you', achievements: 'you', settings: 'you'
 };
-var SHELL_BACK_SEC = { home: 'today', learn: 'learn', work: 'work', trades: 'work', make: 'make', you: 'you' };
+var SHELL_BACK_SEC = { home: 'today', learn: 'learn', work: 'today', trades: 'today', make: 'make', you: 'you' };
 var shellHash0 = '';
 try { shellHash0 = String(location.hash || '').replace('#', ''); } catch (e) { shellHash0 = ''; }
 var shellBooted = false;
@@ -36,7 +35,7 @@ function shellHasProgress() {
 }
 // Called by render() before a screen is drawn: may swap the very first screen for #start, and keeps the lit tab.
 function shellBeforeRender(screen) {
-  // A job lives only in memory: a reload (or an old link) on a play screen with nothing on the bench opens Today,
+  // A job lives only in memory: a reload (or an old link) on a play screen with nothing on the bench opens Play,
   // not the old every-set list the play views fall back to. Done first, so a first visit by such a link still gets
   // the start screen below, as a first visit with no address does.
   var dropped = false;
@@ -49,11 +48,11 @@ function shellBeforeRender(screen) {
     if (screen === 'home' && (!shellHash0 || dropped) && !shellData().seen && !shellHasProgress()) screen = 'start';
   }
   if (SHELL_OWNER.hasOwnProperty(screen)) app.shellSec = SHELL_OWNER[screen];
-  else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'work';
+  else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'today';
   else {
     // Any other screen lights the section its back arrow leads to (Field manual: Learn; Playtest report: You), so a
     // screen opened by its address or from another section does not keep the wrong tab lit. Made by players is
-    // reached from Work and from Make: it keeps Make lit when the player came from there.
+    // reached from Play and from Community: it keeps Community lit when the player came from there.
     var b = null;
     try { b = backOf(screen); } catch (e) { b = null; }
     var sec = b && SHELL_BACK_SEC.hasOwnProperty(b[0]) ? SHELL_BACK_SEC[b[0]] : '';
@@ -113,9 +112,9 @@ function viewStart() {
 }
 ACT['start-learn'] = function () { acadStart(0); };
 ACT['start-job'] = function () { ACT['sig-daily'](); };
-ACT['start-trade'] = function () { app.shellSub = app.shellSub || {}; app.shellSub.work = 'Jobs'; go('work'); app.shopPick = true; render(); };   // opened after the move: go() drops panels left from another screen
+ACT['start-trade'] = function () { go('home'); app.shopPick = true; render(); };   // opened after the move: go() drops panels left from another screen
 
-/* ---------- Today ---------- */
+/* ---------- what comes next (the big card on Play, src/ext/play.js) ---------- */
 function shellJobDone(rec) { return !!rec && rec.stars > 0; }
 // One suggested next step, from progress: the Academy's next lesson (src/ext/tutor.js), then your shop's next job,
 // then the field calls. A player who has picked a shop and solved a job in it is past the basics: the shop leads, and
@@ -124,82 +123,28 @@ function shellNext() {
   var d = sigData(), out = null, ai = acadNext(), aj = ai >= 0 ? acadJobs()[ai] : null, shop = shellShop(), inShop = false;
   shellShopSets(shop).forEach(function (s) { (s.jobs || []).forEach(function (j) { if (shellJobDone(sigGet(d.jobs, j.id))) inShop = true; }); });
   if (aj && !(shop && inShop)) {
-    return { what: ai === 0 ? 'Learn the basics' : 'Next in the Academy', title: 'Lesson ' + (ai + 1) + ': ' + (aj.idea || aj.rig.title),
-      btn: '<button class="btn small" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button><button class="btn small quiet" data-act="go" data-to="academy">Academy</button>' };
+    return plLesson(ai, false);
   }
   function nextIn(setId, what) {
     if (out) return;
     sigSets().forEach(function (s) {
       if (out || s.id !== setId) return;
       (s.jobs || []).forEach(function (j) {
-        if (!out && !shellJobDone(sigGet(d.jobs, j.id))) out = { what: what, title: sigJobCard(j).title, btn: '<button class="btn small" data-act="sig-job" data-set="' + esc(s.id) + '" data-id="' + esc(j.id) + '">Next job</button>' };
+        if (!out && !shellJobDone(sigGet(d.jobs, j.id))) { var c = sigJobCard(j); out = { kind: 'job', eyebrow: esc(what), title: c.title, line: c.story, rig: j.tree ? null : j.rig, key: 'job-' + j.id, act: 'data-act="sig-job" data-set="' + esc(s.id) + '" data-id="' + esc(j.id) + '"', label: 'Play' }; }
       });
     });
   }
-  // Your shop's sets first, in Work's order, then the field calls.
+  // Your shop's sets first, in the shop's order, then the field calls.
   shellShopSets(shop).forEach(function (s) { nextIn(s.id, 'Next in ' + (s.title || s.id)); });
   nextIn('field', 'Next field job');
-  if (out && aj) out.btn += '<button class="btn small quiet" data-act="go" data-to="academy">Academy</button>';
-  return out || { what: 'Next step', title: 'Rated jobs, matched to you', btn: '<button class="btn small" data-act="go" data-to="svc-rated">Open Rated</button>' };
+  if (out && aj) out.alt = '<button class="btn quiet" data-act="acad-lesson" data-i="' + ai + '">Lesson ' + (ai + 1) + '</button>';
+  return out || { kind: 'job', eyebrow: 'Every job here is done', title: 'Rated jobs, matched to you', act: 'data-act="go" data-to="svc-rated"', label: 'Open Rated' };
 }
 function shellContinue() {
   var s = app.sig, t = app.tree;
-  if (s && !(s.G.solved || s.G.failed)) return { title: s.rig.title, line: plural(s.G.tests, 'test', 'tests') + ' in', btn: '<button class="btn small tool" data-act="go" data-to="sigplay">Back to the job</button>' };
-  if (t && !(t.G.solved || t.G.failed)) return { title: t.rig.title, line: plural(t.G.tests, 'test', 'tests') + ' in', btn: '<button class="btn small tool" data-act="go" data-to="treeplay">Back to the job</button>' };
+  if (s && !(s.G.solved || s.G.failed)) return { title: s.rig.title, line: plural(s.G.tests, 'test', 'tests') + ' in', story: s.rig.story, rig: s.rig, to: 'sigplay' };
+  if (t && !(t.G.solved || t.G.failed)) return { title: t.rig.title, line: plural(t.G.tests, 'test', 'tests') + ' in', story: '', rig: null, to: 'treeplay' };
   return null;
-}
-function viewToday() {
-  var key = todayKey(), sd = sigData(), day = sigDailyFor(key), srec = sigGet(sd.daily, key);
-  var cont = shellContinue(), nx = (typeof bkNext === 'function' && bkNext()) || shellNext();   // a callback that is due comes first (src/ext/svc-back.js)
-  var trade = SKIN_LABEL.hasOwnProperty(day.rig.skin) ? SKIN_LABEL[day.rig.skin] : '';
-  // The Garage daily card comes from src/ext/gdaily.js when it is installed (window.KaputGarageDaily.card()).
-  var gd = '';
-  // Shown when your shop is Automotive: it is a car a day.
-  try { if (shellShop() === 'auto' && window.KaputGarageDaily && typeof window.KaputGarageDaily.card === 'function') gd = String(window.KaputGarageDaily.card() || ''); } catch (e) { gd = ''; }
-  // A new player (src/ext/starter.js) is led by the next Academy lesson: it takes the big card, and today's job
-  // waits beside the rest as a small one. Nothing else on Today changes.
-  // A lesson left half done is still the lesson: it keeps the big card, with Continue, rather than giving way to
-  // today's job and a small Continue card below it.
-  var ai = typeof acadNext === 'function' ? acadNext() : -1, sg = app.sig, contAcad = !!(cont && sg && sg.src && sg.src.set === ACAD_SET && !(sg.G.solved || sg.G.failed) && !app.tree);
-  if (contAcad) ai = acadIndex(sg.src.id);
-  var lead = (!cont || contAcad) && !nx.back && ai >= 0 && typeof stNewcomer === 'function' && stNewcomer() ? acadJobs()[ai] : null;
-  if (lead && contAcad) cont = null;
-  // Today's job left half done already says Back to the job on its own big card: no second card for the same job.
-  if (cont && !lead && typeof sigDayLive === 'function' && sigDayLive('daily', key)) cont = null;
-  var h = topBar() + '<div class="shell-sec today' + (gd ? ' has-gd' : '') + (cont ? ' has-cont' : '') + (lead ? ' st-new' : '') + '" data-sec="today">';
-  if (lead) {
-    h += '<section class="tcard tcard-job tcard-learn">' + shellHeroArt(lead.rig, 'acad-' + ai) + '<p class="eyebrow">' + (contAcad ? 'In progress · lesson ' + (ai + 1) + ' of ' + acadJobs().length : ai === 0 ? 'Start here · about two minutes' : 'Next lesson · ' + (ai + 1) + ' of ' + acadJobs().length) + '</p><h2>' + esc(ai === 0 ? 'Fix your first machine' : lead.idea || lead.rig.title) + '</h2>' +
-      '<p class="tcard-line">' + (ai === 0 ? 'A short job with a guide: find the part that failed, and fix it.' : 'A short job on one idea, with a guide.') + '</p>' +
-      '<div class="actions">' + (contAcad ? '<button class="btn tool" data-act="go" data-to="sigplay">Continue lesson ' + (ai + 1) + '</button>' : '<button class="btn tool" data-act="acad-lesson" data-i="' + ai + '">Start lesson ' + (ai + 1) + '</button>') + '<button class="btn quiet" data-act="go" data-to="academy">All lessons</button></div></section>';
-    h += '<section class="tcard tcard-small tcard-daymini"><p class="eyebrow">Today’s job</p><p class="tcard-title">' + esc(day.rig.title) + '</p>' +
-      (srec ? '<p class="muted"><b>' + SIG_VERDICT[srec.verdict] + '</b> <span class="stars">' + starStr(srec.stars) + '</span></p><div class="actions"><button class="btn small" data-act="sig-share-daily">Share result</button></div>'
-        : '<p class="muted">' + LEVELS[day.level] + ' · one a day, the same for everyone</p><div class="actions"><button class="btn small" data-act="sig-daily">' + sigDayBtn('Play it') + '</button></div>') + '</section>';
-  } else {
-  h += '<section class="tcard tcard-job">' + shellHeroArt(day.rig, 'day-' + key + (srec && srec.verdict !== 'failed' ? '-fixed' : ''), day.C, srec && srec.verdict !== 'failed') + '<p class="eyebrow">Today’s job · the same for everyone</p><h2>' + esc(day.rig.title) + '</h2>' +
-    '<p class="chips"><span class="chip">' + LEVELS[day.level] + '</span>' +
-    '<span class="chip">' + plural(day.rig.modules.length, 'module', 'modules') + '</span><span class="chip">par ' + day.par + '</span></p>';
-  if (srec) {
-    h += '<p class="tcard-line"><b>' + SIG_VERDICT[srec.verdict] + '</b> ' + sigRecLine(srec) + '. <span class="stars">' + starStr(srec.stars) + '</span></p>' +
-      '<div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button><button class="btn small" data-act="sig-daily">Practice run</button></div>' +
-      (typeof shTomorrowHTML === 'function' ? shTomorrowHTML() : '');
-  } else {
-    h += '<p class="tcard-line">' + esc(day.say || day.rig.story || 'The customer says it is not working.') + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">' + sigDayBtn('Play today’s job') + '</button></div>';
-  }
-  h += '</section>';
-  }
-  if (typeof triCard === 'function') h += lead ? triCard().replace('Triage: tap the part', 'Tap the part').replace(/class="btn( small)? tool"/g, 'class="btn$1"') : triCard();   // one bright button: the lesson's
-  // The job of the week, until it is done (src/ext/svc-week.js); then fresh boards from players, while some wait for testers (src/ext/svc-players.js);
-  // then the big system, else your shop's next full job (src/ext/svc-run.js).
-  h += gd + ((typeof wkCard === 'function' && wkCard()) || (!lead && typeof plyTodayCard === 'function' && plyTodayCard()) || shellDeepCard() ||
-    (!lead && typeof pjTodayCard === 'function' ? pjTodayCard() : '') || (!lead && typeof runTodayCard === 'function' ? runTodayCard() : ''));
-  var streak = shellServiceStreak(sd, key);
-  // A new player with no shop and no streak is better served by picking a shop than by "0 days".
-  if (!streak && !shellShop()) h += '<section class="tcard tcard-small tcard-streak tcard-shop"><p class="eyebrow">Your shop</p><p class="tcard-title">Pick what you work on</p><p class="muted">' + (lead ? 'Cars, kitchens, plumbing and more: your jobs come from it.' : 'Work and Today lead with its jobs.') + '</p><div class="actions"><button class="btn small" data-act="start-trade">Pick a shop</button></div></section>';
-  else if (typeof shCard === 'function') h += shCard();
-  else h += '<section class="tcard tcard-small tcard-streak"><p class="eyebrow">Streak</p><p class="tcard-big">' + plural(streak, 'day', 'days') + '</p><p class="muted">' + (streak ? 'Today’s job, days in a row' : 'Play today’s job to start one') + '</p>' + shellWeek(sd, key) + '</section>';
-  if (cont) h += '<section class="tcard tcard-small tcard-cont"><p class="eyebrow">Continue</p><p class="tcard-title">' + esc(cont.title) + '</p><p class="muted">' + cont.line + '</p><div class="actions">' + cont.btn + '</div></section>';
-  if (!lead) h += '<section class="tcard tcard-small tcard-next' + (nx.back ? ' tcard-back' : '') + '"><p class="eyebrow">' + nx.what + '</p><p class="tcard-title">' + esc(nx.title) + '</p><div class="actions">' + nx.btn + '</div></section>';
-  return h + '</div>';
 }
 // The machine itself behind the big card's words: the board as the player will meet it on the bench (only what is
 // free to see), drawn once a day and kept. Not a control: no acts, hidden from screen readers, never tabbable.
@@ -210,22 +155,11 @@ function shellHeroArt(rig, key, C, fixed) {   // fixed: drawn working again, onc
   try {
     if (rig && typeof sigBoardSVG === 'function' && !(typeof sigIsText === 'function' && sigIsText(rig))) {
       if (!C) { var v = KS.validate(rig, 200000); C = v.ok ? v.C : null; }
-      if (C) h = '<div class="tcard-art" aria-hidden="true">' + sigBoardSVG({ rig: rig, G: KS.newGame(C), sel: '' }, fixed ? { fixed: true } : {}).replace(/ data-act="[^"]*"/g, '').replace(/ tabindex="[^"]*"/g, '').replace(/ role="button"/g, '') + '</div>';
+      if (C) h = '<div class="pl-art" aria-hidden="true">' + sigBoardSVG({ rig: rig, G: KS.newGame(C), sel: '' }, fixed ? { fixed: true } : {}).replace(/ data-act="[^"]*"/g, '').replace(/ tabindex="[^"]*"/g, '').replace(/ role="button"/g, '') + '</div>';
     }
   } catch (e) { h = ''; }
   shellHeroCache = { key: key, h: h };
   return h;
-}
-// The last seven days as dots, oldest first: filled when that day's job was played, ringed for today.
-function shellWeek(sd, key) {
-  var p = keyParts(key), h = '', n = 0;
-  for (var i = 6; i >= 0; i--) {
-    var t = new Date(p[0], p[1], p[2]); t.setDate(t.getDate() - i);
-    var on = !!sigGet(sd.daily, keyOf(t));
-    if (on) n++;
-    h += '<i class="' + (on ? 'on' : '') + (i === 0 ? ' now' : '') + '">' + 'SMTWTFS'.charAt(t.getDay()) + '</i>';
-  }
-  return '<p class="week" role="img" aria-label="' + n + ' of the last 7 days played">' + h + '</p>';
 }
 // Days in a row with the service daily played (today counts once played; an unplayed today does not break it).
 function shellServiceStreak(sd, key) {
@@ -234,27 +168,13 @@ function shellServiceStreak(sd, key) {
   for (var i = 0; i < 4000 && sigGet(sd.daily, keyOf(t)); i++) { n++; t.setDate(t.getDate() - 1); }
   return n;
 }
-// The deep system on Today: your shop's (the whole car, the PC), with how far the player has got through it. None
-// when your shop has no deep system yet.
-function shellDeepCard() {
-  var set = null, d = sigData(), done = 0;
-  shellShopSets(shellShop()).forEach(function (s) { if (!set && (s.jobs || []).length && SC_isTree(s)) set = s; });
-  if (!set || !shellShop()) return '';
-  (set.jobs || []).forEach(function (j) { if (shellJobDone(sigGet(d.jobs, j.id))) done++; });
-  return '<section class="tcard tcard-rig tcard-deep"><div class="tcard-body"><p class="eyebrow">Deep system · ' + done + '/' + set.jobs.length + ' done</p><h2>' + esc(set.title) + '</h2>' +
-    '<p class="tcard-line">' + esc(set.blurb || '') + '</p><div class="actions"><button class="btn small" data-act="go" data-to="jobs-' + esc(set.id) + '">Open it</button></div></div></section>';
-}
 function SC_isTree(s) { try { return !!window.KaputSignalContent.isTreeJob(s.jobs[0]); } catch (e) { return false; } }
-/* ---------- Learn, Work, Make, You ---------- */
+/* ---------- More ways to play, All shops, a shop, Community ---------- */
 function shellSection(sec) {
   return topBar() + '<div class="shell-sec" data-sec="' + sec + '"><h1 class="shell-title">' + SHELL_LABEL[sec] + '</h1>' + shellCardsHTML(sec) + '</div>';
 }
 SCREENS.start = viewStart;
-SCREENS.home = viewToday;
-SCREENS.learn = function () { return shellSection('learn'); };
-SCREENS.work = function () {
-  return shellSection('work').replace('</h1>', function (m) { return m + shellShopLine(); }) + shellShopSheet();
-};
+SCREENS.work = function () { return shellSection('work'); };
 // All shops (#trades, the old route name kept so links and saves still work): a directory of shop tiles, each opening
 // that shop's page (#shop-<id>) with its sets of jobs. Tiles, not tabs, so any number of shops fits one phone screen.
 SCREENS.trades = function () {
@@ -307,7 +227,6 @@ function shellShopTiles(act) {
   }).join('') + '</div>';
 }
 SCREENS.make = function () { return shellSection('make'); };
-SCREENS.you = function () { return shellSection('you'); };
 
 /* ---------- one set of jobs per screen: #jobs-garage, #jobs-field ... ---------- */
 function shellTradeView(setId) {
@@ -387,10 +306,10 @@ function shellTradeRow(setId, section, group, order, title) {
 
 /* ---------- shops ----------
    A shop is what the player works as: Automotive, Home plumbing, Cooking. Each holds sets of written jobs, listed
-   here in the order Work shows them (a set may sit in two shops, as the mixed house calls do). A set no shop names goes
-   to the shop its own `shop` field names, else to Field calls. The player picks a main shop: Work leads with its sets,
-   Today suggests its next job and shows its deep system, All shops opens on it. Saved in save.x.shop = { id }. With
-   none picked, Work leads with the field calls and asks for a pick, so no one shop is the front door. */
+   here in the order Play shows them (a set may sit in two shops, as the mixed house calls do). A set no shop names goes
+   to the shop its own `shop` field names, else to Field calls. The player picks a main shop: Play
+   leads with its next job and its sets. Saved in save.x.shop = { id }. With
+   none picked, Play asks for a pick, so no one shop is the front door. */
 var SHELL_SHOPS = [
   { id: 'auto', name: 'Automotive', blurb: 'Cars: quick jobs, the garage, the whole car, buying inspections.', sets: ['garage2', 'garage', 'car', 'buy'] },
   { id: 'plumbing', name: 'Home plumbing', blurb: 'Water in, water out: leaks, pressure, drains, heaters.', sets: ['plumbing', 'home'] },
@@ -459,15 +378,14 @@ function shellSetIcon(setId) {
 // Where the back arrow leads from a shop's page (All shops) and from a set's page (its shop): [screen, name].
 function shellBackOf(screen) {
   if (/^shop-[a-z0-9-]+$/.test(screen)) return ['trades', 'All shops'];
-  // Screens with a card on Today and one under Work lead back to (and keep lit) the section they were opened from.
-  if (screen === 'garage-daily' && (app.shellSec === 'work')) return ['work', 'Work'];
-  if ((screen === 'sprint' || screen === 'week') && app.shellSec === 'home') return ['home', 'Today'];
+  // Sprint is opened from Play and from More ways to play: it leads back to the one it was opened from (plFrom).
+  if ((screen === 'sprint' || screen === 'week' || screen === 'svc-rated') && app.plFrom === 'work') return ['work', SHELL_LABEL.work];
   if (/^jobs-[a-z0-9-]+$/.test(screen)) {
     if (screen === 'jobs-academy' || screen === 'jobs-basics') return ['learn', 'Learn'];
     var set = null;
     sigSets().forEach(function (x) { if ('jobs-' + x.id === screen) set = x; });
     var p = set ? shellShopOf((typeof thShopOfSet === 'function' && thShopOfSet(set.id)) || shellSetShops(set)[0]) : null;   // a set two shops share goes back to the player's
-    return p && SCREENS['shop-' + p.id] ? ['shop-' + p.id, p.name] : ['work', 'Work'];
+    return p && SCREENS['shop-' + p.id] ? ['shop-' + p.id, p.name] : ['home', 'Play'];
   }
   return null;
 }
@@ -514,28 +432,11 @@ function shellShop() {
   });
 })();
 SHELL_GROUPS.trades = SHELL_SHOPS.map(function (p) { return p.name; });
-// A page per shop (#shop-<id>), lit under Work.
-SHELL_SHOPS.forEach(function (p) { SCREENS['shop-' + p.id] = shellShopView(p.id); SHELL_OWNER['shop-' + p.id] = 'work'; });
-function shellShopRow(n) {
-  HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 10 + n, when: function () { return !!shellShopSets(shellShop())[n]; }, html: function () {
-    var s = shellShopSets(shellShop())[n], d = sigData(), done = 0;
-    if (!s) return '';
-    (s.jobs || []).forEach(function (j) { if (shellJobDone(sigGet(d.jobs, j.id))) done++; });
-    return rowButton('jobs-' + s.id, esc(s.title || s.id), esc(s.blurb || ''), (done ? done + '/' + (s.jobs || []).length + ' done' : plural((s.jobs || []).length, 'job', 'jobs')));
-  } });
-}
-// Work leads with three of the shop's sets; the rest are a tap away in All shops, so Work stays one screen.
-[0, 1, 2].forEach(shellShopRow);
-function shellShopLine() {
-  var p = shellShopOf(shellShop());
-  var nx = p ? shellShopNext(p.id) : null;
-  return p ? '<p class="shop-line">' + shellIcon(p.id) + '<span class="sr-only">Your shop: </span><b>' + esc(p.name) + '</b> <button class="link" data-act="shop-pick">Change</button>' +
-      (nx ? ' <button class="btn small tool" data-act="sig-job" data-set="' + esc(nx.set) + '" data-id="' + esc(nx.id) + '" title="' + esc(nx.title) + '">' + (nx.first ? 'Start' : 'Next job') + '</button>' : '') + '</p>'
-    : '<p class="shop-line"><button class="btn small tool" data-act="shop-pick">Pick your shop</button> <span class="muted">Work opens on the shop you choose.</span></p>';
-}
+// A page per shop (#shop-<id>), lit under Play.
+SHELL_SHOPS.forEach(function (p) { SCREENS['shop-' + p.id] = shellShopView(p.id); SHELL_OWNER['shop-' + p.id] = 'today'; });
 function shellShopSheet() {
   if (!app.shopPick) return '';
-  var body = '<p class="muted">What you work as. Work leads with it and Today suggests its jobs.</p>' + shellShopTiles('shop-set');
+  var body = '<p class="muted">What you work as. Play leads with its jobs.</p>' + shellShopTiles('shop-set');
   return fitSheet('shop-close', 'Your shop', body, 'shop-sheet');
 }
 ACT['shop-pick'] = function () { app.shopPick = true; render(); };
@@ -545,13 +446,10 @@ ACT['shop-set'] = function (el) {
   if (typeof id !== 'string' || shellShops().indexOf(id) < 0) return;
   save.x.shop = { id: id }; persist();
   app.shopPick = false;
-  app.shellSub = app.shellSub || {}; app.shellSub.work = 'Jobs'; app.shellSub.trades = shellShopOf(id).name;
+  app.shellSub = app.shellSub || {}; app.shellSub.trades = shellShopOf(id).name;
   toast('Your shop: ' + shellShopOf(id).name + '.');
   render();
 };
-HOME_ROWS.push({ section: 'work', group: 'Jobs', order: 90, html: function () {
-  return rowButton('trades', 'All shops', 'Every shop and its jobs.', plural(shellShops().length, 'shop', 'shops'));
-} });
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 20, html: function () { return rowButton('service-guide', 'How to troubleshoot', 'Meters, scopes, covers and swaps.', 'Guide'); } });
 LEVELS.forEach(function (l, i) {
   HOME_ROWS.push({ section: 'work', group: 'Random', order: 10 + i, html: function () {
@@ -564,9 +462,9 @@ HOME_ROWS.push({ section: 'you', group: 'Record', order: 30, when: function () {
   try { c = typeof achTally === 'function' ? achTally() : null; } catch (e) { c = null; }
   return rowButton('achievements', 'Achievements', 'Bronze, silver and gold medals.', c ? c.got + ' of ' + c.total : 'Medals');
 } });
-HOME_ROWS.push({ section: 'you', group: 'Settings', order: 20, html: function () { return rowButton('start', 'About', 'What Kaput is, and the three ways in.', 'Start'); } });
+HOME_ROWS.push({ section: 'you', group: 'Settings', order: 20, html: function () { return rowButton('start', 'About', 'What Kaput is.', 'Start'); } });
 
-/* Escape steps back up the shops: a set's page to its shop, a shop's page to All shops, All shops to Work. Only when
+/* Escape steps back up the shops: a set's page to its shop, a shop's page to All shops, All shops to Play. Only when
    nothing else took the key (an open panel closes first, src/ui4.js) and no field has the focus. */
 document.addEventListener('keydown', function (ev) {
   if (!ev || ev.key !== 'Escape' || ev.defaultPrevented) return;
@@ -577,9 +475,9 @@ document.addEventListener('keydown', function (ev) {
     var set = null;
     sigSets().forEach(function (x) { if ('jobs-' + x.id === s) set = x; });
     var sh = set ? (typeof thShopOfSet === 'function' && thShopOfSet(set.id)) || shellSetShops(set)[0] : '';
-    to = sh && SCREENS['shop-' + sh] ? 'shop-' + sh : 'work';
+    to = sh && SCREENS['shop-' + sh] ? 'shop-' + sh : 'home';
   } else if (/^shop-[a-z0-9-]+$/.test(s)) to = 'trades';
-  else if (s === 'trades') to = 'work';
+  else if (s === 'trades' || s === 'work') to = 'home';
   if (!to) return;
   if (ev.preventDefault) ev.preventDefault();
   go(to);

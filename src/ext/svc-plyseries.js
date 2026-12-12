@@ -297,15 +297,3 @@ function plySerSheets(st, M) {
   if (st.sopen && (!s || !plySerSeen(s))) { st.sopen = ''; return ''; }
   return s ? fitSheet('pser-close', esc(s.title), plySerSheetHTML(st, s), 'ply-sheet') : '';
 }
-// Today, when no fresh board waits: a series you have started and not finished, else one you have not tried.
-function plySerTodayCard() {
-  if (!PLY.got.shelf || !PLY.got.plays) return '';
-  var M = plyModel(), list = plySerSorted(M.series.filter(function (s) { return !s.broken && s.author !== PLY.me && !s.mineDone; }));
-  var shop = typeof shellShop === 'function' ? shellShop() : '';
-  var s = list.filter(function (x) { return x.mine && x.mine.tried; })[0] || list.filter(function (x) { return x.shop === shop; })[0] || list[0];
-  if (!s) return '';
-  var p = s.mine ? s.mine.proven : 0;
-  return '<section class="tcard tcard-small tcard-ply"><p class="eyebrow">From players · series</p><p class="tcard-title">' + esc(s.title) + '</p>' +
-    '<p class="muted">' + plural(s.boards.length, 'board', 'boards') + ' in a row' + (p ? ' · ' + p + ' proven' : '') + ' · ' + s.done.length + ' finished</p>' +
-    '<div class="actions"><button class="btn small" data-act="pser-play" data-key="' + esc(s.key) + '">' + (p ? 'Continue' : 'Start it') + '</button><button class="btn small quiet" data-act="pser-open-go" data-key="' + esc(s.key) + '">See it</button></div></section>';
-}

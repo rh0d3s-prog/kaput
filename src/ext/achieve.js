@@ -190,7 +190,7 @@ function achItemHTML(D, A) {
 function achPer() {
   var w = typeof window !== 'undefined' && Number(window.innerWidth), h = typeof window !== 'undefined' && Number(window.innerHeight);
   if (!(w > 0 && h > 0)) return 0;
-  if (w < 900) return h < 700 ? 4 : h < 900 ? 7 : 10;
+  if (w < 900) return h < 700 ? 4 : h < 830 ? 5 : h < 900 ? 6 : 8;
   return (h < 800 ? 5 : 7) * 3;
 }
 function achPagedHTML(A, fams, tab, per) {

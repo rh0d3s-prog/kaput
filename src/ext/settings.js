@@ -101,4 +101,3 @@ ON_SUBMIT['restore-form'] = function () {
   render();
 };
 SCREENS.settings = viewSettings;
-HOME_ROWS.push({ section: 'you', group: 'Settings', order: 10, html: function () { return rowButton('settings', 'Settings', 'Sound, music, light or dark, and moving your save.', ''); } });

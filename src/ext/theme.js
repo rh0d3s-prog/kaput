@@ -1,17 +1,18 @@
 /* theme: how the game looks. Two choices in Settings, Look, saved in save.x.ui:
-   - bright: 'auto' (the default: follow the device, or the page Kaput is shown in), 'light' or 'dark'.
-   - palette: 'workshop' (the default green drafting pad), 'blueprint' (cool blue drawing paper) or 'contrast'
+   - bright: 'light' (the default since v77: the game is a bright one), 'dark', or 'auto' (follow the device, or the page
+     Kaput is shown in).
+   - palette: 'workshop' (the default: sky, white and indigo; shown as Bright), 'blueprint' (cool blue drawing paper) or 'contrast'
      (black on white or white on black, with fault and OK in orange and blue so they stay apart for colour-blind eyes).
    The page root carries the result: data-theme is set only for a chosen brightness (style.css and the rest already read
    it), data-kp-mode always holds the brightness in effect, and data-kp-palette the palette. theme.css keys off the last
    two. A host page that sets data-theme itself (the claude.ai viewer may) is what Auto follows. */
 var THEME_BRIGHT = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
-var THEME_PALETTE = [['workshop', 'Workshop', 'Green drafting pad, the usual look.'], ['blueprint', 'Blueprint', 'Cool blue drawing paper.'],
+var THEME_PALETTE = [['workshop', 'Bright', 'Sky blue, white and indigo.'], ['blueprint', 'Blueprint', 'Cool blue drawing paper.'],
   ['contrast', 'High contrast', 'Plain black and white. Faults and OK in orange and blue, easy to tell apart.']];
 var themeHost = null, themeHostRead = false, themeWatching = false, themeSetting = false;
 
 function themeUi() { var x = save.x && save.x.ui; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
-function themeBright() { var v = themeUi().bright; return v === 'light' || v === 'dark' ? v : 'auto'; }
+function themeBright() { var v = themeUi().bright; return v === 'auto' || v === 'dark' ? v : 'light'; }
 function themePalette() { var v = themeUi().palette; return v === 'blueprint' || v === 'contrast' ? v : 'workshop'; }
 function themeRoot() { try { return document.documentElement || null; } catch (e) { return null; } }
 function themeDeviceDark() {
@@ -75,8 +76,8 @@ function themeSettingHTML() {
       var on = o[0] === b;
       return '<button class="btn small' + (on ? ' on' : '') + '" data-act="th-bright" data-v="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
     }).join('') + '</span></div>' +
-    '<div class="set-row th-row"><div><b>Colours</b><p class="muted">' + esc(THEME_PALETTE.filter(function (o) { return o[0] === p; })[0][2]) + '</p></div>' +
-    '<span class="th-pick" role="group" aria-label="Colours">' + THEME_PALETTE.map(function (o) {
+    '<div class="set-row th-row"><div><b>Colors</b><p class="muted">' + esc(THEME_PALETTE.filter(function (o) { return o[0] === p; })[0][2]) + '</p></div>' +
+    '<span class="th-pick" role="group" aria-label="Colors">' + THEME_PALETTE.map(function (o) {
       var on = o[0] === p;
       return '<button class="th-sw th-sw-' + o[0] + (on ? ' on' : '') + '" data-act="th-palette" data-v="' + o[0] + '" aria-pressed="' + on + '">' +
         '<i aria-hidden="true"><s></s><s></s><s></s></i><span>' + o[1] + '</span></button>';

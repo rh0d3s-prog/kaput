@@ -4,12 +4,11 @@
 'use strict';
 const { boot } = require('./harness.js');
 
-const T = boot({ hash: '#work' });
+const T = boot({ hash: '#home' });
 let h = T.html();
-T.expect(h.includes('data-act="shop-pick"') && h.includes('Pick your shop'), 'with no shop, Work asks for one');
-T.expect(!/data-to="jobs-(garage|garage2|car)"|data-to="garage-daily"/.test(h), 'with no shop, Work does not lead with cars');
-T.expect(h.includes('data-to="jobs-field"'), 'with no shop, Work leads with the mixed field calls');
-T.expect(!/\btrades?\b/i.test(h.replace(/<[^>]*>/g, ' ')), 'Work never says trade');
+T.expect(h.includes('data-act="shop-pick"') && h.includes('Pick your shop'), 'with no shop, Play asks for one');
+T.expect(!/data-to="jobs-(garage|garage2|car)"|data-to="garage-daily"/.test(h), 'with no shop, Play does not lead with cars');
+T.expect(!/\btrades?\b/i.test(h.replace(/<[^>]*>/g, ' ')), 'Play never says trade');
 
 // The picker opens, and closes by its x, by Escape and by a click outside, without picking.
 T.click('shop-pick');
@@ -24,16 +23,17 @@ T.click('shop-close'); T.expect(!T.html().includes('data-act="shop-set"'), 'the 
 T.click('shop-pick'); T.key('Escape'); T.expect(!T.html().includes('data-act="shop-set"'), 'Escape closes the picker');
 T.expect(!(T.saved().x || {}).shop, 'closing never picks a shop');
 
-const LEAD = { auto: ['garage2', 'garage', 'car'], plumbing: ['plumbing', 'home'], electrical: ['electrical', 'home'], cooking: ['cooking', 'kitchen'] };
+const LEAD = { auto: ['garage2', 'garage', 'car', 'buy'], plumbing: ['plumbing', 'home'], electrical: ['electrical', 'home'], cooking: ['cooking', 'kitchen'] };
 ids.forEach(id => {
-  T.click('go', { to: 'work' }); T.click('shop-pick'); T.click('shop-set', { shop: id });
+  T.click('go', { to: 'home' }); T.click('shop-pick'); T.click('shop-set', { shop: id });
   const w = T.html();
-  T.expect(T.saved().x.shop.id === id && /Your shop: <\/span><b>[^<]+<\/b>/.test(w), id + ': saved and named on Work');
-  const lead = (w.match(/data-to="jobs-([a-z0-9-]+)"/g) || []).map(s => s.slice(14, -1));
-  T.expect(lead.length >= 1 && lead.length <= 3, id + ': Work leads with one to three of its sets (' + lead.join(', ') + ')');
-  if (LEAD[id]) T.expect(JSON.stringify(lead) === JSON.stringify(LEAD[id]), id + ': Work leads with ' + LEAD[id].join(', ') + ' (got ' + lead.join(', ') + ')');
-  T.expect(w.includes('data-to="garage-daily"') === (id === 'auto'), id + ': the Garage daily is on Work only for Automotive');
-  T.expect((w.match(/class="row[ "]/g) || []).length <= 6, id + ': Work keeps to six cards');
+  T.click('go', { to: 'shop-' + id });
+  T.expect(T.saved().x.shop.id === id && /Your shop: <\/span><svg[\s\S]*?<\/svg><b>[^<]+<\/b>/.test(w), id + ': saved and named on Play');
+  const lead = (T.html().match(/data-to="jobs-([a-z0-9-]+)"/g) || []).map(s => s.slice(14, -1));
+  T.expect(lead.length >= 1 && lead.length <= 4, id + ': its page holds one to four of its sets (' + lead.join(', ') + ')');
+  if (LEAD[id]) T.expect(JSON.stringify(lead) === JSON.stringify(LEAD[id]), id + ': its page leads with ' + LEAD[id].join(', ') + ' (got ' + lead.join(', ') + ')');
+  T.expect(w.includes('data-to="garage-daily"') === (id === 'auto'), id + ': the Garage daily is on Play only for Automotive');
+  T.expect((w.match(/class="pl-tile[ "]/g) || []).length <= 7, id + ': Play keeps to seven tiles');
   T.sane('work for ' + id);
   T.click('go', { to: 'trades' });
   T.expect(new RegExp('class="shop-tile th-' + id + ' on" data-act="go" data-to="shop-' + id + '"').test(T.html()), id + ': All shops marks your shop');
@@ -41,7 +41,6 @@ ids.forEach(id => {
   T.expect(lead.every(s => T.html().includes('data-to="jobs-' + s + '"')) && T.html().includes('Your shop</span>') && !T.html().includes('Make it my shop'), id + ': its page lists its sets and says it is your shop');
   T.sane('all shops for ' + id);
   T.click('go', { to: 'home' }); T.sane('today for ' + id);
-  T.expect(/gd-card/.test(T.html()) === (id === 'auto'), id + ': the Garage daily card is on Today only for Automotive');
 });
 
 // Every set of jobs is in at least one shop's tab; the mixed house calls are in both house shops.
@@ -59,14 +58,16 @@ A.expect(A.html().includes('<h1 class="shell-title">All shops</h1>'), 'the page 
 
 // Old saves that named an area still read.
 [['Vehicles', 'auto'], ['Kitchen', 'cooking'], ['Around the house', 'plumbing']].forEach(([area, id]) => {
-  const O = boot({ hash: '#work', store: { 'kaput.v1': JSON.stringify({ x: { shop: { area } } }) } });
+  const O = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { shop: { area } } }) } });
+  O.click('go', { to: 'shop-' + id });
+  O.expect(O.html().includes('Your shop</span>'), area + ' reads as ' + id);
   const lead = (O.html().match(/data-to="jobs-([a-z0-9-]+)"/g) || []).map(s => s.slice(14, -1));
   O.expect(JSON.stringify(lead) === JSON.stringify(LEAD[id]), 'an old save naming ' + area + ' opens ' + id);
 });
 
 // Junk saves read as no shop.
 [{ shop: 'auto' }, { shop: { id: '<b>x</b>' } }, { shop: { id: 7 } }, { shop: null }, { shop: [] }, { shop: { id: '__proto__' } }, { shop: { area: 'toString' } }].forEach(x => {
-  const J = boot({ hash: '#work', store: { 'kaput.v1': JSON.stringify({ x }) } });
+  const J = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ x }) } });
   J.expect(J.html().includes('Pick your shop'), 'junk shop ' + JSON.stringify(x) + ' reads as none');
   J.sane('junk shop');
 });

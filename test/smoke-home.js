@@ -9,30 +9,28 @@ const titles = (IX.match(/<span class="row-title">([^<]+)/g) || []).map(s => s.r
 T.expect(titles.length >= 14 && new Set(titles).size === titles.length, 'every row appears once across the sections (' + titles.length + ' rows): ' + titles.join(', '));
 const want = {
   academy: 'learn/Path', guide: 'learn/Reference', 'service-guide': 'learn/Reference', rules: 'learn/Reference',
-  'jobs-field': 'work/Jobs', trades: 'work/Jobs',
+  trades: 'home/',
   'svc-rated': 'work/Challenges', sprint: 'work/Challenges', write: 'make/Build', remix: 'make/Build',
-  record: 'you/Record', achievements: 'you/Record', settings: 'you/Settings', start: 'you/Settings'
+  record: 'you/Record', achievements: 'you/Record', settings: 'you/Record', start: 'you/Settings'
 };
 Object.keys(want).forEach(to => T.expect(T.where('data-to="' + to + '"') === want[to], to + ' sits in ' + want[to] + ' (found ' + T.where('data-to="' + to + '"') + ')'));
-T.expect(T.where('data-act="sig-random"') === 'work/Random', 'action cards sit in their groups');
+T.expect(T.where('data-act="sig-random" data-level="1"') === 'work/Random', 'action cards sit in their groups');
 const pos = s => IX.indexOf(s);
 T.expect(pos('data-to="academy"') < pos('data-to="guide"') && pos('data-to="guide"') < pos('data-to="service-guide"') && pos('data-to="service-guide"') < pos('data-to="rules"'), 'the Learn path is in order: Academy, then Field notes, How to troubleshoot, How it works');
 T.expect(!/data-to="jobs-basics"/.test(IX), 'Bench basics is no longer a card of its own (it is inside the Academy)');
-T.expect(!/data-to="jobs-garage"|data-to="garage-daily"/.test(IX), 'with no shop picked, Work does not lead with cars');
-T.expect(pos('data-to="jobs-field"') < pos('data-to="trades"') && pos('data-to="sprint"') < pos('data-to="svc-rated"'), 'Work keeps trades and challenges in order');
-T.expect(!/tag-classic/.test(IX), 'no card carries a tag');// One view never holds more than six cards; Work, with more, uses sub-tabs.
+T.expect(!/data-to="jobs-garage"|data-to="garage-daily"/.test(IX), 'with no shop picked, nothing leads with cars');
+T.expect(pos('data-to="sprint"') < pos('data-to="svc-rated"'), 'More ways to play keeps its challenges in order');
+T.expect(!/tag-classic/.test(IX), 'no card carries a tag');// One view never holds more than eight cards.
 for (const view of IX.split('<!--sec:').slice(1)) {
   const n = (view.match(/class="row[ "]/g) || []).length;
-  T.expect(n <= 6, 'a section view holds at most 6 cards (' + view.slice(0, view.indexOf('-->')) + ': ' + n + ')');
+  T.expect(n <= 8, 'a section view holds at most 8 cards (' + view.slice(0, view.indexOf('-->')) + ': ' + n + ')');
 }
 T.click('go', { to: 'work' });
-T.expect((T.html().match(/data-act="shell-sub"/g) || []).length === 3 && /aria-pressed="true">Jobs</.test(T.html()), 'Work has three sub-tabs, Jobs first');
-T.click('shell-sub', { sec: 'work', sub: 'Challenges' }); T.sane('work, challenges');
-T.expect(/aria-pressed="true">Challenges</.test(T.html()) && T.html().includes('data-to="sprint"') && !T.html().includes('data-to="jobs-field"'), 'a sub-tab shows only its own cards');
+T.expect(!/data-act="shell-sub"/.test(T.html()) && /<h2>Challenges<\/h2>[\s\S]*<h2>Random<\/h2>/.test(T.html()), 'More ways to play is one view: Challenges, then Random');
 T.click('shell-sub', { sec: 'nope', sub: 'x' }); T.click('shell-sub', { sec: 'work', sub: '<b>' }); T.sane('odd sub-tab');
-T.expect(/aria-pressed="true">Jobs</.test(T.html()), 'an unknown sub-tab falls back to the first');
+T.expect(/<h2>Challenges<\/h2>/.test(T.html()), 'an unknown sub-tab changes nothing');
 T.click('go', { to: 'learn' });
-T.expect(!/data-act="shell-sub"/.test(T.html()) && /<h2>Path<\/h2>[\s\S]*<h2>Reference<\/h2>/.test(T.html()), 'Learn fits in one view: Path, then Reference');
+T.expect(!/data-act="shell-sub"/.test(T.html()) && /data-group="Path"[\s\S]*<h2>Look it up<\/h2>/.test(T.html()), 'Learn fits in one view: the path, then Look it up');
 // Every card leads somewhere that is not Today.
 for (const m of new Set([...IX.matchAll(/class="row" data-act="go" data-to="([a-z-]+)"/g)].map(m => m[1]))) {
   T.click('go', { to: m });

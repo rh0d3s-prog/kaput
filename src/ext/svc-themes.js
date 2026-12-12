@@ -3,7 +3,7 @@
 
    How it plugs in
    - thShopFor() names the shop of the screen being drawn: a shop's page, one of its sets, a job from one of its sets
-     (flat or deep), and Work and Today for the shop the player picked. Other screens have no theme.
+     (flat or deep), and Play for the shop the player picked. Other screens have no theme.
    - An AFTER_RENDER hook adds `th th-<shop>` to the app's root. src/ext/svc-themes.css hangs everything off those
      classes: the accent `--th`, the page wash, the bench surface, the signal colour on the board.
    - thArt(id) is the banner drawing (an inline SVG, 200 x 80, line art in the shop's colour). The shop page and the

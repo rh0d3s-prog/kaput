@@ -12,7 +12,7 @@ const PROGRESS = {
 // Browser A: some progress, change preferences, copy the code.
 let A = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify(PROGRESS) } }), code = '';
 A.sandbox.navigator.clipboard = { writeText: t => { code = t; return Promise.resolve(); } };
-A.expect(A.where('data-to="settings"') === 'you/Settings', 'You links to settings');
+A.expect(A.where('data-to="settings"') === 'you/Record', 'You links to settings');
 A.click('go', { to: 'settings' }); A.sane('settings');
 A.expect(/2 jobs and 1 daily result/.test(A.html()), 'settings says what is saved here');
 A.expect(!/data-act="set-coach"/.test(A.html()), 'no lamp-game preferences');
@@ -41,7 +41,7 @@ B.click('set-restore-no'); B.expect(/Nothing was changed/.test(B.html()) && !B.h
 B.els['restore-code'] = { value: code }; B.submit('restore-form'); B.click('set-restore-yes'); B.sane('restored');
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, k2) => (o[k2] = x[k2], o), {}) : x);
 B.expect(/Progress restored/.test(B.html()) && canon(B.saved()) === canon(A.saved()) && B.saved().sound === false, 'the code round-trips: the restored save is the saved one, preferences and old fields included');
-B.click('go', { to: 'home' });
+B.click('go', { to: 'home' }); B.click('pl-day');
 B.expect(/Proven<\/b> in 4 tests against par 4/.test(B.html()) && B.index().includes('data-to="record"') && /data-to="record"[\s\S]*?50% proven/.test(B.index()), 'restored progress shows on Today and in the sections');
 
 // Hostile shapes are reduced to safe defaults; the rest is kept as data, never read.

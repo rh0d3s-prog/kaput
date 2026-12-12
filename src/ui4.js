@@ -177,7 +177,7 @@ window.addEventListener('resize', function () { fitFill(); });
 function hasScreen(s) { return typeof s === 'string' && Object.prototype.hasOwnProperty.call(SCREENS, s) && typeof SCREENS[s] === 'function'; }
 // A panel left open on one screen must not come back open on the next visit (Back, a link, a tab).
 // The copy box too: it sits outside #app, and left open it took the new screen's first Escape.
-function dropPanels(to) { if (to === app.screen) return; copyBoxClose(); app.shopPick = false; app.shpWalk = ''; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
+function dropPanels(to) { if (to === app.screen) return; copyBoxClose(); app.shopPick = false; app.shpWalk = ''; app.plDay = false; if (to === 'sprint' || to === 'week' || to === 'svc-rated') app.plFrom = app.screen; app.fitTopic = {}; if (app.settings && typeof app.settings === 'object') app.settings.pending = null; }
 function go(screen) {
   if (!hasScreen(screen)) screen = 'home';
   dropPanels(screen);

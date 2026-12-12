@@ -67,7 +67,7 @@ if (KR && typeof SHELL_SHOPS !== 'undefined') {
   runShops().forEach(function (id) {
     var p = shellShopOf(id);
     SCREENS['full-' + id] = runListView(id);
-    if (typeof SHELL_OWNER !== 'undefined') SHELL_OWNER['full-' + id] = 'work';
+    if (typeof SHELL_OWNER !== 'undefined') SHELL_OWNER['full-' + id] = 'today';
     BACK_TO['full-' + id] = ['shop-' + id, p.name];
     ROW_ICON['full-' + id] = 'M12 12m-8.500 0a8.500 8.500 0 1 0 17 0a8.500 8.500 0 1 0-17 0M12 7v5l3.500 2';
     HOME_ROWS.push({ section: 'trades', group: p.name, order: 40, html: function () {
@@ -76,20 +76,6 @@ if (KR && typeof SHELL_SHOPS !== 'undefined') {
       return rowButton('full-' + id, 'Full jobs', 'The whole job on the clock: grades 4 and 5' + (jobs.some(function (j) { return j.C.grade === 6; }) ? ', then Master class.' : '.'), n ? n + '/' + jobs.length + ' done' : plural(jobs.length, 'job', 'jobs'));
     } });
   });
-}
-
-// Today: your shop's next full job not yet done, where the shop has no deep system (shell.js gives that slot first).
-function runTodayCard() {
-  var shop = typeof shellShop === 'function' ? shellShop() : '';
-  if (!shop || !KR) return '';
-  var d = runData(), jobs = KR.jobs(shop), done = 0, nx = null;
-  jobs = jobs.filter(function (j) { return runOpen(j, d); });
-  jobs.forEach(function (j) { var r = d.jobs[j.id]; if (r && r.stars > 0) done++; else if (!nx) nx = j; });
-  if (!jobs.length) return '';
-  var j = nx || jobs[jobs.length - 1];
-  return '<section class="tcard tcard-rig tcard-full"><div class="tcard-body"><p class="eyebrow">' + (j.C.grade === 6 ? 'Master class' : 'Full job · grade ' + j.C.grade) + ' · ' + done + '/' + jobs.length + ' done</p><h2>' + esc(j.C.title) + '</h2>' +
-    '<p class="tcard-line">' + esc(j.C.story) + '</p><div class="actions"><button class="btn small" data-act="run-start" data-id="' + esc(j.id) + '">' + (nx ? 'Start it' : 'Play again') + '</button>' +
-    '<button class="btn small quiet" data-act="go" data-to="full-' + esc(shop) + '">All full jobs</button></div></div></section>';
 }
 
 /* ---------- play ---------- */
@@ -172,7 +158,7 @@ ACT['run-hint'] = function () {
 ACT['run-leave'] = function () {
   var r = app.run, shop = r && r.C.shop;
   app.run = null;
-  go(shop && SCREENS['full-' + shop] ? 'full-' + shop : 'work');
+  go(shop && SCREENS['full-' + shop] ? 'full-' + shop : 'home');
 };
 ACT['run-again'] = function () { var r = app.run; if (r) runStart(r.id); };
 function runActName(C, a) {

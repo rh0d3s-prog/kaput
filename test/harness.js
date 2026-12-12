@@ -89,9 +89,9 @@ function boot(opts) {
   }
   function click(act, attrs) { raw(act, attrs); auto(); }
 
-  // The section screens (Learn, Work, Make, You), every sub-tab of each, as one string, in order; ends on Today.
+  // The section screens (Play, Learn, More ways to play, Community, You), every sub-tab of each, as one string; ends on Play.
   // where(snippet) says which 'section/group' a piece of markup (say 'data-to="svc-rated"') sits in, or ''.
-  const SECTIONS = ['learn', 'work', 'make', 'you'];
+  const SECTIONS = ['home', 'learn', 'work', 'make', 'you'];
   function index() {
     const parts = [];
     for (const sec of SECTIONS) {

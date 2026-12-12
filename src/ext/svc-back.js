@@ -1,7 +1,7 @@
 /* Callbacks: a shop job closed without proof comes back on a later day.
 
    A job from a set that ends on a hunch, a wrong diagnosis, out of spares, a wrong call or a comeback left
-   unanswered is written down. From the next day on, Today's Next card is that customer, back: the same job, to be
+   unanswered is written down. From the next day on, the big card on Play is that customer, back: the same job, to be
    proven this time. Proving it (on any later day) closes the callback and pays BK_PAY shift points; proving it the
    same day simply clears it. Nothing here changes a job, a result or a star, and the card says only how the job was
    left, never what was wrong with it.
@@ -65,11 +65,12 @@ function bkDue() {
   }
   return null;
 }
-// Today's Next card when a callback is due (src/ext/shell.js asks). Null otherwise.
+// The big card on Play when a callback is due (src/ext/play.js asks). Null otherwise.
 function bkNext() {
   var due = null;
   try { due = bkDue(); } catch (e) { due = null; }
   if (!due) return null;
-  return { back: true, what: 'Callback · ' + BK_WHY[due.x.v], title: sigJobCard(due.f.job).title + ': the customer is back',
-    btn: '<button class="btn small tool" data-act="sig-job" data-set="' + esc(due.x.set) + '" data-id="' + esc(due.x.id) + '">Prove it this time</button>' };
+  var c = sigJobCard(due.f.job);
+  return { kind: 'back', eyebrow: 'Callback · ' + BK_WHY[due.x.v], title: c.title, line: 'The customer is back.', rig: due.f.job.rig, key: 'job-' + due.x.id,
+    act: 'data-act="sig-job" data-set="' + esc(due.x.set) + '" data-id="' + esc(due.x.id) + '"', label: 'Prove it this time' };
 }

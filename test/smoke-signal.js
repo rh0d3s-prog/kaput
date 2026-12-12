@@ -94,7 +94,7 @@ T.hash('#manual');
 T.expect(/Open a job first/.test(T.html()), '#manual with no job says so');
 T.sane('manual, no job');
 T.hash('#sigplay');
-T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && /aria-current="page"[^>]*>[\s\S]{0,400}?Today/.test(T.html()), '#sigplay with no job (a reload) opens Today, not the old list');
+T.expect(!/<h1>Service jobs<\/h1>/.test(T.html()) && /aria-current="page"[^>]*>[\s\S]{0,400}?Play/.test(T.html()), '#sigplay with no job (a reload) opens Play, not the old list');
 T.hash('#rules');
 T.expect(/<h1>How it works<\/h1>/.test(T.html()) && /Levels and patterns/.test(T.html()) && /Naming the fault/.test(T.html()) && /Par and the bill/.test(T.html()), 'How it works is about service jobs');
 
@@ -420,7 +420,8 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   const rec = D.saved().x.signal.daily[KEY];
   D.expect(rec && rec.verdict === 'proven' && rec.stars === 3 && rec.total === j.v.par && /^Kaput service daily 2026-12-04\nPROVEN ★★★/.test(rec.share), 'the first result of the day is recorded, with a share text');
   D.click('sig-leave');
-  D.expect(D.has('sig-share-daily') && D.html().includes('Practice run'), 'the list offers Copy result and a practice run');
+  D.click('go', { to: 'home' }); D.click('pl-day');
+  D.expect(D.has('sig-share-daily') && D.html().includes('Practice run'), 'the sheet for the day offers Share result and a practice run');
   D.click('sig-share-daily');
   D.sane('daily done');
   D.click('sig-daily');

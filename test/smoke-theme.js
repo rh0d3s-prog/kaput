@@ -9,12 +9,12 @@ function fakeRoot(initial) {
 }
 function media(dark) { return () => ({ matches: dark, addEventListener() {} }); }
 
-// A new player on a light device: Auto and Workshop.
+// A new player: Light and the plain colors, whatever the device says.
 let A = boot({ hash: '#settings', globals: { matchMedia: media(false) } });
 const r = fakeRoot(); A.sandbox.document.documentElement = r;
 A.click('fit-tab', { view: 'settings', tab: 'look' }); A.sane('settings look');
 const html = A.html();
-A.expect(/data-act="th-bright" data-v="auto" aria-pressed="true"/.test(html) && /data-act="th-palette" data-v="workshop" aria-pressed="true"/.test(html), 'Auto and Workshop are the defaults');
+A.expect(/data-act="th-bright" data-v="light" aria-pressed="true"/.test(html) && /data-act="th-palette" data-v="workshop" aria-pressed="true"/.test(html), 'Light and the plain colors are the defaults');
 A.expect(/Auto follows your device/.test(html), 'Auto says what it follows');
 A.click('th-bright', { v: 'dark' });
 A.expect(A.saved().x.ui.bright === 'dark' && r.a['data-theme'] === 'dark' && r.a['data-kp-mode'] === 'dark', 'Dark is saved and set on the page');

@@ -125,7 +125,7 @@ T.expect(proj().mine.length === 1, 'removing keeps the other one');
 // Today shows your shop's project while one is going
 T.hash('#proj-motorcycles'); T.click('pj-new', { shop: 'motorcycles', kind: 'mc-barn-find' });
 T.hash('#home'); T.sane('today');
-T.expect(/tcard-proj/.test(T.html()) || /tcard-full|tcard-week|tcard-ply|tcard-deep/.test(T.html()), 'Today has a project card unless an earlier slot is taken');
+T.expect(/data-to="proj-motorcycles"/.test(T.html()) && /In progress/.test(T.html()), 'Play has the shop\'s project, and says it is going');
 
 // damaged saved data
 for (const bad of [null, 5, 'x', [], { cur: 5 }, { cur: { motorcycles: { kind: 'nope', seed: 'x' } } }, { cur: { __proto__: { a: 1 }, moon: {} }, best: { __proto__: 1, x: { stars: 99, net: 'a' } }, mine: [{ id: 'my-x' }, 5] },

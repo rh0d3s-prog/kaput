@@ -11,18 +11,18 @@ const KEY = ago(0);
 const jobs = n => { const j = {}; for (let i = 0; i < n; i++) j['j' + i] = { stars: 2, total: 3, verdict: 'proven' }; return j; };
 const rec = { verdict: 'proven', stars: 3, total: 2, par: 2 };
 const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id: 'logic' }, shell: { seen: 1 } }, x) }) });
-const card = T => (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+const card = T => { T.click('pl-day'); const m = (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0]; T.click('pl-day-close'); return m; };
 
 /* ---------- the card ---------- */
 {
   const T = boot({ hash: '#home', store: store({}), ext: EXT });
   const c = card(T);
-  T.expect(/Shift · 0 of 3</.test(c) && /0 days in a row/.test(c) && /data-act="sig-daily">Job</.test(c) && /data-to="work">Shop</.test(c) && /data-to="sprint">Triage</.test(c), 'a new player with a shop: three tasks, Triage among them from the first day');
+  T.expect(/Shift · 0 of 3</.test(c) && /0 days in a row/.test(c) && /data-act="sig-daily">Job</.test(c) && /data-act="pl-shop-go">Shop</.test(c) && /data-to="sprint">Triage</.test(c), 'a new player with a shop: three tasks, Triage among them from the first day');
   T.expect(/<b>Trainee<\/b> <span class="muted">0 days in a row<\/span>/.test(c) && /50 to Apprentice\. /.test(c) && /Do one task to start a streak/.test(c), 'the rank and what the next one needs');
   T.expect(/aria-label="0 of the last 7 days worked"/.test(c), 'the week, empty');
   T.sane('today, new');
   const N = boot({ hash: '#home', ext: EXT });
-  N.expect(!card(N) && /data-act="start-trade"/.test(N.html()), 'with no shop and no streak, Today still asks for a shop first');
+  N.expect(/data-act="shop-pick">Pick a shop</.test(N.html()), 'with no shop, Play asks for one');
 }
 {
   const T = boot({ hash: '#home', store: store({ signal: { jobs: jobs(3), daily: {} } }), ext: EXT });
@@ -75,7 +75,8 @@ const card = T => (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.e
   T.expect(/^Week: (🟩|🟦|⬜){7}$/u.test(lines[5]) && /🟩🟩$/u.test(lines[5]) && /^https:\/\/[\w-]+\.github\.io\/[\w-]+\/$/.test(lines[6]), 'the week and where to play: ' + lines[5]);
   const tm = T.sandbox.__sh.tom();
   T.expect(tm && tm.title && text.indexOf(tm.title) < 0, 'the text says nothing of tomorrow');
-  T.expect(new RegExp('tcard-job[\\s\\S]*class="muted tcard-tom">Tomorrow: <b>').test(T.html()), 'with today’s job done, its card names tomorrow’s');
+  T.click('pl-day');
+  T.expect(/class="muted tcard-tom">Tomorrow: <b>/.test(T.html()), 'with today’s job done, the day\'s sheet names tomorrow’s');
   T.click('sh-share');
   T.expect(T.sandbox.document.getElementById('copybox-text').value === text, 'Share today opens the copy box with it');
   T.sane('today, share open');
@@ -170,7 +171,7 @@ const card = T => (/<section class="tcard[^"]*tcard-shift"[\s\S]*?<\/section>/.e
 {
   const T = boot({ hash: '#home', store: store({ signal: { jobs: jobs(3), daily: {} }, srush: { best: { clock: 4, survival: 2 }, runs: 3, proven: 6 } }) });
   T.hash('#svc-rush');
-  T.expect(T.els.app.className.indexOf('screen-home') >= 0 || /tcard-job/.test(T.html()), 'Rush is gone: its address falls back to Today');
+  T.expect(T.els.app.className.indexOf('screen-home') >= 0 || /pl-today/.test(T.html()), 'Rush is gone: its address falls back to Today');
   T.expect(T.saved().x.srush.runs === 3, 'and what a player saved there is kept');
   T.hash('#work'); T.click('shell-sub', { sec: 'work', sub: 'Challenges' });
   T.expect(!/svc-rush|>Rush</.test(T.html()) && /data-to="sprint"/.test(T.html()), 'Challenges holds Sprint, not Rush');

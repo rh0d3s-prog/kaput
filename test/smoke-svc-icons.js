@@ -34,7 +34,7 @@ const btn = (U, act, more) => (new RegExp('<button class="[^"]*" data-act="' + a
   T.expect(!iconsOn(T) && capsOn(T), 'four jobs solved: still named');
   T = boot({ icons: 'auto', store: store(5) });
   start(T, 'hv-cap');
-  T.expect(iconsOn(T) && !/>Briefing<\/button>/.test(T.html()), 'five jobs solved: icons');
+  T.expect(!iconsOn(T) && capsOn(T), 'five jobs solved: the names stay');
   T.click('sig-leave');
   start(T, 'L03');
   T.expect(!iconsOn(T) && capsOn(T), 'a lesson always names its icons');

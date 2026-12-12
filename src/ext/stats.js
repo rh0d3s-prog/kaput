@@ -1,3 +1,5 @@
+// The two figures the You page shows (src/ext/play.js).
+var recSummary = function () { return { solved: 0, proven: '0%' }; };
 /* ext/stats: the Record screen. It reads save.log, where every finished service job adds one line with k: 'service'
    (sigFinish in src/ext/signal.js, and tree.js), and answers two questions: how am I doing, and how often did I
    actually have proof when I made the call? Lines of any other kind, written by an older version, are left alone. */
@@ -136,8 +138,9 @@
   }
   var REC_PAGE = 5;
 // Results on one history page: four on a short window, so the page fits a phone without scrolling.
-function recPage() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 700 ? 4 : REC_PAGE; }
+function recPage() { var h = typeof window !== 'undefined' && Number(window.innerHeight); return h > 0 && h < 761 ? 4 : REC_PAGE; }
 
+  recSummary = function () { var f = figures(logRows()); return { solved: f.solved, proven: f.solved ? pct(f.provenShare) : '0%' }; };
   SCREENS.record = viewRecord;
   HOME_ROWS.push({ section: 'you', group: 'Record', order: 10, html: function () {
     var f = figures(logRows());

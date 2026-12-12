@@ -1,7 +1,7 @@
 /* workshop: the strip of things to do on a shop's page (src/ext/workshop.js). Four tiles in one row on every size. */
 .shp-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin: .5rem 0 .4rem; }
 .shp-tile { display: grid; gap: .1rem; align-content: center; text-align: left; padding: .5rem .65rem; min-height: 3rem;
-  border: 1px solid color-mix(in srgb, var(--th, var(--accent, currentColor)) 55%, var(--line, #8884)); border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--th, var(--accent, currentColor)) 55%, var(--line, #8884)); border-radius: var(--r2);
   background: color-mix(in srgb, var(--th, transparent) 12%, var(--card, var(--sheet, transparent))); color: inherit; font: inherit; cursor: pointer;
   box-shadow: inset 3px 0 0 var(--th, var(--accent, currentColor)); }
 .shp-tile:hover, .shp-tile:focus-visible { border-color: var(--th, var(--accent, currentColor)); outline: none; }
@@ -14,4 +14,4 @@
   .shp-t { font-size: .84rem; }
   .shp-m { font-size: .7rem; white-space: normal; }
 }
-@media (max-width: 520px) and (max-height: 700px) { .shp-tile { min-height: 2.3rem; padding-block: .25rem; } }
+@media (max-width: 520px) and (max-height: 760px) { .shp-tile { min-height: 2.3rem; padding-block: .25rem; } }

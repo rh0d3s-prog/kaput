@@ -6,7 +6,7 @@ const { boot } = require('./harness.js');
 const S = require('../src/signal.js');
 const { makeCloud } = require('./fake-cloud.js');
 
-const ext = 'window.__app = function () { return app; }; window.__save = function () { return save; }; window.__plyToday = function () { return plyTodayCard(); };';
+const ext = 'window.__app = function () { return app; }; window.__save = function () { return save; };';
 const flush = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
 const outside = U => U.handlers.click({ target: { closest: () => null } });
 const escape = U => U.key('Escape', { preventDefault() { this.defaultPrevented = true; } });
@@ -67,21 +67,13 @@ const shopRow = (U, id) => (new RegExp('<button class="row ply-row[^"]*" data-ac
   A.expect(/class="top-back" data-act="go" data-to="shop-auto" aria-label="Back to Automotive"/.test(h), 'the back arrow leads to the shop page');
   A.click('ply-clear');
   A.expect(/No player boards yet\./.test(A.html()) && app(A).ply.shop === '', 'Every shop clears it');
-  A.hash('#work');
+  A.hash('#make');
   A.hash('#players');
-  A.expect(/class="top-back" data-act="go" data-to="work"/.test(A.html()), 'from Work, the back arrow leads to Work');
+  A.expect(/class="top-back" data-act="go" data-to="make"/.test(A.html()), 'from Community, the back arrow leads to Community');
 
-  /* ---------- Today asks a player with the licence to build their shop's first board ---------- */
   A.sandbox.__save().x.shop = { id: 'auto' };
-  const today = U => String(U.sandbox.__plyToday() || '');
-  A.expect(/No Automotive board from a player yet/.test(today(A)) && /data-act="go" data-to="write">Build one</.test(today(A)), 'Today: build the first board for your shop (after the job of the week)');
-  R0: {
-    const R0 = await viewer(cloud, 'u_new', { rookie: true });
-    R0.sandbox.__save().x.shop = { id: 'auto' };
-    R0.expect(!/board from a player yet/.test(String(R0.sandbox.__plyToday() || '')), 'not asked of a player without the licence');
-  }
-  A.hash('#work');
-  A.expect(/data-group="Jobs"[\s\S]*?data-to="players"/.test(A.html()), 'Work lists Made by players with the jobs');
+  A.hash('#make');
+  A.expect(/data-group="[^"]+"[\s\S]*?data-to="players"/.test(A.html()), 'Community lists Made by players');
   A.hash('#make');
   A.expect(/data-to="players"><span class="row-title">Play what players made</.test(A.html()), 'Build leads with what players made');
 
@@ -245,8 +237,6 @@ const shopRow = (U, id) => (new RegExp('<button class="row ply-row[^"]*" data-ac
   ['u_x1', 'u_x2', 'u_x3'].forEach(p => cloud.put('plays/' + p, { v: 1, r: { [keyA]: pl(0, 0), [keyD]: pl(0, 0) } }));
   await flush();
   const T = await viewer(cloud, 'u_tess');
-  const tc = String(T.sandbox.__plyToday() || '');
-  T.expect(/From players · series/.test(tc) && /Lights and cranks/.test(tc) && /data-act="pser-play"/.test(tc), 'Today: with no fresh board to test, a series to start');
   T.hash('#home'); T.sane('today');
 
   /* ---------- editing and deleting ---------- */

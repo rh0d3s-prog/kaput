@@ -13,7 +13,7 @@ function countWord(n) {
    shellBackOf). A new screen adds its own entry: BACK_TO.myscreen = ['you', 'You']. */
 var BACK_TO = {
   academy: ['learn', 'Learn'], guide: ['learn', 'Learn'], rules: ['learn', 'Learn'], 'service-guide': ['learn', 'Learn'], fieldmanual: ['learn', 'Learn'],
-  trades: ['work', 'Work'], service: ['work', 'Work'], 'svc-rated': ['work', 'Work'], players: ['work', 'Work'], 'garage-daily': ['home', 'Today'],
+  work: ['home', 'Play'], trades: ['home', 'Play'], service: ['home', 'Play'], 'svc-rated': ['work', 'More ways to play'], players: ['make', 'Community'], 'garage-daily': ['home', 'Play'],
   write: ['make', 'Community'], remix: ['make', 'Community'],
   record: ['you', 'You'], skills: ['you', 'You'], achievements: ['you', 'You'], playtest: ['you', 'You'], settings: ['you', 'You'], alpha: ['you', 'You']
 };
@@ -35,7 +35,7 @@ function sndBtn(cls) {
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/>' + (on ? '<path d="M15.500 9.500a3.500 3.500 0 0 1 0 5M17.800 7a7 7 0 0 1 0 10"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + '</svg></button>';
 }
 function topBar() {
-  return '<div class="top">' + backBtn() + '<button class="logo" data-act="go" data-to="home" aria-label="Kaput, today">KAPUT</button>' + shellTabs() +
+  return '<div class="top">' + backBtn() + '<button class="logo" data-act="go" data-to="home" aria-label="Kaput, play">KAPUT</button>' + shellTabs() +
     '<div class="top-tools">' + sndBtn() + '</div></div>';
 }
 /* A picture for a card, by where it leads (24 x 24 line paths, drawn in the current color). A card with no entry
@@ -75,7 +75,7 @@ function rowBar(meta) {
 function rowButton(to, title, desc, meta) {
   return '<button class="row" data-act="go" data-to="' + to + '"><span class="row-title">' + title + '</span><span class="row-desc">' + desc + '</span><span class="row-meta">' + meta + '</span>' + rowBar(meta) + rowIcon(to) + '</button>';
 }
-// The home screen (Today, #home) and the section screens live in src/ext/shell.js; their cards come from HOME_ROWS.
+// The home screen (Play, #home) lives in src/ext/play.js, the other sections in src/ext/shell.js; their cards come from HOME_ROWS.
 
 /* ---------- one screen each: tabs and tiles ----------
    A long screen is split into views that each fit: a row of tabs (fitTabs) over panels, where every panel is in the

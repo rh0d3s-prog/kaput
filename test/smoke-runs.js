@@ -89,7 +89,7 @@ const lit = T => (/<button class="tab" data-act="go" data-to="(\w+)" aria-curren
 /* ---------- the lit tab ---------- */
 {
   const T = boot({ hash: '#home' });
-  [['fieldmanual', 'learn'], ['skills', 'you'], ['playtest', 'you'], ['alpha', 'you'], ['svc-rated', 'work'], ['sprint', 'work'], ['shop-plumbing', 'work'], ['garage-daily', 'home'], ['players', 'work']].forEach(([s, sec]) => {
+  [['fieldmanual', 'learn'], ['skills', 'you'], ['playtest', 'you'], ['alpha', 'you'], ['svc-rated', 'home'], ['sprint', 'home'], ['shop-plumbing', 'home'], ['garage-daily', 'home'], ['players', 'home']].forEach(([s, sec]) => {
     T.hash('#home'); T.hash('#' + s);
     T.expect(lit(T) === sec, '#' + s + ' lights ' + sec + ' (got ' + lit(T) + ')');
   });

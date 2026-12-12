@@ -19,8 +19,7 @@ const count = (h, re) => (h.match(re) || []).length;
   T.click('sig-daily');
   T.click('go', { to: 'home' });
   const h = T.html();
-  expect(/data-act="sig-daily">Back to the job</.test(h), 'the daily card offers Back to the job');
-  expect(!/tcard-cont/.test(h), 'no Continue card repeats the same job');
+  expect(/data-to="sigplay">Back to the job</.test(h), 'the big card offers Back to the job');
   expect(count(h, /Back to the job/g) === 1, 'Back to the job is on Today once');
 }
 // 2. Another job left half done keeps its Continue card.
@@ -30,7 +29,7 @@ const count = (h, re) => (h.match(re) || []).length;
   T.hash('#jobs-plumbing');
   T.click('sig-job', { set: 'plumbing', id: set.jobs[0].id });
   T.click('go', { to: 'home' });
-  expect(/tcard-cont/.test(T.html()) && T.html().includes(set.jobs[0].rig.title), 'a set job left half done still shows Continue');
+  expect(/pl-hero-cont/.test(T.html()) && T.html().includes(set.jobs[0].rig.title), 'a set job left half done leads Play');
 }
 // 3. How to troubleshoot: the verdict is written in plain case.
 {
@@ -50,7 +49,7 @@ const count = (h, re) => (h.match(re) || []).length;
 // 4. A module's name is drawn on the bottom edge of its outline or block, below its parts' names.
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'signal-board.js'), 'utf8');
-  expect(/SG_H \+ 4 - ins2/.test(src) && /\(c\.y1 \+ 1\) \* SG_H \+ 1/.test(src), 'open and closed module names sit on the edge');
+  expect(/nb\.y \+ nb\.h \+ \(c\.rect/.test(src), 'open and closed module names sit on the edge');
 }
 
 console.log('smoke-uiqa: ' + checks + ' checks, ' + (fails ? fails + ' FAILURES' : 'all passed'));
