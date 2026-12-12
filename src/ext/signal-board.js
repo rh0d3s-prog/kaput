@@ -482,7 +482,7 @@ function sigBoardDraw(g, o) {
   if (bx0 > bx1) { bx0 = 0; bx1 = rig.cols - 1; by0 = 0; by1 = rig.rows - 1; }
   var bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
   var vb = sgRect(bx0, by0, bx1, by1), up = SG_UP;
-  s.push('<svg class="board sig-board' + (up ? ' sig-up' + (up.side ? ' sig-up-side' : '') : '') + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h + '" style="' + (up ? 'max-width:' + Math.ceil(vb.w * up.s) + 'px' : 'min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px') + ';--d-face:url(#' + hid + 'f)" role="group" aria-label="' + esc(rig.title || 'System') + '">');
+  s.push('<svg class="board sig-board' + (up ? ' sig-up' + (up.side ? ' sig-up-side' : '') + (up.s < .8 ? ' sig-tiny' : '') : '') + (SG_NARROW ? ' sig-narrow' : '') + (o.wake ? ' sig-wake' : '') + (o.layer ? ' ly-' + o.layer : '') + '" viewBox="' + vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h + '" style="' + (up ? 'max-width:' + Math.ceil(vb.w * up.s) + 'px' : 'min-width:' + (bw * 62) + 'px;max-width:' + (bw * 128) + 'px') + ';--d-face:url(#' + hid + 'f)" role="group" aria-label="' + esc(rig.title || 'System') + '">');
   var aid = o.arrows ? 'sigarr' + uidSeq : '';
   s.push('<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-line" width="2.4" height="7"/></pattern>' +
     (aid ? '<marker id="' + aid + '" class="wire-arrow" viewBox="0 0 8 8" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>' : '') +
@@ -542,6 +542,17 @@ function sigBoardDraw(g, o) {
     }
     var c0 = c.cells[0], nb = c.rect ? sgRect(c.x0, c.y0, c.x1, c.y1) : sgRect(c0.x, c0.y, c0.x, c0.y);
     var lx = c.rect || up ? nb.x + nb.w / 2 : sgx(c0), ly = nb.y + nb.h + (c.rect ? (up && up.side ? -9 : up ? 1 : 4) : 3);   // on the block's bottom edge, clear of its ports' names
+    // Beside a port's two-line name rather than through it, where the block is wide enough to slide the name along.
+    if (c.rect) {
+      var low = c.cells.filter(function (q) { return (up ? q.x === c.x1 : q.y === c.y1) && q.n && vis[P.indexOf(q)] !== 'hidden'; }).map(sgx), hw = String(M[k].name).length * 2.9 + 3, bestL = lx, bestO = Infinity;
+      [lx, nb.x + hw + 6, nb.x + nb.w - hw - 6].forEach(function (x) {
+        if (x - hw < nb.x || x + hw > nb.x + nb.w) return;
+        var ov = low.reduce(function (a, q) { return a + Math.max(0, Math.min(q + 27, x + hw) - Math.max(q - 27, x - hw)); }, 0);
+        if (ov < bestO - 1) { bestO = ov; bestL = x; }
+      });
+      lx = bestL;
+      if (bestO > 6) ly = nb.y + 8;                           // names all along the bottom: the block's name goes on its top edge
+    }
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
@@ -571,7 +582,7 @@ function sigBoardDraw(g, o) {
   // Instrument chips at the points where readings were taken.
   for (i = 0; i < P.length; i++) {
     if (vis[i] === 'hidden') continue;
-    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? sgy(P[i]) + (up.side ? 5 : -37) : P[i].y * SG_H + 3;
+    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? (up.side ? sgy(P[i]) + 5 : Math.max(0, sgy(P[i]) - 45)) : P[i].y * SG_H + 3;   // clear of the picture and its word; the top row has no room above
     if (R.scope[i] !== undefined) s.push(sigChipG('scope', R.scope[i], cx2, cy2, sigCap(sigTool(rig.skin, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], rig.skin, P[i]), 'chip-read', rig.skin));
     else if (R.meter[i] !== undefined) s.push(sigChipG('meter', R.meter[i], cx2, cy2, sigCap(sigTool(rig.skin, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], rig.skin, P[i]), 'chip-read', rig.skin));
     else if (o.dev && (P[i].t === 'load' || P[i].t === 'meter') && R.free[i] !== undefined) {

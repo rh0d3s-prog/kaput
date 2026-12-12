@@ -245,13 +245,13 @@
     // 9. Every step tastes right; only a close look along the way says where the grit starts.
     job('bk-icing', [['Buttercream', 'flickering'], ['Layers', 'steady']], { title: 'Gritty buttercream',
       story: 'The buttercream feels gritty and will not spread smooth. The cake layers are fine. Maybe the butter was too cold and the buttercream broke.',
-      parts: [p('supply', 0, 1, 'Sugar'), p('wire', 1, 0, 'Batter', [0]), p('wire', 2, 0, 'Bake', [1]), p('load', 3, 0, 'Layers', [2]), p('wire', 1, 2, 'Whites', [0]),
+      parts: [p('supply', 0, 1, 'Sugar'), p('wire', 1, 0, 'Cake batter', [0]), p('wire', 2, 0, 'Bake', [1]), p('load', 3, 0, 'Layers', [2]), p('wire', 1, 2, 'Whites', [0]),
         p('wire', 2, 2, 'Dissolve', [4]), p('wire', 3, 2, 'Whip', [5]), p('wire', 4, 2, 'Butter', [6]), p('wire', 5, 2, 'Vanilla', [7]), p('load', 6, 2, 'Buttercream', [8])],
       modules: [], fault: [5, 'noisy'],
       manual: {
         system: 'The sugar feeds both the cake layers and the buttercream. For the buttercream, egg whites and sugar are stirred together over simmering water until the sugar dissolves, then whipped into a meringue. Soft butter and vanilla are beaten in last. A taste says how sweet and rich a step is, and a close look over time shows how smooth it is.',
         modules: {},
-        parts: { 0: 'Sugar: fine white sugar, from one sack.', 1: 'Batter: the cake batter.', 2: 'Bake: the layers baked and cooled.', 3: 'Layers: the cake layers.',
+        parts: { 0: 'Sugar: fine white sugar, from one sack.', 1: 'Cake batter: the batter for the layers.', 2: 'Bake: the layers baked and cooled.', 3: 'Layers: the cake layers.',
           4: 'Whites: egg whites and sugar in a metal bowl.', 5: 'Dissolve: the bowl stirred over simmering water until the sugar dissolves.',
           6: 'Whip: the warm whites whipped to a stiff meringue.', 7: 'Butter: soft butter beaten in a piece at a time.', 8: 'Vanilla: vanilla and a pinch of salt.',
           9: 'Buttercream: the buttercream on the cakes.' },

@@ -13,7 +13,7 @@
   --sig-network: #7A52E6;
   --sig-process: #D6428A;
   --sig: var(--sig-electric);  /* live signal; each kind of rig swaps it */
-  --hot: #D92748;              /* disagreement, faults */
+  --hot: #C41F40;              /* disagreement, faults */
   --hot-ink: #FFFFFF;
   --ok: #0A7A58;
   --tool: #FFCB2E;             /* the one bright button */

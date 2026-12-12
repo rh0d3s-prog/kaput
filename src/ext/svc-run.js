@@ -141,6 +141,12 @@ ACT['run-sheet'] = function (el) {
   render();
 };
 ACT['run-close'] = function () { if (app.run && app.run.sheet) { app.run.sheet = ''; render(); } };
+// How much can be wrong at once, and what a free glance is worth: said on the job card, so nobody has to find out.
+function runOdds(C) {
+  var most = 0, look = C.checks.some(function (c) { return !c.dur && !c.cost; });
+  (C.cases || []).forEach(function (cs) { most = Math.max(most, cs.length); });
+  return (most > 1 ? 'Up to ' + (most === 2 ? 'two' : most === 3 ? 'three' : most) + ' things can be wrong at once here.' : 'At most one thing is wrong here.') + (look ? ' A look is free, but looking fine is not proof.' : '');
+}
 ACT['run-card-pg'] = function (el) { var r = app.run, p = Number(el && el.getAttribute('data-p')); if (r && p >= 0 && p <= 9 && p === Math.floor(p)) { r.cardPg = p; render(); } };
 var RUN_PER = 4;          // steps on one page of the card, so the card never scrolls on a phone
 function runTabs(tabs, cur) {
@@ -164,7 +170,7 @@ ACT['run-again'] = function () { var r = app.run; if (r) runStart(r.id); };
 function runActName(C, a) {
   if (a.k === 'start') return 'Start: ' + C.steps[a.s].name + '.';
   if (a.k === 'check') return C.checks[a.c].name + '.';
-  if (a.k === 'fresh') return 'Buy new ' + C.stock[a.s].name.toLowerCase() + '.';
+  if (a.k === 'fresh') return 'Buy new: ' + C.stock[a.s].name + '.';
   return 'Wait.';
 }
 
@@ -199,8 +205,8 @@ function runResultHTML(r) {
   h += '<p class="run-verdict"><span class="stars">' + starStr(o.stars) + '</span> <b>' + esc(RUN_VERDICT[o.verdict]) + '</b></p>';
   h += '<p class="run-big">' + (C.goal.money ? esc(C.goal.name) + ' <b>$' + KR.split(C, res.sure).money + '</b>' : esc(C.goal.name) + ' <b>' + KR.split(C, res.sure).q + '</b>/' + C.goal.max) +
     ' <span class="muted">· spent $' + res.money + ' on top of $' + C.base + '</span></p>';
-  h += '<p><span class="eyebrow">It was</span> ' + esc(KR.caseName(C, r.G.h)) + '.' + runTryNote(C, r.G.h) + '</p>';
-  if (o.verdict === 'lucky') h += '<p class="run-note">Not ruled out: <b>' + esc(KR.caseName(C, res.sureCase).toLowerCase()) + '</b>. Scored as if so; on the day, ' + runScore(C, res.value) + '.</p>';
+  h += '<p><span class="eyebrow">The truth</span> ' + esc(KR.caseName(C, r.G.h)) + '.' + runTryNote(C, r.G.h) + '</p>';
+  if (o.verdict === 'lucky') h += '<p class="run-note">Not ruled out: <b>' + esc(runLow(KR.caseName(C, res.sureCase))) + '</b>. Scored as if so; on the day, ' + runScore(C, res.value) + '.</p>';
   var ls = res.sureLosses, lost = ls.reduce(function (a, l) { return a + l.loss; }, 0);
   h += '<p class="muted">' + (ls.length ? (C.goal.money ? '$' + lost + ' lost' : lost + ' points lost') + ' in ' + plural(ls.length, 'place', 'places') + '. ' : 'Nothing lost on the way. ') +
     (o.par !== null ? 'The best a careful worker can be sure of: ' + runScore(C, o.par) + '.' : '') + '</p>';
@@ -218,7 +224,7 @@ function runTryNote(C, h) {
   C.cases[h].forEach(function (f) { var F = C.faults[f]; if (F.k === 'cause' && v[f] > 1) out += ' It showed only from the ' + RUN_NTH[v[f]] + ' try' + (F.when ? ' under its condition' : '') + '.'; });
   return esc(out);
 }
-function runCondNames(C, m) { return C.conds.filter(function (k, i) { return (m >> i) & 1; }).map(function (k) { return k.name.toLowerCase(); }); }
+function runCondNames(C, m) { return C.conds.filter(function (k, i) { return (m >> i) & 1; }).map(function (k) { return runLow(k.name); }); }
 
 /* ---------- drawing ---------- */
 // The timeline: a row per lane (and one for steps that need no lane), a column per tick, steps and checks as blocks.
@@ -250,10 +256,11 @@ function runBoardHTML(r, G) {
     h += '<span class="run-track" style="grid-row:' + gr + ';grid-column:2 / span ' + n + '"></span>';
     row.blocks.forEach(function (b) {
       var a = Math.min(b.a, n - 1), e = Math.min(Math.max(b.b, b.a + 1), n);
-      h += '<span class="run-blk ' + b.cls + '" style="grid-row:' + gr + ';grid-column:' + (a + 2) + ' / ' + (e + 2) + '" title="' + esc(b.name) + '">' + esc(b.name) + '</span>';
+      h += '<span class="run-blk ' + b.cls + (e - a < 2 && n > 9 && sgPhone() ? ' run-tiny' : '') + '" style="grid-row:' + gr + ';grid-column:' + (a + 2) + ' / ' + (e + 2) + '" title="' + esc(b.name) + '">' + (e - a < 2 && n > 9 && sgPhone() ? '<span aria-hidden="true">' + (/check/.test(b.cls) ? '?' : /done/.test(b.cls) ? '✓' : '…') + '</span><span class="sr-only">' + esc(b.name) + '</span>' : esc(b.name)) + '</span>';
     });
   });
-  C.rules.forEach(function (ru) { if (ru.k === 'by' && ru.t < n) h += '<span class="run-due" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (ru.t + 2) + '" title="' + esc(runRuleText(C, ru)) + '"><i>Due</i></span>'; });
+  var dues = C.rules.filter(function (ru) { return ru.k === 'by' && ru.t < n; }).map(function (ru) { return ru.t; });   // two times due close together share one word
+  C.rules.forEach(function (ru) { if (ru.k === 'by' && ru.t < n) h += '<span class="run-due" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (ru.t + 2) + '" title="' + esc(runRuleText(C, ru)) + '">' + (dues.some(function (d) { return d < ru.t && ru.t - d < 3; }) ? '' : '<i>Due</i>') + '</span>'; });
   h += '<span class="run-now" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (Math.min(G.t, n - 1) + 2) + '" aria-hidden="true"></span>';
   return h + '</div>';
 }
@@ -277,17 +284,19 @@ function runCardSheet(r) {
     return '<li><b>' + esc(st.name) + '</b>' + (st.opt ? ' <span class="chip">optional</span>' : '') + '<br><span class="muted">' + esc(runSpan(C, st.dur)) + (st.cost ? ', $' + st.cost : '') + ', ' + esc(runLanes(C, st.on)) +
       (need.length ? '. After: ' + esc(need.join(', ')) : '') + (uses.length ? '. Uses: ' + esc(uses.join(', ')) : '') + '.</span></li>';
   }).join('') + '</ol>';
-  else body += '<ul class="run-card">' + C.rules.map(function (ru) { return '<li>' + esc(runRuleText(C, ru)) + '</li>'; }).join('') + '</ul><p class="muted">Clock: ' + esc(KR.clock(C, 0)) + ' to ' + esc(KR.clock(C, C.ticks)) + '. ' + (C.mc ? 'The job is over when you hand it back, or when the clock runs out. Whatever is not fixed by then comes back.' : 'The job is over when every step is done, or when the clock runs out.') + '</p>';
+  else body += '<ul class="run-card">' + C.rules.map(function (ru) { return '<li>' + esc(runRuleText(C, ru)) + '</li>'; }).join('') + '</ul><p class="run-odds">' + esc(runOdds(C)) + '</p><p class="muted">Clock: ' + esc(KR.clock(C, 0)) + ' to ' + esc(KR.clock(C, C.ticks)) + '. ' + (C.mc ? 'The job is over when you hand it back, or when the clock runs out. Whatever is not fixed by then comes back.' : 'The job is over when every step is done, or when the clock runs out.') + '</p>';
   return fitSheet('run-close', esc(C.words.card), body, 'run-sheet');
 }
+// A name inside a sentence: only its first letter drops, so the SSD and the USB plug keep their capitals.
+function runLow(s) { s = String(s); return /^[A-Z][^A-Z]/.test(s) && !/^[A-Z]{2}/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+// Steps are named as orders ("Shut off the water"), so a rule quotes them instead of bending them into a sentence.
 function runRuleText(C, ru) {
-  var a = C.steps[ru.a].name, b = ru.b >= 0 ? C.steps[ru.b].name : '';
-  if (ru.k === 'gap') return ru.max === 0 ? b + ' the moment ' + a.toLowerCase() + ' is done.' : b + ' no more than ' + runSpan(C, ru.max) + ' after ' + a.toLowerCase() + ' is done.';
-  if (ru.k === 'together') return a + ' and ' + b.toLowerCase() + ' done ' + (ru.max === 0 ? 'at the same time.' : 'within ' + runSpan(C, ru.max) + ' of each other.');
-  if (ru.k === 'by') return a + ' done by ' + KR.clock(C, ru.t) + '.';
-  return a + ' before ' + b.toLowerCase() + '.';
-}
-function runStockSheet(r, G) {
+  var q = function (i) { return '“' + C.steps[i].name + '”'; }, a = q(ru.a), b = ru.b >= 0 ? q(ru.b) : '';
+  if (ru.k === 'gap') return ru.max === 0 ? b + ' starts as soon as ' + a + ' is done.' : b + ' starts within ' + runSpan(C, ru.max) + ' of ' + a + ' being done.';
+  if (ru.k === 'together') return a + ' and ' + b + ' finish ' + (ru.max === 0 ? 'at the same time.' : 'within ' + runSpan(C, ru.max) + ' of each other.');
+  if (ru.k === 'by') return a + ' is done by ' + KR.clock(C, ru.t) + '.';
+  return 'First ' + a + ', then ' + b + '.';
+}function runStockSheet(r, G) {
   var C = r.C, live = !G.over, body = '<ul class="run-items">' + C.stock.map(function (k, s) {
     var rep = (G.rep >> s) & 1;
     return '<li><b>' + esc(k.name) + '</b> <span class="muted">$' + k.cost + (k.line ? ' · ' + esc(k.line) : '') + '</span>' +
@@ -345,7 +354,7 @@ function runMasterSheet(r) {
     if (e.k === 'check') {
       if (C.mc) { var mine = (M.reads || []).filter(function (x) { return x.c === e.c; }); said = mine[nth[e.c]] ? mine[nth[e.c]].r : ''; nth[e.c]++; } else said = M.seen[e.c];
     }
-    lines.push('<li><span class="run-at">' + esc(KR.clock(C, e.t)) + '</span> ' + (e.k === 'start' ? esc(C.steps[e.s].name) : e.k === 'fresh' ? 'Buy new ' + esc(C.stock[e.s].name.toLowerCase()) : esc(C.checks[e.c].name) + ': <i>' + esc(said) + '</i>') + '</li>');
+    lines.push('<li><span class="run-at">' + esc(KR.clock(C, e.t)) + '</span> ' + (e.k === 'start' ? esc(C.steps[e.s].name) : e.k === 'fresh' ? 'Buy new: ' + esc(C.stock[e.s].name) : esc(C.checks[e.c].name) + ': <i>' + esc(said) + '</i>') + '</li>');
   });
   var pg = r.cardPg ? 1 : 0, body = runTabs(['Timeline', 'Step by step'], pg) + '<p class="muted">The same day, worked by someone who plans for every case: ' + runScore(C, rs.value) + ', done at ' + esc(KR.clock(C, M.t)) + '.</p>' +
     (pg === 0 ? runBoardHTML({ C: C }, M) : '<ol class="run-card run-master">' + lines.join('') + '</ol>');

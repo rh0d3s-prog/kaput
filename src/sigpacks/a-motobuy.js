@@ -89,7 +89,7 @@
         modules: { cowl: 'Seat cowl: tail lead and plate lead. Ports: both leads, where they reach the lights.' },
         parts: { 0: 'Battery: normal, steady output.', 1: 'Main fuse: protects every circuit.', 2: 'Key switch: turns the bike on.', 3: 'Dash lights: fed from the key switch.',
           4: 'Light switch: turns the rear lights on.', 5: 'Tail lead: light switch to the tail light.', 6: 'Tail light: bright at normal level.',
-          7: 'Plate lead: light switch to the plate light.', 8: 'Plate light: lights the number plate.', 9: 'Horn button: on the left handlebar.', 10: 'Horn: sounds at normal level.' },
+          7: 'Plate lead: light switch to the plate light.', 8: 'Plate light: lights the license plate.', 9: 'Horn button: on the left handlebar.', 10: 'Horn: sounds at normal level.' },
         notes: ['Tip: two lights on one switch share what reaches it. Trouble on one can show on the other, so read both before you take the cowl off.', SIGN] } }),
 
     job('um-lead', [['Dash lights', 'steady']], { title: 'Check this adventure bike',

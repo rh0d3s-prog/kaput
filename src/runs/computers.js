@@ -108,7 +108,7 @@
     steps: [
       { id: 'fixip', name: 'Readdress the switch', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Half an hour: a fixed address of its own on the switch, written on its label.' },
       { id: 'card', name: 'Fit a network card', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A card in the PC in place of the USB adapter, with its driver.' },
-      { id: 'loop', name: 'Trace the wall cables', on: ['you'], dur: 3, opt: true, cost: 60, line: 'Every wall port traced to the cupboard, labelled, and the spare cables pulled.' },
+      { id: 'loop', name: 'Trace the wall cables', on: ['you'], dur: 3, opt: true, cost: 60, line: 'Every wall port traced to the cupboard, labeled, and the spare cables pulled.' },
       { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'Files open, the internet loads, and the owner gets the PC back. The job ends here.' }
     ],
     rules: [

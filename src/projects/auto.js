@@ -22,7 +22,7 @@
         looks: [['The coolant is green and clean.', 'The hoses are firm when squeezed.'],
           ['The coolant is brown.', 'A hose bulges when squeezed.'],
           ['There is oil floating in the coolant.', 'The radiator crumbles at the fins.']] },
-      { id: 'fuel', name: 'Fuel', weight: 3, part: 550, devices: ['Fuel pump', 'Carburettor', 'Choke', 'Fuel gauge'],
+      { id: 'fuel', name: 'Fuel', weight: 3, part: 550, devices: ['Fuel pump', 'Carburetor', 'Choke', 'Fuel gauge'],
         looks: [['The fuel in the filter bowl is clear.', 'The carb throat is clean.'],
           ['The fuel smells stale and sour.', 'There is gum around the carb linkage.'],
           ['The tank has rusted through at a seam.', 'The pump diaphragm is torn.']] },

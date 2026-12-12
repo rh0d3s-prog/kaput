@@ -15,8 +15,8 @@
     ],
     systems: [
       { id: 'supply', name: 'Mains supply', weight: 3, part: 900, devices: ['Kitchen tap', 'Main valve', 'Garden tap', 'Pressure'],
-        looks: [['The stopcock turns and the water runs clear.', 'The pipe at the meter is copper.'],
-          ['The stopcock is stiff.', 'The water runs brown at first.'],
+        looks: [['The main shutoff turns and the water runs clear.', 'The pipe at the meter is copper.'],
+          ['The main shutoff is stiff.', 'The water runs brown at first.'],
           ['The pipe at the main is old lead.', 'There is a damp patch over the supply.']] },
       { id: 'hot', name: 'Hot water', weight: 3, part: 1000, devices: ['Hot tap', 'Cylinder', 'Immersion', 'Shower'],
         looks: [['The cylinder jacket is dry.', 'The hot runs hot in a minute.'],
@@ -43,13 +43,13 @@
       { name: 'Barn conversion', value: 18000, line: 'Half done by the last owner, who left in a hurry.' }
     ],
     systems: [
-      { id: 'board', name: 'Consumer unit', weight: 3, part: 800, devices: ['Main switch', 'RCD', 'Meter', 'Earth'],
-        looks: [['A modern board with every breaker labelled.', 'The earth clamp is tight and bright.'],
+      { id: 'board', name: 'Breaker panel', weight: 3, part: 800, devices: ['Main switch', 'RCD', 'Meter', 'Earth'],
+        looks: [['A modern board with every breaker labeled.', 'The earth clamp is tight and bright.'],
           ['A wire-fuse box with one fuse doubled up.', 'The earth clamp is loose.'],
           ['The fuse carrier is scorched.', 'There is no earth to the board at all.']] },
       { id: 'lights', name: 'Lighting', weight: 2, part: 500, devices: ['Hall light', 'Kitchen light', 'Stair light', 'Porch light'],
         looks: [['The switches are new plates.', 'The lights come on at once.'],
-          ['A switch crackles.', 'The rose has no earth wire.'],
+          ['A switch crackles.', 'The rose has no ground wire.'],
           ['The cable in the loft is cracked rubber.', 'A ceiling rose has a scorch mark.']] },
       { id: 'power', name: 'Sockets', weight: 3, part: 700, devices: ['Kitchen outlet', 'Lounge outlet', 'Bedroom outlet', 'Garage outlet'],
         looks: [['Every socket holds a plug firmly.', 'The tester shows all good.'],
@@ -102,7 +102,7 @@
     ],
     systems: [
       { id: 'power', name: 'Power', weight: 3, part: 900, devices: ['Main supply', 'Sockets', 'Kitchen', 'Stage power'],
-        looks: [['The board is modern and labelled.', 'The meter tails are tight.'],
+        looks: [['The board is modern and labeled.', 'The meter tails are tight.'],
           ['The board has a mix of old and new.', 'A fuse is wrapped in foil.'],
           ['The board has burnt.', 'The supply cable is cracked where it comes in.']] },
       { id: 'water', name: 'Water', weight: 2, part: 600, devices: ['Kitchen tap', 'Toilets', 'Water heater', 'Outside tap'],

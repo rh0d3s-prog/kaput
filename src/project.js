@@ -13,7 +13,7 @@
                     part: dollars,                   what original parts cost for each step of wear
                     looks: [A, B, C] }] }            the free quick look, each a line or a list of lines:
                                                     A fits fine or tired, B tired or bad, C bad or wrecked
-   CONDITION 0 fine, 1 tired, 2 bad, 3 wrecked. The quick look always fits two neighbouring conditions, so it narrows
+   CONDITION 0 fine, 1 tired, 2 bad, 3 wrecked. The quick look always fits two neighboring conditions, so it narrows
    the truth but never gives it. Opening a system up (a day) shows its condition.
    WAYS to put a broken system right: orig (original parts: dear, quick), pattern (copies: cheap, not original),
    rebuild (the old parts rebuilt: cheap and original, a day longer and a harder bench job). What each is worth
@@ -296,7 +296,7 @@
     'Look C: The coil is split and the points are green with rust.',
     '',
     'System: Fuel | 2 | 140',
-    'Feeds: Carburettor, Fuel tap, Float bowl, Choke',
+    'Feeds: Carburetor, Fuel tap, Float bowl, Choke',
     'Look A: The tank smells of fresh fuel and the bowls are clean.',
     'Look B: The fuel smells stale and the bowls have a film in them.',
     'Look C: The tank is full of varnish and the bowls are solid.',

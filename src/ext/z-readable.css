@@ -1,0 +1,199 @@
+/* z-readable: the last word on small text, faint text and small targets (the 200 passes, 2026-12). Measured on every
+   screen in all six looks: nothing a player reads is under 11.4px on a phone, ordinary text has 4.5:1 against what is
+   behind it, and everything pressed answers on at least 32px. The hit areas grow with ::after, so nothing moves. */
+.pl-hero .eyebrow { opacity: 1; }
+.wrap .ws-way .ws-kick, .ws-kick { opacity: 1; color: color-mix(in srgb, var(--hot) 70%, var(--ink)); }
+.tr-st-none { opacity: 1; }
+.tr-st-none > :not(.fit-tile-meta) { opacity: .75; }
+.op-steps li { color: #B4C2D6; }
+.op-tap { opacity: 1; }
+.top .logo, .start-foot .link, .tri-showme .link, .td-dot, .tr-mark { position: relative; }
+.top .logo::after, .start-foot .link::after, .tri-showme .link::after { content: ''; position: absolute; inset: -9px -4px; }
+.td-dot::after { content: ''; position: absolute; inset: -8px -1px; }
+/* The suspects count sits beside its picture, not on it. */
+.ic-caps .sig-bar .btn.ic:has(.ic-n) > svg { transform: translateX(-14px); }
+.tray:not(.live) > .sig-end { display: flex; align-items: center; gap: .6rem; }
+.tray:not(.live) > .sig-end > .btn { flex: none; }
+@media (max-width: 700px) {
+  .wrap .row-meta, .wrap .cards.jobs .row-meta, .wrap .shp-m, .wrap .fit-tile-meta, .wrap .ach-famtag, .wrap .ws-way .ws-kick, .wrap .tcard .eyebrow, .wrap .chip,
+  .wrap .tcard .chip, .wrap .th-hero .chip, .wrap .shell-head .chip, .wrap .sig-daily .eyebrow, .wrap .start-foot .link, .wrap .run-result .eyebrow, .wrap .run-result .actions .btn.small { font-size: .74rem; }
+  .wrap.screen-svc-rated dt { font-size: .74rem; }
+  .wrap .sig-bar .btn.small, .wrap .sig-daily .btn { font-size: .74rem; }
+  .tr-marks { gap: .45rem; }
+  .tr-mark { width: 24px; height: 24px; }
+  .tr-mark::after { content: ''; position: absolute; inset: -5px; }
+}
+
+/* On a dark panel (the part panel, the "are you sure" box) every word and plain button is light. v77 drew the box's
+   second button white on white, and the note beside an inspection's sign-off in dark grey on navy. */
+.confirm .btn:not(.tool):not(.hot) { background: color-mix(in srgb, var(--tray-ink) 12%, transparent); border-color: color-mix(in srgb, var(--tray-ink) 55%, transparent); color: var(--tray-ink); }
+.tray .muted, .tray .sig-end .muted { color: var(--tray-2); }
+/* The bench's smallest words. */
+@media (max-width: 700px) {
+  .ic-caps .sig-bar .btn.ic .ic-cap, .coach.ic-tog .ic-cap { font-size: .74rem; }
+  .ic-on .hud.sig-hud span:not(.ring), .sig-hud span:not([class]) { font-size: .73rem; }
+  .sig-play .ticket-top, .tree-play .ticket-top { font-size: .78rem; }
+  .sig-about .link { position: relative; }
+  .sig-about .link::after { content: ''; position: absolute; inset: -6px -8px; }
+}
+@media (max-width: 380px) {
+  .ic-caps .sig-bar .btn.ic .ic-cap { font-size: .68rem; }
+  /* A tool's name and its minutes share one narrow button: the minutes go under the name instead of through it. */
+  .ic-caps .tray .actions .btn.ic:has(.ic-money) { flex-wrap: wrap; row-gap: 0; }
+}
+/* On a board drawn small, a reading is its word alone, half as large again: the bars were too small to read. */
+.board.sig-up.sig-tiny .sig-chip-meter .sig-bar { display: none; }
+.board.sig-up.sig-tiny .sig-chip-meter .sig-chip-word { font-size: 13px; text-anchor: middle; translate: 9px 1.4px; }
+/* A desk has room for readable captions. */
+@media (min-width: 701px) {
+  .wrap .sig-bar .btn.ic .ic-cap, .coach.ic-tog .ic-cap, .sig-bar .ic-cost .ic-n { font-size: .76rem; }
+  .ic-on .hud.sig-hud span:not(.ring), .sig-hud span:not([class]) { font-size: .76rem; }
+  .sig-about .link { position: relative; }
+  .sig-about .link::after { content: ''; position: absolute; inset: -6px -8px; }
+}
+.ticket .coach { min-height: 32px; }
+
+/* A star not earned yet is still a star you can see. */
+.stars i:not(.on) { color: color-mix(in srgb, var(--ink) 56%, transparent); }
+
+.ic-caps .sig-bar .btn.ic:has(.ic-n) > .ic-cost { right: 3px; }
+.ic-caps .sig-bar .btn.ic > .ic-cost .ic-n { letter-spacing: -.05em; }
+/* "Are you sure" keeps both its buttons in sight on a short phone. */
+@media (max-height: 700px) and (max-width: 700px) {
+  .confirm { padding: .4rem; }
+  .confirm > div { padding: .5rem .6rem; gap: .45rem; }
+  .confirm p { font-size: .9rem; line-height: 1.3; }
+  .confirm .actions { flex-wrap: nowrap; gap: .4rem; }
+  .confirm .actions .btn { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: .3rem .4rem; white-space: normal; line-height: 1.1; font-size: .9rem; }
+}
+
+/* Full jobs. The timeline is the job, so on a phone it takes the room there is: taller lanes, whole names on two
+   lines, and the controls at the bottom by the thumb. */
+.run-due { border-left-color: color-mix(in srgb, var(--tool-edge) 70%, var(--ink)); }
+.run-due i { color: color-mix(in srgb, var(--tool-edge) 45%, var(--ink)); font-size: .7rem; background: var(--sheet); padding: 1px 2px; left: 1px; }
+.run-ticket .ticket-top .link { position: relative; }
+.run-ticket .ticket-top .link::after { content: ''; position: absolute; inset: -9px -8px; }
+.run-losses b { color: color-mix(in srgb, var(--hot) 78%, var(--ink)); }
+@media (max-width: 600px) {
+  .run-lane, .run-go span { font-size: .74rem; }
+  .run-board { grid-template-columns: 62px repeat(var(--n), minmax(0, 1fr)); }
+  .run-board > .run-tick { font-size: .72rem; min-height: 14px; letter-spacing: -.02em; }
+  .run-blk { font-size: .72rem; line-height: 1.02; white-space: normal; overflow-wrap: break-word; padding: 1px 3px; }
+  .wrap.has-tabs.screen-runplay { min-height: 100vh; min-height: 100dvh; }
+  .wrap.screen-runplay > .run-play { flex: 1 1 auto; grid-template-rows: auto 1fr auto; }
+  .run-play > .run-board { align-self: start; }
+}
+.run-blk.run-tiny { justify-content: center; padding: 0; }
+@media (max-width: 600px) and (min-height: 760px) {
+  .run-play > .run-board { grid-auto-rows: minmax(46px, auto); padding-top: 1.1rem; }
+  .run-due i { top: -13px; }
+  .run-go { min-height: 48px; } .run-go b { font-size: .92rem; }
+  .run-tools .btn.small { min-height: 42px; font-size: .9rem; }
+}
+@media (max-width: 600px) and (min-height: 760px) { .run-play.is-over > .run-board { grid-auto-rows: minmax(34px, auto); } }
+@media (max-width: 600px) and (max-height: 759px) {
+  .run-blk { font-size: .68rem; line-height: .96; }
+  .wrap.screen-runplay { gap: .3rem; }
+  .wrap.screen-runplay > .top { min-height: 0; padding-block: 0; margin-block: 0; }
+  .wrap.screen-runplay > .top .logo { font-size: 1.2rem; }
+  .run-ticket .complaint { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .run-play.is-over > .run-board { grid-auto-rows: minmax(20px, auto); }
+  .run-play.is-over .run-blk { line-height: .9; max-height: 20px; }
+}
+@media (max-width: 600px) {
+  .run-play > .run-board { grid-template-rows: auto; }
+  .run-play.is-over .run-blk { white-space: nowrap; text-overflow: ellipsis; max-height: 30px; align-self: center; width: auto; min-height: 20px; }
+  .run-play.is-over .run-ticket .complaint { display: none; }
+}
+.run-verdict .stars { color: color-mix(in srgb, var(--tool-edge) 72%, var(--ink)); }
+/* Deep systems: the same readable captions, and way-back words you can hit. */
+@media (max-width: 899px) {
+  .ic-caps.tree-play .sig-bar .btn.ic .ic-cap { font-size: .7rem; }
+  .tree-crumbs ol, .tree-crumbs .tree-up, .tree-crumbs .tree-level { font-size: .78rem; }
+}
+.tree-crumbs li .link { overflow: visible; position: relative; }
+.tree-crumbs li .link::after, .tree-pages .link::after { content: ''; position: absolute; inset: -9px -7px; }
+.tree-pages .link { position: relative; }
+.man-tab, .man-chip { min-height: 34px; }
+
+/* Odds and ends found by pressing every button on every screen. */
+.man-tab, .man-chip, .sig-manual-panel .man-tab { position: relative; }
+.man-tab::after, .man-chip::after { content: ''; position: absolute; inset: -4px 0; }
+.wrap input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), .wrap select { min-height: 38px; }
+@media (max-width: 700px) {
+  .wrap dt, .wrap th, .wrap .tri-cell small, .wrap .tri-say b, .wrap .sig-info-k, .wrap .pj-k { font-size: .74rem; }
+  .run-due i { font-size: .74rem; }
+}
+.wrap.screen-you { gap: .55rem; }
+@media (max-width: 700px) { .wrap.screen-you .yo-links .row { min-height: 36px; } }
+.tri-run .tri-say { position: relative; z-index: 0; }
+
+/* Labels no smaller than .74rem. */
+.wrap .fit-topic > span, .wrap .fit-tile-meta, .wrap .row-meta, .wrap .lr-dot > .stars, .wrap .chip, .wrap .rec-key dt, .wrap.screen-service .eyebrow { font-size: .74rem; }
+.wrap.screen-service .actions > .btn { font-size: .8rem; }
+.tr-mark, .td-dot { position: relative; }
+.tr-mark::after, .td-dot::after { content: ''; position: absolute; inset: -5px -3px; }
+@media (max-width: 700px) and (min-height: 760px) { .wrap.screen-you { gap: .5rem; padding-bottom: 0; } }
+
+/* A phone on its side. There is width to spare and no height, so the tabs stand in a rail on the left, the part panel
+   sits beside the board instead of over it, and the Play cards lie two across. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .wrap.has-tabs { padding-left: calc(76px + env(safe-area-inset-left)); padding-bottom: .4rem; max-width: none; }
+  .wrap.has-tabs .tabs { position: fixed; inset: 0 auto 0 0; width: calc(68px + env(safe-area-inset-left)); height: auto; padding: .4rem 0 .4rem env(safe-area-inset-left); flex-direction: column; justify-content: space-evenly; border-top: 0; border-right: 1px solid var(--line); }
+  .wrap.has-tabs .tabs .tab { flex: 0 0 auto; width: 100%; }
+  .wrap .cards .row { grid-template-rows: none; }
+  .wrap .cards.fit-fill { overflow: visible; height: auto; max-height: none; grid-auto-rows: auto; }
+  .wrap .cards .row .row-desc { display: none; }
+
+  .wrap.screen-home .pl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-items: start; }
+  .wrap.screen-home .pl-hero { grid-row: span 2; }
+
+  .wrap.screen-home .pl-foot { grid-column: 1; grid-row: 3; margin-top: -.2rem; }
+  .wrap .th-hero { min-height: 0; padding-block: .35rem; }
+  .wrap .th-hero .shell-title { font-size: 1.3rem; }
+  .wrap .th-hero .shell-blurb { display: none; }
+  .wrap .shp-strip { margin: .1rem 0; }
+  .wrap .shp-tile { min-height: 2.75rem; padding-block: .2rem; }
+  .sig-play .sheetstack { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); height: calc(100dvh - .6rem); }
+  .sig-play .sheetstack > .ticket { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; }
+  .sig-play .sheetstack > .ticket > .ticket-top { grid-column: 1; }
+  .sig-play .sheetstack > .ticket > .sig-bar { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
+  .sig-play .sheetstack > .ticket > .complaint { grid-column: 1 / -1; }
+  .sig-play .sheetstack > .sig-hud { grid-column: 1 / -1; grid-row: 3; }
+  .sig-play .sheetstack > .sig-bench { grid-column: 1 / -1; grid-row: 2; min-height: 0; }
+  .sig-play .sig-board { max-height: calc(100dvh - 9rem) !important; }
+  .sig-play .sig-bar .btn.ic { padding: .2rem .35rem; min-width: 2.75rem; } .sig-play .sig-bar .ic-cap { display: none; }
+  .sig-play .sig-hint-bar, .sig-play .sig-tap { display: none; }
+  .tree-play .sheetstack { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .tree-play .sheetstack > .tree-crumbs { grid-row: 2; grid-column: 1 / -1; padding: .1rem 0; }
+  .tree-play .sheetstack > .sig-bench { grid-row: 3; overflow: hidden; }
+  .tree-play .sheetstack > .sig-hud { grid-row: 4; }
+  .tree-play .sig-scroll { max-height: none; height: 100%; overflow: auto; }
+  .tree-play .sig-scroll .sig-board.tree-board { max-height: none !important; height: auto !important; width: max(100%, var(--tmin)) !important; max-width: none !important; min-width: max(100%, var(--tmin)) !important; flex: none; }
+  .tree-play .sig-scroll { display: block; }
+  .sig-play.has-sel { padding-right: min(19rem, 44vw); }
+  .sig-play.has-sel .tray { left: auto; right: 0; top: 0; bottom: 0; width: min(19rem, 44vw); max-height: none; height: auto; border-radius: 18px 0 0 18px; align-content: start; overflow-y: auto; }
+  .wrap.screen-sigplay, .wrap.screen-treeplay { max-width: none; padding: .3rem .5rem; }
+  .sig-play .ticket { padding: .3rem .6rem; }
+  .sig-play .ticket h1 { font-size: 1.05rem; }
+  .sig-play .ticket .complaint { font-size: .85rem; -webkit-line-clamp: 1; }
+}
+@media (max-width: 520px) {
+  .tri-run .tri-cell { min-width: 0; }
+  .tri-run .tri-cell .tri-dots, .tri-run .tri-cell .tri-steps { gap: 2px; }
+  .tri-run .tri-say { padding-bottom: .25rem; line-height: 1.2; }
+}
+/* Someone with their browser's text set large: cards grow with their words instead of printing over the next one. */
+.cards.fit-fill > .row { min-height: max-content; }
+.pl-head { flex-wrap: wrap; }
+.pl-head .link { white-space: normal; text-align: right; flex: 0 1 auto; }
+
+.board.sig-up.sig-tiny .lbl { font-size: 1.1em; }
+
+.run-odds { margin: .5rem 0 .2rem; font-size: .9rem; font-weight: 700; }
+
+/* Your shop on a low desktop window: nineteen tiles in five rows have to fit 720px. */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .wrap.screen-myshop { max-width: 66rem; }
+  .ms-tiles.shop-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

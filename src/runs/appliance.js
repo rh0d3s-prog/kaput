@@ -26,7 +26,7 @@
       { id: 'hook', name: 'Connect water, drain, power', on: ['you', 'dw'], dur: 2, after: ['lift'], uses: ['line'], line: 'The supply line, the drain hose to the sink, the wires in the box.' },
       { id: 'hot', name: 'Run the sink tap until hot', on: ['you'], dur: 1, line: 'Draws the cold water out of the pipe.' },
       { id: 'fill', name: 'Start the first fill', on: ['dw', 'water'], dur: 1, after: ['hook', 'hot'], line: 'Valve and breaker back on. It fills while you get down on the floor.' },
-      { id: 'drip', name: 'Look under it for drips', on: ['you'], dur: 1, after: ['fill'], line: 'A torch on every fitting while the water is in it.' },
+      { id: 'drip', name: 'Look under it for drips', on: ['you'], dur: 1, after: ['fill'], line: 'A flashlight on every fitting while the water is in it.' },
       { id: 'cycle', name: 'Let the test cycle run', on: ['dw', 'water'], dur: 2, after: ['drip'], line: 'A quick wash and drain. It looks after itself.' },
       { id: 'trim', name: 'Fit the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'A last wipe of the floor under it, then the plate on.' }
     ],
@@ -66,7 +66,7 @@
     steps: [
       { id: 'pump', name: 'Fit the new drain pump', on: ['you'], dur: 2, uses: ['pump'], line: 'Front panel off, old pump out, new one in.' },
       { id: 'wash', name: 'Run a wash and spin', on: ['washer'], dur: 3, after: ['pump'], line: 'A short cycle with a towel load.' },
-      { id: 'leak', name: 'Watch the pump drain out', on: ['you'], dur: 1, after: ['wash'], line: 'A torch on the pump as the spin pumps out.' },
+      { id: 'leak', name: 'Watch the pump drain out', on: ['you'], dur: 1, after: ['wash'], line: 'A flashlight on the pump as the spin pumps out.' },
       { id: 'vent', name: 'Brush out the dryer vent', on: ['you'], dur: 2, line: 'A brush on a drill, from the wall end in.' },
       { id: 'fuse', name: 'Fit the new thermal fuse', on: ['you', 'dryer'], dur: 1, uses: ['fuse'], line: 'Back panel off, two screws and two spade plugs.' },
       { id: 'heat', name: 'Run the dryer on high', on: ['dryer'], dur: 2, after: ['fuse'], line: 'Any damp load will do. It does not wait for the washer.' },
@@ -136,7 +136,7 @@
         reads: { '': 'It heats, washes and drains normally.', sump: 'Halfway through the hot wash it stops and the lights flash.', brd: 'Halfway through the hot wash it stops and the lights flash.' } },
       { id: 'pins', name: 'Meter the board pins, flexing', dur: 1, cost: 0, again: 2, adds: ['flex'], line: 'The meter on the two keypad pins as you work the cable.',
         reads: { '': 'No connection: the meter shows nothing between the pins.', grime: 'About 500 k ohms, swinging from 20 k to 5 M as you work the cable.' } },
-      { id: 'look', name: 'Run it hot, torch under the tub', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Kick panel off, a hot wash running, a torch on the pump, the sump and the plugs below.',
+      { id: 'look', name: 'Run it hot, flashlight under the tub', dur: 2, cost: 0, again: 2, adds: ['hot'], line: 'Kick panel off, a hot wash running, a flashlight on the pump, the sump and the plugs below.',
         reads: { '': 'Dry under the tub.', sump: 'Green crust on a sensor plug and a drip off the sump gasket.' } }
     ],
     how: ['Why the part that looks broken is often not the fault', 'A board that freezes and flashes is saying it got a signal that made no sense. That signal can come from the keypad, from dirt in a plug, from water on a sensor or from the board itself. Unplugging a part and seeing it run says which path the trouble is on, not which part. Make it happen on purpose (flex the cable, run it hot), test it more than once, and measure the part before you buy one.']

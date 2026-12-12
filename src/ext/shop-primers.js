@@ -43,7 +43,7 @@ var PRIMERS = {
     parts: [['Heat', 'How hot the pan or the oven really is, not where the knob points.'], ['Time', 'Long enough for heat to reach the middle, and not so long it dries out.'],
       ['Water', 'Steam stops browning. Too much dilutes; too little burns.'], ['Fat', 'Carries heat and flavor. Too cold, and food soaks it up.'],
       ['Salt and acid', 'Bring flavor out. A flat dish usually lacks one of them.']],
-    fails: 'Heat too high: burnt outside, raw inside. Heat too low or a crowded pan: grey and steamed, not browned. Wrong timing: mushy pasta, hard rice. Too much liquid or too little. Too little seasoning, which tastes flat. A recipe that has worked for years usually fails because one ingredient or one step changed.',
+    fails: 'Heat too high: burnt outside, raw inside. Heat too low or a crowded pan: gray and steamed, not browned. Wrong timing: mushy pasta, hard rice. Too much liquid or too little. Too little seasoning, which tastes flat. A recipe that has worked for years usually fails because one ingredient or one step changed.',
     find: 'Work back from the plate. What is wrong: color, texture, flavor or doneness? Each points at a step: color at heat, texture at time or water, flavor at seasoning. Then ask what was different this time: a new pan, another brand, a different stove.',
     rules: ['Most trouble starts with a pan that was not hot yet.', 'Taste as you go, and salt a reduced sauce late.', 'Crowding a pan turns a sear into a steam.']
   },

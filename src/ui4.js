@@ -113,16 +113,32 @@ function render() {
      page behind it, and Enter can never commit by accident; when it closes, the focus goes back to what opened it;
    - when the focused button is gone after a redraw (the meter, once the point is read), the focus goes to the same
      kind of button, or to the part panel's tools, instead of dropping to the top of the page. */
-var focusKbd = false, focusOpener = null;
+var focusKbd = false, focusOpener = null, FOCUS_SHEETS = '.fit-sheet, .sig-drawer[role="dialog"], .tree-drawer[role="dialog"]';
 try {
   document.addEventListener('keydown', function (e) { var k = e && e.key; if (k === 'Tab' || k === 'Enter' || k === ' ' || k === 'Escape' || /^Arrow/.test(String(k || ''))) focusKbd = true; }, true);
   document.addEventListener('pointerdown', function () { focusKbd = false; }, true);
+} catch (e) { /* no document events here */ }
+/* Tab goes round inside the top sheet and never to the page behind it. */
+try {
+  document.addEventListener('keydown', function (e) {
+    if (!e || e.key !== 'Tab' || e.defaultPrevented || !$app.querySelectorAll) return;
+    var sheets = $app.querySelectorAll(FOCUS_SHEETS), sheet = null, i;
+    for (i = 0; i < sheets.length; i++) if (sheets[i].offsetParent !== null || (sheets[i].getClientRects && sheets[i].getClientRects().length)) sheet = sheets[i];
+    if (!sheet) return;
+    var can = Array.prototype.filter.call(sheet.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'), function (x) { return x.getClientRects().length > 0; });
+    if (!can.length) return;
+    var a = document.activeElement, at = can.indexOf(a), to = null;
+    if (at < 0) to = e.shiftKey ? can[can.length - 1] : can[0];
+    else if (e.shiftKey && at === 0) to = can[can.length - 1];
+    else if (!e.shiftKey && at === can.length - 1) to = can[0];
+    if (to) { e.preventDefault(); to.focus({ preventScroll: true }); }
+  });
 } catch (e) { /* no document events here */ }
 function focusAfter(fk) {
   try {
     if (!focusKbd || !$app.querySelectorAll) return;
     var a = document.activeElement, lost = !a || a === document.body || !$app.contains || !$app.contains(a);
-    var sheets = $app.querySelectorAll('.fit-sheet'), sheet = null, i, el = null;
+    var sheets = $app.querySelectorAll(FOCUS_SHEETS), sheet = null, i, el = null;
     for (i = 0; i < sheets.length; i++) if (!sheets[i].closest || !sheets[i].closest('[hidden]')) sheet = sheets[i];
     if (sheet) {
       if (lost || !sheet.contains(a)) {

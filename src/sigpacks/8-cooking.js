@@ -271,19 +271,19 @@
 
     // 11. The skillet is hot and the steaks are dry: only watching the sear says where it starts.
     job('ck-steak', [['Steak', 'flickering']], { title: 'Gray, blotchy steaks',
-      story: 'Every steak comes out gray and blotchy instead of browned, with juice pooling in the pan. The skillet was hot. Maybe these steaks are too wet.',
-      parts: [p('supply', 0, 1, 'Gas'), p('switch', 1, 1, 'Burner', [0], { on: 1 }), p('wire', 2, 1, 'Skillet', [1]), p('supply', 0, 3, 'Steaks'), p('wire', 1, 3, 'Pat dry', [3]),
+      story: 'Every steak comes out gray and blotchy instead of browned, with juice pooling in the pan. The skillet was hot. Maybe the raw steaks were too wet.',
+      parts: [p('supply', 0, 1, 'Gas'), p('switch', 1, 1, 'Burner', [0], { on: 1 }), p('wire', 2, 1, 'Skillet', [1]), p('supply', 0, 3, 'Raw steaks'), p('wire', 1, 3, 'Pat dry', [3]),
         p('and', 3, 2, 'Sear', [2, 4]), p('limit', 4, 2, 'Pan space', [5]), p('wire', 5, 2, 'Rest', [6]), p('load', 6, 2, 'Steak', [7])],
       modules: [], fault: [6, 'trips'],
       manual: {
         system: 'The gas feeds the big burner, which heats the cast iron skillet. The steaks are patted dry with paper towels. The sear needs both the hot skillet and dry steaks. The skillet has room for a set number of steaks at once, and past that the pan stops searing and starts again as it recovers. The steaks rest before they are served.',
         modules: {},
-        parts: { 0: 'Gas: the gas supply.', 1: 'Burner: the big burner, on.', 2: 'Skillet: the cast iron skillet, heated for ten minutes.', 3: 'Steaks: strip steaks from the store.',
+        parts: { 0: 'Gas: the gas supply.', 1: 'Burner: the big burner, on.', 2: 'Skillet: the cast iron skillet, heated for ten minutes.', 3: 'Raw steaks: strip steaks from the store.',
           4: 'Pat dry: the steaks patted dry.', 5: 'Sear: needs both the hot skillet and the dry steaks.', 6: 'Pan space: the room in the skillet for steaks to sear at once.',
           7: 'Rest: the steaks resting on a board.', 8: 'Steak: the steaks as they are served.' },
         notes: ['Tip: when each step tastes done and the dish is still uneven, a quick taste says nothing. Take a close look at each step in turn.',
           'Symptom: a sear that browns in spots. Causes: anything from the burner to the board.'] } },
-      { herring: 'Steaks' }),
+      { herring: 'Raw steaks' }),
 
     // 12. The bacon clears the power; a close look along the pancake side finds where the spots start.
     job('ck-pancake', [['Pancakes', 'flickering'], ['Bacon', 'steady']], { title: 'Blotchy pancakes',

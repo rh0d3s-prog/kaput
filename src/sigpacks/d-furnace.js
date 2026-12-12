@@ -7,7 +7,7 @@
         House > Power section (breaker, service switch, door switch, transformer, board fuse)
         House > Furnace > Draft section, Control board, Burner section, Blower section
       It does not fit one board, so the jobs carry no flat rig, as the car's do not.
-   2. 'furnaceparts' is cut from it: one unit, or two neighbours, as an ordinary board, with the same part names,
+   2. 'furnaceparts' is cut from it: one unit, or two neighbors, as an ordinary board, with the same part names,
       pictures and manual lines, so a player meets the pieces before the whole.
 
    What the engine cannot show (see docs/design-systems.md, ticks): the ignition sequence over time and the board's
@@ -261,7 +261,7 @@
       fault: [3, 'dead'], system: 'When the burners are lit the board sends a heat signal to one of its own switches, which passes line power down a wire to the blower motor. The motor also needs the part that gives it its push, which sits on the same wire. The blower wheel then moves the return air that comes through the air filter out to the room vents.',
       notes: ['Tip: a part that needs two things stops when either is missing. Find which one before you blame the part.', 'Tip: prove a part has what it needs before you replace it.'] },
       { herring: 'Blower motor' }),
-    // 5. Two neighbours: the board, and the burner section as a closed box. Read the box before you open it.
+    // 5. Two neighbors: the board, and the burner section as a closed box. Read the box before you open it.
     flat('fp-valve', [['Burner heat', 'dark'], ['Board light', 'steady']], { title: 'Board light on, no flame',
       story: 'The board light is on but there is no burner heat. I bought an igniter already, a video said they always go.',
       parts: [p('supply', 0, 0, '24V supply'), p('supply', 0, 2, 'Safety signal'), p('supply', 0, 4, 'Gas line'), p('buffer', 1, 0, 'Board logic', [0]),

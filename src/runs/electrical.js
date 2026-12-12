@@ -91,14 +91,14 @@
 
   // Master class. Real case (docs/research/master-class/building.md, case E3, composite): lights that dim every
   // morning while some rooms brighten; a day of voltage checks showed only 2 to 3 V; the cause was a failing neutral
-  // in the service (a loose aluminium neutral under a lug, a burnt meter base, or the utility's own side, which paid
+  // in the service (a loose aluminum neutral under a lug, a burnt meter base, or the utility's own side, which paid
   // the electrician's bill), found by loading one half of the panel at a time and reading both. Shared neutrals that
   // show only with two circuits running are from the same notes ("What makes electrical hard at the top").
   R.add({
     id: 'fj-el-neutral', shop: 'electrical', grade: 6,
     title: 'Lights dim, some rooms brighten',
     story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician logged one outlet for a day and saw 2 to 3 V of swing. Be done by 10:00.',
-    scene: 'A 1970s house with aluminium service wire. The panel is in the garage, the meter on the wall outside it. The family says breakfast is worst: kettle, toaster, hair dryer. The neighbours have no trouble. You have a meter, a heater on a cord and a thermal camera.',
+    scene: 'A 1970s house with aluminum service wire. The panel is in the garage, the meter on the wall outside it. The family says breakfast is worst: kettle, toaster, hair dryer. The neighbors have no trouble. You have a meter, a heater on a cord and a thermal camera.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 15, unit: 'min', start: 420 }, ticks: 16,
     words: { card: 'Job card', stock: 'Materials', checks: 'Tests' },
@@ -106,7 +106,7 @@
     conds: [{ id: 'load', name: 'Big loads running' }],
     stock: [],
     steps: [
-      { id: 'lug', name: 'Remake the neutral lug', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Main off, the aluminium cut back to bright metal, paste on, torqued to the label.' },
+      { id: 'lug', name: 'Remake the neutral lug', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Main off, the aluminum cut back to bright metal, paste on, torqued to the label.' },
       { id: 'base', name: 'Rebuild the meter base', on: ['you'], dur: 5, opt: true, cost: 450, line: 'The utility pulls the meter; new jaws and lugs, then the meter set and sealed again.' },
       { id: 'crew', name: 'Call the utility out', on: ['you'], dur: 3, opt: true, cost: 75, line: 'You meet the crew and stand by while they open the splices up the mast: an hour on the bill.' },
       { id: 'box', name: 'Remake the shared splice', on: ['you'], dur: 2, opt: true, cost: 30, line: 'The kitchen box opened, the neutral two circuits share spliced fresh.' },
@@ -117,7 +117,7 @@
     ],
     faults: [
       { id: 'lugf', name: 'The main neutral lug was loose', k: 'cause', when: ['load'], tries: 2, fix: ['lug'], loss: 8,
-        why: 'Aluminium creeps out from under a lug that was never torqued. It arcs under load and gets worse. Until it is remade the lights swing, and one day 240 V reaches the 120 V outlets.' },
+        why: 'Aluminum creeps out from under a lug that was never torqued. It arcs under load and gets worse. Until it is remade the lights swing, and one day 240 V reaches the 120 V outlets.' },
       { id: 'basef', name: 'The neutral was burnt in the meter base', k: 'cause', when: ['load'], fix: ['base'], loss: 8,
         why: 'A burnt jaw in the meter base heats under load and burns further. Until the base is rebuilt the lights swing, and it can melt the meter socket.' },
       { id: 'dropf', name: 'The utility neutral was failing', k: 'cause', when: ['load'], tries: 2, fix: ['crew'], loss: 8,

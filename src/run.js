@@ -35,7 +35,7 @@
      needed step is done, or at the horizon. G.H is the set of cases consistent with everything seen (a bit mask):
      the player's knowledge.
    SCORE. For a case: quality = max(0, max - losses) (money jobs: minus the losses in dollars), and the value is
-     quality * W - money (W = 1000; money jobs W = 1). A result is scored on SURE: the worst case in G.H at the end,
+     quality * W - money (W = 100000, more than any job can cost, so money never buys back a point; money jobs W = 1). A result is scored on SURE: the worst case in G.H at the end,
      on the same timeline. A player who got away with skipping a check is scored as if the problem had been there.
    PAR. Exact minimax: the best value a player can guarantee over every case, searched over every action and every
      reading, memoised, with a node budget. Instant actions at one tick are taken in one canonical order (zero-time
@@ -62,7 +62,7 @@
 (function (root) {
   'use strict';
   var LIM = { lanes: 4, steps: 10, checks: 5, stock: 6, faults: 5, cases: 9, ticks: 18, dur: 8, max: 20, rules: 8, conds: 3, tries: 3, split: 16 };
-  var W = 1000;
+  var W = 100000;
   var BUDGET = 400000;
   var RULES = ['gap', 'together', 'by', 'first'];
   var UNITS = ['min', 'hour', 'day', 'week'];
@@ -388,8 +388,8 @@
   function whyNot(G, i) {
     var C = G.C, st = C.steps[i];
     if (G.st[i] >= 0) return G.en[i] >= 0 ? 'Done already.' : 'Under way.';
-    var wait = st.after.filter(function (j) { return G.en[j] < 0; }).map(function (j) { return C.steps[j].name; });
-    if (wait.length) return 'Needs ' + wait.join(' and ') + ' first.';
+    var wait = st.after.filter(function (j) { return G.en[j] < 0; }).map(function (j) { return '“' + C.steps[j].name + '”'; });
+    if (wait.length) return 'First: ' + wait.join(' and ') + '.';
     return 'Busy: ' + busyNames(G, st.on) + '.';
   }
 
@@ -590,7 +590,7 @@
   }
   function blindPar(C, budget) {
     var C2 = Object.create(C);
-    C2.checks = []; C2.stock = C.stock.map(function (k) { return { id: k.id, name: k.name, cost: k.cost, fresh: 99999, line: k.line }; });
+    C2.checks = []; C2.stock = C.stock.map(function (k) { return { id: k.id, name: k.name, cost: k.cost, fresh: 1e9, line: k.line }; });
     // replacements priced out of reach and no checks: a plan that cannot learn or hedge
     var S = new Search(C2, budget), G = newGame(C2), v = S.v(strip(G)).w;
     return { value: v, exact: !S.over, nodes: S.nodes };
@@ -642,7 +642,7 @@
   }
   function caseName(C, h) {
     var c = C.cases[h];
-    return c.length ? c.map(function (f) { return C.faults[f].name; }).join(', and ') : 'Nothing was wrong';
+    return c.length ? c.map(function (f, i) { var n = C.faults[f].name; return i && /^[A-Z][^A-Z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; }).join(', and ') : 'Nothing was wrong';
   }
 
   /* ---------- the authored jobs (src/runs/*.js call add) ---------- */

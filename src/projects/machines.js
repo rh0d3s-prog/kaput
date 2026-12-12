@@ -9,7 +9,7 @@
     title: 'Vintage machine revival',
     story: 'An old machine from an auction lot that nobody had started in years. Decide what it needs and have it running for the rally.',
     machines: [
-      { name: '1952 grey tractor', value: 7000, line: 'Pulled out of a hedge where it had stood since the farm sold.' },
+      { name: '1952 gray tractor', value: 7000, line: 'Pulled out of a hedge where it had stood since the farm sold.' },
       { name: '1960s garden tractor', value: 2200, line: 'From an estate where it cut the same lawn for thirty years.' },
       { name: 'Old stationary engine', value: 3000, line: 'It ran a saw bench on a farm for forty years, lamp and all.' }
     ],
@@ -18,10 +18,10 @@
         looks: [['A fat blue spark jumps from the lead.', 'The points are clean.'],
           ['The spark is thin and yellow.', 'The points are pitted.'],
           ['There is no spark at all.', 'The magneto is full of rust.']] },
-      { id: 'fuel', name: 'Fuel', weight: 2, part: 90, devices: ['Carburettor', 'Fuel tap', 'Primer', 'Governor'],
+      { id: 'fuel', name: 'Fuel', weight: 2, part: 90, devices: ['Carburetor', 'Fuel tap', 'Primer', 'Governor'],
         looks: [['The fuel runs clean from the tap.', 'The float bowl is dry and clean.'],
           ['The fuel is dark and smells stale.', 'The float sticks.'],
-          ['The tank is scaled with rust.', 'The carburettor is set solid.']] },
+          ['The tank is scaled with rust.', 'The carburetor is set solid.']] },
       { id: 'cool', name: 'Cooling', weight: 2, part: 80, devices: ['Water pump', 'Fan', 'Thermosyphon', 'Temp gauge'],
         looks: [['The water passages are clear.', 'The fan belt is supple.'],
           ['There is scale in the water jacket.', 'The belt is cracked.'],
@@ -55,9 +55,9 @@
         looks: [['The dynamo spins freely.', 'The lamp glass is clear.'],
           ['The dynamo drags.', 'The wire to the rear lamp is loose.'],
           ['The dynamo is seized solid.', 'The lamp is full of water.']] },
-      { id: 'wheels', name: 'Wheels', weight: 2, part: 50, devices: ['Front wheel', 'Rear wheel', 'Hub', 'Tyres'],
+      { id: 'wheels', name: 'Wheels', weight: 2, part: 50, devices: ['Front wheel', 'Rear wheel', 'Hub', 'Tires'],
         looks: [['The wheels spin true.', 'The bearings are smooth.'],
-          ['The rim wobbles a little.', 'The tyres are cracked at the sidewall.'],
+          ['The rim wobbles a little.', 'The tires are cracked at the sidewall.'],
           ['The hub grinds.', 'Two spokes are snapped.']] }
     ]
   });
@@ -82,7 +82,7 @@
           ['The dial cord has snapped.', 'The tuning gang is bent.']] },
       { id: 'amp', name: 'Amplifier', weight: 3, part: 80, devices: ['Left speaker', 'Right speaker', 'Headphones', 'Volume'],
         looks: [['The volume turns quietly.', 'The output stage is clean.'],
-          ['The volume pot scratches.', 'One output part is discoloured.'],
+          ['The volume pot scratches.', 'One output part is discolored.'],
           ['A resistor is cracked in two.', 'The output stage is burnt black.']] },
       { id: 'mech', name: 'Controls and lamps', weight: 1, part: 40, devices: ['Dial lamp', 'Meter lamp', 'Selector', 'Mute'],
         looks: [['The switches are crisp.', 'The lamps glow.'],
@@ -105,7 +105,7 @@
         looks: [['The fan spins free.', 'The capacitors are flat on top.'],
           ['The fan is noisy.', 'A capacitor top is domed.'],
           ['A capacitor has burst.', 'The supply smells of burnt plastic.']] },
-      { id: 'video', name: 'Video', weight: 3, part: 110, devices: ['Screen', 'Sync', 'Colour', 'Brightness'],
+      { id: 'video', name: 'Video', weight: 3, part: 110, devices: ['Screen', 'Sync', 'Color', 'Brightness'],
         looks: [['The video socket pins are bright.', 'The picture tube is clean.'],
           ['The socket pins are dull.', 'There is dust on the video chip.'],
           ['The socket pins are green.', 'The video board has a burn mark.']] },
@@ -126,7 +126,7 @@
     story: 'A used machine bought at a house clearance. Put it right, your way, and sell it on.',
     machines: [
       { name: 'Premium washing machine', value: 1100, line: 'Five years old. It stopped mid-wash and the owner bought a new one.' },
-      { name: 'Range cooker', value: 2600, line: 'A big dual-fuel range from a farmhouse kitchen.' },
+      { name: 'Gas range', value: 2600, line: 'A big dual-fuel range from a farmhouse kitchen.' },
       { name: 'American fridge freezer', value: 1500, line: 'From a landlord. The ice maker has not worked in a year.' }
     ],
     systems: [

@@ -79,7 +79,7 @@
     faults: [
       { id: 'cold', name: 'The oven ran cold', k: 'slow', lane: 'oven', add: 1, why: 'An oven element going weak runs well below the dial: everything in it takes longer.' },
       { id: 'broth', name: 'The broth had gone off', k: 'bad', stock: 'broth', loss: 4, why: 'Opened broth sours in the fridge within days; it makes a sharp, off gravy.' },
-      { id: 'spuds', name: 'The potatoes had gone bad', k: 'bad', stock: 'spuds', loss: 3, why: 'Old potatoes with green flesh taste bitter, and the mash goes grey.' }
+      { id: 'spuds', name: 'The potatoes had gone bad', k: 'bad', stock: 'spuds', loss: 3, why: 'Old potatoes with green flesh taste bitter, and the mash goes gray.' }
     ],
     cases: [[], ['cold'], ['broth'], ['spuds'], ['cold', 'broth'], ['cold', 'spuds']],
     checks: [

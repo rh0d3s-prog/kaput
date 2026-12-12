@@ -124,8 +124,8 @@
         'Leg artery   = line, fed by Aorta',
         'Foot pulse   = gauge, fed by Leg artery',
         'Warm feet    = result, fed by Leg artery'])],
-    ['money', 'A pay cheque', sheet('My budget', 'Money and paperwork',
-      'In a made-up town. The pay cheque goes by direct deposit into checking. Autopay sends the rent, and the card payment clears the card. The statement shows what cleared.', [
+    ['money', 'A paycheck', sheet('My budget', 'Money and paperwork',
+      'In a made-up town. The paycheck goes by direct deposit into checking. Autopay sends the rent, and the card payment clears the card. The statement shows what cleared.', [
         'Paycheck       = source',
         'Direct deposit = step, fed by Paycheck',
         'Checking       = step, fed by Direct deposit',

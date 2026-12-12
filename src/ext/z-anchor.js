@@ -138,7 +138,7 @@ function anGrow(el, ox, oy, phone) {
    ticket) until the part shows above the sheet, and slides back when the panel closes (the next draw has no lift). */
 function anLift(p, a, isNew) {
   var bench = p.play.querySelector('.bench'), tr = anRect(p.el);
-  if (!bench || !tr) return;
+  if (!bench || !tr || tr.l >= a.r) return;   // a phone on its side: the panel stands beside the board, nothing to lift
   var need = a.b + 10 - tr.t;
   if (need <= 0) return;
   var room = Math.max(0, a.t - 8), up = Math.round(Math.min(need, room));

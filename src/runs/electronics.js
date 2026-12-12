@@ -142,6 +142,6 @@
       { id: 'cell', name: 'Load-test the battery', on: ['you'], dur: 1, cost: 0, again: 2, line: 'The new battery on a load tester for a few minutes, the meter watched.',
         reads: { '': 'Holds 3.8 V under a 1 A load.', dud: 'Holds 3.8 V, then drops to 0 V for a moment and comes back.' } }
     ],
-    how: ['Why a pass after water damage proves little', 'Water leaves salts behind, and with power on they keep eating the board for hours or days. A phone can work the moment it is cleaned and die a day later. Under the metal shields nothing was cleaned at all. After water, a board with its shields still on has not been cleaned, whatever else is wrong with it. A hot part is often only the neighbour of the bad one: frost the board with cold spray and watch which part melts it first.']
+    how: ['Why a pass after water damage proves little', 'Water leaves salts behind, and with power on they keep eating the board for hours or days. A phone can work the moment it is cleaned and die a day later. Under the metal shields nothing was cleaned at all. After water, a board with its shields still on has not been cleaned, whatever else is wrong with it. A hot part is often only the neighbor of the bad one: frost the board with cold spray and watch which part melts it first.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

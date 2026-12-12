@@ -45,7 +45,7 @@
    top board. read() takes either: text that starts with '{' is JSON.
 
    API.
-     parse(text)            { ok, errors: [{ line, msg }], doc }        the sheet as a doc (no judgement yet)
+     parse(text)            { ok, errors: [{ line, msg }], doc }        the sheet as a doc (no judgment yet)
      build(doc)             { ok, errors, kind: 'rig' | 'tree', rig, tree, skin, meta: { scene, how, ask } }
      read(text)             parse, build, sanitize and validate: adds v (the engine's validate result)
      write(rigOrTree, meta) the sheet text of a rig or a tree (what it cannot say is listed in .lost)

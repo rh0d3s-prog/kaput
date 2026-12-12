@@ -18,7 +18,7 @@
         looks: [['The points are clean and the plug leads still bend.', 'The plug comes out tan and dry.'],
           ['The points are pitted and one plug lead is cracked.', 'The plug is black and sooty.'],
           ['The coil case is split and the points are green.', 'Mice have nested under the ignition switch.']] },
-      { id: 'fuel', name: 'Fuel', weight: 3, part: 220, devices: ['Carburettor', 'Fuel tap', 'Choke', 'Float bowl'],
+      { id: 'fuel', name: 'Fuel', weight: 3, part: 220, devices: ['Carburetor', 'Fuel tap', 'Choke', 'Float bowl'],
         looks: [['The tank smells of fuel and the tap runs clear.', 'The float bowls come off clean.'],
           ['The fuel smells like old varnish.', 'There is a brown film in the float bowls.'],
           ['The tank is rusty inside and the tap is blocked.', 'The bowls are full of green jelly.']] },

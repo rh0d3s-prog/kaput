@@ -131,11 +131,11 @@
     cases: [['flour'], ['kit'], ['core']],
     checks: [
       { id: 'hold', name: 'Hold a loaf in the warm room', on: ['room'], dur: 2, cost: 4, again: 3, adds: ['warm'], line: 'A loaf from today\'s bake, wrapped, two days at summer-kitchen heat.',
-        reads: { '': 'Day two: soft crumb, smells of bread.', flour: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', kit: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.' } },
+        reads: { '': 'Day two: soft crumb, smells of bread.', flour: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.', kit: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.' } },
       { id: 'probe', name: 'Probe a loaf from the oven', dur: 1, cost: 0, line: 'A probe thermometer into the middle of a loaf from the back of the deck, as it comes out.',
         reads: { '': '97 C in the middle.', core: '88 C in the middle.' } },
       { id: 'swap', name: 'Bake from a sealed sack, hold it', on: ['room'], dur: 2, cost: 25, adds: ['warm'], line: 'One batch from a sack from another mill, same mixer and racks, then two days in the warm room.',
-        reads: { '': 'Day two: soft crumb, smells of bread.', kit: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky grey middle, threads when pulled apart, a smell of overripe melon.' } },
+        reads: { '': 'Day two: soft crumb, smells of bread.', kit: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.' } },
       { id: 'lab', name: 'Send flour to the lab', on: [], dur: 5, cost: 120, watch: true, adds: ['warm'], line: 'The lab heat-shocks a sample and keeps bread slices at 30 C for days. Slow and dear, but it misses nothing.',
         reads: { '': 'Rope spore count: low, slices clean after five days.', flour: 'Rope spore count: high, slices sticky by day three.' } }
     ],

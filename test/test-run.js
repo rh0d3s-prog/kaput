@@ -50,7 +50,7 @@ refuses(s => { s.steps.forEach(st => { st.opt = true; }); }, 'a job with only op
   R.act(G, { k: 'start', s: 1 }); R.act(G, { k: 'wait' });
   ok(G.over && R.finished(G), 'the job ends when every step is done');
   const r = R.result(G);
-  ok(r.q === 10 && r.sure === 10000 && !r.lucky, 'a clean job scores full marks');
+  ok(r.q === 10 && r.sure === 10 * R.W && !r.lucky, 'a clean job scores full marks');
 }
 {
   // luck: case 0 (nothing wrong), never checked, never bought new: scored as if the stock had been bad

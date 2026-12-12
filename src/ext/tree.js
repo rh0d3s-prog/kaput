@@ -248,7 +248,7 @@ function treeBoardDraw(g, b, o) {
   // Instrument chips at the points that have a reading. A carried reading is drawn dashed.
   for (i = 0; i < P.length; i++) {
     if (vis[i] === 'hidden') continue;
-    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? sgy(P[i]) + (up.side ? 5 : -37) : P[i].y * SG_H + 3, cc = R.carried[i] ? 'chip-carried' : 'chip-read', from = R.carried[i] ? ', carried from ' + T.B[R.carried[i].b].parts[R.carried[i].p].n : '';
+    var cx2 = up && up.side ? sgx(P[i]) + 31 : sgx(P[i]) - 30, cy2 = up ? (up.side ? sgy(P[i]) + 5 : Math.max(0, sgy(P[i]) - 45)) : P[i].y * SG_H + 3, cc = R.carried[i] ? 'chip-carried' : 'chip-read', from = R.carried[i] ? ', carried from ' + T.B[R.carried[i].b].parts[R.carried[i].p].n : '';
     if (R.scope[i] !== undefined) s.push(sigChipG('scope', R.scope[i], cx2, cy2, sigCap(sigTool(sk, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], sk, P[i]) + from, cc, sk));
     else if (R.meter[i] !== undefined) s.push(sigChipG('meter', R.meter[i], cx2, cy2, sigCap(sigTool(sk, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], sk, P[i]) + from, cc, sk));
   }

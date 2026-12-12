@@ -234,7 +234,7 @@ const FX = T.sandbox.__fx;
   const ui = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui1.js'), 'utf8');
   T.expect(ui.includes("(i ? '1em' : 0)"), 'a two-line part name spaces its lines by its own font size, so a larger name does not overprint itself');
   const sheets = fs.readdirSync(path.join(__dirname, '..', 'src', 'ext')).filter(f => f.endsWith('.css')).sort();
-  T.expect(sheets[sheets.length - 1] === 'z-phone.css', 'the phone sheet loads after every other sheet: ' + sheets[sheets.length - 1]);
+  T.expect(sheets.slice(-2).join() === 'z-phone.css,z-readable.css', 'the phone sheet, then the readable-text sheet, load after every other: ' + sheets.slice(-2));
   const ph = fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'z-phone.css'), 'utf8');
   const m = /\.board \.lbl \{ font-size: (\d+)px/.exec(ph);
   T.expect(m && Number(m[1]) >= 18 && !/!important/.test(ph.replace(/\/\*[\s\S]*?\*\//g, '')), 'part names are drawn larger on a phone, without forcing');

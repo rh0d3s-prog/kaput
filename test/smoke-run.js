@@ -41,7 +41,7 @@ for (const s of ['card', 'stock', 'checks']) {
   T.expect(JSON.stringify(app.run.G.st) + app.run.G.money + app.run.G.t === before, s + ': opening and closing changed nothing');
 }
 T.click('run-sheet', { s: 'card' }); T.expect(/Steps 1–4/.test(T.html()) && /Steps 5–6/.test(T.html()), 'the card comes in pages of four steps'); T.click('run-card-pg', { p: 2 });
-T.expect(/the moment make the pan sauce|Make the pan sauce the moment sear the steaks is done/i.test(T.html()), 'the card states the timing rules: ' + (T.html().match(/<li>[^<]*moment[^<]*<\/li>/) || [''])[0]);
+T.expect(/“Make the pan sauce” starts as soon as “Sear the steaks” is done\./.test(T.html()), 'the card states the timing rules: ' + (T.html().match(/<li>[^<]*as soon as[^<]*<\/li>/) || [''])[0]);
 T.click('run-close');
 // look, test and buy
 T.click('run-check', { c: 0 });
