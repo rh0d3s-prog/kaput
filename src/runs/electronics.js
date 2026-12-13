@@ -71,7 +71,7 @@
       { id: 'photos', name: 'Copy the photos off', on: ['you', 'pc'], dur: 2, after: ['build'], line: 'Cable to the bench computer, unlock, copy.' },
       { id: 'warm', name: 'Warm the cracked phone', on: ['plate'], dur: 2, line: 'Screen down on the plate to soften the glue.' },
       { id: 'lift', name: 'Lift the cracked screen', on: ['you', 'plate'], dur: 1, after: ['warm'], line: 'Suction cup and picks, still on the plate.' },
-      { id: 'fit', name: 'Fit the new screen', on: ['you'], dur: 2, after: ['lift'], uses: ['screen'], line: 'Earpiece and sensors across, plug in, glue, press.' },
+      { id: 'fit', name: 'Put in the new screen', on: ['you'], dur: 2, after: ['lift'], uses: ['screen'], line: 'Earpiece and sensors across, plug in, glue, press.' },
       { id: 'hand', name: 'Test both and hand back', on: ['you'], dur: 1, after: ['photos', 'fit'], line: 'Calls, touch, charge, and the photos on a stick.' }
     ],
     rules: [
@@ -101,8 +101,8 @@
   R.add({
     id: 'fj-ec-relapse', shop: 'electronics', grade: 6,
     title: 'Fixed after a soak, dead a day later',
-    story: 'A phone that fell in the sink was cleaned at another shop and worked. A day later it died again. That shop fitted a new battery too. The owner comes back at 5:00.',
-    scene: 'The other shop\'s note is in the box: "Board soaked in alcohol, brushed, charge port replaced, new battery fitted. Tested OK." The metal shields over the chips are still soldered on. You have a bench supply, a hot-air pen, a thermal camera, freeze spray and the afternoon.',
+    story: 'A phone that fell in the sink was cleaned at another shop and worked. A day later it died again. That shop installed a new battery too. The owner comes back at 5:00.',
+    scene: 'The other shop\'s note is in the box: "Board soaked in alcohol, brushed, charge port replaced, new battery installed. Tested OK." The metal shields over the chips are still soldered on. You have a bench supply, a hot-air pen, a thermal camera, freeze spray and the afternoon.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 750 }, ticks: 16,
     words: { card: 'Job card', stock: 'Parts drawer', checks: 'Tests' },
@@ -127,7 +127,7 @@
       { id: 'fetx', name: 'The power switch failing when warm', k: 'cause', when: ['warm'], fix: ['fet'], loss: 8,
         why: 'The main power switch chip leaks once it is warm and pulls the power line down. On the thermal camera it looks just like the capacitor beside it.' },
       { id: 'dud', name: 'The new battery cutting out', k: 'cause', tries: 2, fix: ['cell'], loss: 8,
-        why: 'The battery the other shop fitted was bad from new: its protection chip cuts the power now and then. On the bench supply the phone never shows it.' }
+        why: 'The battery the other shop installed was bad from new: its protection chip cuts the power now and then. On the bench supply the phone never shows it.' }
     ],
     cases: [['corr'], ['capx'], ['fetx'], ['dud'], ['corr', 'capx']],
     checks: [

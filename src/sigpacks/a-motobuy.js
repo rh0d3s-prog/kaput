@@ -11,8 +11,8 @@
     'um-clean': 'A five-year-old commuter motorcycle at a private sale, washed and parked on its center stand in the driveway. The seller has the logbook and both keys. The key is on and the dash lights glow. The brake lever and the brake pedal are at rest, so the brake light is off, and nobody has pressed the horn.',
     'um-pedal': 'A naked roadster at a small used bike dealer, with new tires and a fresh chain. The brake light comes on from two switches: one at the handlebar lever and one at the foot pedal. The key is on and the dash lights glow. Both brakes are at rest, so the brake light is off.',
     'um-lead': 'A tall adventure bike that has done a lot of gravel roads, with crash bars and a dusty tail. The seller says it has never let him down. The key is on and the dash lights glow. The brakes are at rest, the horn is quiet, and the tail of the bike shakes a little when the engine idles.',
-    'um-tail': 'A sport bike with a tail tidy kit fitted by its last owner, which cuts away the long rear fender and moves the plate holder up under the seat. Kits like this are fitted at home, with the wiring tucked away under the seat cowl. The key is on and the dash lights glow. The light switch is off, so the tail light and the plate light are dark.',
-    'um-turn': 'A cruiser with chrome everywhere and aftermarket indicators fitted by a previous owner. Their wiring is tucked under the seat with the rest of the loom. The key is on and the dash lights glow. The indicator switch is in the middle, so nothing is blinking.',
+    'um-tail': 'A sport bike with a fender delete kit installed by its last owner, which cuts away the long rear fender and moves the plate holder up under the seat. Kits like this are installed at home, with the wiring tucked away under the seat cowl. The key is on and the dash lights glow. The light switch is off, so the tail light and the plate light are dark.',
+    'um-turn': 'A cruiser with chrome everywhere and aftermarket turn signals put on by a previous owner. Their wiring is tucked under the seat with the rest of the loom. The key is on and the dash lights glow. The indicator switch is in the middle, so nothing is blinking.',
     'um-charge': 'A touring motorcycle at a dealer, with luggage and a big dash display. The engine is running at a fast idle. The seller mentions he is on his third headlight bulb this year. The display runs through its own supply that holds it steady, and the headlight is switched off.'
   };
   var MOVES = { 'um-clean': 'every', 'um-pedal': 'inputs', 'um-lead': 'every', 'um-tail': 'neighbor', 'um-turn': 'shape', 'um-charge': 'hidden' };
@@ -34,7 +34,7 @@
       'A brake light that flickers is less visible than a steady one, and may not meet the rules for a road vehicle.'],
     'um-tail': ['How one pinched lead dims its neighbor',
       'The light switch feeds two leads at the back of the bike: one to the tail light and one to the plate light. Whatever pulls down the supply at the switch is felt by both, because they share that point.\n\n' +
-      'The plate lead had been pinched under the tail tidy bracket and had cut through to the frame. Switched on, it pulled the shared supply down: the plate light got nothing, and the tail light beside it glowed dim. A new plate bulb would not have helped. An inspector reads the dim tail light as a clue that something on the shared feed is dragging it, and takes the seat cowl off to check the plate lead where it passes the bracket.\n\n' +
+      'The plate lead had been pinched under the fender kit bracket and had cut through to the frame. Switched on, it pulled the shared supply down: the plate light got nothing, and the tail light beside it glowed dim. A new plate bulb would not have helped. An inspector reads the dim tail light as a clue that something on the shared feed is dragging it. They take the seat cowl off to check the plate lead where it passes the bracket.\n\n' +
       'A lead cut through to the frame can blow fuses or melt insulation. Home-fitted kits are worth a careful look.'],
     'um-turn': ['How a flasher sets the blink',
       'The indicator switch sends power to the turn relay, and the flasher unit sends it a steady train of pulses. The relay passes the pulses to the indicators only while the switch is on, so the lamps blink at the flasher rate.\n\n' +
@@ -77,7 +77,7 @@
       parts: bike(), modules: [], fault: [5, 'dead'], limit: { min: 30 }, manual: man() }),
     // Two leads off one switch: whatever drags the switch down shows on the neighbor.
     job('um-tail', [['Dash lights', 'steady']], { title: 'Check this sport bike',
-      story: 'A sport bike with a tail tidy kit from the last owner. The dash lights look normal with the key on. Check it before I buy, please.',
+      story: 'A sport bike with a fender delete kit from the last owner. The dash lights look normal with the key on. Check it before I buy, please.',
       parts: [p('supply', 0, 2, 'Battery'), p('fuse', 1, 2, 'Main fuse', [0]), p('switch', 2, 2, 'Key switch', [1], { on: 1 }), p('meter', 3, 1, 'Dash lights', [2]),
         p('switch', 3, 2, 'Light switch', [2], { on: 0 }), p('wire', 4, 1, 'Tail lead', [4]), p('load', 5, 1, 'Tail light', [5]),
         p('wire', 4, 3, 'Plate lead', [4]), p('load', 5, 3, 'Plate light', [7]),

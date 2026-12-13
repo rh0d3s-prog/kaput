@@ -42,24 +42,24 @@
     ],
     how: ['Ledger balance and available balance', 'A deposited check shows in your balance at once, but the bank holds it for a few days before you can spend it: the available balance is what you can really use. A payment sent against held money comes back with a fee. A large check from a new payer may not be good at all; the only way to know before it bounces is to ask the paying bank to verify it, or to be paid another way.']
   });
-  // Real procedure: a small business's payroll week. Bank the takings, send hours to a payroll firm a few banking days before
+  // Real procedure: a small business's payroll week. Deposit the sales, send hours to a payroll firm a few banking days before
   // payday (it draws the wages from checking), and pay a supplier within its early-payment discount. Changed bank details are
   // confirmed by calling the supplier on the number already on file.
   R.add({
     id: 'fj-mn-payroll', shop: 'money', grade: 5,
     title: 'Payroll week at the corner bakery',
-    story: 'The owner of a small bakery does her own books. This week: bank the weekend takings, run payroll for Friday, and pay the flour supplier in time for the discount.',
-    scene: 'The back office of a bakery in Elmport: one desk, one laptop, a bank bag. The takings include a large check from a new catering customer. The flour supplier sent its invoice on a new letterhead. Nobody has looked at the business email since Friday.',
+    story: 'The owner of a small bakery does her own books. This week: bank the weekend sales, run payroll for Friday, and pay the flour supplier in time for the discount.',
+    scene: 'The back office of a bakery in Elmport: one desk, one laptop, a bank bag. The sales include a large check from a new catering customer. The flour supplier sent its invoice on a new letterhead. Nobody has looked at the business email since Friday.',
     goal: { name: 'Fees', money: true, fail: 300 },
     time: { unit: 'day' }, ticks: 6,
     words: { card: 'The week', stock: 'Papers', checks: 'Look and ask' },
     lanes: [{ id: 'you', name: 'You, at the desk' }, { id: 'bank', name: 'The bank' }, { id: 'pay', name: 'Payroll firm' }],
     stock: [
-      { id: 'takings', name: 'Weekend takings', cost: 0, fresh: 30, line: 'New: ask the catering customer to pay by card instead. The card company keeps a fee.' },
+      { id: 'takings', name: 'Weekend sales cash', cost: 0, fresh: 30, line: 'New: ask the catering customer to pay by card instead. The card company keeps a fee.' },
       { id: 'payee', name: 'Supplier payee details', cost: 0, fresh: 12, line: 'New: pay by cashier\'s check, which reaches whoever is named on it.' }
     ],
     steps: [
-      { id: 'dep', name: 'Bank the takings', on: ['you', 'bank'], dur: 1, uses: ['takings'], line: 'Count, fill the slip, take the bag to the branch.' },
+      { id: 'dep', name: 'Deposit the sales', on: ['you', 'bank'], dur: 1, uses: ['takings'], line: 'Count, fill the slip, take the bag to the branch.' },
       { id: 'clear', name: 'Takings clear', on: ['bank'], dur: 2, after: ['dep'], line: 'The bank holds the checks before the money can be spent.' },
       { id: 'hours', name: 'Send hours to payroll', on: ['you'], dur: 1, line: 'Add up the time sheets and send them in.' },
       { id: 'run', name: 'Payroll run', on: ['pay'], dur: 2, after: ['hours'], line: 'The firm works out the pay and the tax.' },
@@ -67,9 +67,9 @@
       { id: 'sup', name: 'Pay the flour supplier', on: ['you'], dur: 1, uses: ['payee'], line: 'Bill pay from checking.' }
     ],
     rules: [
-      { k: 'first', a: 'clear', b: 'pull', loss: 60, why: 'The wages are drawn from checking. Drawn before the takings clear, they overdraw the account: an overdraft fee, and the firm charges for a returned draw.' },
+      { k: 'first', a: 'clear', b: 'pull', loss: 60, why: 'The wages are drawn from checking. Drawn before the deposit clears, they overdraw the account: an overdraft fee, and the firm charges for a returned draw.' },
       { k: 'by', a: 'pull', t: 5, loss: 75, why: 'Staff are paid on Friday. A late payday means a same-day rush run, and the firm charges for it.' },
-      { k: 'first', a: 'clear', b: 'sup', loss: 35, why: 'Bill pay sent before the takings clear draws on money that is not there yet; the bank returns it with a fee.' },
+      { k: 'first', a: 'clear', b: 'sup', loss: 35, why: 'Bill pay sent before the deposit clears draws on money that is not there yet; the bank returns it with a fee.' },
       { k: 'by', a: 'sup', t: 4, loss: 40, why: 'The supplier takes two percent off if paid by Thursday. That is forty dollars on this order.' }
     ],
     faults: [

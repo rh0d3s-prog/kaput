@@ -238,7 +238,7 @@ function treeBoardDraw(g, b, o) {
       gg += '<rect class="tile" x="-25" y="-25" width="50" height="50" rx="7"/>';
       if (p.s) gg += '<rect class="hatch" x="-25" y="-25" width="50" height="50" rx="7" fill="url(#' + hid + ')"/>';
       gg += sigPartIcon(p.t, on, R.free[i], sk, p);
-      if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
+      if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(26 -25)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
     // A part whose output leaves this board, up to a port of its unit: an arrow off its top right corner.
     if (vis[i] === 'full' && outs.indexOf(i) >= 0) gg += '<path class="tree-arrow tree-outmark" d="M22 -22 L33 -33 M26 -33 H33 V-26"/>';
@@ -363,6 +363,8 @@ function treeSwapConfirm(name, pen, sw, g) {
     KS.WRONG_COST + ' more tests, the new one is still charged, and it uses ' + treeSpares(g) + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="tree-swap-yes">Yes, swap it</button><button class="btn" data-act="tree-swap-no">Not yet</button></div></div></div>';
 }
+// The question takes the whole panel, as on the bench (sigTrayHTML).
+function treeSwapAsk(name, pen, sw, g) { return '<section class="tray live asks"><div class="tray-head"><h2>' + esc(name) + '</h2></div>' + treeSwapConfirm(name, pen, sw, g) + '</section>'; }
 function treeTrayHTML(g) {
   var G = g.G, T = g.T, b = G.cur, bd = T.B[b], P = bd.parts, M = bd.modules || [], sel = treeSel(g), sk = g.rig.skin, W = sigW(sk), R = treeReadMap(g, b), S = treeSuspects(g), h;
   var pen = KL.LEVEL_SWAP[T.depth[b] - 1];
@@ -377,7 +379,7 @@ function treeTrayHTML(g) {
     var m = M[sel.i], isOpen = (G.opn[b] >> sel.i) & 1, ports = Object.keys(T.mports[b][sel.i]).map(function (q) { return esc(P[q].n); }), msw = T.bill.swapMod[b][sel.i];
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(m.name) + '</h2><span class="chip">Module</span><span class="chip">' + (isOpen ? 'Open' : 'Closed') + '</span></div>' + treeHintTip(g, sel) +
       (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured and fixed.' : ports.length ? 'Ports you can test with the cover on: ' + ports.join(', ') + '.' : 'No ports.') + '</p>';
-    if (g.swapArm) return h + treeSwapConfirm(m.name, pen, msw, g) + '</section>';
+    if (g.swapArm) return treeSwapAsk(m.name, pen, msw, g);
     h += '<div class="actions">';
     if (!isOpen) h += '<button class="btn tool" data-act="tree-open">Open the cover · 1 test<span class="sig-price"> · ' + T.bill.open[b][sel.i] + ' min</span></button>';
     h += '<button class="btn" data-act="tree-swap">Swap the module · counts as ' + pen + '<span class="sig-price"> · ' + sigMoney(msw.usd) + '</span></button></div>' +
@@ -392,7 +394,7 @@ function treeTrayHTML(g) {
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(p.n) + '</h2><span class="chip">Unit</span><span class="chip">' + (opened ? 'Opened' : 'Not opened') + '</span></div>' + treeHintTip(g, sel) +
       (cb.line ? '<p>' + esc(cb.line) + '</p>' : '') +
       '<p class="reading">' + (feeds.length ? 'Fed by ' + sigAnd(feeds) + '. ' : '') + (portNames.length ? 'Its ports on this board: ' + sigAnd(portNames) + '.' : 'It has no ports on this board.') + '</p>' + about;
-    if (g.swapArm) return h + treeSwapConfirm(p.n, pen, bsw, g) + '</section>';
+    if (g.swapArm) return treeSwapAsk(p.n, pen, bsw, g);
     h += '<div class="actions">';
     if (KL.canEnter(G, i, b)) h += '<button class="btn tool" data-act="tree-enter">Look inside' + (opened ? ' · free' : ' · 1 test<span class="sig-price"> · ' + T.bill.enter[p.b] + ' min</span>') + '</button>';
     else if (mi >= 0) h += '<button class="btn" data-act="tree-open">Open ' + esc(M[mi].name) + ' · 1 test</button>';

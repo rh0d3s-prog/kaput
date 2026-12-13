@@ -9,7 +9,7 @@
   R.add({
     id: 'fj-ap-dish', shop: 'appliance', grade: 4,
     title: 'Dishwasher swap before lunch',
-    story: 'Take out a dead dishwasher, fit the new one the customer bought, and prove it with a test cycle. Guests come at noon and the kitchen must be clear.',
+    story: 'Take out a dead dishwasher, put in the new one the customer bought, and prove it with a test cycle. Guests come at noon and the kitchen must be clear.',
     scene: 'A galley kitchen in an old house. The supply line is from the loose bin in the van, not a sealed bag. The city dug up the street main last week, and the customer has a pot of coffee on for you.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 20, unit: 'min', start: 440 }, ticks: 14,
@@ -28,7 +28,7 @@
       { id: 'fill', name: 'Start the first fill', on: ['dw', 'water'], dur: 1, after: ['hook', 'hot'], line: 'Valve and breaker back on. It fills while you get down on the floor.' },
       { id: 'drip', name: 'Look under it for drips', on: ['you'], dur: 1, after: ['fill'], line: 'A flashlight on every fitting while the water is in it.' },
       { id: 'cycle', name: 'Let the test cycle run', on: ['dw', 'water'], dur: 2, after: ['drip'], line: 'A quick wash and drain. It looks after itself.' },
-      { id: 'trim', name: 'Fit the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'A last wipe of the floor under it, then the plate on.' }
+      { id: 'trim', name: 'Put in the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'A last wipe of the floor under it, then the plate on.' }
     ],
     rules: [
       { k: 'first', a: 'off', b: 'pull', loss: 3, why: 'The old one is plumbed to the hot line and wired to the house. Pulled live, it sprays hot water and leaves bare wire under the sink.' },
@@ -53,7 +53,7 @@
   R.add({
     id: 'fj-ap-laundry', shop: 'appliance', grade: 5,
     title: 'Washer and dryer in one visit',
-    story: 'The washer will not drain and the dryer tumbles cold. Fit a new drain pump and a new thermal fuse, prove both machines, and be out by 11:45.',
+    story: 'The washer will not drain and the dryer tumbles cold. Put in a new drain pump and a new thermal fuse, prove both machines, and be out by 11:45.',
     scene: 'A basement laundry. The pump and the fuse came from the parts counter this morning in a plain box and a plain bag. The dryer vent runs twenty feet to the outside wall. The customer says the washer has always been slow to fill.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 540 }, ticks: 11,
@@ -64,11 +64,11 @@
       { id: 'fuse', name: 'Thermal fuse', cost: 8, fresh: 12, line: 'From the counter, in a plain bag.' }
     ],
     steps: [
-      { id: 'pump', name: 'Fit the new drain pump', on: ['you'], dur: 2, uses: ['pump'], line: 'Front panel off, old pump out, new one in.' },
+      { id: 'pump', name: 'Put in the new drain pump', on: ['you'], dur: 2, uses: ['pump'], line: 'Front panel off, old pump out, new one in.' },
       { id: 'wash', name: 'Run a wash and spin', on: ['washer'], dur: 3, after: ['pump'], line: 'A short cycle with a towel load.' },
       { id: 'leak', name: 'Watch the pump drain out', on: ['you'], dur: 1, after: ['wash'], line: 'A flashlight on the pump as the spin pumps out.' },
       { id: 'vent', name: 'Brush out the dryer vent', on: ['you'], dur: 2, line: 'A brush on a drill, from the wall end in.' },
-      { id: 'fuse', name: 'Fit the new thermal fuse', on: ['you', 'dryer'], dur: 1, uses: ['fuse'], line: 'Back panel off, two screws and two spade plugs.' },
+      { id: 'fuse', name: 'Put in the new thermal fuse', on: ['you', 'dryer'], dur: 1, uses: ['fuse'], line: 'Back panel off, two screws and two spade plugs.' },
       { id: 'heat', name: 'Run the dryer on high', on: ['dryer'], dur: 2, after: ['fuse'], line: 'Any damp load will do. It does not wait for the washer.' },
       { id: 'hood', name: 'Read the air at the hood', on: ['you'], dur: 1, after: ['heat'], line: 'A thermometer in the outside vent hood.' },
       { id: 'ticket', name: 'Show the customer', on: ['you'], dur: 1, after: ['leak', 'hood'], line: 'Both machines, the old parts, the bill.' }
@@ -101,7 +101,7 @@
     id: 'fj-ap-freeze', shop: 'appliance', grade: 6,
     title: 'Freezes mid-wash, lights flashing',
     story: 'The dishwasher stops mid-wash with its lights flashing and the buttons dead. Sometimes it comes back, sometimes only after a power cut. The owner blames the cracked keypad.',
-    scene: 'A five-year-old dishwasher under the counter, and no service manual to be had. The keypad overlay is cracked at one corner. Its ribbon cable runs down the door to a plug on the control board, and bends every time the door opens. You have a meter and a torch.',
+    scene: 'A five-year-old dishwasher under the counter, and no service manual to be had. The keypad overlay is cracked at one corner. Its ribbon cable runs down the door to a plug on the control board, and bends every time the door opens. You have a meter and a flashlight.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 540 }, ticks: 16,
     words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
@@ -110,9 +110,9 @@
     stock: [],
     steps: [
       { id: 'clean', name: 'Clean the board plug', on: ['you'], dur: 1, opt: true, cost: 15, line: 'Power off, the ribbon unplugged, plug and socket scrubbed with alcohol and dried.' },
-      { id: 'pad', name: 'Fit a new keypad', on: ['you'], dur: 2, opt: true, cost: 210, line: 'The whole control panel from the maker, keypad and ribbon in one piece.' },
+      { id: 'pad', name: 'Put in a new keypad', on: ['you'], dur: 2, opt: true, cost: 210, line: 'The whole control panel from the maker, keypad and ribbon in one piece.' },
       { id: 'seal', name: 'Reseal sump, dry plugs', on: ['you'], dur: 2, opt: true, cost: 100, line: 'Machine pulled out from the counter, a new sump gasket, the crusted plugs under the tub cleaned and dried.' },
-      { id: 'board', name: 'Fit a new control board', on: ['you'], dur: 1, opt: true, cost: 200, line: 'A new board from the parts counter, swapped behind the kick panel.' },
+      { id: 'board', name: 'Put in a new control board', on: ['you'], dur: 1, opt: true, cost: 200, line: 'A new board from the parts counter, swapped behind the kick panel.' },
       { id: 'back', name: 'Run it and hand back', on: ['you'], dur: 1, line: 'A quick rinse cycle with the owner watching, then the bill. The job ends here.' }
     ],
     rules: [

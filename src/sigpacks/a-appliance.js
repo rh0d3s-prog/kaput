@@ -56,7 +56,7 @@
       'The washer filled, so the outlet, the cord and the timer were fine. The meter found power at the motor contact and nothing coming through the lid circuit with the lid down: the switch was not closing. Lid switches are among the most common washer repairs, often after years of slammed lids or a broken tab.\n\n' +
       'Never tape or jumper a lid switch closed. It stops the drum before hands can reach it.'],
     'ap-dryer': ['The safety chain in a dryer heater',
-      'An electric dryer heats through a chain of parts in a row: a cycling thermostat that holds the temperature, a high limit that opens if the air gets too hot, a thermal fuse, and the element. Any one of them open leaves the dryer tumbling cold.\n\n' +
+      'An electric dryer heats through a chain of parts in a row. They are a cycling thermostat that holds the temperature, a high limit that opens if the air gets too hot, a thermal fuse, and the element. Any one of them open leaves the dryer tumbling cold.\n\n' +
       'The drum turned, so the power and the timer were fine. Testing the middle of the chain split it in half, and the thermal fuse was the open link: it opens once and stays open. On some models it sits in the motor circuit instead, and then the drum will not turn at all. A real technician checks each part for continuity with the dryer unplugged.\n\n' +
       'A thermal fuse opens because the dryer overheated. Clean the vent all the way outside, or the new fuse will open too.'],
     'ap-oven': ['Bake and broil, side by side',
@@ -76,12 +76,12 @@
       'The drum turning and the filling cleared the power and the main harness. The pump relay output read normal, so the board was doing its job. Power went down the harness and through the plug, and the meter found it at the pump with nothing pumped: the pump motor had opened. A real technician first cleans the pump filter behind the small door at the bottom front, where coins and socks collect, then checks the pump for continuity.\n\n' +
       'A new board would not have fixed it. Read the output of a board before you replace it.'],
     'ap-nuke': ['How a microwave makes its heat',
-      'A microwave oven runs its light and turntable on house power. To cook, a relay switches on the high voltage section: a transformer steps the power up to about 2,000 volts, a diode and a capacitor double it, and the magnetron turns it into microwaves.\n\n' +
+      'A microwave oven runs its light and turntable on house power. To cook, a relay switches on the high voltage section. A transformer steps the power up to about 2,000 volts, a diode and a capacitor double it, and the magnetron turns it into microwaves.\n\n' +
       'The turntable cleared the outlet and the door switch. The meter found high voltage leaving the capacitor and arriving at the diode, and nothing leaving it toward the magnetron: the diode had opened. HV diodes fail more often than magnetrons, and they cost a small part of the price. A real technician never measures this section live: the oven is unplugged, the capacitor discharged, and the diode checked with a meter made for it.\n\n' +
       'The capacitor can hold a deadly charge long after the oven is unplugged. Leave this work to a trained technician.'],
     'ap-dish': ['A board that keeps dying',
       'Every load on a dishwasher control board draws its power through the board: the wash motor, the fill valve, the drain pump and the heater. If one of them draws far too much, it pulls the shared line down, and the parts on the board that carry it overheat and fail.\n\n' +
-      'The washing was low, and the relay line read low too, so the wash side was a victim. The fill test ran as weakly as the wash. Running the drain test showed nothing at the drain, and the meter found the pump lead taking the line down: its wires had rubbed thin against the frame and were leaking power to it through the damp under the tub, not enough to trip the breaker. It had killed the first board, and the new one was going the same way. A real technician tests the loads on a board before replacing it.\n\n' +
+      'The washing was low, and the relay line read low too, so the wash side was a victim. The fill test ran as weakly as the wash. Running the drain test showed nothing at the drain, and the meter found the pump lead taking the line down. Its wires had rubbed thin against the frame and were leaking power to it through the damp under the tub, not enough to trip the breaker. It had killed the first board, and the new one was going the same way. A real technician tests the loads on a board before replacing it.\n\n' +
       'A new board on a shorted load is a comeback. Find what killed the old board first.'],
     'ap-high': ['When the house is the problem',
       'Power comes to a US house on two hot legs and a shared neutral. If the neutral connection in the panel or at the service loosens, the two legs stop sharing it evenly. One half of the house can then run well above 120 volts while the other sags.\n\n' +
@@ -109,12 +109,12 @@
         p('wire', 3, 1, 'Cord', [2]), p('fuse', 4, 1, 'Line fuse', [4]), p('load', 5, 0, 'Display', [5]), p('load', 5, 2, 'Oven lamp', [5])],
       modules: [], fault: [5, 'dead'],
       manual: {
-        system: 'Breaker 8 feeds the counter outlet, and the toaster and the microwave both plug into it. The microwave cord carries the power into the cabinet. Inside, all of it passes a small fuse on the way to the display, the lamp and the rest of the oven. Each load shows what reaches it.',
+        system: 'Breaker 8 feeds the counter outlet, and the toaster and the microwave both plug into it. The microwave cord carries the power into the cabinet. Inside, all of it passes a small fuse on the way to the display, the lamp and the rest of the oven. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 8: protects the kitchen counter circuit.', 2: 'Counter outlet: the outlet the toaster and the microwave share.',
           3: 'Toaster: plugged into the counter outlet.', 4: 'Cord: the microwave cord and plug.', 5: 'Line fuse: a ceramic fuse inside the cabinet that every microwave circuit passes through.',
           6: 'Display: the clock and keypad display.', 7: 'Oven lamp: the lamp inside the oven.' },
-        notes: ['Tip: read what is free first. A load that works clears everything it shares with the ones that stopped.',
+        notes: ['Tip: read what is free first. A device that works clears everything it shares with the ones that stopped.',
           'Symptom: the whole microwave dark, the toaster on the same outlet fine. Check from where the two part ways.'] } },
       { herring: 'Counter outlet' }),
 
@@ -125,7 +125,7 @@
         p('wire', 3, 1, 'Sink outlet', [3]), p('wire', 4, 1, 'Cord', [4]), p('fuse', 5, 1, 'Overload', [5]), p('wire', 6, 1, 'Motor', [6]), p('load', 7, 1, 'Grinding', [7])],
       modules: [], fault: [6, 'dead'],
       manual: {
-        system: 'Breaker 10 feeds the dishwasher and the wall switch by the sink. The switch feeds an outlet under the sink, and the disposal plugs into it. Inside the disposal, a heat protector on the bottom of the unit passes power to the motor while it stays cool. The motor turns the grinding plate. Each load shows what reaches it.',
+        system: 'Breaker 10 feeds the dishwasher and the wall switch by the sink. The switch feeds an outlet under the sink, and the disposal plugs into it. Inside the disposal, a heat protector on the bottom of the unit passes power to the motor while it stays cool. The motor turns the grinding plate. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 10: protects the sink circuit.', 2: 'Dishwasher: on the same breaker, wired before the switch.',
           3: 'Wall switch: the disposal switch by the faucet, on.', 4: 'Sink outlet: the switched outlet under the sink.', 5: 'Cord: the disposal cord and plug.',
@@ -234,7 +234,7 @@
       modules: [{ id: 'board', name: 'Control board', line: 'The washer control behind the top panel, with the motor, fill and pump relays. Its outputs can be checked without opening it.', parts: [3, 6, 10] }],
       fault: [8, 'dead'],
       manual: {
-        system: 'The outlet feeds the washer, and the main harness carries power to the control board. The board has a motor relay for the drum motor, a fill relay for the water valve and a pump relay for the pump. A harness runs from the pump relay down to a plug on the pump at the bottom front of the cabinet. Each load shows what reaches it.',
+        system: 'The outlet feeds the washer, and the main harness carries power to the control board. The board has a motor relay for the drum motor, a fill relay for the water valve and a pump relay for the pump. A harness runs from the pump relay down to a plug on the pump at the bottom front of the cabinet. Each device shows what reaches it.',
         modules: { board: 'Control board: the motor relay, the fill relay and the pump relay. Their outputs can be checked from outside; open it to reach the relays.' },
         parts: { 0: 'Outlet: the laundry outlet.', 1: 'Cord: the washer cord and plug.', 2: 'Main harness: the wiring from the cord to the control board.', 3: 'Motor relay: switches the drum motor.',
           4: 'Motor: the drum motor.', 5: 'Drum: the drum turning.', 6: 'Pump relay: switches the pump.',
@@ -274,7 +274,7 @@
       modules: [{ id: 'board', name: 'Control board', line: 'The dishwasher control in the door, with its supply and the main relay. Its outputs can be checked without opening it.', parts: [4, 6] }],
       fault: [10, 'short'], kills: [{ m: 0 }],
       manual: {
-        system: 'Breaker 12 feeds the dishwasher through the junction box and the door latch. On the control board, a small supply brings any live feed up to a normal level for the display. The main relay on the board powers the wash motor, the fill valve, the drain pump and the heater. The service test can run the fill, the drain and the heat one at a time. Each load shows what reaches it.',
+        system: 'Breaker 12 feeds the dishwasher through the junction box and the door latch. On the control board, a small supply brings any live feed up to a normal level for the display. The main relay on the board powers the wash motor, the fill valve, the drain pump and the heater. The service test can run the fill, the drain and the heat one at a time. Each device shows what reaches it.',
         modules: { board: 'Control board: the display supply and the main relay. Their outputs can be checked from outside; open it to reach them.' },
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 12: protects the dishwasher circuit.', 2: 'Junction box: where the house cable meets the dishwasher, behind the kick plate.',
           3: 'Door latch: closed with the door shut.', 4: 'Board supply: brings any live feed up to normal level for the display.', 5: 'Display: the buttons and lights on the door.',
@@ -303,7 +303,7 @@
           2: 'Kitchen run: the circuit from the panel to the kitchen. In the wall: probing it costs one more.', 3: 'Outlet: the outlet behind the fridge.', 4: 'Fridge cord: the fridge cord and plug.',
           5: 'Board supply: brings any live feed to normal level for the display.', 6: 'Display: the temperature display on the door.',
           7: 'Door switch: turns the light on with the door open. The door is shut now.', 8: 'Inside light: the light in the fresh food side.',
-          9: 'Overload: on the compressor, set to cut out above normal level. Fitted last month.', 10: 'Compressor: the compressor motor.', 11: 'Cooling: cold air from the vents.' },
+          9: 'Overload: on the compressor, set to cut out above normal level. Installed last month.', 10: 'Compressor: the compressor motor.', 11: 'Cooling: cold air from the vents.' },
         notes: ['Tip: when a new part fails the same way as the old one, it may be doing its job. Find what is pushing it past its setting.',
           'Symptom: an overload that keeps cutting out. Causes: its own setting, or too much reaching it.'] } },
       { herring: 'Overload' }),

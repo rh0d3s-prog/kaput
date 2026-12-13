@@ -119,13 +119,13 @@
     'Tip: every stage needs the one before it. Find the last stage that works.'];
   var SCENES = {
     'fz-call': 'A ranch house in January with a furnace in the hall closet. The owner turned the thermostat up this morning and nothing happened: no click, no fan, no warm air. The thermostat display is lit as usual. In the last week a cable installer pulled a new line through the attic over the hall, and a service man had the furnace cabinet apart for its yearly check.',
-    'fz-gas': 'A two-story house with a furnace in the basement. It has run nearly all day and the rooms are still cool, with only lukewarm air at the vents. The kitchen stove lights and burns as it always has. In the last month the gas company changed the meter outside, a plumber fitted a new water heater in the basement, and the furnace had its burners cleaned.',
-    'fz-inducer': 'A furnace in a garage closet, about fifteen years old. When the thermostat calls there is a click from the cabinet and then nothing more: no flame and no warm air. The light on the control board is lit. The furnace has been noisy for a few winters, and the thermostat was changed for a new one in the autumn.',
+    'fz-gas': 'A two-story house with a furnace in the basement. It has run nearly all day and the rooms are still cool, with only lukewarm air at the vents. The kitchen stove lights and burns as it always has. In the last month the gas company changed the meter outside, a plumber installed a new water heater in the basement, and the furnace had its burners cleaned.',
+    'fz-inducer': 'A furnace in a garage closet, about fifteen years old. When the thermostat calls there is a click from the cabinet and then nothing more: no flame and no warm air. The light on the control board is lit. The furnace has been noisy for a few winters, and the thermostat was changed for a new one in the fall.',
     'fz-filter': 'A furnace in the basement of a house with two dogs. The air from the vents has grown weaker over the winter, and the house takes hours to warm up. The flame can be seen through the little window and looks normal. Nobody in the house remembers when the furnace was last serviced.',
     'fz-gasrelay': 'A furnace in an attic. On a call for heat the small fan starts, and through the window you can see the igniter glow orange. It never lights, and after a while the igniter goes dark again. A neighbor says it must be the gas valve, because that is what went on his.',
     'fz-cap': 'A furnace in a utility room. The burners light and stay lit, but no air moves at the vents, and the cabinet gets hot to the touch. The furnace was last serviced two winters ago. The owner switched it off at the thermostat after an hour and called.',
     'fp-igniter': 'A furnace with its burner door off, on a service call. The technician before you left a gauge on the manifold, and it shows gas is arriving. There is no flame and no heat. The furnace is twelve years old and has its original parts.',
-    'fp-safety': 'A furnace that starts its small fan on every call for heat and then sits there. You can feel the draft at the flue. The control board never tries to light, because it is waiting for a signal that does not come. A wasp nest was cleared from the vent pipe in the autumn.',
+    'fp-safety': 'A furnace that starts its small fan on every call for heat and then sits there. You can feel the draft at the flue. The control board never tries to light, because it is waiting for a signal that does not come. A wasp nest was cleared from the vent pipe in the fall.',
     'fp-power': 'A furnace that went quiet overnight. The thermostat screen is blank. The breaker in the house panel is on, and the service light inside the cabinet comes on. Nothing else in the cabinet shows any sign of life.',
     'fp-valve': 'A furnace on a cold morning. The light on the board is lit, but the burner section gives no heat. The burner cover is still screwed on, and nobody has looked behind it. The homeowner has already bought an igniter, because a video said they always go.',
     'fp-fan': 'A furnace whose burners light and then shut off again after a minute or two. No air moves at the room vents at all. The filter is new and the return grille is clear. The blower was replaced two winters ago, so the homeowner doubts it is the blower.'
@@ -137,7 +137,7 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'fz-call': ['How a thermostat calls for heat',
-      'A furnace makes its own low voltage, 24 volts, and sends it up one wire to the thermostat. The thermostat is only a switch: when the room is cold it connects that wire to a second one, and the 24 volts come back down to the furnace as the call for heat. Nothing in the furnace starts without it.\n\n' +
+      'A furnace makes its own low voltage, 24 volts, and sends it up one wire to the thermostat. The thermostat is only a switch. When the room is cold it connects that wire to a second one, and the 24 volts come back down to the furnace as the call for heat. Nothing in the furnace starts without it.\n\n' +
       'The lit thermostat screen showed the 24 volts were reaching the wall, and the board light showed the furnace had power. The call was leaving the thermostat and not arriving at the furnace, so the break was in the wire between them.\n\n' +
       'A technician proves it by joining the two wires at the furnace. If it starts, the furnace is fine and the fault is in the thermostat or the wire to it.'],
     'fz-gas': ['Why a furnace can run all day and not heat',
@@ -166,12 +166,12 @@
       'Igniters are brittle and crack with age. Never touch the element with bare fingers: skin oil shortens its life.'],
     'fp-safety': ['How a pressure switch feels the draft',
       'The pressure switch does not sit in the flue. A thin rubber hose runs from the inducer housing to the switch and carries the suction to it. If the hose is blocked, cracked or full of water, the switch feels nothing, even with the inducer pulling hard.\n\n' +
-      'The draft at the flue showed the inducer was working. The signal stopped at the pressure switch, and the switch had its relay signal, so it was missing the other thing it needs: the suction, which was lost in the hose on the way.\n\n' +
+      'The draft at the flue showed the inducer was working. The signal stopped at the pressure switch, and the switch had its relay signal. So it was missing the other thing it needs, the suction, which was lost in the hose on the way.\n\n' +
       'Pull the hose off and look through it before replacing the switch. A dead insect is enough.'],
     'fp-power': ['Where a furnace gets its low voltage',
       'A furnace takes house power for its motors and makes a second, low voltage for its controls. A transformer in the cabinet does that, and the thermostat, the board and the gas valve all run on its 24 volts. Without it the furnace is dark even though house power is present.\n\n' +
       'The cabinet light proved house power was coming in past the service switch. The blank thermostat screen said the 24 volts were missing. Power was reaching the transformer and nothing was leaving it.\n\n' +
-      'A transformer that burns out with its fuse still good has usually died of age and heat. A technician still checks the low-voltage wiring for damage before fitting a new one.'],
+      'A transformer that burns out with its fuse still good has usually died of age and heat. A technician still checks the low-voltage wiring for damage before putting in a new one.'],
     'fp-valve': ['What a gas valve needs',
       'A gas valve is an electric tap. It needs two things at once: its 24-volt feed from the board, and gas at its inlet. Give it both and it passes gas to the burners. Take either away and nothing comes out.\n\n' +
       'The board light was on and both feeds read normal at the edge of the burner box, so the board was doing its part. Inside the box the igniter was glowing and gas was reaching the valve, and nothing came out of it.\n\n' +

@@ -26,7 +26,7 @@ var PRIMERS = {
       ['Water heater', 'A tank or a tankless unit, with a burner or an element and a thermostat.'], ['Traps', 'The U-bends. They hold water to keep sewer gas out.'],
       ['Vents', 'Let air in behind draining water. A blocked vent makes drains slow and gurgle.']],
     fails: 'On the supply side: leaks, low pressure from a clogged aerator, a failing regulator or a valve left partly shut, and no hot water from the heater. On the drain side: clogs, which back up at the fixtures above them, and blocked vents, which make drains slow and noisy. A leak shows where the water collects, not where it starts.',
-    find: 'Ask: one fixture or the whole house? Hot, cold or both? One fixture points at that fixture; all of them point back to the main, the regulator or the heater. For drains, find which fixtures back up and which drain fine: the clog sits past every one that backs up and before every one that drains.',
+    find: 'Ask: one fixture or the whole house? Hot, cold or both? One fixture points at that fixture; all of them point back to the main, the regulator or the heater. For drains, find which fixtures back up and which drain fine: the clog sits past the ones that back up and before the point where a good one joins.',
     rules: ['Water runs downhill: a stain is often below and away from the leak.', 'Low pressure on hot only points at the heater side.', 'Shut the water off before you open anything.']
   },
   electrical: {
@@ -71,7 +71,7 @@ var PRIMERS = {
       ['Fat', 'Makes it tender, and flaky when kept cold.'], ['Sugar and eggs', 'Sweeten, brown and help it set.'],
       ['Oven', 'Its real temperature, which often differs from the dial.']],
     fails: 'Flat or dense: tired yeast, old powder, a dough proofed too short or too long. Sunk in the middle: too much leavener, an underbaked center, a door opened early. Tough: too much mixing. Pale or burnt: the oven runs off its dial or the rack is wrong. Scooped flour packs in too much.',
-    find: 'Read the crumb and the crust. The crumb tells you about rise and mixing; the crust tells you about the oven. Then go through what changed: a new flour, an older tin of powder, a warmer kitchen, a new oven. An oven thermometer settles the oven question in minutes.',
+    find: 'Read the crumb and the crust. The crumb tells you about rise and mixing; the crust tells you about the oven. Then go through what changed: a new flour, an older can of powder, a warmer kitchen, a new oven. An oven thermometer settles the oven question in minutes.',
     rules: ['Weigh, do not scoop.', 'Check the date on the leavener.', 'Keep the oven door shut through the first part of the bake.']
   },
   computers: {
@@ -116,7 +116,7 @@ var PRIMERS = {
       ['Light', 'Sun or shade decides what will grow.'], ['Nutrients', 'Yellow old leaves and yellow new leaves point at different ones.'],
       ['Sprinklers', 'A controller, a valve for each zone, pipes and heads.']],
     fails: 'Too much water as often as too little: both make a plant wilt. Poor drainage, packed soil, the wrong light. Pests and disease, mostly on a plant already under stress. In sprinklers: a zone that will not run (controller, wire or valve), or heads that are clogged, broken or blocked.',
-    find: 'Look at where: on the plant, and in the garden. One plant or all of them? Old leaves or new? A pattern across a lawn often follows the sprinkler layout or the shade. Dig a little: soil still wet an hour after watering points at drainage, not drought.',
+    find: 'Look at where: on the plant, and in the garden. One plant or all of them? Old leaves or new? A pattern across a lawn often follows the sprinkler layout or the shade. Dig a little: water still standing in the hole an hour later points at drainage, not drought.',
     rules: ['Check the soil before you water.', 'A wilted plant in wet soil is drowning, not thirsty.', 'A whole zone dry points at its valve or its wire, not its heads.']
   },
   engines: {
@@ -135,7 +135,7 @@ var PRIMERS = {
       ['Tires and tubes', 'Pressure and punctures.']],
     fails: 'Shifting that skips or hesitates: cable tension, a bent hanger, a worn chain. Brakes that rub or feel soft: pads, alignment, air in a hydraulic line. Creaks and clicks: a dry or loose part, often not where the noise seems to be. A flat that keeps coming back: something still in the tire.',
     find: 'Make it happen again: on a stand, or riding, under load? Then narrow it: does the creak come pedaling standing, sitting, braking? Turn one adjuster at a time. Check the cheap common parts first: cable, chain, pads.',
-    rules: ['Noise travels through the frame: find the source, not the echo.', 'A chain and its cogs wear out together.', 'Feel inside the tire before you fit a new tube.']
+    rules: ['Noise travels through the frame: find the source, not the echo.', 'A chain and its cogs wear out together.', 'Feel inside the tire before you put in a new tube.']
   },
   motorcycles: {
     flow: 'A motorcycle runs on a small battery and its own charging system. The stator makes power as the engine turns, the regulator steadies it, and that charges the battery and runs the lights and ignition. Starting goes through a chain of switches: the kill switch, the clutch or side stand, the start button, the relay, then the starter.',
@@ -152,7 +152,7 @@ var PRIMERS = {
       ['Battery', 'Wears with age and use. It can read full and still sag under load.'], ['Screen and connector', 'A dead screen may be its connector, not the glass.'],
       ['Board', 'The last thing to blame, not the first.']],
     fails: 'Will not charge: the cable, the charger, a dirty port, then the battery or the charge chip. Dies at half: a worn battery. A black screen but sound and buzzing: the display or its connector. Trouble after a drop or a soaking points at connectors and corrosion first.',
-    find: 'Start at the outside and move in: another charger, another cable, a clean port. Then find out whether the phone is alive under a dark screen. Each step rules out the cheap parts before the dear ones.',
+    find: 'Start at the outside and move in: another charger, another cable, a clean port. Then find out whether the phone is alive under a dark screen. Each step rules out the cheap parts before the costly ones.',
     rules: ['Swap the cable before you blame the phone.', 'Alive but dark is a display problem, not a power one.', 'Ask about drops and water: they change everything.']
   },
   logic: {
@@ -174,12 +174,12 @@ var PRIMERS = {
     rules: ['Untested is not airworthy.', 'Left and right should match.', 'A defect found on the ground is the cheap one.']
   },
   field: {
-    flow: 'Field calls are a bit of everything: furnaces, sensors, servers, payroll, a boat. Underneath, every system is the same idea: a supply, a path, and a load at the end that shows whether it worked. A fault is a place where the path stops passing on the right thing.',
+    flow: 'Field calls are a bit of everything: furnaces, sensors, servers, payroll, a boat. Underneath, every system is the same idea: a supply, a path, and a device at the end that shows whether it worked. A fault is a place where the path stops passing on the right thing.',
     parts: [['Supply', 'Where it starts: power, water, data, money.'], ['Path', 'The wires, pipes or steps that carry it.'],
       ['Load', 'Where you see the result: a lamp, a tap, a screen, a payslip.'], ['Module', 'A box you can swap, but cannot see inside without opening it.'],
       ['Shared part', 'One part that several others depend on.']],
-    fails: 'The part that shows the trouble is often fine: something before it stopped the supply. A shared part makes several things fail at once. A part that dies again after a new one is fitted is the victim of something else.',
-    find: 'Read every load for free first. Find what the failing loads have in common: start there. Test in the middle of the path, then in the middle of the half that is wrong. Stop when one explanation fits every reading.',
+    fails: 'The part that shows the trouble is often fine: something before it stopped the supply. A shared part makes several things fail at once. A part that dies again after a new one goes in is the victim of something else.',
+    find: 'Read every device for free first. Find what the failing devices have in common: start there. Test in the middle of the path, then in the middle of the half that is wrong. Stop when one explanation fits every reading.',
     rules: ['Several things failing at once points at what they share.', 'Test the middle of the path, not the end.', 'The customer\'s guess is a lead, not a diagnosis.']
   }
 };

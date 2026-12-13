@@ -12,7 +12,7 @@
    Saved in save.x.frame = { sk: { o, h, i, t, e }, fm: { jobId: 1 }, ex: { n, r }, xo: { n, r } }: skill points, the
    cards opened, explanations asked and right, cross-offs made and right. */
 var FR_SKILLS = [
-  { id: 'o', name: 'Observe', means: 'Notice before you touch. Read the loads, the gauges and the quick look before you spend a test.',
+  { id: 'o', name: 'Observe', means: 'Notice before you touch. Read the devices, the gauges and the quick look before you spend a test.',
     earn: 'A point when you solve a job without a test that told you nothing new. Two when what you could see for free was already proof.' },
   { id: 'h', name: 'Hypothesize', means: 'Say what you think and why, before you look.',
     earn: 'A point for each reading you call right with Call your shot, up to four a job.' },

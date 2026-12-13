@@ -50,7 +50,7 @@
       'Most companies refund a payment made twice, or hold it as a credit toward the next bill. Ask which.'],
     'bd-hold': ['How a card hold lowers what you can spend',
       'When a hotel or a gas pump takes a debit card, it often places a hold first: an amount set aside until the real charge settles. The hold can be larger than the bill, and it can stay for several days after the final charge posts. The ledger balance on the statement does not count holds. The available balance does, and it is what a check or a payment draws on.\n\n' +
-      'Here the hotel and gas holds were still sitting on the account when the rent check arrived, so the available balance was too small and two of the three payments came back. The statement looked healthy the whole time. A careful customer compares the ledger and available balances in the bank app, and asks the bank to release a hold once the final charge has posted.\n\n' +
+      'Here the hotel and gas holds were still sitting on the account when the rent check arrived. So the available balance was too small and two of the three payments came back. The statement looked healthy the whole time. A careful customer compares the ledger and available balances in the bank app, and asks the bank to release a hold once the final charge has posted.\n\n' +
       'Many banks refund an overdraft fee once when a hold caused it.'],
     'bd-grace': ['How a grace period works',
       'On most credit cards, new purchases cost no interest if the full statement balance is paid by the due date. That interest-free time is the grace period. It needs two things together: a payment on time, and a payment of the whole statement balance. A payment that is on time but smaller keeps the account in good standing, yet interest is charged on what is left.\n\n' +
@@ -74,7 +74,7 @@
       'Free trials often renew the day they end. The place that took the sign-up is the place that can end it.'],
     'bd-w4': ['How withholding can come up short',
       'Each employer withholds tax from each paycheck based on the withholding form on file. Unless the form says otherwise, each payroll treats its job as the only income in the household, so it uses the lowest tax rates. With two jobs in one household, each payroll withholds too little, and the gap shows up at filing time.\n\n' +
-      'Her form did not check the two-jobs box, so the payroll firm worked out its withholding correctly from a form that left out the second job. The firm sent every payment it withheld, and the tax office posted it. A careful earner checks the year-to-date tax on a stub halfway through the year against an estimate of the tax owed, and files a new form if it is behind.\n\n' +
+      'Her form did not check the two-jobs box, so the payroll firm worked out its withholding correctly from a form that left out the second job. The firm sent every payment it withheld, and the tax office posted it. A careful earner checks the year-to-date tax on a stub halfway through the year against an estimate of the tax owed. They file a new form if it is behind.\n\n' +
       'On the US W-4 this is Step 2, multiple jobs or spouse works. Underpaying can bring a penalty as well as a bill.'],
     'bd-fees': ['How a pending transfer drains an account',
       'Every payment from checking draws on the same available balance. A transfer that goes pending takes its money out of what is available straight away, even before it reaches anyone. If it sits pending for days, everything else that draws on the account that week gets less.\n\n' +
@@ -90,7 +90,7 @@
       'Gas and eating out swing most, because their final amounts differ from the first hold.'],
     'bd-away': ['Why a scheduled payment needs a test',
       'Bill pay sends each scheduled payment to the payee details stored for it: a name, an address or account number, and a reference. Payees change banks, and a payment sent to old details is refused or returned, sometimes weeks later.\n\n' +
-      'The tax office had moved its payments to new bank details, and the tax payee still held the old ones, so the quarterly payment would have bounced while the couple were away. Nothing showed it until that payment was run. Rent and insurance went through when tested. A careful customer checks every payee against a recent bill or notice, and sends a small test or an early payment before leaving.\n\n' +
+      'The tax office had moved its payments to new bank details, and the tax payee still held the old ones. So the quarterly payment would have bounced while the couple were away. Nothing showed it until that payment was run. Rent and insurance went through when tested. A careful customer checks every payee against a recent bill or notice, and sends a small test or an early payment before leaving.\n\n' +
       'A missed tax installment can bring a penalty. Tax offices publish their payment details on their own website.']
   };
   function job(id, says, rig, more) {

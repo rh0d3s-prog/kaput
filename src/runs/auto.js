@@ -9,7 +9,7 @@
   R.add({
     id: 'fj-au-pump', shop: 'auto', grade: 4,
     title: 'Water pump on a hot engine',
-    story: 'A sedan came in running hot, coolant weeping from the water pump. Fit the new pump and have it back by 10:30 so the owner can drive to work.',
+    story: 'A sedan came in running hot, coolant weeping from the water pump. Put in the new pump and have it back by 10:30 so the owner can drive to work.',
     scene: 'A one-bay shop with a shop-air vacuum coolant filler. The owner bought the pump online and dropped it off in a plain box. The tube of gasket sealant is from the shelf, opened some time last month. The engine is too hot to open when it rolls in.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 480 }, ticks: 16,
@@ -54,7 +54,7 @@
   R.add({
     id: 'fj-au-ac', shop: 'auto', grade: 5,
     title: 'AC condenser on a delivery van',
-    story: 'A delivery van with no cold air: a stone holed the AC condenser. Fit the new one, charge it, and have the van back to the driver by 3:20.',
+    story: 'A delivery van with no cold air: a stone holed the AC condenser. Put in the new one, charge it, and have the van back to the driver by 3:20.',
     scene: 'Your bay, an apprentice, and the AC machine that recovers, vacuums and charges. The condenser came in a dented box. The bottle of compressor oil on the cart was opened last week, and the cap was found loose. The machine was slow to pull down on the last car, or so the apprentice says.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 780 }, ticks: 16,
@@ -77,7 +77,7 @@
       { id: 'hold', name: 'Hold the vacuum', on: ['mach'], dur: 1, after: ['vac'], opt: true, line: 'Close the valves and watch the gauge for ten minutes.' }
     ],
     rules: [
-      { k: 'gap', a: 'pull', b: 'fit', max: 1, loss: 1, why: 'Open AC lines take in damp air and grit. Cap them and fit the new parts within minutes, not after a break.' },
+      { k: 'gap', a: 'pull', b: 'fit', max: 1, loss: 1, why: 'Open AC lines take in damp air and grit. Cap them and put in the new parts within minutes, not after a break.' },
       { k: 'gap', a: 'fit', b: 'vac', max: 0, loss: 2, why: 'An uncapped drier soaks up water from the air. Get the vacuum on it straight away or it is full before it starts work.' },
       { k: 'first', a: 'hold', b: 'charge', loss: 2, why: 'A vacuum that creeps back up means a leak. Charge without watching it hold and the new gas leaks straight out.' },
       { k: 'by', a: 'test', t: 14, loss: 3, why: 'The driver has an evening route and comes back at 3:20.' }
@@ -103,8 +103,8 @@
   R.add({
     id: 'fj-au-canbus', shop: 'auto', grade: 6,
     title: 'Half the car goes dead',
-    story: 'Radio, climate and windows quit now and then, then come back. The engine runs fine. The last shop fitted a new door module. The owner needs it by noon.',
-    scene: 'The scan tool shows lost-communication codes in nine modules: every module on the comfort network, the pair of wires they talk on (the bus), has lost every other one. The last shop\'s invoice is on the seat: a new left door module, fitted and programmed last month, "fault not found". You have a scope, the wiring diagram and a morning.',
+    story: 'Radio, climate and windows quit now and then, then come back. The engine runs fine. The last shop installed a new door module. The owner needs it by noon.',
+    scene: 'The scan tool shows lost-communication codes in nine modules: every module on the comfort network, the pair of wires they talk on (the bus), has lost every other one. The last shop\'s invoice is on the seat: a new left door module, installed and programmed last month, "fault not found". You have a scope, the wiring diagram and a morning.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 480 }, ticks: 16,
     words: { card: 'Repair order', stock: 'Parts', checks: 'Tests' },
@@ -115,7 +115,7 @@
       { id: 'dash', name: 'Repair the dash wiring', on: ['you'], dur: 4, opt: true, cost: 80, line: 'An hour: radio, vents and glovebox out to reach the harness behind them.' },
       { id: 'tray', name: 'Repair the tray harness', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Battery and tray out, the loom along the tray edge repaired and padded.' },
       { id: 'radio', name: 'Swap the radio unit', on: ['you'], dur: 2, opt: true, cost: 300, line: 'A radio from the dealer, coded to the car.' },
-      { id: 'door', name: 'Fit another door module', on: ['you'], dur: 2, opt: true, cost: 260, line: 'A new module from the dealer, fitted and programmed.' },
+      { id: 'door', name: 'Put in another door module', on: ['you'], dur: 2, opt: true, cost: 260, line: 'A new module from the dealer, installed and programmed.' },
       { id: 'back', name: 'Road test and hand back', on: ['you'], dur: 1, line: 'You drive it round the block and give back the keys. The job ends here.' }
     ],
     rules: [
@@ -129,7 +129,7 @@
       { id: 'radio', name: 'The radio shorts the bus inside', k: 'cause', when: ['press'], fix: ['radio'], loss: 8,
         why: 'A cracked joint inside the radio shorts its bus wires when the dash flexes. It looks just like a rubbed wire on the scope. Until the radio is swapped, the car comes back.' },
       { id: 'mod', name: 'The new door module drags the bus', k: 'cause', tries: 2, fix: ['door'], loss: 8,
-        why: 'A module bad from new pulls the network low now and then, at rest or not. The last shop fitted it and never proved it. Until it is swapped, the car comes back.' }
+        why: 'A module bad from new pulls the network low now and then, at rest or not. The last shop installed it and never proved it. Until it is swapped, the car comes back.' }
     ],
     cases: [['dashw'], ['trayw'], ['mod'], ['radio']],
     checks: [

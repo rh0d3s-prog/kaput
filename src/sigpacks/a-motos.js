@@ -48,8 +48,8 @@
       'Shifting into neutral was the cheap test: the engine ran, so the ignition box, the coil and everything they share were cleared at once. Only the stand side was left, and its switch passed nothing with the stand up. A fall or road grit can crack the switch or bend its plunger. A mechanic cleans and tests it, then replaces it.\n\n' +
       'Never bypass the stand switch: riding off with the stand down can throw you in the first corner.'],
     'mc-reserve': ['How a fuel tap and reserve work',
-      'A carbureted motorcycle often feeds its carburetors by gravity through a fuel tap under the tank. The tap has two pickups: the main one stands up inside the tank, and the reserve one sits lower, so the last bit of fuel is kept back until you turn to reserve.\n\n' +
-      'Turning to reserve was the test: the engine pulled at speed, so the fuel line and the carburetors after the tap were cleared. The main pickup had a fine screen choked with rust and old fuel from the years in the barn, so it passed too little fuel at speed. A mechanic cleans the tank and the screens, and fits an inline filter.\n\n' +
+      'A carbureted motorcycle often feeds its carburetors by gravity through a fuel tap under the tank. The tap has two pickups. The main one stands up inside the tank, and the reserve one sits lower, so the last bit of fuel is kept back until you turn to reserve.\n\n' +
+      'Turning to reserve was the test: the engine pulled at speed, so the fuel line and the carburetors after the tap were cleared. The main pickup had a fine screen choked with rust and old fuel from the years in the barn, so it passed too little fuel at speed. A mechanic cleans the tank and the screens, and puts in an inline filter.\n\n' +
       'Riding on reserve all the time means you will get no warning before the tank runs dry.'],
     'mc-charge': ['Why a bad regulator kills batteries',
       'A motorcycle stator makes power whenever the engine turns, far more than the bike needs at high revs. The regulator rectifier turns it into steady DC and holds the voltage down. If it fails to hold it, the voltage climbs, and the battery is boiled and swells.\n\n' +
@@ -122,7 +122,7 @@
         p('wire', 4, 2, 'Fuel line', [5]), p('wire', 5, 2, 'Carburetor', [6]), p('load', 6, 2, 'Engine', [7])],
       modules: [], fault: [1, 'weak'],
       manual: {
-        system: 'Fuel runs by gravity from the tank through a tap under it. The tap has two pickups: the main one stands up inside the tank, and the reserve one sits lower. Turning the tap picks which pickup feeds the fuel line. The fuel line feeds the carburetor, which mixes fuel into the air for the engine. The engine shows how well it runs at speed.',
+        system: 'Fuel runs by gravity from the tank through a tap under it. The tap has two pickups. The main one stands up inside the tank, and the reserve one sits lower. Turning the tap picks which pickup feeds the fuel line. The fuel line feeds the carburetor, which mixes fuel into the air for the engine. The engine shows how well it runs at speed.',
         modules: {},
         parts: { 0: 'Fuel tank: half full.', 1: 'Main pickup: the tall pickup tube in the tank, with a fine screen.', 2: 'On setting: the tap set to on.',
           3: 'Reserve pickup: the short pickup tube in the tank, with a fine screen.', 4: 'Reserve setting: the tap set to reserve. Not now.',

@@ -94,7 +94,7 @@
   R.add({
     id: 'fj-av-hotclimb', shop: 'aviation', grade: 6,
     title: 'Cylinder 5 runs hot in the climb',
-    story: 'In the climb at full power, cylinder 5 runs hot now and then. On the ground it is perfect. The last shop fitted a new plug. The owner flies to a wedding in eight days.',
+    story: 'In the climb at full power, cylinder 5 runs hot now and then. On the ground it is perfect. The last shop installed a new plug. The owner flies to a wedding in eight days.',
     scene: 'A six-cylinder single in your hangar. Its engine monitor logs each cylinder\'s exhaust and head temperature. The last shop\'s note: "Rough in climb. Plugs bench-tested good, new bottom plug in 5. Ground run OK." The harness, the wires from the two magnetos (the engine\'s spark generators) to the plugs, is nearly 2,000 hours old. The bottom plugs fire from the left magneto. A loaner magneto sits on the shelf.',
     goal: { name: 'Safety', max: 10 },
     time: { unit: 'day' }, ticks: 12,
@@ -103,7 +103,7 @@
     conds: [{ id: 'power', name: 'Climbing at full power' }],
     stock: [],
     steps: [
-      { id: 'harness', name: 'Fit a new harness', on: ['you', 'plane'], dur: 2, opt: true, cost: 900, line: 'Every plug lead new and the magnetos retimed: six hours of work once the part arrives.' },
+      { id: 'harness', name: 'Put in a new harness', on: ['you', 'plane'], dur: 2, opt: true, cost: 900, line: 'Every plug lead new and the magnetos retimed: six hours of work once the part arrives.' },
       { id: 'mag', name: 'Overhaul the left mag', on: ['you', 'plane'], dur: 3, opt: true, cost: 600, line: 'Off the engine and out to the magneto shop, back in three days.' },
       { id: 'inj', name: 'Clean 5\'s injector', on: ['you', 'plane'], dur: 1, opt: true, cost: 80, line: 'The nozzle out, soaked, blown through and flow-checked against the others.' },
       { id: 'back', name: 'Sign off and hand back', on: ['you'], dur: 1, line: 'A logbook entry for the work done, and the keys back to the owner. The job ends here.' }

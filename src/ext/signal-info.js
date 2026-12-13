@@ -7,7 +7,7 @@
    the skin is electrical (car), and otherwise shows only the behaviour line. */
 var SIG_INFO = {
   electric: {
-    supply: 'A power supply: a battery, a wall adapter, a mains feed. It is where the electricity in this system comes from, and everything else depends on it.',
+    supply: 'A power supply: a battery, a wall adapter, the house supply. It is where the electricity in this system comes from, and everything else depends on it.',
     clock: 'An oscillator: a small circuit that switches on and off at a steady rate, many times a second. Timers, computers and anything that counts need one.',
     wire: 'A conductor: a cable, a lead, a circuit-board track or a connector. It should pass along whatever it gets. In real life most wire faults are at the ends: a loose terminal, a corroded pin, a crimp that has let go.',
     'switch': 'A switch: a contact you open or close by hand. Closed, it passes power on; open, it passes nothing. Its contacts wear, pit and get dirty with use.',
@@ -39,12 +39,12 @@ var SIG_INFO = {
   }
 };
 SIG_INFO.plumbing = {
-  supply: 'The water source: the mains supply from the street, a well pump or a header tank. Everything downstream depends on its pressure.',
+  supply: 'The water source: the main from the street, a well pump or a storage tank. Everything downstream depends on its pressure.',
   clock: 'A pulser: a timer-driven valve or pump that sends water in regular bursts, like an irrigation controller.',
   wire: 'A pipe or fitting. It should pass on whatever flows into it. Most real pipe faults are at joints and fittings: scale narrowing the bore, a joint drawing air, a pipe split by frost.',
   'switch': 'A valve you open or close by hand, like a stop tap or an isolation valve. Shut, it passes nothing; open, it passes everything. Old valves stick, seize and let by.',
   fuse: 'A safety valve: it shuts off the flow if something goes badly wrong downstream, so a burst does not flood the building.',
-  regulator: 'A pressure-reducing valve: it takes mains pressure, which wanders, and holds the house side steady. Because it evens things out, the taps after it can look fine while the supply before it is weak.',
+  regulator: 'A pressure-reducing valve: it takes street pressure, which wanders, and holds the house side steady. Because it evens things out, the taps after it can look fine while the supply before it is weak.',
   buffer: 'A booster pump: it takes a weak flow and brings it back up to full pressure, for upper floors or long runs.',
   filter: 'A surge tank or accumulator: a cushion of air that smooths out surges and hammering in the pipes.',
   divider: 'A pulse divider: it passes on one burst for every few it receives, so a fast cycle comes out slower.',

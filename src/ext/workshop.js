@@ -9,7 +9,7 @@
    The jobs are built from Sprint's board maker (src/ext/tri-boards.js: sbRig, sbBreak, sbDress), so every board is
    wired in the shop's own names and words and checked by the engine (KS.validate: fair, exact par). The board then
    goes to the bench whole: every reading has to be taken, nothing is shown in advance. The complaint is the
-   customer's (sbSay): the devices that are not as they should be, never a part in between. Automotive's walk-ins are
+   customer's (shpSay): the devices that are not as they should be, never a part in between. Automotive's walk-ins are
    the Garage's own random cars (KaputBlocks.generateSystem). Nothing here touches a pinned daily.
    Saved: save.x.shpday = { <shop>: { <day key>: { stars, total, par, verdict } } }, the last SHP_KEEP days a shop. */
 var SHP_DAY_STEP = [4, 2, 2, 3, 3, 4, 4];          // by getDay(), Sunday first: Mon and Tue small, Wed and Thu medium, Fri to Sun big
@@ -19,43 +19,114 @@ var SHP_KEEP = 30, SHP_TRIES = 30;
 var shpCache = {};
 function shpShop(id) { return typeof id === 'string' && sbShopOk(id) && !!shellShopOf(id) ? id : ''; }
 function shpName(id) { var p = shellShopOf(id); return p ? p.name : 'Shop'; }
-function shpPlain(s) { return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); }
 /* Real places a shop is called to, each with the things a customer there actually uses (owner, 2026-12-08: build off
    real-world examples). A job picks one by its seed: the devices at the ends of the board are that place's, one name
    each, and the complaint says where. [where, four devices]. Two lines of eleven letters fit under a part. */
 var SHP_SCENES = {
-  auto: [['Family hatchback', ['Headlamps', 'Wipers', 'Heater blower', 'Horn']], ['Delivery van', ['Tail lamps', 'Reversing alarm', 'Wipers', 'Dash lights']], ['Pickup truck', ['Fog lamps', 'Winch', 'Horn', 'Cab light']]],
-  plumbing: [['Upstairs bathroom', ['Basin tap', 'Shower', 'Toilet cistern', 'Bath tap']], ['Kitchen', ['Kitchen tap', 'Dishwasher', 'Fridge water line', 'Washing machine']], ['Garden and garage', ['Hose bib', 'Utility sink', 'Sprinkler', 'Outside tap']]],
+  auto: [['Family hatchback', ['Headlamps', 'Wipers', 'Heater blower', 'Horn']], ['Delivery van', ['Tail lamps', 'Backup alarm', 'Wipers', 'Dash lights']], ['Pickup truck', ['Fog lamps', 'Winch', 'Horn', 'Cab light']]],
+  plumbing: [['Upstairs bathroom', ['Sink faucet', 'Shower', 'Toilet tank', 'Tub faucet']], ['Kitchen', ['Kitchen faucet', 'Dishwasher', 'Fridge water line', 'Clothes washer']], ['Yard and garage', ['Hose bib', 'Utility sink', 'Sprinkler', 'Yard spigot']]],
   electrical: [['Kitchen circuits', ['Counter outlet', 'Microwave', 'Pendant lights', 'Fridge outlet']], ['Main bedroom', ['Ceiling light', 'Bedside outlet', 'Ceiling fan', 'Closet light']], ['Garage', ['Door opener', 'Shop lights', 'Freezer outlet', 'Porch light']]],
   cooking: [['Sunday roast', ['Roast chicken', 'Gravy', 'Roast potatoes', 'Green beans']], ['Weeknight stir-fry', ['Rice', 'Stir-fry', 'Dumplings', 'Noodles']], ['Soup kitchen', ['Tomato soup', 'Chili', 'Bread rolls', 'Lentil stew']]],
-  hvac: [['Two-story house', ['Upstairs vent', 'Downstairs vent', 'Bathroom fan', 'Basement vent']], ['Rooftop unit', ['Office supply', 'Lobby supply', 'Server room', 'Break room']], ['Heat pump', ['Living room head', 'Bedroom head', 'Defrost coil', 'Backup heat strip']]],
+  hvac: [['Two-story house', ['Upstairs vent', 'Downstairs vent', 'Bathroom fan', 'Basement vent']], ['Rooftop unit', ['Office vent', 'Lobby vent', 'Server room vent', 'Break room vent']], ['Heat pump', ['Living room head', 'Bedroom head', 'Defrost coil', 'Backup heat strip']]],
   appliance: [['Front-load washer', ['Drum motor', 'Drain pump', 'Door lock', 'Water inlet']], ['Dishwasher', ['Wash pump', 'Heater', 'Drain pump', 'Detergent cup']], ['Electric range', ['Bake element', 'Broil element', 'Cooktop burner', 'Oven light']]],
-  baking: [['Morning bakery', ['Sourdough', 'Baguettes', 'Croissants', 'Bagels']], ['Birthday order', ['Sponge cake', 'Buttercream', 'Cupcakes', 'Cookies']], ['Pie stall', ['Apple pie', 'Quiche', 'Tart shells', 'Pasties']]],
-  computers: [['Home office', ['Laptop', 'Printer', 'Video call', 'NAS drive']], ['Small shop', ['Card reader', 'Till', 'Stock PC', 'Guest Wi-Fi']], ['Family house', ['Smart TV', 'Game console', 'Tablet', 'Doorbell camera']]],
-  clinical: [['Clinic visit', ['Pulse', 'Breathing', 'Reflexes', 'Balance']], ['Sports check', ['Knee reflex', 'Grip strength', 'Balance', 'Heart rate']], ['School screening', ['Hearing', 'Eyesight', 'Breathing', 'Pulse']]],
-  money: [['Corner café', ['Payroll', 'Supplier bills', 'Card takings', 'Tax return']], ['Household', ['Rent', 'Utilities', 'Savings', 'Phone bill']], ['Small charity', ['Donations', 'Grants', 'Expenses', 'Annual report']]],
-  grammar: [['Newsletter', ['Headline', 'Lead story', 'Captions', 'Sign-off']], ['Job application', ['Cover letter', 'CV', 'References', 'Email']], ['Recipe book', ['Method', 'Ingredients', 'Intro', 'Index']]],
-  garden: [['Vegetable plot', ['Tomatoes', 'Lettuce', 'Beans', 'Courgettes']], ['Front garden', ['Front lawn', 'Side strip', 'Flower bed', 'Hedge']], ['Greenhouse', ['Seed trays', 'Chillies', 'Cucumbers', 'Misting line']]],
-  engines: [['Ride-on mower', ['Starter', 'Blade engage', 'Headlight', 'Hour meter']], ['Portable generator', ['Main outlet', 'Idle control', 'Fuel pump', 'Low-oil light']], ['Chainsaw', ['Ignition', 'Chain oiler', 'Primer', 'Carburetor']]],
-  bikes: [['Commuter bike', ['Rear derailleur', 'Front brake', 'Rear brake', 'Dynamo light']], ['E-bike', ['Motor assist', 'Display', 'Rear light', 'Throttle']], ['Road bike', ['Front derailleur', 'Rear derailleur', 'Rear brake', 'Front brake']]],
-  motorcycles: [['Commuter scooter', ['Headlamp', 'Starter', 'Horn', 'Indicators']], ['Touring bike', ['Heated grips', 'Sat-nav socket', 'Tail lamp', 'Fuel pump']], ['Dirt bike', ['Kill switch', 'Starter', 'Headlamp', 'Cooling fan']]],
+  baking: [['Morning bakery', ['Sourdough', 'Baguettes', 'Croissants', 'Bagels']], ['Birthday order', ['Sponge cake', 'Brownies', 'Cupcakes', 'Cookies']], ['Pie stand', ['Apple pie', 'Quiche', 'Tart shells', 'Hand pies']]],
+  computers: [['Home office', ['Laptop', 'Printer', 'Video call', 'NAS drive']], ['Small shop', ['Card reader', 'Register', 'Stock PC', 'Guest Wi-Fi']], ['Family house', ['Smart TV', 'Game console', 'Tablet', 'Doorbell camera']]],
+  clinical: [['Clinic visit', ['Knee reflex', 'Ankle reflex', 'Grip strength', 'Balance']], ['Sports check', ['Knee reflex', 'Grip strength', 'Balance', 'Foot lift']], ['School screening', ['Hearing', 'Eyesight', 'Balance', 'Pencil grip']]],
+  money: [['Corner café', ['Payroll', 'Supplier bills', 'Card sales', 'Tax return']], ['Household', ['Rent', 'Utilities', 'Savings', 'Phone bill']], ['Small nonprofit', ['Donations', 'Grants', 'Expenses', 'Annual report']]],
+  grammar: [['Newsletter', ['Headline', 'Lead story', 'Captions', 'Sign-off']], ['Job application', ['Cover letter', 'Resume', 'References', 'Email']], ['Recipe book', ['Method', 'Ingredients', 'Intro', 'Index']]],
+  garden: [['Vegetable garden', ['Tomatoes', 'Lettuce', 'Beans', 'Zucchini']], ['Front yard', ['Front lawn', 'Side strip', 'Flower bed', 'Hedge']], ['Greenhouse', ['Seed trays', 'Chili peppers', 'Cucumbers', 'Herbs']]],
+  engines: [['Riding mower', ['Starter', 'Blade clutch', 'Headlight', 'Hour meter']], ['Garden tractor', ['Starter', 'Work light', 'Fuel valve', 'Dash light']], ['Zero-turn mower', ['Starter', 'Blade clutch', 'Fuel pump', 'Hour meter']]],
+  bikes: [['Commuter bike', ['Rear derailleur', 'Front brake', 'Rear brake', 'Front derailleur']], ['Cargo bike', ['Front brake', 'Rear brake', 'Gear hub', 'Wheel lock']], ['Road bike', ['Front derailleur', 'Rear derailleur', 'Rear brake', 'Front brake']]],
+  motorcycles: [['Commuter scooter', ['Headlamp', 'Starter', 'Horn', 'Turn signals']], ['Touring bike', ['Heated grips', 'GPS outlet', 'Tail lamp', 'Fuel pump']], ['Dirt bike', ['Fuel pump', 'Starter', 'Headlamp', 'Cooling fan']]],
   electronics: [['Smartphone', ['Screen', 'Speaker', 'Camera', 'Charging']], ['Tablet', ['Touchscreen', 'Wi-Fi', 'Speaker', 'Camera']], ['Bluetooth speaker', ['Speaker', 'Power light', 'Bluetooth', 'Charging']]],
-  logic: [['Machine guard', ['Press motor', 'Warning lamp', 'Conveyor', 'Siren']], ['Parking lot gate', ['Barrier motor', 'Green light', 'Ticket printer', 'Buzzer']], ['Greenhouse vents', ['Vent motor', 'Heater', 'Fan', 'Alarm lamp']]],
+  logic: [['Machine guard', ['Press motor', 'Warning lamp', 'Conveyor', 'Siren']], ['Parking lot gate', ['Gate motor', 'Green light', 'Ticket printer', 'Buzzer']], ['Greenhouse vents', ['Vent motor', 'Heater', 'Fan', 'Alarm lamp']]],
   aviation: [['Light aircraft', ['Nav lights', 'Fuel pump', 'Strobe', 'Pitot heat']], ['Regional turboprop', ['Landing light', 'Cabin fan', 'Standby pump', 'Beacon']], ['Helicopter', ['Searchlight', 'Fuel boost pump', 'Anti-collision light', 'Intercom']]],
-  field: [['Village hall', ['Hall lights', 'Water heater', 'Fan', 'Fire door lock']], ['Farm shop', ['Chiller', 'Till', 'Yard light', 'Water pump']], ['Narrowboat', ['Bilge pump', 'Nav lights', 'Fridge', 'Radio']]]
+  field: [['Town hall', ['Hall lights', 'Water heater', 'Fan', 'Fire door lock']], ['Farm store', ['Chiller', 'Register', 'Yard light', 'Water pump']], ['Houseboat', ['Bilge pump', 'Nav lights', 'Fridge', 'Radio']]]
 };
-// Puts a place on a board: its devices on the loads (in a seeded order, one each), and returns the place's name.
+/* The parts between the supply and those devices, by the role each plays (SB_ROLES in src/ext/tri-boards.js), as they
+   are called in that trade. Sprint names a part by what it does ("Wire 3"), which suits a puzzle read in seconds; a
+   job on the bench is somebody's bathroom, so it gets a riser and a shutoff valve. Only the names change: the wiring,
+   the fault and the readings are the same. A list has as many names as a board can need of that role; a shorter one
+   starts again with a number. Two lines of eleven letters at most. */
+var SHP_PARTS = {
+  auto: { supply: ['Battery'], wire: ['Main lead', 'Dash harness', 'Door harness', 'Rear harness', 'Firewall plug'], fuse: ['Body fuse', 'Cab fuse', 'Motor fuse', 'Trailer fuse'], 'switch': ['Dash switch', 'Stalk switch', 'Door switch', 'Panel switch'], regulator: ['Body module', 'Voltage regulator', 'Dimmer', 'Speed control'], relay: ['Power relay'], junction: ['Fuse box'], and: ['Interlock'], or: ['Twin feed'], not: ['Backup relay'] },
+  plumbing: { supply: ['House main'], wire: ['Cold line', 'Riser', 'Branch pipe', 'Supply hose', 'Wall pipe'], fuse: ['Check valve', 'Strainer', 'Line filter', 'Backflow valve'], 'switch': ['Shutoff valve', 'Gate valve', 'Ball valve', 'Stop valve'], regulator: ['Pressure valve', 'Reducing valve', 'Balancing valve', 'Flow control'], relay: ['Booster pump'], junction: ['Manifold'], and: ['Mixing valve'], or: ['Tee fitting'], not: ['Auto bypass'] },
+  electrical: { supply: ['Main panel'], wire: ['Attic cable', 'Wall cable', 'Switch leg', 'Ceiling cable', 'Splice wire'], fuse: ['Breaker', 'GFCI', 'Surge strip', 'AFCI breaker'], 'switch': ['Wall switch', 'Timer switch', 'Pull switch', 'Master switch'], regulator: ['Transformer', 'Voltage regulator', 'Power conditioner', 'Line regulator'], relay: ['Lighting relay'], junction: ['Junction box'], and: ['Interlock'], or: ['Transfer switch'], not: ['Backup relay'] },
+  cooking: { supply: ['Pantry'], wire: ['Chop', 'Marinate', 'Simmer', 'Stir', 'Rest'], fuse: ['Rinse', 'Pat dry', 'Season', 'Skim'], 'switch': ['Front burner', 'Back burner', 'Oven', 'Side burner'], regulator: ['Thermostat', 'Low simmer', 'Water bath', 'Heat diffuser'], relay: ['Extra heat'], junction: ['Prep station'], and: ['Combine'], or: ['Either pan'], not: ['Backup burner'] },
+  hvac: { supply: ['Power feed'], wire: ['Control wire', 'Feed line', 'Unit wire', 'Attic cable', 'Wall wire'], fuse: ['High limit', 'Float switch', 'Pressure switch', 'Control fuse'], 'switch': ['Service switch', 'Door switch', 'Mode switch', 'Fan switch'], regulator: ['Transformer', 'Zone panel', 'Speed control', 'Voltage regulator'], relay: ['Contactor'], junction: ['Control board'], and: ['Interlock'], or: ['Either stage'], not: ['Backup relay'] },
+  appliance: { supply: ['Wall power'], wire: ['Power cord', 'Main harness', 'Door harness', 'Motor lead', 'Board plug'], fuse: ['Thermal fuse', 'High limit', 'Line fuse', 'Motor overload'], 'switch': ['Start switch', 'Lid switch', 'Selector', 'Mode switch'], regulator: ['Power board', 'Voltage regulator', 'Speed control', 'Heat control'], relay: ['Start relay'], junction: ['Control board'], and: ['Safety interlock'], or: ['Twin feed'], not: ['Idle relay'] },
+  baking: { supply: ['Pantry'], wire: ['Mix', 'Knead', 'First rise', 'Shape', 'Chill'], fuse: ['Sift', 'Weigh out', 'Dust with flour', 'Egg wash'], 'switch': ['Deck oven', 'Proof box', 'Top oven', 'Mixer'], regulator: ['Thermostat', 'Steam tray', 'Water bath', 'Baking stone'], relay: ['Extra heat'], junction: ['Work table'], and: ['Combine'], or: ['Either oven'], not: ['Backup oven'] },
+  computers: { supply: ['Modem'], wire: ['Patch cable', 'Wall jack', 'Uplink', 'Floor cable', 'Long cable'], fuse: ['Firewall', 'Loop guard', 'Parental filter', 'Port guard'], 'switch': ['Office port', 'Wall port', 'Desk port', 'Spare port'], regulator: ['Traffic shaper', 'Rate limiter', 'Signal cleaner', 'Media bridge'], relay: ['Repeater'], junction: ['Router'], and: ['Login server'], or: ['Failover'], not: ['Backup link'] },
+  clinical: { supply: ['Brain signal'], wire: ['Nerve path', 'Spinal path', 'Motor nerve', 'Nerve root', 'Sense nerve'], fuse: ['Synapse', 'Nerve sheath', 'Nerve gate', 'Nerve ending'], 'switch': ['Light touch', 'Cold test', 'Tap test', 'Deep breath'], regulator: ['Brain stem', 'Rhythm center', 'Reflex center', 'Balance center'], relay: ['Adrenal boost'], junction: ['Spinal cord'], and: ['Muscle'], or: ['Either side'], not: ['Rest reflex'] },
+  money: { supply: ['Income'], wire: ['Bank transfer', 'Data entry', 'Bookkeeper', 'Mail run', 'Ledger copy'], fuse: ['Date check', 'Audit check', 'Limit check', 'Match check'], 'switch': ['Approval', 'Manager OK', 'Final OK', 'Release'], regulator: ['Budget cap', 'Reserve fund', 'Monthly plan', 'Payment plan'], relay: ['Follow-up'], junction: ['Front office'], and: ['Two signatures'], or: ['Either account'], not: ['Backup payer'] },
+  grammar: { supply: ['Draft'], wire: ['First pass', 'Copy edit', 'Layout', 'Typing', 'Second pass'], fuse: ['Spell check', 'Fact check', 'Style check', 'Link check'], 'switch': ['Editor OK', 'Author OK', 'Legal OK', 'Release'], regulator: ['Style sheet', 'House style', 'Word limit', 'Template'], relay: ['Rewrite'], junction: ['Editing desk'], and: ['Two approvals'], or: ['Either editor'], not: ['Backup read'] },
+  garden: { supply: ['Water main'], wire: ['Main line', 'Lateral', 'Drip line', 'Riser', 'Hose run'], fuse: ['Line filter', 'Backflow valve', 'Check valve', 'Line screen'], 'switch': ['Zone valve', 'Timer valve', 'Hand valve', 'Shutoff valve'], regulator: ['Pressure regulator', 'Flow valve', 'Drip regulator', 'Reducing valve'], relay: ['Water pump'], junction: ['Manifold'], and: ['Feed mixer'], or: ['Tee fitting'], not: ['Backup supply'] },
+  engines: { supply: ['Battery'], wire: ['Main lead', 'Harness plug', 'Handle lead', 'Frame lead', 'Engine lead'], fuse: ['Main fuse', 'Inline fuse', 'Breaker', 'Lamp fuse'], 'switch': ['Key switch', 'Seat switch', 'Blade switch', 'Stop switch'], regulator: ['Voltage regulator', 'Charge control', 'Power module', 'Control unit'], relay: ['Start relay'], junction: ['Terminal block'], and: ['Safety interlock'], or: ['Twin feed'], not: ['Idle relay'] },
+  bikes: { supply: ['Rider'], wire: ['Inner cable', 'Housing', 'Frame cable', 'Cable stop', 'Link wire'], fuse: ['Shear pin', 'Cable guide', 'Master link', 'Barrel end'], 'switch': ['Left lever', 'Right lever', 'Shifter', 'Lock lever'], regulator: ['Tensioner', 'Barrel adjuster', 'Limit screw', 'Torque arm'], relay: ['Power assist'], junction: ['Cable splitter'], and: ['Linkage'], or: ['Either lever'], not: ['Return spring'] },
+  motorcycles: { supply: ['Battery'], wire: ['Main lead', 'Headstock plug', 'Bar harness', 'Tail harness', 'Frame lead'], fuse: ['Main fuse', 'Light fuse', 'Accessory fuse', 'Ignition fuse'], 'switch': ['Ignition', 'Bar switch', 'Clutch switch', 'Kill switch'], regulator: ['Voltage regulator', 'Converter', 'Control unit', 'Power module'], relay: ['Power relay'], junction: ['Fuse box'], and: ['Safety interlock'], or: ['Twin feed'], not: ['Backup relay'] },
+  electronics: { supply: ['Power input'], wire: ['Flex cable', 'Board trace', 'Ribbon', 'Connector', 'Solder joint'], fuse: ['Board fuse', 'Protect chip', 'Filter coil', 'Line fuse'], 'switch': ['Power button', 'Side button', 'Mute switch', 'Case switch'], regulator: ['Power chip', 'Voltage chip', 'Charge chip', 'Buck chip'], relay: ['Driver chip'], junction: ['Power rail'], and: ['Main chip'], or: ['Twin feed'], not: ['Backup cell'] },
+  logic: { supply: ['Control power'], wire: ['Field wire', 'Panel wire', 'Sensor lead', 'Signal wire', 'Door loop'], fuse: ['Control fuse', 'Breaker', 'Overload', 'Line fuse'], 'switch': ['Start button', 'Door switch', 'Limit switch', 'Selector'], regulator: ['Power unit', 'Signal card', 'Level shifter', 'Voltage regulator'], relay: ['Driver'], junction: ['Terminal strip'], and: ['AND gate'], or: ['OR gate'], not: ['Inverter'] },
+  aviation: { supply: ['Battery'], wire: ['Main lead', 'Wing harness', 'Panel lead', 'Tail harness', 'Cabin harness'], fuse: ['Main breaker', 'Light breaker', 'Pump breaker', 'Bus breaker'], 'switch': ['Panel switch', 'Master switch', 'Overhead switch', 'Avionics switch'], regulator: ['Voltage regulator', 'Converter', 'Power unit', 'Dimmer'], relay: ['Power relay'], junction: ['Main bus'], and: ['Safety interlock'], or: ['Bus tie'], not: ['Standby relay'] },
+  field: { supply: ['Main supply'], wire: ['Long cable', 'Conduit run', 'Yard cable', 'Attic cable', 'Supply lead'], fuse: ['Breaker', 'Main fuse', 'GFCI', 'Line fuse'], 'switch': ['Wall switch', 'Key switch', 'Timer', 'Selector'], regulator: ['Transformer', 'Voltage regulator', 'Converter', 'Control box'], relay: ['Power relay'], junction: ['Junction box'], and: ['Interlock'], or: ['Transfer switch'], not: ['Backup relay'] }
+};
+// The role a Sprint board gave a part, from the name its dress wrote.
+function shpRole(dress, p) {
+  var base = p.n.replace(/ ([A-Z]|\d+)$/, '');
+  for (var i = 0; i < SB_ROLES.length; i++) if (dress.w[SB_ROLES[i]] === base) return SB_ROLES[i];
+  return '';
+}
+function shpParts(shop, rig) {
+  var L = SHP_PARTS[shop] || SHP_PARTS.field, dress = sbDress(shop), n = {};
+  rig.parts.forEach(function (p) {
+    var r = p.t === 'load' ? '' : shpRole(dress, p), a = r && L[r];
+    if (!a) return;
+    var k = n[r] = (n[r] || 0) + 1;
+    p.n = a[(k - 1) % a.length] + (k > a.length ? ' ' + (Math.floor((k - 1) / a.length) + 1) : '');
+  });
+}
+/* The complaint as a customer puts it: what each device does now, never what it ought to do. By skin, for one thing
+   and for several: nothing reaches it, and it works although nothing should be reaching it ('it' and 'them' follow the
+   count). In between, the board's own word (dim, weak, wilting) says it best. */
+var SHP_SAY = {
+  plumbing: [['is dry', 'are dry'], ['is running, and nobody turned it on', 'are running, and nobody turned them on']],
+  kitchen: [['is not cooked', 'are not cooked'], ['is ready, and nobody started it', 'are ready, and nobody started them']],
+  clinic: [['is absent', 'are absent'], ['shows up on its own', 'show up on their own']],
+  network: [['is offline', 'are offline'], ['is online, and nobody connected it', 'are online, and nobody connected them']],
+  process: [['is stuck', 'are stuck'], ['went through, and nobody sent it', 'went through, and nobody sent them']],
+  garden: [['is bare', 'are bare'], ['is green, and nobody watered it', 'are green, and nobody watered them']],
+  bike: [['does nothing', 'do nothing'], ['moves, and nobody touched it', 'move, and nobody touched them']],
+  any: [['is not working', 'are not working'], ['is on, and nobody turned it on', 'are on, and nobody turned them on']]
+};
+function shpSay(rig, G) {
+  var now = sigReadMap(G).free, ok = sigFixedMap(G).free, groups = {}, order = [], devs = 0, bad = 0;
+  var say = SHP_SAY[rig.skin] || SHP_SAY.any, bare = rig.skin === 'process' || rig.skin === 'clinic';   // "Payroll", not "the payroll"
+  rig.parts.forEach(function (p, i) {
+    if (p.t !== 'load' || now[i] === undefined || ok[i] === undefined) return;
+    devs++;
+    if (now[i] === ok[i]) return;
+    bad++;
+    var k = now[i] && !ok[i] ? '1' : !now[i] ? '0' : '=' + sigDevWord(rig.skin, p, now[i]);
+    if (!groups[k]) { groups[k] = []; order.push(k); }
+    groups[k].push(p.n);
+  });
+  if (!order.length) return '';
+  var out = order.map(function (k) {
+    var n = groups[k].map(function (x, j) { return bare && !j ? x : shpLc(x); }), many = n.length > 1 || /[^s]s$/.test(n[0]) ? 1 : 0;
+    var names = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
+    return (bare ? '' : 'The ') + names + ' ' + (k.charAt(0) === '=' ? (many ? 'are ' : 'is ') + k.slice(1) : say[Number(k)][many]) + '.';
+  });
+  if (devs > bad) out.push('Everything else is as usual.');
+  return out.join(' ');
+}
+// Puts a place on a board: its devices on the loads (in a seeded order, one each) and the trade's names on the parts
+// between, and returns the place's name.
 function shpPlace(shop, tag, rig) {
   var L = SHP_SCENES[shop] || SHP_SCENES.field, R = sbRng(hashStr('kaput-shop-place-' + shop + '-' + tag)), sc = L[sbInt(R, L.length)], names = sbShuffle(R, sc[1].slice()), k = 0;
   rig.parts.forEach(function (p) { if (p.t === 'load' && k < names.length) p.n = names[k++]; });
+  shpParts(shop, rig);
   return sc[0];
 }
-// sbSay says "is" of one device: a plural name (Noodles, Nav lights) takes "are".
-function shpVerbs(rig, say) {
-  rig.parts.forEach(function (p) { if (p.t === 'load' && /[^s]s$/.test(p.n)) say = say.split(p.n + ' is ').join(p.n + ' are '); });
-  return say;
-}
-function shpLc(s) { return s.length > 1 && s.charAt(1) === s.charAt(1).toLowerCase() ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+function shpLc(s) { return s.length > 1 && !/^.[^ ]*[A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
 // A job for a shop: a Sprint board in the shop's dress, broken fairly, at least par 2 (3 from step 4), told in the
 // customer's words. The same shop, tag and step give the same job. { rig, par, step } or { none: true }.
 function shpBuild(shop, tag, step) {
@@ -67,7 +138,7 @@ function shpBuild(shop, tag, step) {
       var R = sbRng(hashStr('kaput-shop-' + shop + '-' + tag + '-' + step + '-' + t)), rig = sbRig(R, step, { dress: dress }), v = sbBreak(R, rig, step);
       if (!v || !v.C || !(v.par >= minPar)) continue;
       delete rig.sbTrunk; delete rig.sbHot;
-      var where = shpPlace(shop, tag + '-' + t, rig), say = shpVerbs(rig, shpPlain(sbSay({ rig: rig, G: KS.newGame(v.C) })));
+      var where = shpPlace(shop, tag + '-' + t, rig), say = shpSay(rig, KS.newGame(v.C));
       if (!say) continue;
       rig.title = where.slice(0, 60);                        // the place; the complaint is the story (one line each on a phone)
       while (say.length > lim && say.lastIndexOf('. ') > 0) say = say.slice(0, say.lastIndexOf('. ') + 1);
@@ -87,12 +158,12 @@ function shpBuild(shop, tag, step) {
 var SHP_CHECK = {
   auto: 'In for a check before a long trip.', plumbing: 'The house is being sold and the buyer wants the plumbing checked.',
   electrical: 'An insurance check on the wiring.', cooking: 'The health inspector is due: go down the line before service.',
-  hvac: 'The yearly service before winter.', appliance: 'A used machine, checked over before it is sold on.',
+  hvac: 'The yearly service before winter.', appliance: 'A used machine, checked over before it is sold again.',
   baking: 'A trial bake before the big order.', computers: 'A small office wants its network checked before a busy week.',
-  clinical: 'A routine check-up, made up for practice.', money: 'The year-end check of the books.',
-  grammar: 'A last read before it goes to print.', garden: 'A look round the garden before summer.',
+  clinical: 'A routine checkup, made up for practice.', money: 'The year-end check of the books.',
+  grammar: 'A last read before it goes to print.', garden: 'A look around the yard before summer.',
   engines: 'A mower ready for the season?', bikes: 'A safety check before a long ride.', motorcycles: 'A check before a long ride.',
-  electronics: 'A used phone, checked before it is sold on.', logic: 'A safety test of the controls.', aviation: 'The preflight inspection.',
+  electronics: 'A used phone, checked before it is sold again.', logic: 'A safety test of the controls.', aviation: 'The preflight inspection.',
   field: 'A routine check on a call.' };
 function shpCheck(shop, tag) {
   var dress = sbDress(shop), out = null;

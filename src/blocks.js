@@ -561,14 +561,20 @@
     // opt.fresh: numbered names as proper names and a list that ends in "and". Off by default: the Garage daily's
     // stories are pinned (test/fixtures/garage-daily.json), and days are never changed.
     var fresh = !!(opt && opt.fresh);
-    var T = C.hyps[C.trueH] ? C.hyps[C.trueH].sig : C.healthy, base = C.cfg0 * C.n, odd = [], fine = [], i;
+    var T = C.hyps[C.trueH] ? C.hyps[C.trueH].sig : C.healthy, base = C.cfg0 * C.n, odd = [], fine = [], groups = [], i;
     // Each free reading that differs from healthy is told by how it differs (storyPhrase), so a light that should
     // blink but shines steady is never said to "work". The rest are the ones that look fine.
     for (i = 0; i < C.free.length; i++) {
       var p = C.free[i], a = S.coarse(T[base + p]), h = S.coarse(C.healthy[base + p]), nm = C.rig.parts[p].n, many = plural(nm);
       var tn = fresh ? theName(nm) : 'the ' + lc(nm);
-      if (a !== h) odd.push(tn + ' ' + storyPhrase(storyKind(C.rig, p), a, h, many)); else fine.push({ n: tn, many: many });
+      if (a === h) { fine.push({ n: tn, many: many }); continue; }
+      var say = storyPhrase(storyKind(C.rig, p), a, h, many), all = storyPhrase(storyKind(C.rig, p), a, h, true), g = null;
+      if (!fresh) { odd.push(tn + ' ' + say); continue; }
+      // Things that went wrong the same way are told together: "The fan and the lamp have stopped."
+      groups.forEach(function (x) { if (x.all === all) g = x; });
+      if (g) { g.n.push(tn); g.say = all; } else groups.push({ n: [tn], say: say, all: all });
     }
+    if (fresh) odd = groups.map(function (x) { return andList(x.n) + ' ' + x.say.replace('running over', 'running too hard'); });
     var s = odd.length ? (fresh ? andList(odd) : odd.join(', ')) + '.' : 'Something is wrong, but nothing shows yet.';
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (fine.length) {

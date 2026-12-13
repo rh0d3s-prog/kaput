@@ -76,7 +76,7 @@
         'Blower         = fan, fed by Blower relay'])],
     ['appliance', 'A washing machine', sheet('My washer', 'Appliance repair',
       'The cord feeds the power light and, through the door lock, the control board. The board runs the fill valve, the drum motor, the drain pump and the display.', [
-        'Outlet        = mains',
+        'Outlet        = power source',
         'Cord          = cord, fed by Outlet',
         'Power light   = status light, fed by Cord',
         'Door lock     = switch (on), fed by Cord',
@@ -200,7 +200,7 @@
         'Neutral light  = status light, fed by Kickstand sw'])],
     ['electronics', 'A phone on charge', sheet('My phone', 'Phones and electronics',
       'The charger takes the wall plug down to USB. The cable and the charge port feed the charge chip, which lights the charging icon, runs the screen and fills the battery meter.', [
-        'Wall plug     = mains',
+        'Wall plug     = power source',
         'Charger       = transformer, fed by Wall plug',
         'USB cable     = cable, fed by Charger',
         'Charge port   = connector, fed by USB cable',

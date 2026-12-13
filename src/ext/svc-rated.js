@@ -226,7 +226,7 @@ function svcRatedPlay() {
   var pick = svcRatedPick(st.r), id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
   st.pending = { rr: pick.rr, title: String(pick.rig.title || 'Job').slice(0, 80), at: Date.now(), id: id };
   svcRatedPut(st);
-  if (!sigStart(pick.rig, { kind: 'srated', rr: pick.rr, rv: SVC_RATING_V, id: id, seed: pick.seed, level: pick.level, nest: pick.nest ? 1 : 0 })) {
+  if (!sigStart(genDress(pick.rig), { kind: 'srated', rr: pick.rr, rv: SVC_RATING_V, id: id, seed: pick.seed, level: pick.level, nest: pick.nest ? 1 : 0 })) {
     st.pending = null;
     svcRatedPut(st);
   }

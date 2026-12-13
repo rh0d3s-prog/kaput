@@ -6,7 +6,7 @@
 const S = require('../src/signal.js');
 const { boot } = require('./harness.js');
 
-const EXT = 'window.__w = { app: function () { return app; }, build: shpBuild, day: shpDay, check: shpCheck, scenes: SHP_SCENES, data: shpData, shops: shellShops, dress: sbDress, mine: triMine, leave: sigLeaveTo, theme: thShopFor };';
+const EXT = 'window.__w = { app: function () { return app; }, build: shpBuild, day: shpDay, check: shpCheck, scenes: SHP_SCENES, parts: SHP_PARTS, data: shpData, shops: shellShops, dress: sbDress, mine: triMine, leave: sigLeaveTo, theme: thShopFor };';
 const app = U => U.sandbox.__w.app();
 const sel = U => app(U).sig ? app(U).sig.sel : '';
 function pick(U, s) { if (sel(U) !== s) U.click('sig-sel', { s }); }
@@ -53,10 +53,12 @@ const strip = U => (/<div class="shp-strip"[\s\S]*?<\/div>/.exec(U.html()) || ['
     T.expect(v.ok && v.par === d.par, id + ': the engine agrees it is fair at par ' + d.par);
     const sc = W.scenes[id].find(s => d.rig.title === s[0]);
     T.expect(!!sc, id + ': the job is set in one of the shop’s real places: ' + d.rig.title);
-    T.expect(!!sc && sc[1].some(n => d.rig.story.indexOf(n + ' ') === 0 || d.rig.story.indexOf('. ' + n + ' ') >= 0), id + ': the complaint names one of that place’s devices: ' + d.rig.story);
+    T.expect(!!sc && sc[1].some(n => d.rig.story.toLowerCase().includes(n.toLowerCase())), id + ': the complaint names one of that place’s devices: ' + d.rig.story);
     T.expect(!!sc && d.rig.parts.filter(p => p.t === 'load').every(p => sc[1].indexOf(p.n) >= 0), id + ': every device on the board belongs to the place');
     T.expect(!/\b\w+s is /.test(d.rig.story.replace(/\b\w*ss is /g, '')), id + ': plural devices take are: ' + d.rig.story);
-    T.expect(d.rig.parts.some(p => p.n.indexOf(D.w.supply) === 0), id + ': its parts carry the shop’s names');
+    T.expect(d.rig.parts.filter(p => p.t !== 'load').every(p => Object.keys(W.parts[id]).some(r => W.parts[id][r].indexOf(p.n.replace(/ \d+$/, '')) >= 0)), id + ': every part is called what the trade calls it: ' + d.rig.parts.map(p => p.n).join(', '));
+    T.expect(new Set(d.rig.parts.map(p => p.n)).size === d.rig.parts.length, id + ': no two parts share a name');
+    T.expect(!/should/.test(d.rig.story), id + ': the customer says what happens, not what ought to: ' + d.rig.story);
     const again = W.build(id, 'day-2026-12-09', d.step);
     T.expect(JSON.stringify(again.rig) === JSON.stringify(d.rig), id + ': the same day is the same job');
   }
@@ -135,7 +137,7 @@ const strip = U => (/<div class="shp-strip"[\s\S]*?<\/div>/.exec(U.html()) || ['
   }
   T.expect(healthy > 10 && faulty > healthy, 'some checkups are healthy, most are not: ' + healthy + ' and ' + faulty);
   const seen = {};
-  for (let k = 0; k < 12 && !(seen.cleared && seen.proven); k++) {
+  for (let k = 0; k < 40 && !(seen.cleared && seen.proven); k++) {
     T.hash('#shop-hvac');
     T.click('shp-check', { shop: 'hvac' });
     const g = app(T).sig;

@@ -24,7 +24,7 @@
       { id: 'verify', name: 'Open files from the backup', on: ['you'], dur: 1, opt: true, after: ['backup'], line: 'Pick a few at random and open them from the backup box.' },
       { id: 'clone', name: 'Clone the old disk to the SSD', on: ['dock'], dur: 3, after: ['pull'], uses: ['ssd'], line: 'Both drives on the dock, sector by sector.' },
       { id: 'dust', name: 'Blow out the case and fans', on: ['you', 'pc'], dur: 1, after: ['pull'], line: 'Outside, with the fans held still.' },
-      { id: 'fit', name: 'Fit the SSD', on: ['you', 'pc'], dur: 1, after: ['clone', 'dust'], line: 'Bracket, cables, side panel on.' },
+      { id: 'fit', name: 'Put in the SSD', on: ['you', 'pc'], dur: 1, after: ['clone', 'dust'], line: 'Bracket, cables, side panel on.' },
       { id: 'boot', name: 'First boot and updates', on: ['pc'], dur: 2, after: ['fit'], line: 'It restarts a few times on its own.' },
       { id: 'apps', name: 'Check mail, apps and printer', on: ['you', 'pc'], dur: 1, after: ['boot'], line: 'Open each one the way the user would.' }
     ],
@@ -64,7 +64,7 @@
       { id: 'lock', name: 'Set the old shares read-only', on: ['you'], dur: 1, line: 'Nobody can save to the old server after this.' },
       { id: 'copy', name: 'Final copy to the new server', on: ['old', 'new'], dur: 3, after: ['build', 'lock'], line: 'Every share, with its permissions.' },
       { id: 'remap', name: 'Point every PC at it', on: ['you'], dur: 2, after: ['copy'], line: 'Drive letters and shortcuts on six PCs, from your laptop.' },
-      { id: 'cell', name: 'Fit the new UPS battery', on: ['you', 'ups'], dur: 1, uses: ['cell'], line: 'Old battery out, new one in, front cover on.' },
+      { id: 'cell', name: 'Put in the new UPS battery', on: ['you', 'ups'], dur: 1, uses: ['cell'], line: 'Old battery out, new one in, front cover on.' },
       { id: 'rack', name: 'Put the server on the UPS', on: ['you', 'ups'], dur: 1, after: ['cell'], line: 'Power through the battery backup, its cable to the server.' },
       { id: 'hand', name: 'Test and write it up', on: ['you'], dur: 1, after: ['remap', 'rack'], line: 'Open and save a file from two PCs, note it all for the owner.' }
     ],
@@ -97,7 +97,7 @@
   R.add({
     id: 'fj-pc-drops', shop: 'computers', grade: 6,
     title: 'The network drops a minute, twice a day',
-    story: 'An office PC loses the network for about a minute, once or twice a day. The link light stays on. Someone already fitted a new USB network adapter. Fix it by 5:00.',
+    story: 'An office PC loses the network for about a minute, once or twice a day. The link light stays on. Someone already installed a new USB network adapter. Fix it by 5:00.',
     scene: 'A six-desk office. The PC reaches the switch under the desk, the switch reaches the router in the cupboard, and two spare wall ports have cables in them that nobody can explain. The owner charges a phone from the PC most days. You have a laptop, the router\'s admin page and the afternoon.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 840 }, ticks: 16,
@@ -107,7 +107,7 @@
     stock: [],
     steps: [
       { id: 'fixip', name: 'Readdress the switch', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Half an hour: a fixed address of its own on the switch, written on its label.' },
-      { id: 'card', name: 'Fit a network card', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A card in the PC in place of the USB adapter, with its driver.' },
+      { id: 'card', name: 'Put in a network card', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A card in the PC in place of the USB adapter, with its driver.' },
       { id: 'loop', name: 'Trace the wall cables', on: ['you'], dur: 3, opt: true, cost: 60, line: 'Every wall port traced to the cupboard, labeled, and the spare cables pulled.' },
       { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'Files open, the internet loads, and the owner gets the PC back. The job ends here.' }
     ],

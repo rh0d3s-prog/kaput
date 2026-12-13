@@ -61,11 +61,11 @@
       'Editors call this a proximity error. The fix is to find the true subject first, then read the subject and the verb side by side.'],
     'gr-its': ['Its and it\'s',
       'Its, with no apostrophe, shows belonging, like his or her: the gate and its latch. It\'s, with an apostrophe, is a contraction of it is or it has: it\'s raining.\n\n' +
-      'Here the latch belongs to the gate, so the word is its. With one reader at the very end, nothing free narrowed it down, so the fastest way was to read up to the middle of the sentence and halve what was left each time.\n\n' +
+      'Here the latch belongs to the gate, so the word is its. With one reader at the very end, nothing free narrowed it down. So the fastest way was to read up to the middle of the sentence and halve what was left each time.\n\n' +
       'The editor\'s test: read it\'s as it is. "If it is latch breaks" makes no sense, so write its.'],
     'gr-pronoun': ['A pronoun needs one clear referent',
       'A pronoun stands in for a noun said earlier, its referent. When two nouns before it could both fit, the reader cannot tell which one is meant, and the sense of the whole clause is lost.\n\n' +
-      'Here the chef and the baker could each be "she". The first reader had the chef clear, and a reading on the baker came through right, so both people were named well. The pronoun needs both of them and a clear choice between them, so with its feeds good and nothing coming out, the pronoun was the word to rewrite: the chef handed the new baker an apron.\n\n' +
+      'Here the chef and the baker could each be "she". The first reader had the chef clear, and a reading on the baker came through right, so both people were named well. The pronoun needs both of them and a clear choice between them. Its feeds were good and nothing came out, so the pronoun was the word to rewrite: the chef handed the new baker an apron.\n\n' +
       'Editors circle every pronoun and draw a line to its referent. A pronoun with two lines is the one to fix.'],
     'gr-dropped': ['Small words that go missing',
       'Little words like the, a, your and of carry little meaning alone, so the eye skips them, and so does a writer cutting a line to fit. When one goes missing, the sense still arrives, but in jumps, and readers feel the text stumble.\n\n' +

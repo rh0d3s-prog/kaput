@@ -488,6 +488,24 @@ function sigBoardDraw(g, o) {
     (aid ? '<marker id="' + aid + '" class="wire-arrow" viewBox="0 0 8 8" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" refX="7.5" refY="4" orient="auto"><path d="M0 0L8 4L0 8z"/></marker>' : '') +
     // the lit face of a part (z-depth.css): the stop colours come from the theme, and the svg's --d-face points at its own copy
     '<linearGradient id="' + hid + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="d-face0"/><stop offset=".55" class="d-face1"/><stop offset="1" class="d-face2"/></linearGradient></defs>');
+  // Where a unit's name goes: the first of the heights offered that is clear of the names already placed, and of
+  // the parts on view and their names (beside the part on a tall board, under it otherwise).
+  var modNames = [];
+  function modNameY(name, x, ys) {
+    var half = String(name).length * (up ? 4.3 : 3.6) + 3, best = ys[0], least = Infinity;
+    ys.forEach(function (y) {
+      var n = 0;
+      modNames.forEach(function (q) { if (Math.abs(q.x - x) < q.h + half && Math.abs(q.y - y) < 15) n += 3; });
+      P.forEach(function (q, i) {
+        if (vis[i] === 'hidden') return;
+        var dx = x - sgx(q), dy = y - sgy(q), side = up && up.side, hit = function (x0, x1, y0, y1) { return dx + half > x0 && dx - half < x1 && dy + 3 > y0 && dy - 10 < y1; };
+        if (hit(-25, 25, -31, 25) || (q.n && (side ? hit(31, 88, -20, 22) : hit(-28, 28, 30, String(q.n).length > 9 ? 58 : 44)))) n++;
+      });
+      if (n < least) { least = n; best = y; }
+    });
+    modNames.push({ x: x, y: best, h: half });
+    return best;
+  }
   // Open modules: a labelled dashed outline under their parts, outermost first. A nested outline sits inset from its
   // parent's by a few pixels per level, so the boxes read as boxes inside boxes.
   byDepth.forEach(function (k2) {
@@ -497,7 +515,7 @@ function sigBoardDraw(g, o) {
       '<rect class="sig-mod-open" x="' + (br.x + ins2) + '" y="' + (br.y + ins2) + '" width="' + (br.w - 2 * ins2) + '" height="' + (br.h - 2 * ins2) + '" rx="8"/>' +
       // The name sits on the outline's bottom edge, like a legend: inside the box, a part's name of two or three lines
       // ran into it.
-      '<text class="sig-mod-name" x="' + (br.x + br.w / 2) + '" y="' + (br.y + br.h + 4 - ins2) + '">' + esc(M[k2].name) + '</text></g>');
+      '<text class="sig-mod-name" x="' + (br.x + br.w / 2) + '" y="' + modNameY(M[k2].name, br.x + br.w / 2, [br.y + br.h + 4 - ins2, br.y + 6 + ins2, br.y + br.h + 19 - ins2]) + '">' + esc(M[k2].name) + '</text></g>');
   });
   // Wires, except those running entirely inside one closed module.
   // Wires. Supports keep their dashed curve; every other wire is routed at right angles (sgRoute), so wires from
@@ -553,6 +571,8 @@ function sigBoardDraw(g, o) {
       lx = bestL;
       if (bestO > 6) ly = nb.y + 8;                           // names all along the bottom: the block's name goes on its top edge
     }
+    // Two closed blocks side by side: the second name steps clear of the first (the top edge, then a line lower).
+    ly = modNameY(M[k].name, lx, [ly, nb.y + 8, ly + 16, nb.y + 24]);
     s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
@@ -573,7 +593,7 @@ function sigBoardDraw(g, o) {
       gg += '<rect class="tile" x="-25" y="-25" width="50" height="50" rx="7"/>';
       if (p.s) gg += '<rect class="hatch" x="-25" y="-25" width="50" height="50" rx="7" fill="url(#' + hid + ')"/>';
       gg += sigPartIcon(p.t, on, R.free[i], rig.skin, p);
-      if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(19 -19)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
+      if (p.b && !p.s) gg += '<g class="cost-badge" transform="translate(26 -25)"><circle r="8"/><text y="4">+' + KS.BURY_EXTRA + '</text></g>';
     }
     var chipped = R.scope[i] !== undefined || R.meter[i] !== undefined || !!R.sense['p' + i] || (o.dev && sigIsOut(p.t) && R.free[i] !== undefined);
     gg += (up ? sgUpLabel(p.n, chipped) : sgLabel(p.n)) + '</g>';

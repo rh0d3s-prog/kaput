@@ -36,7 +36,7 @@
       { k: 'by', a: 'ride', t: 10, loss: 2, why: 'The rider was promised the bike at 2:00 to pack for the tour.' }
     ],
     faults: [
-      { id: 'shim', name: 'A shim was marked wrong', k: 'bad', stock: 'shims', loss: 4, why: 'One shim in the kit was thicker than its number. Fitted, that valve is too tight, and on a long tour it starts to burn.' },
+      { id: 'shim', name: 'A shim was marked wrong', k: 'bad', stock: 'shims', loss: 4, why: 'One shim in the kit was thicker than its number. Installed, that valve is too tight, and on a long tour it starts to burn.' },
       { id: 'gasket', name: 'The gasket was for another model', k: 'bad', stock: 'gasket', loss: 3, why: 'A gasket that does not sit in the groove weeps oil down the hot engine within a day.' }
     ],
     checks: [
@@ -52,7 +52,7 @@
   R.add({
     id: 'fj-mc-flat', shop: 'motorcycles', grade: 5,
     title: 'Flat and a dead battery, mid-tour',
-    story: 'A touring rider limped in with a nail in the rear tire and a battery that died at the gas station. Patch the tire, fit a new battery, and get them back on the road by 3:30.',
+    story: 'A touring rider limped in with a nail in the rear tire and a battery that died at the gas station. Patch the tire, put in a new battery, and get them back on the road by 3:30.',
     scene: 'You and an apprentice. The new battery comes dry, with its acid pack in the box, and the box was crushed in shipping. The patch kit is from the drawer; its tube of cement was opened some time ago. The shop charger is an old one.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 840 }, ticks: 12,
@@ -110,7 +110,7 @@
     stock: [],
     steps: [
       { id: 'wire', name: 'Remake the kit wiring', on: ['you'], dur: 3, opt: true, cost: 30, line: 'Every crimp in the new ignition loom cut out, soldered and sleeved.' },
-      { id: 'pickup', name: 'Fit a new pickup coil', on: ['you'], dur: 3, opt: true, cost: 150, line: 'The trigger behind the timing cover, then the timing set again.' },
+      { id: 'pickup', name: 'Put in a new pickup coil', on: ['you'], dur: 3, opt: true, cost: 150, line: 'The trigger behind the timing cover, then the timing set again.' },
       { id: 'vent', name: 'Clear the tank vent', on: ['you'], dur: 2, opt: true, cost: 10, line: 'The tank drained and off, the cap stripped, the vent drilling blown through, a new seal.' },
       { id: 'back', name: 'Ride it and hand back', on: ['you'], dur: 1, line: 'Round the block and the keys back to the owner. The job ends here.' }
     ],

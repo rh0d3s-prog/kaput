@@ -23,7 +23,7 @@
       { id: 'edit', name: 'Edit the lead story', on: ['you'], dur: 2, line: 'Cut it to length, mark the questions.' },
       { id: 'query', name: 'Queries with the writer', on: ['you', 'writer'], dur: 1, after: ['edit'], line: 'On the phone, line by line.' },
       { id: 'revise', name: 'Writer revises', on: ['writer'], dur: 2, after: ['query'], line: 'The writer answers the questions in the text.' },
-      { id: 'fit', name: 'Fit the lead story', on: ['you'], dur: 1, after: ['revise', 'layout'], line: 'Pour it into page one and fix the breaks.' },
+      { id: 'fit', name: 'Place the lead story', on: ['you'], dur: 1, after: ['revise', 'layout'], line: 'Pour it into page one and fix the breaks.' },
       { id: 'aloud', name: 'Proof aloud with the writer', on: ['you', 'writer'], dur: 1, after: ['fit'], opt: true, line: 'One reads the page, the other follows the copy.' },
       { id: 'print', name: 'Print run', on: ['press'], dur: 2, after: ['fit'], line: 'The shop prints, folds and boxes the copies.' }
     ],

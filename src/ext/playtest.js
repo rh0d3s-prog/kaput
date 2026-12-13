@@ -165,7 +165,7 @@ function ptSendUrl(d) {
 }
 function viewPlaytest() {
   var d = ptData(), S = ptSum(d), h = topBar() + '<header class="section"><h1>Playtest report</h1><p class="lede">How each job went. It stays on this device until you send it.</p></header>';
-  if (!S.plays && !S.quits) return h + '<section class="section"><p>No plays yet. Finish a job and it shows here.</p><div class="actions"><button class="btn" data-act="go" data-to="work">Find a job</button></div></section>';
+  if (!S.plays && !S.quits) return h + '<section class="section"><p>No plays yet. Finish a job and it shows here.</p><div class="actions"><button class="btn" data-act="go" data-to="home">Find a job</button></div></section>';
   // Two tabs, so the list of jobs has the window to itself and comes in pages instead of scrolling inside.
   var cur = fitCur('pt', ['sum', 'jobs'], 'sum');
   h += fitTabs('pt', [['sum', 'Summary'], ['jobs', 'By job']], cur, 'Playtest report');

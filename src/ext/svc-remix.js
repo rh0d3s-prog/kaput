@@ -114,7 +114,7 @@ function rxStartHTML(st) {
   var all = rxSolved(), h = '<header class="section fit-head bm-head"><h1>Remix a job</h1><p class="lede fit-lede">Take a job you have solved and break the same system another way. It works in every shop.</p></header>';
   if (!all.length) {
     return h + '<section class="section bm-start"><p>Solve a job first. Every written job you solve can be remixed here.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="go" data-to="work">Find a job</button></div></section>';
+      '<div class="actions"><button class="btn tool" data-act="go" data-to="home">Find a job</button></div></section>';
   }
   var cur = null;
   all.forEach(function (e) { if (e.set.id === st.pickSet) cur = e; });

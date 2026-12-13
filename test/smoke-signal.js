@@ -6,8 +6,10 @@
 const fs = require('fs'), path = require('path');
 const S = require('../src/signal.js'), { hashStr } = require('../src/blocks.js');
 const H = require('./harness.js'), boot = o => H.boot(Object.assign({ manAll: true }, o || {}));
-const TOOLBOOT = boot({ ext: 'window.__tf = sigToolFor; window.__mw = sigModeWords; window.__tw = sigTypeWords; window.__iw = sigInputFaultWords;' }), TOOLFOR = TOOLBOOT.sandbox.__tf, MODEWORDS = TOOLBOOT.sandbox.__mw, TYPEWORDS = TOOLBOOT.sandbox.__tw;
+const TOOLBOOT = boot({ ext: 'window.__tf = sigToolFor; window.__mw = sigModeWords; window.__tw = sigTypeWords; window.__iw = sigInputFaultWords; window.__gd = genDress;' }), TOOLFOR = TOOLBOOT.sandbox.__tf, MODEWORDS = TOOLBOOT.sandbox.__mw, TYPEWORDS = TOOLBOOT.sandbox.__tw;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// The page gives a generated board real part names (src/ext/gen-dress.js): same board, fault and par, other words.
+const dressed = rig => TOOLBOOT.sandbox.__gd(rig);
 const FIX = path.join(__dirname, 'fixtures', 'service-daily.json');
 const DAY_LEVEL = [2, 0, 0, 1, 1, 2, 2];
 
@@ -60,16 +62,16 @@ function job(rig) { const v = S.validate(rig, 200000); return { rig, v, C: v.C, 
 // The chips the board should carry for the game G, by aria-label.
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function chipLabels(rig, G) {
-  const r = S.readings(G), out = [], W = S.skinWords(rig.skin);
-  r.meter.forEach(x => out.push(cap(W.meter) + ' on ' + rig.parts[x.p].n + ': ' + S.sayLevel(rig.skin, x.level)));
-  r.scope.forEach(x => out.push(cap(W.scope) + ' on ' + rig.parts[x.p].n + ': ' + S.sayCode(rig.skin, x.code)));
+  const r = S.readings(G), out = [];
+  r.meter.forEach(x => out.push(cap(TOOLFOR(rig.skin, 'meter', rig.parts[x.p])) + ' on ' + rig.parts[x.p].n + ': ' + S.sayLevel(rig.skin, x.level)));
+  r.scope.forEach(x => out.push(cap(TOOLFOR(rig.skin, 'scope', rig.parts[x.p])) + ' on ' + rig.parts[x.p].n + ': ' + S.sayCode(rig.skin, x.code)));
   return out;
 }
 function count(h, re) { return (h.match(re) || []).length; }
 // Generated rigs with a property, scanning seeds.
 function findRig(level, test, from) {
   for (let seed = from || 1; seed < 4000; seed++) {
-    const rig = S.generate2(seed, level), j = job(rig);
+    const rig = dressed(S.generate2(seed, level)), j = job(rig);
     if (j.v.ok && test(j)) return Object.assign(j, { seed });
   }
   throw new Error('no rig found');
@@ -100,7 +102,7 @@ T.expect(/<h1>How it works<\/h1>/.test(T.html()) && /Levels and patterns/.test(T
 
 /* ---------- a generated job played to PROVEN along the par line ---------- */
 for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
-  const j = job(S.generate2(seed, level));
+  const j = job(dressed(S.generate2(seed, level)));
   startRandom(T, seed, level);
   T.expect(T.html().includes('<h1>' + esc(j.rig.title) + '</h1>'), 'seed ' + seed + ': the job on screen is the generated one');
   T.expect(!/should be|should read|should show|healthy|expected/i.test(T.html()), 'seed ' + seed + ': nothing says what a reading should be');
@@ -402,7 +404,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   // The page's daily for a pinned date is the fixture's rig.
   const KEY = '2026-12-04', AT = new Date(2026, 11, 4, 10, 0, 0).getTime();
   class FD extends Date { constructor(...a) { if (a.length) super(...a); else super(AT); } static now() { return AT; } }
-  const D = boot({ globals: { Date: FD } }), want = S.decode2(fx.days[KEY].code), j = job(want);
+  const D = boot({ globals: { Date: FD } }), raw = S.decode2(fx.days[KEY].code), want = dressed(raw), j = job(want);
   D.hash('#service');
   // The card speaks in the customer's voice (blocks' draftStory), falling back to the rig's own story.
   const say = (() => { try { return require('../src/blocks.js').draftStory(S.validate(want, 200000).C, { fresh: true }) || want.story; } catch (e) { return want.story; } })();
@@ -413,6 +415,8 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   D.hash('#manual');
   const names = (D.html().match(/<tr data-tp="\d+"><th scope="row">([^<]*)<\/th>/g) || []).map(x => />([^<]*)<\/th>$/.exec(x)[1]);
   D.expect(JSON.stringify(names) === JSON.stringify(S.expected(j.C).points.map(p => esc(want.parts[p].n))), 'the daily on the page is the fixture rig, point for point');
+const bare = r => JSON.stringify(r.parts.map(p => Object.assign({}, p, { n: '' })).concat([r.fault, r.title]));
+D.expect(bare(want) === bare(raw) && S.validate(want, 200000).par === S.validate(raw, 200000).par, 'the names change nothing else: same parts, fault and par');
   D.click('sig-back');
   j.v.line.forEach(a => doAct(D, a));
   doAct(D, { k: 'fix', p: j.cul.p, mode: j.cul.mode });

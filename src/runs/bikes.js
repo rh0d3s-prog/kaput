@@ -22,7 +22,7 @@
     steps: [
       { id: 'strip', name: 'Strip the drivetrain', on: ['stand', 'you'], dur: 1, line: 'Old chain off, cassette off.' },
       { id: 'soak', name: 'Soak the cassette', on: ['bath'], dur: 3, after: ['strip'], line: 'In the warm degreaser. It looks after itself.' },
-      { id: 'pads', name: 'Fit the new pads', on: ['stand', 'you'], dur: 1, uses: ['pads'], line: 'Old pads out, new pads in, spring clip back.' },
+      { id: 'pads', name: 'Put in the new pads', on: ['stand', 'you'], dur: 1, uses: ['pads'], line: 'Old pads out, new pads in, spring clip back.' },
       { id: 'bleed', name: 'Bleed the rear brake', on: ['stand', 'you'], dur: 2, uses: ['fluid'], line: 'A syringe at the caliper and one at the lever, a bleed block where the pads go.' },
       { id: 'refit', name: 'Refit cassette and chain', on: ['stand', 'you'], dur: 2, after: ['soak', 'strip'], uses: ['chain'], line: 'Rinse, dry, torque the lockring, size and join the chain.' },
       { id: 'ride', name: 'Index and test ride', on: ['you'], dur: 1, after: ['refit', 'bleed', 'pads'], line: 'Barrel adjuster, then a lap of the lot with hard stops.' }
@@ -49,14 +49,14 @@
   R.add({
     id: 'fj-bi-tubular', shop: 'bikes', grade: 5,
     title: 'Glue tubulars for the race',
-    story: 'Race wheels in at 6:00 am on Saturday: glue on new tubular tires and fit the wheels. The team van leaves for the race at 4:00 am Sunday.',
-    scene: 'The shop on a damp Saturday. A truing stand and a drying rack by the window. The tin of rim glue was opened at the start of the season. The two tubulars came in a box that sat in the back for a while. Nobody turned the heat on last night.',
+    story: 'Race wheels in at 6:00 am on Saturday: glue on new tubular tires and mount the wheels. The team van leaves for the race at 4:00 am Sunday.',
+    scene: 'The shop on a damp Saturday. A truing stand and a drying rack by the window. The can of rim glue was opened at the start of the season. The two tubulars came in a box that sat in the back for a while. Nobody turned the heat on last night.',
     goal: { name: 'Ride', max: 10 },
     time: { step: 2, unit: 'hour', start: 360 }, ticks: 12,
     words: { card: 'Work order', stock: 'Parts bin', checks: 'Look and measure' },
     lanes: [{ id: 'true', name: 'Truing stand' }, { id: 'rack', name: 'Drying rack' }, { id: 'you', name: 'Your hands' }],
     stock: [
-      { id: 'glue', name: 'Rim glue', cost: 8, fresh: 14, line: 'The tin opened in spring.' },
+      { id: 'glue', name: 'Rim glue', cost: 8, fresh: 14, line: 'The can opened in spring.' },
       { id: 'tires', name: 'Two tubular tires', cost: 120, fresh: 130, line: 'The box from the back.' }
     ],
     steps: [
@@ -73,14 +73,14 @@
       { k: 'by', a: 'fit', t: 11, loss: 3, why: 'The team van leaves at 4:00 am with or without the wheels.' }
     ],
     faults: [
-      { id: 'glue', name: 'The glue had thickened in the tin', k: 'bad', stock: 'glue', loss: 4, why: 'Glue in a tin opened months ago loses its solvent. It goes on in lumps and never grips the base tape.' },
+      { id: 'glue', name: 'The glue had thickened in the can', k: 'bad', stock: 'glue', loss: 4, why: 'Glue in a can opened months ago loses its solvent. It goes on in lumps and never grips the base tape.' },
       { id: 'tape', name: 'One tire had a lifting base tape', k: 'bad', stock: 'tires', loss: 3, why: 'Old stock can have a base tape that peels from the tire. The glue holds the tape and the tire rolls off the tape.' },
       { id: 'damp', name: 'The shop was cold and damp', k: 'slow', lane: 'rack', add: 1, why: 'Glue dries by losing solvent. In a cold, damp room it gives it up slowly, so the first coat takes longer on the rack.' }
     ],
     cases: [[], ['glue'], ['tape'], ['damp'], ['damp', 'glue'], ['damp', 'tape']],
     checks: [
-      { id: 'look', name: 'Look over the tin and the box', dur: 0, cost: 0, line: 'Lid off, box open, a quick look.', reads: { '': 'A tin half full, two tires folded in plastic.', glue: 'A tin half full, two tires folded in plastic.', tape: 'A tin half full, two tires folded in plastic.' } },
-      { id: 'stir', name: 'Stir the glue', dur: 0, cost: 0, line: 'A stick to the bottom of the tin, then lift it.', reads: { '': 'Runs off the stick in a smooth ribbon.', glue: 'Hangs off the stick in thick strings.' } },
+      { id: 'look', name: 'Look over the can and the box', dur: 0, cost: 0, line: 'Lid off, box open, a quick look.', reads: { '': 'A can half full, two tires folded in plastic.', glue: 'A can half full, two tires folded in plastic.', tape: 'A can half full, two tires folded in plastic.' } },
+      { id: 'stir', name: 'Stir the glue', dur: 0, cost: 0, line: 'A stick to the bottom of the can, then lift it.', reads: { '': 'Runs off the stick in a smooth ribbon.', glue: 'Hangs off the stick in thick strings.' } },
       { id: 'stretch', name: 'Stretch a tire on a spare rim', on: ['you'], dur: 1, cost: 0, line: 'Work it onto a dry rim, pump it hard, leave it a while and look along the seam.', reads: { '': 'The tape lies flat along the seam.', tape: 'The tape stands off the seam in one place.' } },
       { id: 'hygro', name: 'Read the wall gauge', dur: 0, cost: 0, line: 'The temperature and humidity dial by the door.', reads: { '': 'Room warm, the air dry.', damp: 'Room cold, the air heavy and damp.' } }
     ],
@@ -106,7 +106,7 @@
     steps: [
       { id: 'reset', name: 'Reset hanger, axle in', on: ['you'], dur: 1, opt: true, cost: 15, line: 'Hanger bolt loosened, wheel in and the axle tightened, then the hanger bolt done up, as the maker asks.' },
       { id: 'cable', name: 'New cable and housing', on: ['you'], dur: 3, opt: true, cost: 30, line: 'Fresh inner and outer, each housing cut to length with room for the frame to flex, then indexed.' },
-      { id: 'hub', name: 'Fit a new freehub body', on: ['you'], dur: 3, opt: true, cost: 85, line: 'The cassette off, a new freehub with fresh pawls and bearings, the cassette back on.' },
+      { id: 'hub', name: 'Put in a new freehub body', on: ['you'], dur: 3, opt: true, cost: 85, line: 'The cassette off, a new freehub with fresh pawls and bearings, the cassette back on.' },
       { id: 'back', name: 'Test ride and hand back', on: ['you'], dur: 1, line: 'One loop of the hill, then the bike back to the rider. The job ends here.' }
     ],
     rules: [

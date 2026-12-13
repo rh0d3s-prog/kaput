@@ -150,7 +150,7 @@ var SIG_PART_KINDS = {
     [/\b(canal|middle|inner|hearing|sound)\b/i, { tool: ['hearing test', 'ear exam'] }],
     [/\b(throat|tonsils|swallowing)\b/i, { tool: ['throat swab', 'throat exam'] }],
     [/\b(air|airway|airways|airflow|lungs|breath|breathing|breath drive|peak flow|nose|night oxygen)\b/i, { tool: ['breathing test', 'overnight trace'] }],
-    [/\b(nerves|spinal cord|neck root|elbow|wrist|shoulder|upper arm|fingers|hands?|feet)\b/i, { tool: ['nerve test', 'nerve conduction trace'] }],
+    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck root|elbow|wrist|shoulder|upper arm|fingers|hands?|feet)\b/i, { tool: ['nerve test', 'nerve conduction trace'] }],
     [/\b(diet|meals|food|fluid|fluids|intake|appetite|thirst|stomach|gut|digestion)\b/i, { tool: ['food diary', 'week of notes'] }],
     [/\b(skin|soap)\b/i, { tool: ['skin check', 'patch test'] }]
   ],
@@ -180,7 +180,7 @@ var SIG_PART_KINDS = {
       dead: ['Blocked', 'Lets nothing through, whatever comes in.', 'was blocked'],
       weak: ['Narrowed', 'Lets one step less through: swelling, wax or a narrowing.', 'was narrowed'],
       gappy: ['Blocking off and on', 'Closes now and then, so what gets through has gaps.', 'kept blocking off and on'] } }],
-    [/\b(nerves|spinal cord|neck root|elbow|wrist|shoulder|upper arm)\b/i, { modes: {
+    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck root|elbow|wrist|shoulder|upper arm)\b/i, { modes: {
       dead: ['Cut off', 'Passes no signal on, whatever comes in.', 'was cut off'],
       weak: ['Pinched', 'Passes one step less signal: something presses on it.', 'was pinched'],
       gappy: ['Pinched now and then', 'Passes the signal with gaps, as a position or a movement presses on it.', 'was pinched now and then'] } }],
@@ -218,7 +218,7 @@ var SIG_MORE_KINDS = {
     [/\bmagnetron\b/i, { types: { wire: ['Magnetron', sigWire('power')] } }],
     [/\b(fill valve|valve)\b/i, { types: { wire: ['Solenoid valve', sigWire('power')] } }, ['wire']],
     [/\bdiode\b/i, { types: { wire: ['Diode', sigWire('power')] } }],
-    [/\btransformer\b/i, { types: { wire: ['Transformer', sigWire('power')], regulator: ['Transformer', 'Steps the mains down to the voltage the next part needs, whatever comes in above it. No power in still gives none.'] } }],
+    [/\btransformer\b/i, { types: { wire: ['Transformer', sigWire('power')], regulator: ['Transformer', 'Steps the house supply down to the voltage the next part needs, whatever comes in above it. No power in still gives none.'] } }],
     [/\b(dimmer|wall dimmer)\b/i, { types: { regulator: ['Dimmer', 'Sets the power to the light, and smooths ripple coming in. No power in still gives none.'], wire: ['Dimmer', 'Passes the power on to the light at the level it is set to.'] } }],
     [/\b(board supply|power supply|dc converter)\b/i, { types: { regulator: ['Power supply', 'Holds its output at the voltage the board needs, whatever comes in above it. No power in still gives none.'] } }],
     [/\b(switch|button|chain|contact|latch|lock)\b/i, { modes: {

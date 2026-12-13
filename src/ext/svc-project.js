@@ -108,7 +108,8 @@ function pjRig(shop, K, P, i, way, tries) {
       delete rig.sbTrunk; delete rig.sbHot;
       var names = sbShuffle(R, s.devices.slice()), k = 0;
       rig.parts.forEach(function (p) { if (p.t === 'load' && k < names.length) p.n = names[k++]; });
-      var say = shpVerbs(rig, shpPlain(sbSay({ rig: rig, G: KS.newGame(v.C) })));
+      shpParts(shop, rig);
+      var say = shpSay(rig, KS.newGame(v.C));
       if (!say) continue;
       rig.title = (K.machines[P.machine].name + ': ' + s.name).slice(0, 60);
       while (say.length > lim && say.lastIndexOf('. ') > 0) say = say.slice(0, say.lastIndexOf('. ') + 1);
@@ -392,7 +393,7 @@ function pjHowPages(K, pg) {
   var Mo = pjModel(K), pages = [
     ['The idea', '<p>You have money and days. Every system is in some state: fine, tired, bad or wrecked. You cannot see which until you open it.</p><p>When you are done, the buyer makes an offer. Your result is the offer less what you spent.</p>'],
     ['Looking', '<p>The line under each system is a free look. It always fits two states next to each other, never one.</p><p>' + esc(Mo.open) + ' to see the truth: it takes a day. A system you never open, the buyer takes to be as bad as its look allows.</p>'],
-    ['Three ways', '<p><b>' + esc(Mo.ways.orig[0]) + '</b>: dear and quick. <b>' + esc(Mo.ways.pattern[0]) + '</b>: cheap, not like the original. <b>' + esc(Mo.ways.rebuild[0]) + '</b>: cheap and true to the original, a day longer and a bigger bench job.</p><p>The worse the state, the more each costs. What each is worth depends on the buyer.</p>'],
+    ['Three ways', '<p><b>' + esc(Mo.ways.orig[0]) + '</b>: costly and quick. <b>' + esc(Mo.ways.pattern[0]) + '</b>: cheap, not like the original. <b>' + esc(Mo.ways.rebuild[0]) + '</b>: cheap and true to the original, a day longer and a bigger bench job.</p><p>The worse the state, the more each costs. What each is worth depends on the buyer.</p>'],
     ['Stars', '<p>Every fix ends on the bench: find the fault and fix it. Fewer bench stars, less paid for that system.</p><p>The stars compare what you made with what a master would have made from the same machine, knowing only what the looks told them.</p>']];
   pg = Math.max(0, Math.min(pages.length - 1, pg));
   return '<div class="man-tabs">' + pages.map(function (p, i) { return '<button class="man-tab" data-act="pj-how-pg" data-p="' + i + '" aria-pressed="' + (i === pg) + '">' + esc(p[0]) + '</button>'; }).join('') + '</div>' + pages[pg][1];

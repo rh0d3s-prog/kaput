@@ -14,8 +14,8 @@
   // The thinking move each job teaches (src/ext/signal-moves.js).
   var MOVES = { 'g-lamp': 'compare', 'g-radio': 'flip', 'g-bulbs': 'upstream', 'g-crank': 'walk', 'g-fan': 'twoneeds', 'g-nocrank': 'ports', 'g-wipers': 'shape', 'g-blower': 'free', 'g-fuelpump': 'guess' };
   var SCENES = {
-    'g-lamp': 'A five-year-old sedan pulls into the bay at dusk. With the lights on you see it at once: the left beam is a yellowish glow, the right one throws a white pool across the floor. The customer fitted the new left bulb from the same pack as the right one, so the two bulbs are identical. Both sides of the car are wired the same way.',
-    'g-radio': 'A delivery van with an aftermarket radio. The volume is turned all the way up and you can barely hear it, yet the dash lights are as bright as ever. An alarm was fitted last month, and the fitter had the trim under the steering column off. It has been dry since, so nobody has used the wipers or the washers.',
+    'g-lamp': 'A five-year-old sedan pulls into the bay at dusk. With the lights on you see it at once: the left beam is a yellowish glow, the right one throws a white pool across the floor. The customer installed the new left bulb from the same pack as the right one, so the two bulbs are identical. Both sides of the car are wired the same way.',
+    'g-radio': 'A delivery van with an aftermarket radio. The volume is turned all the way up and you can barely hear it, yet the dash lights are as bright as ever. An alarm was installed last month, and the installer had the trim under the steering column off. It has been dry since, so nobody has used the wipers or the washers.',
     'g-bulbs': 'A pickup that does a lot of highway miles. Two burnt-out headlight bulbs sit in a bag on the passenger seat, the glass blackened inside. The new pair glare on the shop wall, whiter than the car next to it, and the needle of the volt gauge sits well past the middle. A third pair of bulbs waits in the glove box.',
     'g-crank': 'A cold morning, and a ten-year-old hatchback that sat outside all night. Turn the key and the engine turns over in a long, slow groan before it finally catches. The battery has a date sticker from last year. Under the hood, the cable ends have a white, crusty look in more than one place.',
     'g-fan': 'A city car that runs cool on the open road and overheats in stop-and-go traffic, when no air is rushing through the radiator. Idling hot in the bay, the temperature needle climbs past the middle and the big fan behind the radiator stays still. The other shop\'s quote for a new engine computer is taped to the dash.',
@@ -39,7 +39,7 @@
       ['Any work done on the car?', 'The radiator was replaced last year. They had to unclip some wiring to get it out.']],
     'g-nocrank': [['Do you hear a click when you turn the key?', 'Nothing at all. Not a click.'], ['Any work done lately?', 'An oil change two days ago, from underneath.'],
       ['Do the lights and the radio work?', 'Everything else works fine.']],
-    'g-wipers': [['Does it happen at every speed?', 'Every speed, even on the slow setting.'], ['When did it start?', 'After a new horn button was fitted. They had the steering column cover off.'],
+    'g-wipers': [['Does it happen at every speed?', 'Every speed, even on the slow setting.'], ['When did it start?', 'After a new horn button was installed. They had the steering column cover off.'],
       ['Anything else odd?', 'No.']],
     'g-blower': [['Did it stop all at once?', 'All at once, on the highway. It was blowing fine, then nothing.'], ['Any smell or smoke?', 'Not that I noticed. The windows were fogging, so I had them open a crack.'],
       ['Any work done lately?', 'A new blower went in last winter.']],
@@ -64,7 +64,7 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'g-lamp': ['Why one weak ground dims one lamp',
-      'A headlight circuit is a loop. Current leaves the battery, passes the light switch and the lamp fuse, splits to a lead for each lamp, goes through the bulb, and returns through a ground wire bolted to the metal body. Every part of the loop counts, including the return.\n\n' +
+      'A headlight circuit is a loop. Current leaves the battery, passes the light switch and the lamp fuse, and splits to a lead for each lamp. It goes through the bulb, and returns through a ground wire bolted to the metal body. Every part of the loop counts, including the return.\n\n' +
       'The left ground had corroded, likely helped by the car wash. A corroded joint resists current, so voltage is lost there and the left bulb gets less than the right. The right lamp shares the battery, switch and fuse, so its bright glow clears them. A technician does a voltage drop test: with the lights on, a meter from the lamp ground terminal to the battery negative post should read near zero. A few tenths of a volt or more means a bad ground.\n\n' +
       'Grounds are the most forgotten wires on a car. Clean the bolt, the eyelet and the metal under it until they are bright.'],
     'g-radio': ['How a short on a shared fuse drags its neighbors',
@@ -84,15 +84,15 @@
       'The fan command wire had broken where the wiring was unclipped for the radiator job. The computer sent the command, but it never reached the relay, so the fan stayed still at every stop. A new computer would send the same command into the same broken wire. A technician checks the computer output first: a command leaving it clears the box. Present there and missing at the relay puts the fault in the wire.\n\n' +
       'Never open a hot radiator cap. The coolant is under pressure and can scald.'],
     'g-nocrank': ['How the key signal reaches the starter',
-      'The key does not carry starter current. It sends a small signal to a start relay in the fuse box, and the relay passes a stronger signal down the trigger wire to the starter solenoid, a heavy switch on the starter. The solenoid connects the battery to the motor and pushes the starter gear into the flywheel, usually with a loud click.\n\n' +
+      'The key does not carry starter current. It sends a small signal to a start relay in the fuse box. The relay passes a stronger signal down the trigger wire to the starter solenoid, a heavy switch on the starter. The solenoid connects the battery to the motor and pushes the starter gear into the flywheel, usually with a loud click.\n\n' +
       'The trigger wire had been damaged during the oil change, so the start signal never reached the solenoid. No signal means no click and no crank, while everything else worked. A new starter would have waited for the same missing signal. A technician checks for voltage at the small solenoid terminal with the key held in start. None there clears the starter, and the search moves back toward the relay and the key switch.\n\n' +
       'No click at all usually means no signal. A click with no crank points more toward the solenoid, the motor or the main cables.'],
     'g-wipers': ['Why a loose contact makes wipers stutter',
-      'The wiper motor gets its power from the battery through the wiper fuse, then the wiper feed up through the steering column to the stalk switch, and the motor lead from the switch to the motor. A motor needs an unbroken supply to keep turning. Every connector on the way must hold firmly.\n\n' +
+      'The wiper motor gets its power from the battery through the wiper fuse, then the wiper feed up through the steering column to the stalk switch. The motor lead runs from the switch to the motor. A motor needs an unbroken supply to keep turning. Every connector on the way must hold firmly.\n\n' +
       'The wiper feed was disturbed when the column cover came off for the horn button, and its contact kept breaking and making again. Each break stops the motor for a moment, so the wipers stuttered at every speed. A meter reads an average and can look normal at the bad point. A scope shows the gaps. A technician also does a wiggle test, flexing the harness and connectors one at a time while watching the wipers. The stutter gets worse at the bad spot.\n\n' +
       'Intermittent faults usually live near the last place someone worked. Ask what was touched recently.'],
     'g-blower': ['How a relay switches a heavy load',
-      'A blower motor draws a lot of current, too much for a small dash switch. So a relay carries it: a small electromagnet inside pulls a heavier contact closed with the key on, and that contact feeds the fan switch and the blower from the cabin fuse. Here the blower and the horn each have a relay, side by side in one cluster, fed by the same fuse.\n\n' +
+      'A blower motor draws a lot of current, too much for a small dash switch. So a relay carries it. A small electromagnet inside pulls a heavier contact closed with the key on, and that contact feeds the fan switch and the blower from the cabin fuse. Here the blower and the horn each have a relay, side by side in one cluster, fed by the same fuse.\n\n' +
       'The blower relay had failed, so the blower got nothing. The horn worked, which proved the shared fuse and feed were good. A healthy relay clicks when it pulls in, and you can hear or feel it through the cover. The blower relay stayed silent, so the fault was there, not in the fan switch or the year-old blower. Mechanics also swap a suspect relay with an identical one, often the horn relay. If the fault moves with the relay, the relay is bad.\n\n' +
       'A relay swap is one of the cheapest tests on a car. Match the part numbers first.'],
     'g-fuelpump': ['What a fuel pump relay click proves',
@@ -133,7 +133,7 @@
         system: 'The battery feeds the ignition feed, which lights the dash and feeds the accessory fuse. Under the dash a splice joins three leads to that fuse: one to the radio, one to the wiper switch and the wipers, and one to the washer switch and its pump. A lead is live up to its switch even when the switch is off. Anything on the shared fuse sees what the fuse puts out.',
         modules: {},
         parts: { 0: 'Battery: normal, steady output.', 1: 'Ignition feed: live with the key on.', 2: 'Dash lights: show the ignition feed.',
-          3: 'Accessory fuse: shared by the radio, the wipers and the washer pump.', 4: 'Radio lead: runs behind the dash to the radio, joined on when the radio was fitted.',
+          3: 'Accessory fuse: shared by the radio, the wipers and the washer pump.', 4: 'Radio lead: runs behind the dash to the radio, joined on when the radio was installed.',
           5: 'Wiper lead: runs up the steering column to the wiper switch.', 6: 'Radio: volume follows the level it gets.',
           7: 'Wiper switch: stalk control.', 8: 'Wipers: run when the switch is on.', 9: 'Dash splice: joins the three leads to the fused feed, under the steering column.',
           10: 'Washer lead: runs up the steering column to the washer switch.', 11: 'Washer switch: the button on the end of the stalk.', 12: 'Washer pump: runs when the switch is on.' },

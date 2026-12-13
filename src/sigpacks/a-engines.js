@@ -75,7 +75,7 @@
       'Replace a blocked cap with the right vented cap for the machine. Never drill a hole in a cap.'],
     'eg-saw': ['How a spark plug fouls',
       'A spark plug fires across a small gap at its tip. When a cold engine is pulled over and over with the choke on, raw fuel floods the cylinder and soaks the plug. A wet or carbon-fouled plug lets the spark leak away instead of jumping the gap, so the engine never fires.\n\n' +
-      'The primer bulb filled, so fuel was coming through the carburetor and only the spark was in doubt. The owner was sure the coil had gone, but the guess had to be tested. The spark tester found a strong spark past the stop switch, which cleared the coil without taking the housing off, and along the plug lead, and nothing at the plug tip. A tech pulls the plug, looks for a wet black tip, then dries or replaces it, sets the gap to the maker\'s number, and pulls the engine over a few times with the plug out to clear the fuel.\n\n' +
+      'The primer bulb filled, so fuel was coming through the carburetor and only the spark was in doubt. The owner was sure the coil had gone, but the guess had to be tested. The spark tester found a strong spark past the stop switch, which cleared the coil without taking the housing off, and along the plug lead, and nothing at the plug tip. A tech pulls the plug, looks for a wet black tip, then dries or replaces it, sets the gap to the maker\'s number. A few pulls with the plug out clear the fuel.\n\n' +
       'Pull the plug wire before you touch the chain. A saw can kick over when you turn it by hand.'],
     'eg-mower': ['Why old gas stops a mower',
       'Gas left in a small engine for months goes stale. The lighter parts evaporate, and what is left turns to a sticky varnish. Inside the carburetor, the fuel passes through a tiny main jet on its way into the air, and varnish closes it long before the bowl stops filling.\n\n' +
@@ -94,7 +94,7 @@
       'A new plug made the engine run for a while, but the rich mix fouled it again, so the plug was a victim. The black smoke said too much fuel was arriving. The meter found the flow normal at the fuel inlet and too much past the float needle. A tech cleans or replaces the needle and seat, sets the float, then changes the oil, because fuel in the oil wears the engine.\n\n' +
       'Thin oil that smells of gas means fuel has reached the crankcase. Change it before running the engine again.'],
     'eg-surge': ['Why a generator hunts',
-      'A governor holds an engine at a steady speed by opening the throttle when the speed falls and closing it when the speed rises. If the main jet in the carburetor is partly blocked, the engine runs lean: it slows, the governor opens the throttle, it catches up, the governor closes it, and the speed rises and falls over and over. This is called hunting or surging.\n\n' +
+      'A governor holds an engine at a steady speed by opening the throttle when the speed falls and closing it when the speed rises. If the main jet in the carburetor is partly blocked, the engine runs lean. It slows, the governor opens the throttle, it catches up, the governor closes it, and the speed rises and falls over and over. This is called hunting or surging.\n\n' +
       'The lamp was steady because an inverter turns whatever the engine makes into clean power, so it said nothing about the engine. A quick meter reading looked normal everywhere, since the amount of fuel was right on average. Watching the fuel flow over time showed the ripple starting at the main jet, which old fuel had partly varnished. A tech cleans the jet and checks the governor linkage moves freely.\n\n' +
       'Run a generator dry or add stabilizer before storing it for the summer.']
   };
@@ -116,7 +116,7 @@
         p('wire', 3, 1, 'Outlet wiring', [3]), p('load', 4, 0, 'Work light', [4]), p('load', 4, 2, 'Box fan', [4])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'The engine turns the alternator, and the AVR holds its output at a normal voltage. The voltage gauge on the panel reads the AVR output. From there the power passes the breaker on the panel to the outlet wiring, which feeds every outlet. Each load shows what reaches it.',
+        system: 'The engine turns the alternator, and the AVR holds its output at a normal voltage. The voltage gauge on the panel reads the AVR output. From there the power passes the breaker on the panel to the outlet wiring, which feeds every outlet. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Alternator: turned by the engine, makes the power.', 1: 'AVR: the automatic voltage regulator, holds the output at a normal voltage.',
           2: 'Volt gauge: the voltage gauge on the panel, wired before the breaker.', 3: 'Main breaker: protects the generator from drawing too much current.',
@@ -186,7 +186,7 @@
         p('load', 6, 2, 'Charger', [8])],
       modules: [], fault: [1, 'weak'],
       manual: {
-        system: 'The engine drives the rotor at its working speed. The spinning rotor makes power in the stator windings. The AVR takes the main winding and holds the 120 volt outlet at a normal voltage from any live feed. A separate DC winding feeds the 12 volt outlet with no regulator, so its voltage follows the engine. Each load shows what reaches it.',
+        system: 'The engine drives the rotor at its working speed. The spinning rotor makes power in the stator windings. The AVR takes the main winding and holds the 120 volt outlet at a normal voltage from any live feed. A separate DC winding feeds the 12 volt outlet with no regulator, so its voltage follows the engine. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Engine: the gas engine that turns the generator.', 1: 'Governor: the spring and linkage that hold the engine speed.',
           2: 'Rotor: the spinning part of the generator, turned by the engine.', 3: 'Stator: the windings that pick up the power.',

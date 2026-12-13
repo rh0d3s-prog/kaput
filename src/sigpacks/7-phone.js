@@ -9,9 +9,9 @@
     'ph-screen': 'A phone dropped face down on a kitchen floor last week. The glass is not even cracked. When a call comes in it vibrates and rings, so it is clearly alive, but the screen stays black. A shop down the road quoted for a whole new display assembly.',
     'ph-water': 'A phone that slipped into a sink full of dishwater two weeks ago. It was dried out in a bag of rice and works, except that calls are faint at the ear. On speakerphone everyone is loud and clear. The earpiece sits under a small metal shield at the top of the board, and its connections are hard to reach with a probe.',
     'ph-battery': 'A three-year-old phone that now dies in the afternoon with a third of its charge still showing. The screen and the sound are perfect while it runs. The buzz for a message is so faint now that the owner misses it on the desk. The battery pack is glued in and has its own cover.',
-    'ph-flash': 'A phone whose camera flash stopped firing after the back glass was replaced at a mall kiosk. The flashlight in the quick settings still lights the same LED brightly. For a photo, the LED fires only when it has power from its driver and a timing signal from the camera chip, so that the flash and the shutter line up. The kiosk had the camera out to fit the new glass.',
+    'ph-flash': 'A phone whose camera flash stopped firing after the back glass was replaced at a mall kiosk. The flashlight in the quick settings still lights the same LED brightly. For a photo, the LED fires only when it has power from its driver and a timing signal from the camera chip, so that the flash and the shutter line up. The kiosk had the camera out to put in the new glass.',
     'ph-hot': 'A phone that runs warm on the nightstand with the screen off, and is flat by morning. With the screen on it looks dull even at full brightness, and the ringer is quieter than it was. Vibrate is turned off in the settings, and so is tap to pay. The warmth is spread over the whole back, so a hand on it does not say where it comes from.',
-    'ph-signal': 'A phone in for a second opinion. A week ago another shop replaced its cracked screen, and since then it shows no service anywhere, even next to a cell tower. Wi-Fi works as well as ever. To fit a screen on this model, a tech has to take most of the phone apart, and the board comes out with it.',
+    'ph-signal': 'A phone in for a second opinion. A week ago another shop replaced its cracked screen, and since then it shows no service anywhere, even next to a cell tower. Wi-Fi works as well as ever. To put in a screen on this model, a tech has to take most of the phone apart, and the board comes out with it.',
     'ph-rear': 'A phone that slid off a car roof and landed on its back. The back glass survived, but every photo from the rear camera has faint lines and a grainy speckle, in bright light and in the dark. Selfies are perfect. A rear camera module for this model is one of the most expensive parts in it.'
   };
   var QUESTIONS = {
@@ -59,8 +59,8 @@
       'The cell had aged. Over hundreds of charges a cell loses capacity and its internal resistance rises, so its voltage sags hard whenever the phone works. In the afternoon a sag dipped below the shutdown level and the phone turned off, though the charge estimate still said a third was left. The vibration ran straight from the weak cell, so it felt feeble. A technician reads the battery health and cycle count, or measures the cell under load.\n\n' +
       'Many phone batteries are worn to about 80 percent of their capacity after 500 to 1000 charges. A swollen battery is a fire risk: do not press or puncture it.'],
     'ph-flash': ['How a camera flash knows when to fire',
-      'The battery feeds the power chip, which runs the screen, the LED driver and the camera chip. The LED driver powers the LED through its flex, which is all the torch needs. For a photo the flash must line up with the shutter, so the camera chip sends a timing signal, the strobe, down the strobe line and the flash flex. The LED fires only with both power and the strobe.\n\n' +
-      'The strobe line runs under the camera, and it had been nicked when the kiosk levered the camera out for the new back glass. The flash flex beside it, the obvious suspect, was fine. The torch lit brightly, which proves the LED, its flex and its driver. A technician checks the strobe signal along its path while taking a photo, and inspects the connectors and flex that were moved during the last repair.\n\n' +
+      'The battery feeds the power chip, which runs the screen, the LED driver and the camera chip. The LED driver powers the LED through its flex, which is all the flashlight needs. For a photo the flash must line up with the shutter, so the camera chip sends a timing signal, the strobe, down the strobe line and the flash flex. The LED fires only with both power and the strobe.\n\n' +
+      'The strobe line runs under the camera, and it had been nicked when the kiosk levered the camera out for the new back glass. The flash flex beside it was fine. The flashlight lit brightly, which proves the LED, its flex and its driver. A technician checks the strobe signal along its path while taking a photo, and inspects the connectors and flex that were moved during the last repair.\n\n' +
       'When two features share a part and one works, the shared part is cleared. Look at what only the broken feature uses.'],
     'ph-charge': ['Why pocket lint stops a phone charging',
       'The charger feeds the cable. The cable plugs into the USB port, where small metal pins pass the power to a flex that runs up to the charge chip. The charge chip decides how much current to put into the battery. It can smooth a rough supply, but not one that keeps cutting out.\n\n' +
@@ -76,12 +76,12 @@
       'Image faults that do not change with the light come from the electronics, not the lens. Dirt or a cracked lens cover changes with the light.']
   };
 
-  SC.addSet({ id: 'phone', area: 'Machines and tech', title: 'At the repair counter', blurb: 'Phones on the bench, and what their owners think is wrong with them. Check the guess before you fit the part.', jobs: [
+  SC.addSet({ id: 'phone', area: 'Machines and tech', title: 'At the repair counter', blurb: 'Phones on the bench, and what their owners think is wrong with them. Check the guess before you put in the part.', jobs: [
 
     // The loud speaker shares the amp, so the free readings clear it; the earpiece path is under a shield, where a
     // close look costs less than a probe.
     job('ph-water', [['Earpiece', 'dim'], ['Speaker', 'steady'], ['Screen', 'steady']], { title: 'Faint calls after the sink',
-      story: 'Since it fell in the sink, callers sound faint in the earpiece, though the speaker is loud and the screen is fine. Can you fit a new earpiece?',
+      story: 'Since it fell in the sink, callers sound faint in the earpiece, though the speaker is loud and the screen is fine. Can you put in a new earpiece?',
       senses: 1, free: [],
       parts: [p('supply', 0, 1, 'Battery'), p('regulator', 1, 1, 'Power chip', [0]), p('load', 2, 0, 'Screen', [1]), p('wire', 2, 1, 'Audio rail', [1]),
         p('buffer', 3, 1, 'Audio amp', [3]), p('wire', 4, 1, 'Earpiece flex', [4], { b: 1 }), p('wire', 5, 1, 'Mesh contact', [5], { b: 1 }), p('wire', 6, 1, 'Earpiece pad', [6], { b: 1 }),
@@ -151,21 +151,21 @@
       { herring: 'Vibe flex', move: 'hidden' }),
 
     // The flash needs the LED feed and the camera's timing signal; the torch clears the feed.
-    job('ph-flash', [['Torch', 'steady'], ['Screen', 'steady'], ['Flash', 'dark']], { title: 'The flash never fires',
-      story: 'The torch works fine and so does the screen, but the camera flash never fires. The shop says I need a new flash LED.',
+    job('ph-flash', [['Flashlight', 'steady'], ['Screen', 'steady'], ['Flash', 'dark']], { title: 'The flash never fires',
+      story: 'The flashlight works fine and so does the screen, but the camera flash never fires. The shop says I need a new flash LED.',
       parts: [p('supply', 0, 1, 'Battery'), p('regulator', 1, 1, 'Power chip', [0]), p('load', 2, 0, 'Screen', [1]), p('buffer', 2, 1, 'LED driver', [1]),
-        p('wire', 3, 1, 'LED flex', [3]), p('load', 4, 0, 'Torch', [4]), p('buffer', 2, 2, 'Camera chip', [1]), p('wire', 3, 2, 'Strobe line', [6]), p('wire', 4, 2, 'Flash flex', [7]),
+        p('wire', 3, 1, 'LED flex', [3]), p('load', 4, 0, 'Flashlight', [4]), p('buffer', 2, 2, 'Camera chip', [1]), p('wire', 3, 2, 'Strobe line', [6]), p('wire', 4, 2, 'Flash flex', [7]),
         p('and', 5, 1, 'Flash gate', [4, 8]), p('load', 6, 1, 'Flash', [9])],
       modules: [], fault: [7, 'dead'],
       manual: {
-        system: 'The battery feeds the power chip, which runs the screen, the LED driver and the camera chip. The LED driver lights the LED through its flex, which is all the torch needs. For a photo, the flash gate fires the LED only when it has both the driver\'s feed and the strobe signal from the camera chip. The strobe signal runs from the camera chip down the strobe line and the flash flex.',
+        system: 'The battery feeds the power chip, which runs the screen, the LED driver and the camera chip. The LED driver lights the LED through its flex, which is all the flashlight needs. For a photo, the flash gate fires the LED only when it has both the driver\'s feed and the strobe signal from the camera chip. The strobe signal runs from the camera chip down the strobe line and the flash flex.',
         modules: {},
         parts: { 0: 'Battery: the phone battery.', 1: 'Power chip: holds the supply steady.', 2: 'Screen: shows what reaches it.', 3: 'LED driver: brings the supply up to full level for the LED.',
-          4: 'LED flex: driver to the LED.', 5: 'Torch: the LED lit as a torch.', 6: 'Camera chip: sends the strobe signal when a photo is taken.',
+          4: 'LED flex: driver to the LED.', 5: 'Flashlight: the LED lit steadily.', 6: 'Camera chip: sends the strobe signal when a photo is taken.',
           7: 'Strobe line: carries the camera chip timing signal to the flash flex.', 8: 'Flash flex: strobe line to the flash gate, beside the camera.',
           9: 'Flash gate: fires the LED only with both its feed and the strobe signal.', 10: 'Flash: the LED fired for a photo.' },
         notes: ['Tip: when a part needs two things and one is clearly there, follow the other one.',
-          'Symptom table: torch fine, photo flash never fires. Causes: anything the flash needs that the torch does not.'] } },
+          'Symptom table: flashlight fine, photo flash never fires. Causes: anything the flash needs that the flashlight does not.'] } },
       { herring: 'Flash', move: 'twoneeds' }),
 
     // The cable is the usual suspect, and the owner has swapped it; three more places can drop a charge. The chip smooths
@@ -186,7 +186,7 @@
 
     // The other shop blames the modem and wants a new board; read the board's ports before you swap it.
     job('ph-signal', [['Signal bars', 'dark'], ['Wi-Fi bars', 'steady'], ['Screen', 'steady']], { title: 'No service after a repair',
-      story: 'The signal bars have been empty since another shop fitted a new screen. The Wi-Fi bars and the screen are fine. They say the modem chip has gone and the logic board must be replaced.',
+      story: 'The signal bars have been empty since another shop installed a new screen. The Wi-Fi bars and the screen are fine. They say the modem chip has gone and the logic board must be replaced.',
       parts: [p('supply', 0, 1, 'Battery'), p('regulator', 1, 1, 'Power chip', [0]), p('load', 2, 0, 'Screen', [1]), p('wire', 2, 1, 'RF rail', [1]),
         p('buffer', 3, 1, 'Modem chip', [3]), p('buffer', 4, 1, 'RF amp', [4]), p('wire', 5, 1, 'Antenna flex', [5]), p('load', 6, 1, 'Signal bars', [6]),
         p('buffer', 3, 2, 'Wi-Fi chip', [3]), p('load', 4, 2, 'Wi-Fi bars', [8])],
@@ -205,7 +205,7 @@
 
     // The front camera is the working twin: it clears the shared rail and shows what clean looks like.
     job('ph-rear', [['Rear camera', 'flickering'], ['Front camera', 'steady'], ['Screen', 'steady']], { title: 'Speckled rear photos',
-      story: 'Photos from the rear camera are full of lines and speckles, but the front camera is clean and the screen is fine. One shop wants to fit a new module. My brother says it is only the rear flex.',
+      story: 'Photos from the rear camera are full of lines and speckles, but the front camera is clean and the screen is fine. One shop wants to put in a new module. My brother says it is only the rear flex.',
       parts: [p('supply', 0, 1, 'Battery'), p('regulator', 1, 1, 'Power chip', [0]), p('load', 2, 0, 'Screen', [1]), p('wire', 2, 1, 'Camera rail', [1]),
         p('wire', 3, 0, 'Front flex', [3]), p('load', 4, 0, 'Front camera', [4]), p('regulator', 3, 2, 'Regulator chip', [3]), p('wire', 4, 2, 'Rear plug', [6]),
         p('wire', 5, 2, 'Rear flex', [7]), p('wire', 6, 2, 'Lens flex', [8]), p('load', 7, 2, 'Rear camera', [9])],

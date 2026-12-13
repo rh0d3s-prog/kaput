@@ -6,19 +6,19 @@
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
     'm-rent': 'A nurse in Riverton rents an apartment on the east side. In the spring the hospital moved its payroll to a new company, and nothing else changed. Since then the rent autopay on the first of the month has gone out late twice, and the landlord added a late fee both times. After the first fee the bank deleted the autopay and set it up fresh. The part of each paycheck that goes to savings still lands on payday.',
-    'm-refund': 'A shopper in Riverton took a jacket back to a store in the mall and was refunded to the card she paid with. The till printed a refund slip, and the store manager signed it. Two weeks later nothing has appeared on her bank statement. The store says the refund left its books the same day.',
+    'm-refund': 'A shopper in Riverton took a jacket back to a store in the mall and was refunded to the card she paid with. The register printed a refund slip, and the store manager signed it. Two weeks later nothing has appeared on her bank statement. The store says the refund left its books the same day.',
     'm-debit': 'A family in Riverton moved their everyday account to a new bank last month, using the free switching service. The rent and the phone bill went out from the new account as usual. Then the gym wrote to say this month\'s membership payment had bounced. The gym wants a fee for the failed payment.',
-    'm-save': 'A young couple in Riverton set up an automatic transfer: every payday a fixed amount moves from checking into a savings pot kept with a separate savings company, as long as enough is left in checking. For a year the pot grew like clockwork. This spring some months the money moves and some months it does not, though pay arrives every time. The bills are all paid on time.',
+    'm-save': 'A young couple in Riverton set up an automatic transfer. Every payday a fixed amount moves from checking into a savings pot kept with a separate savings company, as long as enough is left in checking. For a year the pot grew like clockwork. This spring some months the money moves and some months it does not, though pay arrives every time. The bills are all paid on time.',
     'm-tax': 'A freelancer in Riverton filed a tax return in February and was promised a refund within six weeks. It is now May. The tax office website shows the return as received. A neighbor who filed the same week has had her refund for a month. The freelancer blames the online filing app.',
     'm-overtime': 'A warehouse worker in Riverton did forty hours of overtime over the holiday rush. The timeclock logged every hour, and the base pay arrived as usual. In the spring the warehouse was split into two teams, and overtime now needs a sign-off from the new team manager. The pay slip shows no overtime line at all.',
     'm-cushion': 'A nurse in Riverton moved to a new hospital in January, on the same salary. Since then the bills have gone out on time every month, and the bank app shows no missed payments. The savings pot, which used to fill nicely, now gets only small amounts. The new account has an overdraft cushion that tops up any bill the balance cannot cover.',
     'm-card': 'A couple in Riverton share one bank account with a card each, and each keeps the card in a phone wallet too. Last month the bank sent them both replacement cards with new numbers and new PINs. Since then her payments are declined at the register on some days and go through on others. His have not been declined once.',
-    'm-loan': 'A homeowner in Riverton got a letter in March: the mortgage had been sold to a new lender, and payments sent to the old lender would be passed on for a while. The autopay still goes to the old lender, as the letter said it could. The bank statement shows each payment leaving on time. The new lender has now sent a late notice and a fee.'
+    'm-loan': 'A homeowner in Riverton got a letter in March. The mortgage had been sold to a new lender, and payments sent to the old lender would be passed on for a while. The autopay still goes to the old lender, as the letter said it could. The bank statement shows each payment leaving on time. The new lender has now sent a late notice and a fee.'
   };
   var QUESTIONS = {
     'm-cushion': [['Did your pay change with the new job?', 'The salary is the same as before.'], ['Has the overdraft cushion been used?', 'The app shows it topping up a bill now and then.']],
     'm-rent': [['When did it start?', 'In May, the first payday after the hospital changed payroll companies.'], ['Did the bank find anything?', 'They said the autopay looked fine and set it up again anyway.']],
-    'm-refund': [['Did the store give you anything in writing?', 'A refund slip from the till, signed by the manager.'], ['Have you asked your own bank?', 'Not yet. I went back to the store first.']],
+    'm-refund': [['Did the store give you anything in writing?', 'A refund slip from the register, signed by the manager.'], ['Have you asked your own bank?', 'Not yet. I went back to the store first.']],
     'm-debit': [['When did you switch banks?', 'Five weeks ago, through the free switching service.'], ['Did the other bills go out?', 'Rent and the phone bill both went out on time.'],
       ['Was the gym payment set up by you or by the gym?', 'The gym collects it from my account each month. I signed a form when I joined.']],
     'm-save': [['Does pay always arrive on the same day?', 'Yes, the last working day of the month, every month.'], ['Did anything change this spring?', 'The bank moved us to its new app in March. We set everything up again that week.'],
@@ -49,11 +49,11 @@
       'Here the savings split from the same paycheck arrived on time, so the employer and the payroll run were fine. The money for checking was already late where the new payroll company handed it on, so the autopay ran before the pay had cleared. Setting up the autopay again changed nothing: the next month the pay was late again, and the rent waited for it.\n\n' +
       'In a made-up town with made-up rules, the fix is to ask payroll when their file reaches the bank, or to move the autopay to a day or two after payday. This is practice, not advice.'],
     'm-refund': ['How a card refund travels',
-      'A card refund makes the same trip as a purchase, backward. The store till records it and prints a slip. The store bank, which handles its card payments, sends it to the card network, such as Visa or Mastercard. The network passes it to the bank that issued your card, and that bank puts it on your statement. Each step can take a few working days.\n\n' +
+      'A card refund makes the same trip as a purchase, backward. The store register records it and prints a slip. The store bank, which handles its card payments, sends it to the card network, such as Visa or Mastercard. The network passes it to the bank that issued your card, and that bank puts it on your statement. Each step can take a few working days.\n\n' +
       'Here the refund had stopped at the store bank, which never sent the day\'s refunds on, so the slip was real but the money never left. The slip proves only the first step. A careful shopper asks the store for the reference number on the refund, which lets each bank trace it, and then asks their own bank to look for it. The fault sits between the last place the money is seen and the first place it is missing.\n\n' +
       'Keep refund slips. If a refund never arrives, your card issuer can open a dispute on your behalf.'],
     'm-debit': ['Who pushes and who pulls a payment',
-      'Money leaves an account in two ways. A standing order is pushed: you tell your bank to send a set amount on set dates, as with the rent here. A collection, called a direct debit in some countries and an automatic debit in others, is pulled: the company asks your bank for the money, and your bank pays only if it holds a signed permission, the mandate, for that company.\n\n' +
+      'Money leaves an account in two ways. A standing order is pushed: you tell your bank to send a set amount on set dates, as with the rent here. A collection, called a direct debit in some countries and an automatic debit in others, is pulled. The company asks your bank for the money, and your bank pays only if it holds a signed permission, the mandate, for that company.\n\n' +
       'When the account moved, the switching service copied the rent order but not the gym mandate. The gym asked for its fee, the new bank had no permission on file, and the payment bounced. The rent going out on time proved the account had money and was working. A careful customer asks the new bank to list the mandates it holds and sets up the missing one again.\n\n' +
       'In the first month after switching banks, check every regular payment once as it goes out. A gym will often waive the fee once the bank confirms the gap.'],
     'm-tax': ['Why received is not the same as processed',
@@ -73,7 +73,7 @@
       'The link between the bank and the savings app was dropping transfers now and then, so some months the money arrived and some months it did not. A monthly pattern like that is a link that drops items, not one that is broken. A careful saver lines up the checking statement against the pot history for each month. Money that left checking but never arrived points at the link or the app. Money that never left points at the rule or its balance check.\n\n' +
       'Look over your savings once a month. A missed transfer is easy to fix when it is fresh and easy to miss for a year.'],
     'm-card': ['How each card can have its own limit',
-      'Two cards can draw on one account. Each payment comes through the card network to the bank, which checks the account and then what belongs to that card alone: the card, its PIN, and its own limits, such as a daily cap. A phone wallet holds a copy of the card.\n\n' +
+      'Two cards can draw on one account. Each payment comes through the card network to the bank, which checks the account and then what belongs to that card alone. That is the card, its PIN, and its own limits, such as a daily cap. A phone wallet holds a copy of the card.\n\n' +
       'The replacement card had come with a lower daily limit than the old one, so her payments were declined once the day\'s total reached it, whatever their size. His card never failed, which proved the account and the network were fine. Her card, her wallet and her PIN passed every payment that reached them. A careful cardholder checks the card limits in the banking app, or asks the bank for the reason code on a declined payment. The bank records why every payment was declined.\n\n' +
       'The limits and settings of an old card do not always copy over to its replacement. The banking app lists them.'],
     'm-loan': ['How a mortgage payment follows a loan sale',
@@ -87,18 +87,18 @@
 
     // 1. The slip proves the store sent it; walk the path from the store to the statement.
     job('m-refund', [['Statement', 'dark'], ['Refund slip', 'steady']], { title: 'The refund never came',
-      story: 'The store till printed a signed refund slip two weeks ago, but nothing is on my statement. The store must have kept the money.',
-      parts: [p('supply', 0, 1, 'Store till'), p('meter', 1, 0, 'Refund slip', [0]), p('wire', 1, 1, 'Store bank', [0]), p('wire', 2, 1, 'Card network', [2]),
+      story: 'The store register printed a signed refund slip two weeks ago, but nothing is on my statement. The store must have kept the money.',
+      parts: [p('supply', 0, 1, 'Store register'), p('meter', 1, 0, 'Refund slip', [0]), p('wire', 1, 1, 'Store bank', [0]), p('wire', 2, 1, 'Card network', [2]),
         p('wire', 3, 1, 'My bank', [3]), p('load', 4, 1, 'Statement', [4])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'In Riverton a card refund starts at the store till, which prints a refund slip. The store\'s bank sends the refund on to the card network. The card network passes it to the bank that issued the card. That bank puts it on the statement.',
+        system: 'In Riverton a card refund starts at the store register, which prints a refund slip. The store\'s bank sends the refund on to the card network. The card network passes it to the bank that issued the card. That bank puts it on the statement.',
         modules: {},
-        parts: { 0: 'Store till: issues the refund.', 1: 'Refund slip: shows what the till sent.', 2: 'Store bank: the bank that takes the store\'s card payments.',
+        parts: { 0: 'Store register: issues the refund.', 1: 'Refund slip: shows what the register sent.', 2: 'Store bank: the bank that takes the store\'s card payments.',
           3: 'Card network: carries payments and refunds between the two banks.', 4: 'My bank: the bank that issued the card.', 5: 'Statement: what reaches the account.' },
         notes: ['Tip: a receipt proves the first step only. Walk the path from there, one handoff at a time.',
           'Symptom: refund slip issued, nothing on the statement. Check each handoff between the store and the statement.'] } },
-      { herring: 'Store till' }),
+      { herring: 'Store register' }),
 
     // 2. Rent goes out of the same account, so the account and the bank are cleared; only the gym's own path is left.
     job('m-debit', [['Gym', 'dark'], ['Landlord', 'steady']], { title: 'The gym payment bounced',

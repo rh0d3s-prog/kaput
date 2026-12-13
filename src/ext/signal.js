@@ -73,7 +73,7 @@ var sigDailyCache = {};
 function sigDailyFor(key) {
   if (sigDailyCache[key]) return sigDailyCache[key];
   var p = keyParts(key), level = SIG_DAY_LEVEL[new Date(p[0], p[1], p[2]).getDay()];
-  var rig = KS.generate2(hashStr('kaput-service-' + key), level), v = KS.validate(rig, 200000);
+  var rig = genDress(KS.generate2(hashStr('kaput-service-' + key), level)), v = KS.validate(rig, 200000);
   // The card says what the customer would see, in their voice (blocks' draftStory), not the generator's checklist.
   var say = '';
   try { if (window.KaputBlocks && v.C) say = window.KaputBlocks.draftStory(v.C, { fresh: true }); } catch (e) { say = ''; }
@@ -462,6 +462,8 @@ function sigCallHTML(g) {
 function sigTrayHTML(g) {
   var G = g.G, C = G.C, rig = g.rig, P = rig.parts, M = rig.modules || [], sel = sigSel(g), R = sigReadMap(G), h, sk = rig.skin, W = sigW(sk);
   var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '. Dimmed parts are cleared.</p>' : '';
+  // A question (swap it? sign it off?) takes the whole panel: under the part's own words it fell below a phone's panel.
+  if (!sel && g.endArm) return '<section class="tray asks">' + sigEndHTML(g) + '</section>';
   if (!sel) {
     // Name only what this bench has: a word group on the text bench, a module only where there is one.
     var hasM = (g.rig.modules || []).length > 0, what = g.rig.skin === 'text' ? 'a word group or a reader' : hasM ? 'a part, a port or a module' : 'a part';
@@ -487,7 +489,7 @@ function sigTrayHTML(g) {
     if (sigCallingAt(g, { m: sel.i })) return h + sigCallHTML(g) + '</section>';
     h += (g.info ? sigModInfoHTML(g, sel.i) : '<p class="sig-about"><button class="link" data-act="sig-info">About this module</button></p>');
     if (g.swapArm === sel.i) {
-      return h + '<div class="confirm" data-dismissible="sig-swap-no"><div><p>Swap <b>' + esc(m.name) + '</b>? ' + (sigBillScored(g) ? 'It adds ' : 'It counts as ' + swc + ' tests, and adds ') + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to the bill. ' +
+      return '<section class="tray live asks"><div class="tray-head"><h2>' + esc(m.name) + '</h2></div><div class="confirm" data-dismissible="sig-swap-no"><div><p>Swap <b>' + esc(m.name) + '</b>? ' + (sigBillScored(g) ? 'It adds ' : 'It counts as ' + swc + ' tests, and adds ') + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to the bill. ' +
         (sigKind(g.src).wrongEnds ? 'If the fault is outside it, this job ends there.' : 'If the fault is outside it, it is a wrong fix: ' + (sigBillScored(g) ? '' : KS.WRONG_COST + ' more tests, ') + 'the new module is still charged, and ' +
         (KS.MAX_WRONG - G.wrong === 1 ? 'it uses your last spare.' : 'it uses one of your ' + (KS.MAX_WRONG - G.wrong) + ' spares.')) + '</p>' +
         '<div class="actions"><button class="btn tool" data-act="sig-swap-yes">Yes, swap it</button><button class="btn" data-act="sig-swap-no">Not yet</button></div></div></div></section>';
@@ -1116,13 +1118,13 @@ ACT['sig-daily'] = function () {
 };
 ACT['sig-random'] = function (el) {
   var level = Math.max(0, Math.min(2, Number(el.getAttribute('data-level')) | 0)), seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
-  sigStart(KS.generate2(seed, level), { kind: 'random', level: level, seed: seed });
+  sigStart(genDress(KS.generate2(seed, level)), { kind: 'random', level: level, seed: seed });
 };
 // A generated inspection. Building one can take a moment, so it is built after the screen says so.
 ACT['sig-inspect'] = function (el) {
   var level = Math.max(0, Math.min(2, Number(el.getAttribute('data-level')) | 0)), seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
   toast('Preparing an inspection…');
-  var go2 = function () { sigStart(KS.generate2(seed, level, { inspect: true }), { kind: 'random', level: level, seed: seed, inspect: true }); };
+  var go2 = function () { sigStart(genDress(KS.generate2(seed, level, { inspect: true })), { kind: 'random', level: level, seed: seed, inspect: true }); };
   if (typeof setTimeout === 'function') setTimeout(go2, 30); else go2();
 };
 ACT['sig-job'] = function (el) {

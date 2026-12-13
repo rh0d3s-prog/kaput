@@ -50,7 +50,7 @@
   R.add({
     id: 'fj-lg-guard', shop: 'logic', grade: 5,
     title: 'New guard relay before the early shift',
-    story: 'A press is getting a new safety relay and a new 24 volt supply for its door switches. Fit them, load the new program, test every door, and run by 7:00.',
+    story: 'A press is getting a new safety relay and a new 24 volt supply for its door switches. Put them in, load the new program, test every door, and run by 7:00.',
     scene: 'A metal shop at 5 am. The press has three guard doors; the safety relay stops it if any door opens. The controller program was changed for the new relay. Stores bought this order of parts in a hurry, and the old cable to the controller loads programs slowly some days.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 15, unit: 'min', start: 300 }, ticks: 10,
@@ -62,8 +62,8 @@
     ],
     steps: [
       { id: 'pull', name: 'Pull the old relay, supply', on: ['you', 'helper'], dur: 1, line: 'Label every wire before it comes off.' },
-      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Press drive isolator off, your lock on, test it dead. The controller keeps its own supply.' },
-      { id: 'fit', name: 'Fit the new relay and supply', on: ['you', 'helper'], dur: 2, after: ['pull'], uses: ['relay', 'psu'], line: 'On the rail, wired to the labels.' },
+      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Press drive disconnect off, your lock on, test it dead. The controller keeps its own supply.' },
+      { id: 'fit', name: 'Put in the new relay and supply', on: ['you', 'helper'], dur: 2, after: ['pull'], uses: ['relay', 'psu'], line: 'On the rail, wired to the labels.' },
       { id: 'load', name: 'Load the new program', on: ['plc'], dur: 2, after: ['fit'], line: 'From the laptop, over the cable.' },
       { id: 'doors', name: 'Wire the door switches', on: ['you'], dur: 2, after: ['fit'], line: 'Two channels from each door to the relay.' },
       { id: 'test', name: 'Open every door, running', on: ['you', 'helper'], dur: 1, after: ['load', 'doors'], opt: true, line: 'Lock off, press running: one at the press, one at the doors. Each door must stop it.' },

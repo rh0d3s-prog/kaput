@@ -27,7 +27,7 @@
 .tri-go { min-width: 9rem; min-height: 52px; font-size: 1.2rem; }
 .tri-total { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
 .tri-big { font: 700 3.4rem/1 var(--f-head); font-variant-numeric: tabular-nums; }
-.tri-best { border-color: var(--ok); color: var(--ok); }
+.tri-best { border-color: var(--ok); color: color-mix(in srgb, var(--ok) 78%, var(--ink)); }
 .tri-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); max-width: 30rem; margin: 0; }
 .tri-figs > div { padding: .35rem .6rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .tri-figs > div:nth-child(2n) { border-right: 0; }

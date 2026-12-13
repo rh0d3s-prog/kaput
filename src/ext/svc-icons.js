@@ -49,7 +49,7 @@ var IC_MAP = {
   'sig-scope': ['scope', 'Reads the level and the pattern at this point.'],
   'sig-flip': ['flip', 'Then watch what changes.'],
   'sig-open': ['open', 'Takes the cover off, so the parts inside can be measured and fixed.'],
-  'sig-swap': ['swap', 'Fits a new module. It fixes a fault inside it, without telling you which part it was.'],
+  'sig-swap': ['swap', 'Puts in a new module. It fixes a fault inside it, without telling you which part it was.'],
   'sig-fix': ['fix', 'Replace it and name what was wrong with it.'],
   'sig-sense': ['', 'A sense costs a test and a little time.'],
   'sig-listen': ['listen', 'Hear it as it is now.'],

@@ -10,10 +10,10 @@
   var SC = (typeof module !== 'undefined' && module.exports) ? require('../signal-content.js') : root.KaputSignalContent;
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
-    'g2-bulbs': 'A twelve-year-old pickup that tows a camper every summer. With the engine running, the headlights shimmer on the shop wall, and the radio hums a tone that rises and falls with the engine speed. The owner has fitted new headlight bulbs twice since the spring, each time from the parts store. The battery is two years old and starts the truck fine.',
+    'g2-bulbs': 'A twelve-year-old pickup that tows a camper every summer. With the engine running, the headlights shimmer on the shop wall, and the radio hums a tone that rises and falls with the engine speed. The owner has installed new headlight bulbs twice since the spring, each time from the parts store. The battery is two years old and starts the truck fine.',
     'g2-tails': 'A compact SUV with a trailer hitch, back from a weekend at the lake. With the light switch on, the headlights throw a bright beam on the shop wall, but the gauges are unlit and nothing glows at the rear. The owner towed a small boat trailer on Saturday and unplugged it in the rain on Sunday. Nothing else on the car has been touched.',
     'g2-dome': 'A ten-year-old sedan in the bay with the driver door wide open. The dome light over the mirror stays dark. The owner put in a new bulb from the parts store this morning. The lamp has its own roof switch, a rocker on the lens, set to the door position, and the clock on the dash shows the right time.',
-    'g2-dim': 'An older pickup with a bench seat and round gauges. With the engine idling and the lights on, the beams on the shop wall look yellow and faint beside the truck in the next bay. The fuel needle sits where it always does. The owner fitted new headlight bulbs last week and saw no change.',
+    'g2-dim': 'An older pickup with a bench seat and round gauges. With the engine idling and the lights on, the beams on the shop wall look yellow and faint beside the truck in the next bay. The fuel needle sits where it always does. The owner installed new headlight bulbs last week and saw no change.',
     'g2-blower': 'A small crossover on a chilly morning. The fan knob is on the first speed and nothing moves behind the vents. The owner says the top speed still blows hard, and that the lower speeds quit one at a time over the last month. The blower sits behind the glove box, under the dash.',
     'g2-defrost': 'A hatchback on a frosty morning, the rear window white over. Pressing the defrost button lights the little lamp in it, but after ten minutes the glass is still cold and the frost has not moved. Last weekend the owner hauled a load of boards home through the hatch. The relays sit in the fuse box under the hood.',
     'g2-horn': 'A midsize sedan, back from the body shop a week ago with a new front bumper cover. Pressing the center of the steering wheel brings no sound at all from the front of the car. The brake lamps come on with the pedal. The horn sits behind the grille, and the bumper cover had to come off during the repair.',
@@ -36,12 +36,12 @@
   var HOW = {
     'g2-bulbs': ['How an alternator smooths its own output',
       'An alternator makes alternating current, and a set of diodes inside it turns that into the steady direct current a car runs on. A regulator, also inside the case, holds the voltage at the right level. When one of them fails, a ripple rides on the charge: lights shimmer with the engine, and the radio whines.\n\n' +
-      'Here the regulator inside the alternator had stopped holding the voltage steady and let it surge and dip many times a second. The charge cable and the fuse box passed that on unchanged, so the lights shimmered, the radio hummed, and the surges overheated the filaments until the bulbs failed. Watching the pattern at the battery and then where the charge leaves the alternator showed it was rough from the start, and taking the rear cover off found the part that made it so.\n\n' +
+      'Here the regulator inside the alternator had stopped holding the voltage steady and let it surge and dip many times a second. The charge cable and the fuse box passed that on unchanged, so the lights shimmered, the radio hummed, and the surges overheated the filaments until the bulbs failed. Watching the pattern at the battery and then where the charge leaves the alternator showed it was rough from the start. Taking the rear cover off found the part that made it so.\n\n' +
       'A shop checks for ripple with a scope or a meter on its AC setting at the battery while the engine runs.'],
     'g2-tails': ['Why the dash and the tail lamps go out together',
-      'In many cars the parking lamp circuit feeds the tail lamps, the plate light and the dash lights from one fuse, and the trailer socket takes its running lamp power from it too. When that fuse opens, the rear of the car and the gauges go dark together, while the headlights, on their own fuse, keep working.\n\n' +
-      'The headlights cleared the battery and the light switch. A meter at the tail fuse found nothing coming out of it. A wet trailer plug or a pinched trailer wire can draw enough current to blow it. A technician fits a new fuse of the same rating, then checks the trailer wiring before the next tow, because a new fuse blows too if the cause is still there.\n\n' +
-      'Never fit a bigger fuse than the label says. The fuse protects the wire.'],
+      'In many cars the parking lamp circuit feeds the tail lamps, the plate light and the dash lights from one fuse. The trailer socket takes its running lamp power from it too. When that fuse opens, the rear of the car and the gauges go dark together, while the headlights, on their own fuse, keep working.\n\n' +
+      'The headlights cleared the battery and the light switch. A meter at the tail fuse found nothing coming out of it. A wet trailer plug or a pinched trailer wire can draw enough current to blow it. A technician puts in a new fuse of the same rating, then checks the trailer wiring before the next tow, because a new fuse blows too if the cause is still there.\n\n' +
+      'Never put in a bigger fuse than the label says. The fuse protects the wire.'],
     'g2-dome': ['How a dome light knows the door is open',
       'A dome light usually has two ways to light. A plunger switch in the door jamb closes when the door opens and completes the lamp circuit. A rocker on the lamp can also turn it on, whatever the doors are doing. On many cars the same fuse keeps the clock and the radio memory alive.\n\n' +
       'The clock cleared the fuse. With the rocker on, the lamp lit, which cleared the socket and the new bulb and left the jamb switch. Jamb switches sit in the wet and the dirt and often stop closing. A technician presses the plunger by hand while watching the lamp, then checks the switch with a meter.\n\n' +
@@ -52,7 +52,7 @@
       'Disconnect the battery before you work on the alternator output stud. It is live all the time.'],
     'g2-blower': ['Why a blower works only on high',
       'A blower gets its slower speeds by passing its current through a resistor pack, a set of coils in the air duct where the airflow keeps them cool. The top speed skips the pack and feeds the motor straight from the fuse, often through a relay.\n\n' +
-      'The top speed ran the blower, which cleared the fuse, the motor plug and the motor itself, so a new motor would not have helped. A meter found power leaving the low speed contacts and none leaving the resistor pack. Packs fail from heat, often after a motor starts to drag and draw more current. A technician checks the motor current before fitting a new pack, so the new one lasts.\n\n' +
+      'The top speed ran the blower, which cleared the fuse, the motor plug and the motor itself, so a new motor would not have helped. A meter found power leaving the low speed contacts and none leaving the resistor pack. Packs fail from heat, often after a motor starts to drag and draw more current. A technician checks the motor current before putting in a new pack, so the new one lasts.\n\n' +
       'The pack can be hot after the blower runs. Let it cool before you reach into the duct.'],
     'g2-defrost': ['How a rear defroster heats the glass',
       'A rear defroster is a set of thin lines printed on the inside of the glass. A relay sends current to a tab bonded to one edge, the current crosses every line, and it leaves through a tab on the other edge to the body. The lines warm up and melt the frost. The lamp in the button shows only that the button was pressed.\n\n' +
@@ -64,7 +64,7 @@
       'The clock spring also carries the airbag circuit. Disconnect the battery and wait before you work near the steering wheel.'],
     'g2-window': ['Why door wires break at the hinge',
       'Every wire to a door, for the window, the locks and the mirror, crosses from the body into the door through a rubber boot near the hinge. Each time the door opens and closes, those wires flex. After many thousands of openings, the copper strands break inside the insulation, first now and then, then for good.\n\n' +
-      'The passenger window cleared the fuse. The meter found power leaving the master switch and nothing coming out of the hinge wiring, so the motor never got power and a new motor would not have moved the glass. A technician peels back the boot and flexes the wires while watching a meter, then splices in new wire with sealed connectors.\n\n' +
+      'The passenger window cleared the fuse. The meter found power leaving the master switch and nothing coming out of the hinge wiring. So the motor never got power and a new motor would not have moved the glass. A technician peels back the boot and flexes the wires while watching a meter, then splices in new wire with sealed connectors.\n\n' +
       'Delivery vans and taxis break these wires most often, because their doors open all day.']
   };
   function job(id, says, rig, more) {
@@ -90,8 +90,8 @@
         parts: { 0: 'Battery: normal, steady output.', 1: 'Light switch: on the stalk, on.', 2: 'Head fuse: protects the headlights.', 3: 'Headlights: both low beams.',
           4: 'Tail fuse: protects the tail lamps, the dash lights and the trailer socket.', 5: 'Tail feed: the fused feed to the rear lamps and the dash.',
           6: 'Tail lamps: the rear lamps and the plate light.', 7: 'Dash feed: carries the tail feed to the dash.', 8: 'Dash lights: the lights behind the gauges.' },
-        notes: ['Tip: when two things go dark together, look first at what they share. A load that still works clears what it shares too.',
-          'Symptom: tail lamps and dash dark together, headlights fine. Check the parts the two dark loads share.'] } },
+        notes: ['Tip: when two things go dark together, look first at what they share. A device that still works clears what it shares too.',
+          'Symptom: tail lamps and dash dark together, headlights fine. Check the parts the two dark lamps share.'] } },
       { herring: 'Dash lights' }),
 
     // 2. Grade 1. Two paths feed one lamp: the rocker on the lamp is the other path. The clock clears the fuse.
@@ -202,14 +202,14 @@
       modules: [{ id: 'alt', name: 'Alternator', line: 'The alternator on the engine. Take off its rear cover to reach the parts inside.', parts: [0, 1, 2] }],
       fault: [2, 'noisy'], kills: [{ p: 8 }],
       manual: {
-        system: 'The stator inside the alternator makes the charging current, and the electronics beside it turn that into a steady, smooth output. The charge cable carries it to the main fuse in the fuse box under the hood. From the fuse box, the battery, the light switch and the radio each take a branch of their own, and a volt gauge on the dash watches the battery. Each load shows what reaches it.',
+        system: 'The stator inside the alternator makes the charging current, and the electronics beside it turn that into a steady, smooth output. The charge cable carries it to the main fuse in the fuse box under the hood. From the fuse box, the battery, the light switch and the radio each take a branch of their own, and a volt gauge on the dash watches the battery. Each device shows what reaches it.',
         modules: { alt: 'Alternator: the stator, the rectifier and the regulator, behind the rear cover. Its output reaches the charge cable.' },
         parts: { 0: 'Stator: the windings that make the charging current.', 1: 'Rectifier: the diodes that turn the stator current one way.', 2: 'Regulator: holds the alternator output at the charging voltage.',
           3: 'Charge cable: the heavy cable from the alternator to the fuse box.', 4: 'Fuse box: the main fuse under the hood, where the charge cable ends and the branches begin.',
           5: 'Battery: two years old, on a cable of its own from the fuse box.', 6: 'Volt gauge: the dash gauge that watches the battery.', 7: 'Light switch: the headlight switch, on.',
-          8: 'Headlights: both low beams, with bulbs fitted last week.', 9: 'Radio feed: the radio fuse and its wire.', 10: 'Radio: the sound from the speakers.' },
+          8: 'Headlights: both low beams, with bulbs installed last week.', 9: 'Radio feed: the radio fuse and its wire.', 10: 'Radio: the sound from the speakers.' },
         notes: ['Tip: when the level is right and everything still shimmers, a quick reading says nothing. Watch the pattern, and find where smooth turns rough.',
-          'Symptom: every load shimmering with the engine speed. Causes: anything they share, from the alternator to the fuse box.'] } },
+          'Symptom: everything shimmering with the engine speed. Causes: anything they share, from the alternator to the fuse box.'] } },
       { herring: 'Headlights' })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

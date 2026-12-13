@@ -139,7 +139,7 @@ function viewSigManual() {
   var g = app.sig, h = topBar();
   if (!g) {
     return h + '<header class="section"><h1>Service manual</h1><p class="lede">A manual comes with each service job. Open a job first.</p></header>' +
-      '<div class="actions"><button class="btn tool" data-act="go" data-to="work">Work</button><button class="btn" data-act="go" data-to="service-guide">How to troubleshoot</button></div>';
+      '<div class="actions"><button class="btn tool" data-act="go" data-to="home">Play</button><button class="btn" data-act="go" data-to="service-guide">How to troubleshoot</button></div>';
   }
   h += '<header class="section"><p class="eyebrow">Service manual</p><h1>' + esc(g.rig.title) + '</h1>' +
     '<div class="actions"><button class="btn tool" data-act="sig-back">Back to the job</button><button class="btn" data-act="go" data-to="service-guide">How to troubleshoot</button></div></header>';
@@ -168,7 +168,7 @@ function viewSigGuide() {
   part('Proven or hunch', '<p class="lede">When you fix a part, you also name what is wrong with it. If only that fault still fits everything you measured, the job is stamped Proven. If others still fit, it is a Hunch, even when you are right. Name the wrong fault on the right part and it is a Wrong diagnosis.</p>');
   part('Rule things out', '<p class="lede">Suspects, on the bench, lists every part that could explain what you saw at the start. Cross one off by naming the step that cleared it: the reading that no fault on that part could have given. A guess does not count. Working this way keeps you honest about what you know.</p>');
   part('So what was it?', '<p class="lede">After the fix, the customer asks what happened. Pick the chain of cause and effect: what failed, what that did to the next part, and why the symptom looked the way it did. On a job proven at or under par, the third star waits for the right answer. Then the job’s card opens in your field manual.</p>');
-  return h + fitTopics('svc-guide', topics, 'Ideas') + '<div class="actions"><button class="btn tool" data-act="go" data-to="work">Work</button>' + (app.sig ? '<button class="btn" data-act="sig-back">Back to the job</button>' : '') + '</div>';
+  return h + fitTopics('svc-guide', topics, 'Ideas') + '<div class="actions"><button class="btn tool" data-act="go" data-to="home">Play</button>' + (app.sig ? '<button class="btn" data-act="sig-back">Back to the job</button>' : '') + '</div>';
 }
 SCREENS.manual = viewSigManual;
 SCREENS['service-guide'] = viewSigGuide;

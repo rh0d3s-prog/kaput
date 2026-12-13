@@ -102,7 +102,7 @@
   R.add({
     id: 'fj-en-leansaw', shop: 'engines', grade: 6,
     title: 'Saw that will not hold a tune',
-    story: 'A felling saw races at idle and bogs in the cut once it warms up. The owner fitted a new carb and tuned it twice; it ran right for a while each time. The crew wants it by noon.',
+    story: 'A felling saw races at idle and bogs in the cut once it warms up. The owner installed a new carb and tuned it twice; it ran right for a while each time. The crew wants it by noon.',
     scene: 'A 60 cc saw from a tree crew. The new carb came from an online seller a month ago. Cold, the saw idles fine and cuts clean for a few minutes. You have a pressure and vacuum tester, a can of carb cleaner, a tach, and the shop saw\'s carb, known good.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 660 }, ticks: 10,
@@ -112,8 +112,8 @@
     stock: [],
     steps: [
       { id: 'seals', name: 'Replace both crank seals', on: ['you'], dur: 3, opt: true, cost: 90, line: 'Clutch, flywheel and covers off, new seals pressed in on both sides.' },
-      { id: 'boot', name: 'Fit a new intake boot', on: ['you'], dur: 2, opt: true, cost: 20, line: 'Carb and filter box off to reach the rubber between the carb and the cylinder.' },
-      { id: 'carb', name: 'Fit a dealer carb', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A genuine carb from the dealer, set up on the tach.' },
+      { id: 'boot', name: 'Put in a new intake boot', on: ['you'], dur: 2, opt: true, cost: 20, line: 'Carb and filter box off to reach the rubber between the carb and the cylinder.' },
+      { id: 'carb', name: 'Put in a dealer carb', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A genuine carb from the dealer, set up on the tach.' },
       { id: 'back', name: 'Tune, cut and hand back', on: ['you'], dur: 1, line: 'A last tune on the tach, a test cut, and the saw back to the crew. The job ends here.' }
     ],
     rules: [
@@ -135,7 +135,7 @@
         reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', carb: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } },
       { id: 'spray', name: 'Mist cleaner round it, warm', dur: 1, cost: 5, again: 2, adds: ['hot'], line: 'Warmed up and idling, carb cleaner misted at each seal and joint in turn, one ear on the revs.',
         reads: { '': 'The revs never change wherever you mist.', seal: 'The revs jump when you mist behind the flywheel.', boot: 'The revs jump when you mist round the carb mount.' } },
-      { id: 'swap', name: 'Cut warm on the known-good carb', dur: 2, cost: 10, adds: ['hot'], line: 'The shop saw\'s carb fitted and set, then ten minutes of hard cutting and the tach.',
+      { id: 'swap', name: 'Cut warm on the known-good carb', dur: 2, cost: 10, adds: ['hot'], line: 'The shop saw\'s carb installed and set, then ten minutes of hard cutting and the tach.',
         reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } }
     ],
     how: ['Why a leak looks like the carb', 'A two-stroke breathes through its crankcase, so the case must be airtight. Air leaking in at a seal or the intake boot leans the mix, and a lean saw races, bogs and will not hold a tune, just like a bad carb. A seal can hold cold and leak only hot, so a cold leak test may pass. Test it warm, mist cleaner at each joint and listen for the revs, or try a carb you know is good. A tune that holds after a warm cut is the proof.']

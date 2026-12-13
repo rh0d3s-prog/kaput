@@ -17,9 +17,9 @@
     'bk-hub': 'A city bike with a three-speed gear hub and a twist shifter on the bar. Last week the owner carried it on a car rack for a long drive. Since then second gear feels vague and the bike barely pulls in it. On the stand the hub turns quietly, and the shifter clicks into each position.',
     'bk-coaster': 'A beach cruiser with no hand brakes, only a coaster brake in the rear hub: pedal backward to stop. Last weekend the owner took the back wheel off to fix a flat tire and put it back on. Now pedaling backward brings no braking at all, and the bike rolls on. The chain is snug and the wheel spins straight.',
     'bk-housing': 'A gravel bike with cable disc brakes. The owner rode it through a winter of salted roads and hosed it off after every ride. Now the rear lever feels gritty and heavy and is slow to come back, while the front stays crisp. The new pads the owner bought are still in their packet.',
-    'bk-chain': 'A road bike with about eight thousand miles on it, ridden mostly in the same few gears. Last week the owner fitted a new chain at home, the first in all those miles. Now, when he stands up to climb, the pedals give and jump forward with a clunk, mostly in his favorite gears. Pedaling gently on the flat, it feels fine.',
+    'bk-chain': 'A road bike with about eight thousand miles on it, ridden mostly in the same few gears. Last week the owner installed a new chain at home, the first in all those miles. Now, when he stands up to climb, the pedals give and jump forward with a clunk, mostly in his favorite gears. Pedaling gently on the flat, it feels fine.',
     'bk-drag': 'A commuter bike with cable disc brakes, ridden through a wet winter and parked outside at work. The owner says it feels like riding uphill all the time. On the stand the rear wheel stops after half a turn with the lever let go, and the pads can be heard gripping at the back. The front wheel spins on and on. The owner tightened the rear cable at home last month because the lever felt loose.',
-    'bk-creak': 'A carbon road bike, two years old, ridden hard on weekend group rides. A sharp creak comes with every pedal stroke, and it drives the owner and the group mad. Another shop pressed in a new bottom bracket last month, and the creak came back on the first ride. The owner has a second, pricier bottom bracket in a bag and wants it fitted.'
+    'bk-creak': 'A carbon road bike, two years old, ridden hard on weekend group rides. A sharp creak comes with every pedal stroke, and it drives the owner and the group mad. Another shop pressed in a new bottom bracket last month, and the creak came back on the first ride. The owner has a second, pricier bottom bracket in a bag and wants it installed.'
   };
   var MOVES = { 'bk-coast': 'free', 'bk-index': 'walk', 'bk-piston': 'twoneeds', 'bk-hub': 'ports', 'bk-drag': 'walk', 'bk-coaster': 'flip', 'bk-housing': 'split',
     'bk-chain': 'guess', 'bk-creak': 'shape' };
@@ -48,7 +48,7 @@
       'This is why most shops offer a free tune a month or two after a new bike sale.'],
     'bk-piston': ['Why a disc brake needs both pistons',
       'A hydraulic disc brake turns a light squeeze at the lever into a strong clamp at the rotor. The master cylinder pushes fluid down the hose, and the fluid pushes a piston on each side of the caliper. Each piston presses a pad, and the rotor is squeezed between them.\n\n' +
-      'A spongy lever that pulls to the bar points to air in the hose. Here the lever was firm, so the push was getting through, and the check found the right push in the hose and from the inner piston, with too little from the outer one. Mud and grit on a piston make it stick in its seal, so it barely moves and its pad never presses hard. Oil on the pads gives the same firm lever and poor bite, which is why the pads were suspects too. A mechanic pulls the pads, cleans the pistons and eases them in and out.\n\n' +
+      'A spongy lever that pulls to the bar points to air in the hose. Here the lever was firm, so the push was getting through. The check found the right push in the hose and from the inner piston, with too little from the outer one. Mud and grit on a piston make it stick in its seal, so it barely moves and its pad never presses hard. Oil on the pads gives the same firm lever and poor bite, which is why the pads were suspects too. A mechanic pulls the pads, cleans the pistons and eases them in and out.\n\n' +
       'Use only the fluid the brake is made for: mineral oil and DOT fluid ruin each other\'s seals.'],
     'bk-hub': ['How a gear hub picks its gear',
       'A gear hub keeps its gears sealed inside the rear hub. A cable from the shifter runs to a joint on the axle, and the length of cable pulled there tells the hub which gear to use. Planet gears inside give a different ratio in each position, and pawls pass the drive to the hub shell.\n\n' +
@@ -64,7 +64,7 @@
       'A hose sends water into housings and bearings. Wipe the bike down or use a gentle rinse instead.'],
     'bk-chain': ['Why a new chain can skip',
       'A chain stretches as its pins and rollers wear, and the cogs wear to match it: the valleys between their teeth stretch into hooks. An old chain and old cogs still mesh with each other, so a worn drive can feel fine until one part is changed.\n\n' +
-      'The new chain had the right pitch, and the old cogs did not. Under a hard push its rollers rode up the hooked teeth and jumped, so a slow turn under load showed the drive smooth up to the chain and skipping from the cogs on. A mechanic checks the chain with a wear gauge and replaces it before it passes the mark, which saves the cogs. Once the cogs are hooked, they are replaced with the chain.\n\n' +
+      'The new chain had the right pitch, and the old cogs did not. Under a hard push its rollers rode up the hooked teeth and jumped. So a slow turn under load showed the drive smooth up to the chain and skipping from the cogs on. A mechanic checks the chain with a wear gauge and replaces it before it passes the mark, which saves the cogs. Once the cogs are hooked, they are replaced with the chain.\n\n' +
       'A chain that skips only in the gears you use most is a strong sign the cogs are worn.'],
     'bk-drag': ['Why a brake drags with the lever let go',
       'A cable disc caliper has an arm that the cable pulls to push the pad onto the rotor. A return spring brings the arm back when the lever is let go, and the arm turns on a pivot that needs to move freely.\n\n' +
@@ -233,7 +233,7 @@
 
     // 9. Stand up to pedal: if the creak stops, the whole pedal side is cleared without reaching the pressed-in bottom bracket; then sit and watch the shape on the saddle side.
     job('bk-creak', [['Ride feel', 'flickering']], { title: 'Creak on every pedal stroke',
-      story: 'A sharp creak comes with every pedal stroke, and it spoils the ride feel. A new bottom bracket did not fix it, so the other one must have been a dud. Fit the better bottom bracket.',
+      story: 'A sharp creak comes with every pedal stroke, and it spoils the ride feel. A new bottom bracket did not fix it, so the other one must have been a dud. Put in the better bottom bracket.',
       parts: [p('supply', 0, 2, 'Rider'), p('switch', 1, 1, 'Seated', [0], { on: 1 }), p('wire', 2, 1, 'Saddle rails', [1]), p('wire', 3, 1, 'Seatpost', [2]),
         p('wire', 1, 3, 'Pedals', [0]), p('wire', 2, 3, 'Cranks', [4]), p('wire', 3, 3, 'Bottom bracket', [5], { b: 1 }), p('or', 4, 2, 'Frame', [3, 6]),
         p('load', 5, 2, 'Ride feel', [7])],

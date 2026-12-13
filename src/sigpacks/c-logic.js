@@ -11,13 +11,13 @@
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
     'lg-start': 'A small conveyor at the end of a packing line. It has a hinged guard over the belt and a green start button on a post beside it. This morning the operator closed the guard and pressed start, and nothing moved. The lamp that shows the guard is closed is lit. The lamp beside the start button has not come on all day.',
-    'lg-drive': 'A plant room on the roof of a workshop, with an extract fan run from a drive in a steel cabinet. The fan stopped some time yesterday and nobody noticed until the paint shop began to smell. On the cabinet door two lamps are lit, one for mains and one for run. A fitter worked inside the cabinet on Monday to tighten a gland.',
+    'lg-drive': 'A machine room on the roof of a workshop, with an exhaust fan run from a drive in a steel cabinet. The fan stopped some time yesterday and nobody noticed until the paint shop began to smell. On the cabinet door two lamps are lit, one for main power and one for run. A technician worked inside the cabinet on Monday to tighten a gland.',
     'lg-hall': 'A long hallway in an office, with a light that can be turned on from either end. The switch by the front door has been left on and the hall stays unlit. Nobody has tried the one by the back door, because the back office has been empty for a month. The lamp in the fixture was changed yesterday and it made no difference.',
     'lg-door': 'A walk-in cold room behind a restaurant kitchen, with an inner door and an outer door. A buzzer on the wall is there to sound whenever a door is left unlatched. Since last night it has not stopped, even with both doors pulled shut and latched. A small lamp over the inner door shows that it is latched. The cooks have taped a towel over the buzzer.',
     'lg-press': 'A stamping press in a small metal shop. Before the motor can run, four things have to be right: the guard down, oil pressure up, the die clamped and the key turned. This morning all four look right from the operator side and the motor does nothing. The lamp that shows the guard is down is lit. There is no lamp for the other three.',
     'lg-backup': 'A stairwell in a three-story office building, with an exit light over the door. It runs from the building supply, and from its own battery when the supply goes off. During the monthly test the caretaker switched the stairwell breaker off, and the exit light went out and stayed out. The charge gauge on the battery box reads normal. The battery was replaced in the spring.',
     'lg-probes': 'A dye bath in a textile plant, with three temperature probes in the same tank. The display shows whichever reading at least two of them agree on, so one bad probe cannot spoil a batch. The display reads normal and the batches are fine. For two days, though, the amber lamp that warns of a disagreement between the probes has been lit. The night shift wants to know if it can be left alone.',
-    'lg-stairs': 'A staircase in a town house, with a light controlled from a switch downstairs and a switch upstairs. Changing either one is meant to change the light, whichever way the other is set. For a week it has done as it pleases, and the family has given up guessing which way to set them. Right now both are set to on and the light is lit. An electrician fitted the unit in the ceiling last year.',
+    'lg-stairs': 'A staircase in a town house, with a light controlled from a switch downstairs and a switch upstairs. Changing either one is meant to change the light, whichever way the other is set. For a week it has done as it pleases, and the family has given up guessing which way to set them. Right now both are set to on and the light is lit. An electrician installed the unit in the ceiling last year.',
     'lg-level': 'A rinse tank on a plating line, kept full by a pump. A control compares the level in the tank with a fixed reference and runs the pump only while the tank is low. This morning the tank was found overflowing onto the floor with the pump still running. The water is plainly over the top mark. The operator has shut the supply valve by hand for now.',
     'lg-twohand': 'A small trimming press at a print shop. It has two buttons set wide apart, one for each hand, so the operator cannot reach under the blade while it comes down. A new operator noticed yesterday that the blade comes down with only the left one pressed. Right now the left one is held with a clamp and the right one is not touched, and the valve that drives the blade is open.',
     'lg-guard': 'The yearly safety check on a stamping press, before the insurance visit. Nobody has reported anything wrong, and the press has run every shift this month. The motor is supposed to run only with the guard down, the side door shut and the key turned. All three are in place now and the motor is running. The sheet for the check asks for each one to be proven, not assumed.'
@@ -33,8 +33,8 @@
       'The lamps did the first half of the work for free. The guard lamp was lit, so the guard side was fine. The start lamp was unlit, so the fault was on the start side, before the gate. One reading at the button showed the signal leaving it and not arriving at the gate.\n\n' +
       'With an AND, look at each input before you blame the gate. The gate is usually right.'],
     'lg-drive': ['A drive needs more than its signal',
-      'A motor drive has one job, to turn its run signal into power for the motor, but it needs three things to do it: the run signal, mains power, and a go-ahead that says it is safe. Take any one away and the fan is still. From the fan alone you cannot tell which.\n\n' +
-      'The two lamps cleared two of the three for free: mains was reaching the drive and so was the run signal. That left the go-ahead from the cabinet door. The door contact had been knocked out of line when the fitter worked in the cabinet, and it sent nothing with the door shut.\n\n' +
+      'A motor drive has one job, to turn its run signal into power for the motor. It needs three things to do it: the run signal, main power, and a go-ahead that says it is safe. Take any one away and the fan is still. From the fan alone you cannot tell which.\n\n' +
+      'The two lamps cleared two of the three for free: main power was reaching the drive and so was the run signal. That left the go-ahead from the cabinet door. The door contact had been knocked out of line when the fitter worked in the cabinet, and it sent nothing with the door shut.\n\n' +
       'Before you condemn an expensive part, check that it has everything it needs to work.'],
     'lg-hall': ['Either switch can light the hall',
       'An OR passes power when any one of its inputs has it. Two switches into an OR give a light that either end of the hall can turn on. It also means one side can cover for the other: with one side broken the light still works from the other end.\n\n' +
@@ -117,19 +117,19 @@
       { herring: 'Buzzer' }),
 
     // 3. A drive with supports (SUPPORTS in src/signal.js): it needs its run signal, power and an enable. Two lamps clear two of the three.
-    job('lg-drive', [['Fan', 'dark'], ['Mains lamp', 'steady'], ['Run lamp', 'steady']], { title: 'Fan drive will not run',
-      story: 'The extract fan will not run. The mains lamp and the run lamp on the panel are both lit, and the fan does not turn. The drive is the expensive part, so I hope it is not that.',
-      parts: [p('supply', 0, 0, 'Mains'), p('supply', 0, 2, 'Control power'), p('switch', 1, 0, 'Isolator', [0], { on: 1 }), p('switch', 1, 1, 'Door contact', [1], { on: 1 }),
-        p('switch', 1, 2, 'Run switch', [1], { on: 1 }), p('load', 2, 0, 'Mains lamp', [2]), p('wire', 2, 1, 'Permit lead', [3]), p('load', 2, 2, 'Run lamp', [4]),
+    job('lg-drive', [['Fan', 'dark'], ['Main lamp', 'steady'], ['Run lamp', 'steady']], { title: 'Fan drive will not run',
+      story: 'The exhaust fan will not run. The main lamp and the run lamp on the panel are both lit, and the fan does not turn. The drive is the expensive part, so I hope it is not that.',
+      parts: [p('supply', 0, 0, 'Main power'), p('supply', 0, 2, 'Control power'), p('switch', 1, 0, 'Disconnect', [0], { on: 1 }), p('switch', 1, 1, 'Door contact', [1], { on: 1 }),
+        p('switch', 1, 2, 'Run switch', [1], { on: 1 }), p('load', 2, 0, 'Main lamp', [2]), p('wire', 2, 1, 'Permit lead', [3]), p('load', 2, 2, 'Run lamp', [4]),
         p('buffer', 3, 1, 'Drive', [4, 2, 6], { u: ['power', 'enable'] }), p('load', 4, 1, 'Fan', [8])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'The drive turns the fan when the run switch asks. To work it also needs mains power through the isolator, and a go-ahead from the contact on the cabinet door, which comes down its own wire. A lamp shows the mains after the isolator and another shows the run signal. The fan shows what reaches it.',
+        system: 'The drive turns the fan when the run switch asks. To work it also needs main power through the disconnect, and a go-ahead from the contact on the cabinet door, which comes down its own wire. A lamp shows the power after the disconnect and another shows the run signal. The fan shows what reaches it.',
         modules: {},
-        parts: { 0: 'Mains: the power feed for the drive.', 1: 'Control power: the supply for the control signals.', 2: 'Isolator: the mains isolator on the cabinet, on.',
-          3: 'Door contact: closed while the cabinet door is shut.', 4: 'Run switch: the run switch on the panel, on.', 5: 'Mains lamp: lit by the mains after the isolator.',
+        parts: { 0: 'Main power: the power feed for the drive.', 1: 'Control power: the supply for the control signals.', 2: 'Disconnect: the main switch on the cabinet, on.',
+          3: 'Door contact: closed while the cabinet door is shut.', 4: 'Run switch: the run switch on the panel, on.', 5: 'Main lamp: lit by the power after the disconnect.',
           6: 'Permit lead: the wire that carries the go-ahead from the door contact to the drive.', 7: 'Run lamp: lit by the run signal.', 8: 'Drive: runs the fan from the run signal, given power and a go-ahead.',
-          9: 'Fan: the extract fan.' },
+          9: 'Fan: the exhaust fan.' },
         notes: ['Tip: a part that needs several things to work stops when any one is missing. Find which one before you blame the part.',
           'Symptom: the fan still with both lamps lit. Causes: the go-ahead, the drive, or the fan.'] } },
       { herring: 'Drive' }),

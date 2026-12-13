@@ -8,8 +8,8 @@
   var SC = (typeof module !== 'undefined' && module.exports) ? require('../signal-content.js') : root.KaputSignalContent;
   function p(t, x, y, n, i, o) { var q = { t: t, x: x, y: y, n: n, i: i || [] }; if (o) for (var k in o) q[k] = o[k]; return q; }
   var SCENES = {
-    'ti-clean': 'A trade-in tray at a phone refurbisher, twenty phones deep. Each one is graded before it is wiped and resold, and a phone that fails a test sells for parts. This one looks spotless and the screen is bright. The test app has a button for each function, and the torch, the vibration and the speaker are all off.',
-    'ti-torch': 'A phone traded in at a carrier store, with a clean screen and a case that kept the corners sharp. The customer checked every box on the condition form. The screen is bright and the battery shows most of its charge. The torch, the vibration and the speaker test are all switched off in the test app.',
+    'ti-clean': 'A trade-in tray at a phone refurbisher, twenty phones deep. Each one is graded before it is wiped and resold, and a phone that fails a test sells for parts. This one looks spotless and the screen is bright. The test app has a button for each function, and the flashlight, the vibration and the speaker are all off.',
+    'ti-torch': 'A phone traded in at a carrier store, with a clean screen and a case that kept the corners sharp. The customer checked every box on the condition form. The screen is bright and the battery shows most of its charge. The flashlight, the vibration and the speaker test are all switched off in the test app.',
     'ti-stereo': 'A recent phone with two speakers, one at the top by the earpiece and one at the bottom by the port, so videos play in stereo. It came in from a student who used it mostly with earbuds. The screen is bright. The speaker test in the test app is off, so neither speaker has played anything yet.',
     'ti-charge': 'A phone traded in after three years in a work pocket. It charges from a cable and also from a wireless pad, and both meet at the charge chip on the lower board. The port and the chip sit under the lower shield, which takes a few minutes to lift. Nothing is plugged in yet, and the pad is switched off.',
     'ti-cam': 'A phone traded in by a parent who used it mostly for photos of the kids. It came in with a worn case and a clean lens. The screen is bright and the battery is well charged. The camera app is closed, so the camera has done nothing since the phone arrived.',
@@ -21,13 +21,13 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'ti-clean': ['How a trade-in phone is graded',
-      'A refurbisher runs every phone through a test app before it is wiped and resold. The battery feeds the power chip, which holds the main rail steady for the screen and for each function: the torch through its driver, the vibration motor, and the speaker through the audio amp.\n\n' +
-      'This phone was clean. A bright screen proved the power chip and the rail, and nothing after them. The battery had to be read on its own, because the power chip covers for a tired one. Each function had to be turned on and seen or heard working: the torch lit, the phone buzzed, the speaker played. Only then could it be graded as fully working.\n\n' +
+      'A refurbisher runs every phone through a test app before it is wiped and resold. The battery feeds the power chip, which holds the main rail steady for the screen and for each function. Those are the flashlight through its driver, the vibration motor, and the speaker through the audio amp.\n\n' +
+      'This phone was clean. A bright screen proved the power chip and the rail, and nothing after them. The battery had to be read on its own, because the power chip covers for a tired one. Each function had to be turned on and seen or heard working: the flashlight lit, the phone buzzed, the speaker played. Only then could it be graded as fully working.\n\n' +
       'Looks are graded separately from function. A spotless phone can still fail a test, and a scuffed one can be perfect inside.'],
-    'ti-torch': ['How a phone torch is driven',
-      'The torch is a bright LED beside the camera. It cannot run straight from the rail: a small driver chip feeds it a set current, so it is bright but not burned out. The same LED fires as the camera flash. The torch button in the test app switches the driver on.\n\n' +
-      'The driver had gone weak, so the LED only glowed dimly. With the torch off nothing showed it, and the customer may never have used it. A tester turns the torch on and compares its brightness with a known good phone of the same model. A dim LED with a healthy rail points at the driver or the LED itself.\n\n' +
-      'A dim flash also spoils low-light photos, so a phone with this fault is graded down even if the owner never used the torch.'],
+    'ti-torch': ['How a phone flashlight is driven',
+      'The flashlight is a bright LED beside the camera. It cannot run straight from the rail: a small driver chip feeds it a set current, so it is bright but not burned out. The same LED fires as the camera flash. The flashlight button in the test app switches the driver on.\n\n' +
+      'The driver had gone weak, so the LED only glowed dimly. With the flashlight off nothing showed it, and the customer may never have used it. A tester turns the flashlight on and compares its brightness with a known good phone of the same model. A dim LED with a healthy rail points at the driver or the LED itself.\n\n' +
+      'A dim flash also spoils low-light photos, so a phone with this fault is graded down even if the owner never used the flashlight.'],
     'ti-stereo': ['How stereo speakers check each other',
       'The audio amp drives two speakers, one at the top beside the earpiece and one at the bottom beside the port. Each has its own lead on the board, and the speaker itself touches the board through small sprung contacts instead of a plug.\n\n' +
       'The top contacts had corroded, so the top speaker played quietly while the bottom one was full. With the speaker test off nothing showed it, and in earbuds the owner would never notice. A tester plays a test tone and listens to each end. The loud side shows what normal sounds like and clears the amp they share. A meter on the top lead then read full, which left the contacts after it.\n\n' +
@@ -41,8 +41,8 @@
       'The crystal was running slow, so frames came out late. The preview looked alive but lagged and stuttered, and fast moments came out blurred. A tester opens the camera and pans across something with fine detail, then records a short video and checks it plays smoothly. A technician puts a scope on the crystal and measures its frequency.\n\n' +
       'A camera that works but lags is still graded down. Buyers notice a slow camera before almost anything else.'],
     'ti-face': ['How face unlock is tested from outside',
-      'Face unlock needs two lights at the top of the phone: a dot projector that throws thousands of invisible infrared dots on the face, and a flood light that lights the face for the infrared camera. Two driver chips under the top shield run them, fed from the main rail through the sensor lead.\n\n' +
-      'This phone was clean. With face unlock off, nothing showed whether the drivers and their lights worked, and the shield hid the drivers themselves. A tester turns face unlock on and checks both lights where they come out, using a phone camera without an infrared filter or a test screen in the app. A good feed going in and good light coming out prove the drivers without lifting the shield. The battery is read on its own, because the power chip covers for a tired one.\n\n' +
+      'Face unlock needs two lights at the top of the phone. One is a dot projector that throws thousands of invisible infrared dots on the face. The other is a flood light that lights the face for the infrared camera. Two driver chips under the top shield run them, fed from the main rail through the sensor lead.\n\n' +
+      'This phone was clean. With face unlock off, nothing showed whether the drivers and their lights worked, and the shield hid the drivers themselves. A tester turns face unlock on and checks both lights where they come out, using a phone camera without an infrared filter or a test screen in the app. Good feed in and good light out prove the drivers without lifting the shield. The battery is read on its own, because the power chip covers for a tired one.\n\n' +
       'Face unlock parts are paired to the board at the factory. A replaced dot projector usually stops face unlock working for good.']
   };
   function job(id, says, rig) {
@@ -53,15 +53,15 @@
   // The test bench phone: battery, power chip, main rail and screen, and three functions the test app turns on.
   function phone() {
     return [p('supply', 0, 2, 'Battery'), p('regulator', 1, 2, 'Power chip', [0]), p('wire', 2, 2, 'Main rail', [1]), p('load', 3, 0, 'Screen', [2]),
-      p('switch', 3, 1, 'Torch button', [2], { on: 0 }), p('buffer', 4, 1, 'Flash driver', [4]), p('load', 5, 1, 'Flash', [5]),
+      p('switch', 3, 1, 'Light button', [2], { on: 0 }), p('buffer', 4, 1, 'Flash driver', [4]), p('load', 5, 1, 'Flash', [5]),
       p('switch', 3, 3, 'Buzz button', [2], { on: 0 }), p('load', 4, 3, 'Vibration', [7]),
       p('switch', 3, 4, 'Ring button', [2], { on: 0 }), p('buffer', 4, 4, 'Audio amp', [9]), p('load', 5, 4, 'Speaker', [10])];
   }
   var MANUAL = {
-    system: 'The battery feeds the power chip, which holds the main rail at a steady level for the screen and every function. The torch button runs the flash through its driver, the buzz button runs the vibration motor, and the ring button runs the speaker through the audio amp. Each driver brings its feed up to full level. With a function off, nothing after it shows anything, healthy or not.',
+    system: 'The battery feeds the power chip, which holds the main rail at a steady level for the screen and every function. The flashlight button runs the flash through its driver, the buzz button runs the vibration motor, and the ring button runs the speaker through the audio amp. Each driver brings its feed up to full level. With a function off, nothing after it shows anything, healthy or not.',
     modules: {},
     parts: { 0: 'Battery: normal, steady output.', 1: 'Power chip: holds the main rail at a normal level.', 2: 'Main rail: feeds the screen and every function.', 3: 'Screen: bright at normal level.',
-      4: 'Torch button: the torch test in the test app.', 5: 'Flash driver: feeds the LED a full, steady level.', 6: 'Flash: the LED beside the camera, bright at normal level.',
+      4: 'Light button: the flashlight test in the test app.', 5: 'Flash driver: feeds the LED a full, steady level.', 6: 'Flash: the LED beside the camera, bright at normal level.',
       7: 'Buzz button: the vibration test in the test app.', 8: 'Vibration: the vibration motor.', 9: 'Ring button: the speaker test in the test app.',
       10: 'Audio amp: brings the sound up to full level for the speaker.', 11: 'Speaker: loud at normal level.' },
     notes: ['Tip: a bright screen proves the rail and nothing after it. The power chip holds the rail steady from any battery, so the battery is read on its own. Turn each function on and see or hear it work.', DONE]
@@ -101,14 +101,14 @@
       parts: [p('supply', 0, 2, 'Battery'), p('regulator', 1, 2, 'Power chip', [0]), p('wire', 2, 2, 'Main rail', [1]), p('load', 3, 0, 'Screen', [2]),
         p('switch', 3, 1, 'Camera app', [2], { on: 0 }), p('clock', 3, 2, 'Clock crystal'), p('and', 4, 1, 'Camera chip', [4, 5]),
         p('wire', 5, 1, 'Image lead', [6]), p('load', 6, 1, 'Preview', [7]),
-        p('switch', 3, 3, 'Torch button', [2], { on: 0 }), p('buffer', 4, 3, 'Flash driver', [9]), p('load', 5, 3, 'Flash', [10])],
+        p('switch', 3, 3, 'Light button', [2], { on: 0 }), p('buffer', 4, 3, 'Flash driver', [9]), p('load', 5, 3, 'Flash', [10])],
       modules: [], fault: [5, 'slow'], limit: { min: 30 },
       manual: {
-        system: 'The battery feeds the power chip, which holds the main rail steady for the screen and every function. The camera app powers the camera chip, which needs both that feed and the timing from the crystal before it sends frames down the image lead to the preview on the screen. The torch button runs the flash through its driver. With a function off, nothing after it shows anything, healthy or not.',
+        system: 'The battery feeds the power chip, which holds the main rail steady for the screen and every function. The camera app powers the camera chip, which needs both that feed and the timing from the crystal before it sends frames down the image lead to the preview on the screen. The flashlight button runs the flash through its driver. With a function off, nothing after it shows anything, healthy or not.',
         modules: {},
         parts: { 0: 'Battery: normal, steady output.', 1: 'Power chip: holds the main rail at a normal level.', 2: 'Main rail: feeds the screen and every function.', 3: 'Screen: bright at normal level.',
           4: 'Camera app: opens the camera.', 5: 'Clock crystal: sets the pace of the camera with a steady clock.', 6: 'Camera chip: needs power and the clock, and passes the clock on as frames.',
-          7: 'Image lead: camera chip to the screen.', 8: 'Preview: the live picture in the camera app, at normal level.', 9: 'Torch button: the torch test in the test app.',
+          7: 'Image lead: camera chip to the screen.', 8: 'Preview: the live picture in the camera app, at normal level.', 9: 'Light button: the flashlight test in the test app.',
           10: 'Flash driver: feeds the LED a full, steady level.', 11: 'Flash: the LED beside the camera.' },
         notes: ['Tip: a function that comes on is not finished with a glance. Seeing it work is not the same as measuring it.', DONE] } }),
 

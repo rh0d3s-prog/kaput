@@ -21,7 +21,7 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'mi-house': ['What a home inspector checks on the wiring',
-      'The service feeds the main breaker, and branch circuits run from the panel to the rooms: here the kitchen counter outlets through a GFCI, and the porch light, the bathroom fan and the disposal, each behind its own wall switch.\n\n' +
+      'The service feeds the main breaker, and branch circuits run from the panel to the rooms. Here they are the kitchen counter outlets through a GFCI, and the porch light, the bathroom fan and the disposal, each behind its own wall switch.\n\n' +
       'This house was sound. A tester lit in the kitchen proved the service, the main breaker and the kitchen circuit, and nothing more. Each switch had to be turned on and its load seen working: the porch light lit, the fan running, the disposal turning. Only then was nothing left that could still be wrong.\n\n' +
       'An inspector also presses the test button on every GFCI outlet and checks that it cuts the power and resets.'],
     'mi-fan': ['Why a new fan can still be wired poorly',
@@ -34,7 +34,7 @@
       'Old galvanized steel pipe scales up from the inside over decades. Low flow upstairs in an old house is a common finding.'],
     'mi-spigot': ['How a frozen pipe shows on the other spigot',
       'Many houses in cold places feed the outside spigots through one shutoff valve indoors. In the fall the valve is closed and the spigots are opened to drain, so no water sits in the pipes through the wall. Water left in one freezes and splits the pipe.\n\n' +
-      'The side pipe had split inside the wall over the winter. With the shutoff closed nothing showed it. Once the valve was opened, water poured out of the split whether the side spigot was open or not, so almost nothing reached the side hose, and the back hose ran low as well. The low back hose was only the victim. An inspector opens the valve, runs each spigot in turn, and listens at the wall for water where there is no tap.\n\n' +
+      'The side pipe had split inside the wall over the winter. With the shutoff closed nothing showed it. Once the valve was opened, water poured out of the split whether the side spigot was open or not. So almost nothing reached the side hose, and the back hose ran low as well. The low back hose was only the victim. An inspector opens the valve, runs each spigot in turn, and listens at the wall for water where there is no tap.\n\n' +
       'Disconnect hoses before a freeze. A hose left on holds water in the pipe even with a frost-free spigot.'],
     'mi-garage': ['How an inspector walks a long run',
       'The garage breaker feeds the cable that runs under the lawn to the garage. In the garage it meets a junction box, and the garage lead takes it from there through the wall switch to the light.\n\n' +

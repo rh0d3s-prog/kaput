@@ -65,7 +65,7 @@ const lit = T => (/<button class="tab" data-act="go" data-to="(\w+)" aria-curren
     Q.sane('playtest last page');
   } else A.expect(false, 'the seeded playtest save did not draw a job list');
   const E = boot({ hash: '#playtest' });
-  A.expect(/data-to="work">Find a job</.test(E.html()) && !/data-to="service"/.test(E.html()), 'an empty report sends the player to Work, not to the retired All service jobs page');
+  A.expect(/data-to="home">Find a job</.test(E.html()) && !/data-to="service"/.test(E.html()), 'an empty report sends the player to Play, not to the retired All service jobs page');
 }
 
 /* ---------- the changelog: one version a page ---------- */

@@ -41,12 +41,12 @@
       'Outdoor connections fail far more often than cable does, because water gets in and corrodes the contacts. Real outdoor joints belong in sealed, weatherproof boxes.'],
     L04: ['What a regulator does',
       'Electronics such as a display need one exact, steady voltage. The supply feeds a fuse, and the fuse feeds a regulator. The regulator takes whatever live input it gets and holds its output at that one level, so the display gets the same clean voltage every time.\n\n' +
-      'Here the regulator had died: power reached its input, and nothing came out. The volts gauge read normal because it sits before the regulator. A technician measures both sides of the part. Good in and nothing out puts the fault in the regulator. Had the reading before the regulator been pulled low as well, that would have been a different failure of the same part, one that drags its own feed down, and the repair ticket has to say which one it was.\n\n' +
+      'Here the regulator had died: power reached its input, and nothing came out. The volts gauge read normal because it sits before the regulator. A technician measures both sides of the part. Good in and nothing out puts the fault in the regulator. Had the reading before the regulator been pulled low as well, that would have been a different failure of the same part, one that drags its own feed down. The repair ticket has to say which one it was.\n\n' +
       'Writing down how a part failed, not only which part, matters. It tells the next person whether to look for a cause, such as heat or too much load, or treat it as plain wear.'],
     L05: ['Why a loose contact flickers',
-      'Mains power reaches the work light through a fuse and a switch. Every joint along the way has to press metal firmly against metal so current can cross it without a gap.\n\n' +
+      'Wall power reaches the work light through a fuse and a switch. Every joint along the way has to press metal firmly against metal so current can cross it without a gap.\n\n' +
       'The fuse sat loosely in its clips, so the contact kept breaking for a moment and making again. Each break is a gap in the power, and the light flickers. Shaking the bench moves the fuse, which is why footsteps made it worse. The panel gauge is before the fuse, so it stays steady. A meter shows an average and can read normal at the faulty point. A scope shows the gaps. An electrician also looks for heat or discoloring on the clips, because a loose contact sparks and warms up.\n\n' +
-      'Mains voltage can kill. Switch off and isolate the circuit before you touch a fuse holder, and replace clips that have lost their spring.'],
+      'House voltage can kill. Turn off the breaker before you touch a fuse holder, and replace clips that have lost their spring.'],
     L06: ['How to test a part that is switched off',
       'One supply feeds the main fuse, and after it the circuit splits into two branches: one through the lamp fuse to the lamp, one through the fan switch to the fan. Anything before the split affects both branches. Anything after it affects only its own branch.\n\n' +
       'The main fuse was making poor contact, so the power after it kept dropping out. The lamp flickered, and the fan would have stuttered too, but it was switched off and showed nothing. Turning the fan on is a test in itself: if the fan stutters too, the fault is in what they share, and the lamp fuse is cleared. A fan that runs smoothly would have pointed at the lamp branch instead.\n\n' +
@@ -54,26 +54,26 @@
     L07: ['How a sealed controller is tested',
       'A power pack takes the supply, fuses it and lights a power light to show it is live. The controller takes that feed, and a driver inside it switches full power out to the fan through the output lead. In real fans the driver is usually a transistor or relay that turns a small control signal into the full current a motor needs.\n\n' +
       'The driver had failed, so nothing left the controller even though power arrived. The green light proves only that the power pack is putting power out. It says nothing about the controller. A technician reads the terminals where wires leave each box: power out of the pack and nothing out of the controller puts the fault inside the controller, with no cover removed.\n\n' +
-      'Read a sealed box at its terminals before you open it. Opening covers takes time and, on mains equipment, exposes live parts.'],
+      'Read a sealed box at its terminals before you open it. Opening covers takes time and, on equipment that plugs in, exposes live parts.'],
     L08: ['Why a regulated display can hide low power',
       'The battery feeds a strap and then the main lead, and the main lead splits. One branch goes through a regulator to the display. The other runs straight to the pump. The regulator holds the display at its exact voltage across a wide range of input. The pump gets whatever arrives.\n\n' +
       'The main lead had a high resistance, perhaps corrosion or damaged strands, so voltage was lost along it. The regulator made up the difference, so the display stayed bright and crisp. The pump has no such help, so it slowed down. That is why a working display does not prove the power is fine. A technician measures at the battery and at the far end of the main lead while the pump runs. A big difference between the two points is a voltage drop in that lead.\n\n' +
       'Motors and lamps show low voltage. Regulated electronics hide it until it is very low.'],
     L09: ['Why a switched-off appliance can still drain a line',
       'The supply feeds one shared line. The lamp hangs straight off it. The heater and fan cords also hang off it, each behind its own switch. A switch only stops current beyond itself. The cord between the feed and the switch is live all the time.\n\n' +
-      'The heater cord was shorted before its switch: its two conductors were touching through damaged insulation, not solidly enough to blow a fuse, so current flowed through the fault instead of through the heater. That heavy current dragged the shared line down, and the lamp dimmed. Turning the heater off did nothing, because the fault sits on the live side of the switch. A real electrician unplugs or disconnects one branch at a time and watches the lamp come back.\n\n' +
+      'The heater cord was shorted before its switch. Its two conductors were touching through damaged insulation, not solidly enough to blow a fuse, so current flowed through the fault instead of through the heater. That heavy current dragged the shared line down, and the lamp dimmed. Turning the heater off did nothing, because the fault sits on the live side of the switch. A real electrician unplugs or disconnects one branch at a time and watches the lamp come back.\n\n' +
       'A cord or plug that feels warm while its appliance is off is a fire risk. Unplug it and replace it, and do not tape over damaged insulation.'],
     L10: ['How an amplifier passes a signal along',
-      'Power comes in on the cable, lights the pilot lamp and feeds the amp board. On the board the sound signal flows in stages: the preamp lifts the small input to a working level, a jumper carries it across the board, and the power amp boosts it enough to move the speaker cone.\n\n' +
+      'Power comes in on the cable, lights the pilot lamp and feeds the amp board. On the board the sound signal flows in stages: the preamp lifts the small input to a working level, and a jumper carries it across the board. The power amp boosts it enough to move the speaker cone.\n\n' +
       'The jumper had lost its connection, so the signal never reached the power amp, and the speaker stayed silent. The pilot lamp proves only that power arrived. A technician traces the signal stage by stage: present after the preamp, missing at the power amp, and the gap lies between them. Swapping the whole board would fix it too, but it costs a board to replace one small link.\n\n' +
       'Swapping whole modules is fast, but you learn nothing, and the old board often has nothing wrong with it except one cheap part.'],
     L11: ['Why you measure before you buy',
       'The supply feeds the pump through a fuse, the pump driver and the pump lead. A fuse is a deliberate weak point: a thin link that melts if too much current flows, so a fault burns out the fuse instead of the wiring.\n\n' +
       'The fuse had blown, so nothing went further and the pump sat silent. The owner blamed the expensive driver, but a dead driver and a blown fuse look the same from the pond. A technician measures before buying anything. No power arriving at the driver clears it without a cent spent on parts, and the trouble is then nearer the supply, where the fuse is the usual place to look.\n\n' +
-      'A fuse blows for a reason. If a new one blows again, look for what is drawing too much current downstream before fitting a third. Never fit a bigger fuse than the circuit is rated for.'],
+      'A fuse blows for a reason. If a new one blows again, look for what is drawing too much current downstream before you put in a third. Never put in a bigger fuse than the circuit is rated for.'],
     L12: ['Why a bulb dies again and again',
       'The battery feeds a regulator, which holds the lamp lead at one steady, normal voltage. The lamp lead carries that to the lamp. A bulb is built for that voltage: at the right level its filament glows hot and lasts for a long time.\n\n' +
-      'The regulator had failed high, letting too much voltage through. The filament ran hotter, glared, and burned out early. A new bulb only repeated the story. Bulb life falls steeply with overvoltage: running a filament bulb a few percent too high can cut its life roughly in half. A technician measures the lamp lead before fitting another bulb. A reading well above normal clears the bulb and points upstream.\n\n' +
+      'The regulator had failed high, letting too much voltage through. The filament ran hotter, glared, and burned out early. A new bulb only repeated the story. Bulb life falls steeply with overvoltage: running a filament bulb a few percent too high can cut its life roughly in half. A technician measures the lamp lead before putting in another bulb. A reading well above normal clears the bulb and points upstream.\n\n' +
       'When a part fails the same way twice, treat it as a victim. Find what is feeding it before you replace it again.'],
     L13: ['How an inspection is different from a repair',
       'The supply feeds the volts gauge and the fuse. The fuse feeds the fan switch, and the switch feeds the fan. In a repair someone tells you what is wrong. In an inspection nobody does, and the job is to prove every function works, or find the one that does not.\n\n' +
@@ -81,7 +81,7 @@
       'Sometimes nothing is wrong. An inspector who always finds a fault is guessing, and a sign-off is only worth something when every function was tested.'],
     L14: ['Why you predict a reading before you take it',
       'The supply feeds the cord, then a fuse, then the lead to the lamp. In a working circuit each part passes on nearly the full voltage, so the reading at every point should be about the same as at the supply.\n\n' +
-      'The cord had developed a high resistance, perhaps broken strands inside the insulation, so it lost voltage and the lamp glowed dim. Everything after the cord read low, and everything before it read normal. A technician who says what a working circuit should show before each reading spots the first point that disagrees, and the fault sits between the last good reading and the first bad one.\n\n' +
+      'The cord had developed a high resistance, perhaps broken strands inside the insulation, so it lost voltage and the lamp glowed dim. Everything after the cord read low, and everything before it read normal. A technician who says what a working circuit should show before each reading spots the first point that disagrees. The fault sits between the last good reading and the first bad one.\n\n' +
       'A lamp cord that is damaged inside can also run warm where the strands are broken. Replace cords that flicker when moved or feel warm.']
   };
 
@@ -166,13 +166,13 @@
       guide: [{ s: 'p2', k: 'scope', why: 'The level is fine everywhere, so the meter cannot tell these parts apart.', go: 'Use the scope here. It costs two and shows the pattern.' }] },
     { title: 'Flickering work light',
       story: 'The work light flickers. The volts gauge on the panel reads normal and steady.',
-      parts: [p('supply', 0, 0, 'Mains'), p('meter', 1, 1, 'Volts', [0]), p('fuse', 1, 0, 'Fuse', [0]), p('switch', 2, 0, 'Switch', [2], { on: 1 }),
+      parts: [p('supply', 0, 0, 'Wall power'), p('meter', 1, 1, 'Volts', [0]), p('fuse', 1, 0, 'Fuse', [0]), p('switch', 2, 0, 'Switch', [2], { on: 1 }),
         p('load', 3, 0, 'Work light', [3])],
       modules: [], fault: [2, 'gappy'],
       manual: {
-        system: 'Mains power feeds a panel gauge and, through a fuse and a switch, the work light. Every point should carry a normal, steady signal. A meter reads only the level. A scope also shows the shape: steady, noisy, gappy and so on.',
+        system: 'Wall power feeds a panel gauge and, through a fuse and a switch, the work light. Every point should carry a normal, steady signal. A meter reads only the level. A scope also shows the shape: steady, noisy, gappy and so on.',
         modules: {},
-        parts: { 0: 'Mains: normal, steady supply.', 1: 'Volts: panel gauge on the mains side of the fuse.', 2: 'Fuse: passes its input on. Held by a spring clip at each end.',
+        parts: { 0: 'Wall power: normal, steady supply.', 1: 'Volts: panel gauge on the supply side of the fuse.', 2: 'Fuse: passes its input on. Held by a spring clip at each end.',
           3: 'Switch: front panel control. A sprung contact inside closes when it is on.', 4: 'Work light: shows level, and steady or flickering.' },
         notes: ['Tip: a flicker at a normal level is a shape problem. The meter reads the level, so it reads normal everywhere. The scope costs two and shows the shape.',
           'Symptom table: flicker at full brightness. Causes: noise on the line, or a contact that keeps dropping out.'] } }),
@@ -274,16 +274,16 @@
         modules: { amp: 'Amp board: preamp, jumper, power amp and speaker. Needs a live feed from the cable. Swap cost: four.' },
         parts: { 1: 'Cable: carries the supply to the lamp and the board.', 2: 'Pilot lamp: on when the cable is live.', 3: 'Preamp: brings any live input to normal level.',
           4: 'Jumper: links the preamp to the power amp.', 5: 'Power amp: brings any live input to normal level.', 6: 'Speaker: plays what it receives.' },
-        notes: ['Tip: a swap is quick but dear. If a cover and a reading or two can find the part, that is the cheaper repair.',
+        notes: ['Tip: a swap is quick but costly. If a cover and a reading or two can find the part, that is the cheaper repair.',
           'Symptom: speaker silent, pilot lamp on. Everything up to the board is cleared for free.'] } }),
 
     // 11. The bill: a part fitted on a guess is charged, right or wrong.
     job('L11', { says: [['Pump', 'dark']], move: 'guess', idea: 'The bill', herring: 'Pump driver',
-      scene: 'A garden pump sits silent beside the pond. The owner has already priced a new pump driver at three hundred and eighty dollars and wants it fitted today. Every part on the feed has its own price, and labor runs at ninety dollars an hour. The bill at the end shows what your time and your parts cost.',
-      note: { h: 'Mind the bill', b: 'Every test adds minutes, and every part you fit is charged, right or wrong. The fair bill is the cheapest that still guarantees proof. A guess at the dear part can cost more than all the tests.' },
+      scene: 'A garden pump sits silent beside the pond. The owner has already priced a new pump driver at three hundred and eighty dollars and wants it installed today. Every part on the feed has its own price, and labor runs at ninety dollars an hour. The bill at the end shows what your time and your parts cost.',
+      note: { h: 'Mind the bill', b: 'Every test adds minutes, and every part you put in is charged, right or wrong. The fair bill is the cheapest that still guarantees proof. A guess at the costly part can cost more than all the tests.' },
       guide: [{ s: 'p2', k: 'meter', why: 'The owner wants this one replaced. It is the most expensive part on the bench.', go: 'Measure it before you buy it. A reading costs two minutes.' }] },
     { title: 'Pump will not run',
-      story: 'The pump will not run. I am sure it is the pump driver. Just fit a new one.',
+      story: 'The pump will not run. I am sure it is the pump driver. Just put in a new one.',
       parts: [p('supply', 0, 0, 'Supply'), p('fuse', 1, 0, 'Fuse', [0], { fix: { min: 2, usd: 2 } }), p('buffer', 2, 0, 'Pump driver', [1], { fix: { min: 45, usd: 380 } }),
         p('wire', 3, 0, 'Pump lead', [2]), p('load', 4, 0, 'Pump', [3])],
       modules: [], fault: [1, 'dead'],
@@ -292,7 +292,7 @@
         modules: {},
         parts: { 0: 'Supply: normal, steady output.', 1: 'Fuse: passes its input on. Two dollars to replace.', 2: 'Pump driver: brings any live input to normal level. Three hundred and eighty dollars to replace.',
           3: 'Pump lead: carries the drive to the pump.', 4: 'Pump: runs on what it receives.' },
-        notes: ['Tip: a part fitted on a guess is charged even when it was not the problem. Measure first, and the bill pays only for the part that fixes it.',
+        notes: ['Tip: a part installed on a guess is charged even when it was not the problem. Measure first, and the bill pays only for the part that fixes it.',
           'Price list: fuse two dollars, pump lead five, pump driver three hundred and eighty, pump sixty.'] } }),
 
     // 12. Comebacks: a new part where the trouble shows goes the same way as the old one.

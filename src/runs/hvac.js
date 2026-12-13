@@ -66,7 +66,7 @@
       { id: 'plenum', name: 'Make the plenum transition', on: ['helper'], dur: 2, line: 'Sheet metal cut and folded to join the new furnace to the old duct.' },
       { id: 'pull', name: 'Pull the old furnace', on: ['you'], dur: 1, after: ['off'], line: 'Disconnect everything and wheel it clear on the dolly.' },
       { id: 'set', name: 'Set the new furnace', on: ['you', 'helper'], dur: 1, after: ['pull'], uses: ['furn'], line: 'Down the stairs and onto its base, the two of you.' },
-      { id: 'vent', name: 'Fit the vent and drain', on: ['helper'], dur: 1, after: ['set'], uses: ['vent'] },
+      { id: 'vent', name: 'Put in the vent and drain', on: ['helper'], dur: 1, after: ['set'], uses: ['vent'] },
       { id: 'gas', name: 'Gas, wiring and plenum', on: ['you'], dur: 2, after: ['set', 'plenum'], line: 'The gas line joined and soap-tested, the thermostat wired, the plenum fastened and sealed.' },
       { id: 'haul', name: 'Haul the old one out', on: ['helper'], dur: 1, after: ['pull'], line: 'Up the stairs and onto the truck.' },
       { id: 'start', name: 'Start up and test', on: ['you'], dur: 1, after: ['vent', 'gas'], uses: ['ign'], line: 'Watch a full heat cycle, check the gas pressure and the flame.' }
@@ -109,7 +109,7 @@
       { id: 'run', name: 'Run a long heat cycle', on: ['furn'], dur: 3, opt: true, sets: ['long'], line: 'Thermostat up five degrees: the furnace runs 45 minutes, as it does on the coldest night.' },
       { id: 'drain', name: 'Re-pitch vent and trap', on: ['you', 'furn'], dur: 3, opt: true, cost: 250, clears: ['long'], line: 'Furnace off. The new vent run re-hung with fall back to the furnace, the trap cleaned and primed.' },
       { id: 'sw', name: 'New pressure switch', on: ['you', 'furn'], dur: 1, opt: true, cost: 150, clears: ['long'], line: 'Furnace off. The switch the code names, swapped for a new one.' },
-      { id: 'fan', name: 'New inducer motor', on: ['you', 'furn'], dur: 2, opt: true, cost: 380, clears: ['long'], line: 'Furnace off. The exhaust fan motor unbolted and a new one fitted.' },
+      { id: 'fan', name: 'New inducer motor', on: ['you', 'furn'], dur: 2, opt: true, cost: 380, clears: ['long'], line: 'Furnace off. The exhaust fan motor unbolted and a new one installed.' },
       { id: 'back', name: 'Cycle it and hand back', on: ['you'], dur: 1, line: 'A heat cycle from cold, the bill to the family. The job ends here.' }
     ],
     rules: [

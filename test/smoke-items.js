@@ -8,7 +8,7 @@ const S = require('../src/signal.js'), SC = require('../src/signal-content.js');
 const { boot } = require('./harness.js');
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'sigpacks')).filter(n => n.endsWith('.js')).sort()) require('../src/sigpacks/' + f);
 
-const T = boot({ ext: 'window.__x = { item: sigItemFor, icon: sigItemIcon, part: sigPartIcon, load: sigLoadIcon, tw: sigTypeWords, tf: sigToolFor, pics: SIG_ITEM_PICS, rules: SIG_ITEM_RULES, tools: SIG_ITEM_TOOLS, formal: sigFormal, name: sigItemName };' });
+const T = boot({ ext: 'window.__x = { item: sigItemFor, icon: sigItemIcon, part: sigPartIcon, load: sigLoadIcon, tw: sigTypeWords, tf: sigToolFor, pics: SIG_ITEM_PICS, rules: SIG_ITEM_RULES, shopParts: SHP_PARTS, tools: SIG_ITEM_TOOLS, formal: sigFormal, name: sigItemName };' });
 const X = T.sandbox.__x;
 const balanced = h => (h.match(/<(path|rect|circle)\b/g) || []).length > 0 && !/undefined|NaN/.test(h);
 
@@ -55,8 +55,10 @@ for (const set of SC.sets()) {
   }
   if (n) share[set.id] = hit / n;
 }
-const dead = X.rules.map((r, i) => (used.has(i) ? '' : String(r[0]))).filter(Boolean);
-T.expect(dead.length === 0, 'every rule matches some authored part (' + dead.slice(0, 6).join(' ') + ')');
+// Walk-ins, shop dailies and checkups name their parts from SHP_PARTS: a rule may serve those alone.
+const shopNames = [].concat(...Object.values(X.shopParts).map(L => [].concat(...Object.values(L)))).map(n => n.toLowerCase());
+const dead = X.rules.map((r, i) => (used.has(i) || shopNames.some(n => r[0].test(n)) ? '' : String(r[0]))).filter(Boolean);
+T.expect(dead.length === 0, 'every rule matches some part (' + dead.slice(0, 6).join(' ') + ')');
 T.expect(wireNamedWrong.length === 0, 'a lead named after what it feeds stays a lead (' + wireNamedWrong.slice(0, 6).join(', ') + ')');
 T.expect(tasteWrong.length === 0, 'nobody tastes a resting time, raw flour or a rack (' + tasteWrong.slice(0, 8).join(', ') + ')');
 const low = Object.keys(share).filter(id => share[id] < 0.33);

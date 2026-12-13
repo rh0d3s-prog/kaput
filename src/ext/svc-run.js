@@ -249,18 +249,20 @@ function runBoardHTML(r, G) {
   if (C.steps.some(function (st) { return !st.on.length; })) rows.push(free);
   var h = '<div class="run-board" style="--n:' + n + '" role="img" aria-label="Timeline: ' + esc(KR.clock(C, G.t)) + ' now">';
   h += '<span class="run-lane run-axis"></span>';
-  for (var t = 0; t < n; t++) h += '<span class="run-tick' + (t === G.t ? ' now' : '') + (t < G.t ? ' past' : '') + '" style="grid-column:' + (t + 2) + '">' + (t % 2 === 0 ? esc(KR.clock(C, t).replace(/ (am|pm)$/, '')) : '') + '</span>';
+  var dues = C.rules.filter(function (ru) { return ru.k === 'by' && ru.t < n; }).map(function (ru) { return ru.t; });   // two times due close together share one word
+  var word = dues.filter(function (d, i) { return dues.indexOf(d) === i && !dues.some(function (x) { return x < d && d - x < 3; }); });
+  for (var t = 0; t < n; t++) h += '<span class="run-tick' + (word.some(function (d) { return Math.abs(d - t) < 2; }) ? ' by-due' : '') + (t === G.t ? ' now' : '') + (t < G.t ? ' past' : '') + '" style="grid-column:' + (t + 2) + '">' + (t % 2 === 0 ? esc(KR.clock(C, t).replace(/ (am|pm)$/, '')) : '') + '</span>';
   rows.forEach(function (row, ri) {
     var gr = ri + 2;
     h += '<span class="run-lane" style="grid-row:' + gr + '">' + esc(row.name) + '</span>';
     h += '<span class="run-track" style="grid-row:' + gr + ';grid-column:2 / span ' + n + '"></span>';
     row.blocks.forEach(function (b) {
       var a = Math.min(b.a, n - 1), e = Math.min(Math.max(b.b, b.a + 1), n);
-      h += '<span class="run-blk ' + b.cls + (e - a < 2 && n > 9 && sgPhone() ? ' run-tiny' : '') + '" style="grid-row:' + gr + ';grid-column:' + (a + 2) + ' / ' + (e + 2) + '" title="' + esc(b.name) + '">' + (e - a < 2 && n > 9 && sgPhone() ? '<span aria-hidden="true">' + (/check/.test(b.cls) ? '?' : /done/.test(b.cls) ? '✓' : '…') + '</span><span class="sr-only">' + esc(b.name) + '</span>' : esc(b.name)) + '</span>';
+      var tiny = e - a < 2 && n > 9 && (sgPhone() || window.innerWidth < 1000);   // one narrow column: a mark, not two cut letters
+      h += '<span class="run-blk ' + b.cls + (tiny ? ' run-tiny' : '') + '" style="grid-row:' + gr + ';grid-column:' + (a + 2) + ' / ' + (e + 2) + '" title="' + esc(b.name) + '">' + (tiny ? '<span aria-hidden="true">' + (/check/.test(b.cls) ? '?' : /done/.test(b.cls) ? '✓' : '…') + '</span><span class="sr-only">' + esc(b.name) + '</span>' : '<span class="run-nm">' + esc(b.name) + '</span>') + '</span>';
     });
   });
-  var dues = C.rules.filter(function (ru) { return ru.k === 'by' && ru.t < n; }).map(function (ru) { return ru.t; });   // two times due close together share one word
-  C.rules.forEach(function (ru) { if (ru.k === 'by' && ru.t < n) h += '<span class="run-due" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (ru.t + 2) + '" title="' + esc(runRuleText(C, ru)) + '">' + (dues.some(function (d) { return d < ru.t && ru.t - d < 3; }) ? '' : '<i>Due</i>') + '</span>'; });
+  C.rules.forEach(function (ru) { if (ru.k === 'by' && ru.t < n) h += '<span class="run-due" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (ru.t + 2) + '" title="' + esc(runRuleText(C, ru)) + '">' + (word.indexOf(ru.t) < 0 ? '' : '<i>Due</i>') + '</span>'; word = word.filter(function (d) { return d !== ru.t; }); });
   h += '<span class="run-now" style="grid-row:1 / span ' + (rows.length + 1) + ';grid-column:' + (Math.min(G.t, n - 1) + 2) + '" aria-hidden="true"></span>';
   return h + '</div>';
 }

@@ -51,7 +51,7 @@
     id: 'fj-pl-prv', shop: 'plumbing', grade: 5,
     title: 'New main valve and pressure valve',
     story: 'Cut out a seized main shut-off and the pressure valve after it, and sweat in new ones. The family wants water back by 11:30.',
-    scene: 'A crawlspace entry by the meter. The main shut-off will not turn and the house pressure swings. You shut the street at the curb valve, an old one that turns stiff. The new pressure valve came back from another job in an opened box, and the flux tin was left open in the van all summer.',
+    scene: 'A crawlspace entry by the meter. The main shut-off will not turn and the house pressure swings. You shut the street at the curb valve, an old one that turns stiff. The new pressure valve came back from another job in an opened box, and the flux can was left open in the van all summer.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 540 }, ticks: 16,
     words: { card: 'Job card', stock: 'Van stock', checks: 'Look and test' },
@@ -59,7 +59,7 @@
     stock: [
       { id: 'valve', name: 'New ball valve', cost: 28, fresh: 30 },
       { id: 'prv', name: 'Pressure valve', cost: 95, fresh: 140, line: 'In an opened box, back from another job.' },
-      { id: 'flux', name: 'Solder and flux', cost: 6, fresh: 12, line: 'The tin sat open in the van.' }
+      { id: 'flux', name: 'Solder and flux', cost: 6, fresh: 12, line: 'The can sat open in the van.' }
     ],
     steps: [
       { id: 'build', name: 'Build the new valves', on: ['you'], dur: 2, uses: ['valve', 'prv'], line: 'Ball valve, unions and pressure valve, dry-fit on the bench.' },
@@ -83,9 +83,9 @@
     ],
     cases: [[], ['letby'], ['grit'], ['flux'], ['letby', 'grit'], ['letby', 'flux']],
     checks: [
-      { id: 'look', name: 'Look over the van stock', dur: 0, cost: 0, line: 'Open the box and the tin.', reads: { '': 'A clean valve in its box. Flux in the tin.', grit: 'A clean valve in its box. Flux in the tin.', flux: 'A clean valve in its box. Flux in the tin.' } },
+      { id: 'look', name: 'Look over the van stock', dur: 0, cost: 0, line: 'Open the box and the can.', reads: { '': 'A clean valve in its box. Flux in the can.', grit: 'A clean valve in its box. Flux in the can.', flux: 'A clean valve in its box. Flux in the can.' } },
       { id: 'bench', name: 'Bench-test the pressure valve', dur: 1, cost: 0, line: 'On the test bottle in the van, with a gauge.', reads: { '': 'Holds steady at the mark.', grit: 'Creeps slowly up past the mark.' } },
-      { id: 'tin', name: 'Tin a scrap of pipe', on: ['you'], dur: 1, cost: 2, line: 'Flux and solder on an offcut, a few dollars of material.', reads: { '': 'The solder flows round in a bright ring.', flux: 'The solder balls up and rolls off.' } }
+      { id: 'can', name: 'Tin a scrap of pipe', on: ['you'], dur: 1, cost: 2, line: 'Flux and solder on an offcut, a few dollars of material.', reads: { '': 'The solder flows round in a bright ring.', flux: 'The solder balls up and rolls off.' } }
     ],
     how: ['Why a drained line has to be soldered at once', 'Solder only flows into a clean, dry, hot joint. Water left in the pipe soaks up the torch heat, and the joint never gets hot enough. A curb valve that lets water by keeps feeding the line, so the pipe must be drained and sweated together, with the bench work already done.']
   });
@@ -98,7 +98,7 @@
   R.add({
     id: 'fj-pl-well', shop: 'plumbing', grade: 6,
     title: 'The well pump that never rests',
-    story: 'The well pump starts by itself with every tap shut, day and night. The last plumber fitted a new check valve at the tank: no change. The family wants water by 4:00.',
+    story: 'The well pump starts by itself with every tap shut, day and night. The last plumber installed a new check valve at the tank: no change. The family wants water by 4:00.',
     scene: 'A farmhouse on a drilled well. 250 feet of buried plastic line run from the well to the tank in the basement, with a branch off it to the pool. Recharging the tank air slowed the cycling once, for a week. You have gauges, a leak microphone and a pressure logger.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 480 }, ticks: 16,

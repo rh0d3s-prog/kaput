@@ -62,7 +62,7 @@ var SB_SHOPS = {
   cooking: ['kitchen', ['Soup', 'Roast', 'Rice', 'Sauce']],
   hvac: ['hvac', ['Vent', 'Coil', 'Blower', 'Radiator']],
   appliance: ['electric', ['Drum motor', 'Heater', 'Pump', 'Door lock']],
-  baking: ['kitchen', ['Loaf', 'Cake', 'Pastry', 'Biscuits'], { 'switch': 'Oven' }],
+  baking: ['kitchen', ['Loaf', 'Cake', 'Pastry', 'Cookies'], { 'switch': 'Oven' }],
   computers: ['network', ['Laptop', 'Printer', 'Camera', 'TV']],
   clinical: ['clinic', ['Pulse', 'Reflex', 'Breathing', 'Balance']],
   money: ['process', ['Invoice', 'Payslip', 'Report', 'Order']],

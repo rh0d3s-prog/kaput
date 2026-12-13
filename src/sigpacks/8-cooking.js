@@ -74,7 +74,7 @@
       'Use a probe thermometer in the thickest part. It tells you when the middle is done, whatever the timer says.'],
     'ck-butter': ['How a butter sauce holds together',
       'A butter sauce such as beurre blanc is an emulsion: tiny drops of butterfat held in a little wine reduction. It holds only while it is warm, not hot. Above about 140 degrees F the drops run together, and the fat separates out as a greasy layer.\n\n' +
-      'Each new batch of butter split the same way, because the trouble was before it: the reduction had boiled down to almost nothing and was still boiling hard when the butter went in. With so little liquid and so much heat, the butterfat had nothing to hold on to. Fresh butter could never fix that, so every remake came back. A cook takes the pan off the heat and lets the reduction stop bubbling, then whisks in cold butter a piece at a time.\n\n' +
+      'Each new batch of butter split the same way, because the trouble was before it. The reduction had boiled down to almost nothing and was still boiling hard when the butter went in. With so little liquid and so much heat, the butterfat had nothing to hold on to. Fresh butter could never fix that, so every remake came back. A cook takes the pan off the heat and lets the reduction stop bubbling, then whisks in cold butter a piece at a time.\n\n' +
       'If a butter sauce starts to split, whisk it into a spoonful of cold cream or a splash of cold reduction, off the heat.'],
     'ck-braise': ['Why braised meat goes tough before it goes tender',
       'Cuts for braising, such as chuck, are full of tough connective tissue. In a low oven over several hours it melts into gelatin and the meat turns tender. Partway through, the meat is at its toughest, as the muscle has tightened and the tissue has not melted yet.\n\n' +
@@ -90,7 +90,7 @@
       'Sear in batches with space between the pieces, and let the pan heat up again between batches.'],
     'ck-pancake': ['Why a warped pan browns unevenly',
       'A pan browns food evenly only when its whole bottom touches the burner. Thin pans can warp when they are heated and cooled fast, for example by cold water on a hot pan. A warped pan rocks, and only parts of its bottom touch a flat coil or glass top.\n\n' +
-      'The bacon on the left burner was even, so the power to the stove was fine. A quick taste said each step was cooked through, but a close look over time showed the heat reaching the pancakes in patches, starting at the pan, not at the burner or in the batter. The new box of mix was not the trouble.\n\n' +
+      'The bacon on the left burner was even, so the power to the stove was fine. A quick taste said each step was cooked through. But a close look over time showed the heat reaching the pancakes in patches, starting at the pan, not at the burner or in the batter. The new box of mix was not the trouble.\n\n' +
       'Let a hot pan cool before you wash it. A pan that rocks on the counter is warped.']
   };
   // Portions (rig.portions in src/signal.js): how many tastes and close looks the dish allows, one more than a full

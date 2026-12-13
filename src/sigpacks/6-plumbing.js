@@ -50,7 +50,7 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'pl-aerator': ['How a faucet aerator shapes the stream',
-      'The house supply feeds every room. Under the kitchen sink, an angle stop valve feeds a flexible supply hose up to the faucet, and the water leaves through the aerator, a small screen at the tip of the spout that mixes air into the stream so it runs soft and does not splash.\n\n' +
+      'The house supply feeds every room. Under the kitchen sink, an angle stop valve feeds a flexible supply hose up to the faucet. The water leaves through the aerator, a small screen at the tip of the spout. It mixes air into the stream so it runs soft and does not splash.\n\n' +
       'Flushing the hydrants stirred up rust and grit in the main, and some of it lodged in the aerator screen. Every drop of water from that faucet, hot or cold, passes the screen, so both ran weak. The bath sink proved the house supply. A plumber unscrews the aerator and opens the tap. Full flow without it means the faucet is fine and the screen needs cleaning.\n\n' +
       'After the water company works on the street, or after brown water, clean the aerators. A soak in vinegar loosens scale.'],
     'pl-fill': ['How a toilet refills itself',
@@ -70,7 +70,7 @@
       'Moving the hoses shook loose scale, and the cold inlet screen clogged, so cold water came in slowly and the washer timed out with a fill error. A hot wash filled fast, which proved the house supply and the tee. A technician turns off the valves, takes off the cold hose and looks at the screen. A screen full of grit costs nothing to clean, while a new solenoid valve costs much more.\n\n' +
       'Replace rubber washer hoses every five years or so with braided steel ones. A burst hose can flood a room quickly.'],
     'pl-sewer': ['How a house drain reaches the street',
-      'Every fixture drains by gravity. The kitchen arm and the bath branch join the main stack, which drops to the basement and runs under the slab, past the cleanout, and out along the lateral, the pipe under the yard to the street sewer. Everything in the house shares that last pipe.\n\n' +
+      'Every fixture drains by gravity. The kitchen arm and the bath branch join the main stack, which drops to the basement. It runs under the slab, past the cleanout, and out along the lateral, the pipe under the yard to the street sewer. Everything in the house shares that last pipe.\n\n' +
       'Maple roots had grown into the clay lateral through its joints and were holding the water back. Every drain slowed, and the basement floor drain, the lowest opening, backed up first when the washer emptied. Drain cleaner in the kitchen sink could not reach a pipe under the yard. A plumber runs a cutting auger through the yard cleanout, then a camera to see the pipe. Roots show up clearly on the camera.\n\n' +
       'Several fixtures slow at once means a shared pipe. Drain cleaners are caustic and can burn skin and eyes, so tell the plumber if you have used one.'],
     'pl-vent': ['Why a drain needs a vent',
@@ -91,10 +91,10 @@
       'Rapid cycling wears out a well pump quickly. Fix a waterlogged tank before it costs a pump.'],
     'pl-frozen': ['How a pipe freezes in an outside wall',
       'The city main feeds the house main in the crawlspace. One branch goes to the bathroom. The kitchen branch crosses the crawlspace, rises inside the north outside wall and comes out under the sink to its stop valve. A pipe in an outside wall is the coldest pipe in the house.\n\n' +
-      'On the coldest night the water in the wall riser froze, and ice blocked the pipe. The kitchen got nothing, hot or cold, while the bathroom ran. The sink stop was open all along. A plumber follows the pipe from the last place water flows and feels for the coldest stretch, then thaws it gently with warm air, leaving the tap open so the melt can flow. They check for a split, because ice can crack a pipe.\n\n' +
+      'On the coldest night the water in the wall riser froze, and ice blocked the pipe. The kitchen got nothing, hot or cold, while the bathroom ran. The sink stop was open all along. A plumber follows the pipe from the last place water flows and feels for the coldest stretch. Then they thaw it gently with warm air, leaving the tap open so the melt can flow. They check for a split, because ice can crack a pipe.\n\n' +
       'Never thaw a pipe with an open flame. On very cold nights, open the cabinet doors and let a tap drip, and know where the main shutoff is.'],
     'pl-tp': ['How a relief valve can wear out',
-      'City water arrives strong, and the reducing valve holds the house at normal pressure. The house main feeds the cold line and the water heater. The safety valve on top of the heater, which plumbers call the T&P valve for temperature and pressure, opens if the tank pressure goes above its setting, usually 150 psi, or the water gets near boiling.\n\n' +
+      'City water arrives strong, and the reducing valve holds the house at normal pressure. The house main feeds the cold line and the water heater. Plumbers call the safety valve on top of the heater the T&P valve, for temperature and pressure. It opens if the tank pressure goes above its setting, usually 150 psi, or the water gets near boiling.\n\n' +
       'This time the safety valve itself had worn, and it lifted at a pressure it should hold. It dripped as it opened and closed. The cold tap ran strong and smooth, which says the house pressure was normal and the reducing valve was fine. A plumber puts a gauge on a tap to confirm normal pressure. Normal pressure with a dripping valve means the valve is the fault.\n\n' +
       'The same symptom can have a different cause the second time. Test again before you repeat the last repair.']
   };
@@ -300,7 +300,7 @@
       manual: {
         system: 'City water comes in at a strong pressure, and the reducing valve holds the house at a normal pressure. The house main feeds the cold line and, through the heater valve, the water heater. The safety valve on the heater passes water on while the pressure is at or below its setting; above it, it lifts and closes over and over. The hot line carries the heater output to the hot tap.',
         modules: {},
-        parts: { 0: 'City main: street pressure, often strong.', 1: 'Reducing valve: holds the house at normal pressure from any live city feed. Fitted two years ago.', 2: 'House main: shared by the cold line and the heater.',
+        parts: { 0: 'City main: street pressure, often strong.', 1: 'Reducing valve: holds the house at normal pressure from any live city feed. Installed two years ago.', 2: 'House main: shared by the cold line and the heater.',
           3: 'Cold line: house main to the kitchen.', 4: 'Kitchen cold: flow at the kitchen cold tap.', 5: 'Heater valve: the cold shutoff on the heater, open.', 6: 'Water heater: the tank.',
           7: 'Safety valve: the temperature and pressure relief valve on the heater, set to lift above normal pressure.', 8: 'Hot line: heater to the hot tap.', 9: 'Hot tap: flow at the kitchen hot tap.' },
         notes: ['Tip: the same symptom as last time does not mean the same cause. Check what the old cause would show before you replace it again.',

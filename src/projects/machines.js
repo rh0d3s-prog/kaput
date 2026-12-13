@@ -19,13 +19,13 @@
           ['The spark is thin and yellow.', 'The points are pitted.'],
           ['There is no spark at all.', 'The magneto is full of rust.']] },
       { id: 'fuel', name: 'Fuel', weight: 2, part: 90, devices: ['Carburetor', 'Fuel tap', 'Primer', 'Governor'],
-        looks: [['The fuel runs clean from the tap.', 'The float bowl is dry and clean.'],
+        looks: [['The fuel runs clean from the tap.', 'The float bowl is clean.'],
           ['The fuel is dark and smells stale.', 'The float sticks.'],
-          ['The tank is scaled with rust.', 'The carburetor is set solid.']] },
+          ['The tank is scaled with rust.', 'The carburetor is stuck solid.']] },
       { id: 'cool', name: 'Cooling', weight: 2, part: 80, devices: ['Water pump', 'Fan', 'Thermosyphon', 'Temp gauge'],
         looks: [['The water passages are clear.', 'The fan belt is supple.'],
           ['There is scale in the water jacket.', 'The belt is cracked.'],
-          ['The block has a frost crack.', 'The pump impeller has gone.']] },
+          ['The block has a frost crack.', 'The pump impeller is gone.']] },
       { id: 'lights', name: 'Lamps and gauges', weight: 1, part: 60, devices: ['Headlamp', 'Hour meter', 'Oil light', 'Work lamp'],
         looks: [['The switch is crisp.', 'The bulbs are bright.'],
           ['The gauge glass is fogged.', 'A wire is brittle.'],
@@ -38,7 +38,7 @@
     title: 'Vintage bike rebuild',
     story: 'An old bike for a buyer who knows bikes. Make it right, your way, before the vintage ride.',
     machines: [
-      { name: '1980s steel road bike', value: 1400, line: 'Found in a loft. Good tubes, tired everything else.' },
+      { name: '1980s steel road bike', value: 1400, line: 'Found in an attic. Good tubes, tired everything else.' },
       { name: 'Delivery bike with a dynamo', value: 900, line: 'From a bakery that closed. The basket is still on it.' },
       { name: '1970s touring bike', value: 1100, line: 'Racks, fenders and a dynamo. It crossed a continent once.' }
     ],
@@ -67,23 +67,23 @@
     title: 'Vintage audio restoration',
     story: 'An old set from an estate sale. Bring it back, your way, before the collectors\' fair.',
     machines: [
-      { name: '1950s valve radio', value: 900, line: 'A walnut cabinet radio from a front parlor. It smells of dust.' },
+      { name: '1950s tube radio', value: 900, line: 'A walnut cabinet radio from a front parlor. It smells of dust.' },
       { name: '1970s stereo receiver', value: 1300, line: 'Silver front, big tuning knob. It was the pride of somebody\'s den.' },
       { name: '1960s console stereo', value: 1600, line: 'Radio and amplifier in one long cabinet, from an estate sale.' }
     ],
     systems: [
       { id: 'psu', name: 'Power supply', weight: 3, part: 70, devices: ['Power light', 'Main fuse', 'Rectifier', 'Hum filter'],
-        looks: [['The capacitors are flat on top.', 'The mains lead is supple.'],
-          ['A capacitor top is domed.', 'The mains lead is stiff and cracked.'],
-          ['Brown goo has leaked from a capacitor.', 'The transformer smells burnt.']] },
-      { id: 'tuner', name: 'Tuner', weight: 2, part: 60, devices: ['Dial lamp', 'Tuning meter', 'Aerial', 'Band switch'],
+        looks: [['The capacitors are flat on top.', 'The power cord is supple.'],
+          ['A capacitor top is domed.', 'The power cord is stiff and cracked.'],
+          ['Brown goo has leaked from a capacitor.', 'The transformer smells burned.']] },
+      { id: 'tuner', name: 'Tuner', weight: 2, part: 60, devices: ['Dial lamp', 'Tuning meter', 'Antenna', 'Band switch'],
         looks: [['The dial cord is tight.', 'The tuning gang turns smoothly.'],
           ['The dial cord is slack.', 'The band switch crackles.'],
           ['The dial cord has snapped.', 'The tuning gang is bent.']] },
       { id: 'amp', name: 'Amplifier', weight: 3, part: 80, devices: ['Left speaker', 'Right speaker', 'Headphones', 'Volume'],
         looks: [['The volume turns quietly.', 'The output stage is clean.'],
           ['The volume pot scratches.', 'One output part is discolored.'],
-          ['A resistor is cracked in two.', 'The output stage is burnt black.']] },
+          ['A resistor is cracked in two.', 'The output stage is burned black.']] },
       { id: 'mech', name: 'Controls and lamps', weight: 1, part: 40, devices: ['Dial lamp', 'Meter lamp', 'Selector', 'Mute'],
         looks: [['The switches are crisp.', 'The lamps glow.'],
           ['A lamp is dark.', 'A switch is stiff.'],
@@ -94,7 +94,7 @@
   P.add({
     id: 'cp-retro', shop: 'computers', model: 'restore',
     title: 'Retro computer rescue',
-    story: 'An old computer from a loft clearance. Bring it back, your way, before the retro show.',
+    story: 'An old computer from an attic cleanout. Bring it back, your way, before the retro show.',
     machines: [
       { name: '1980s home computer', value: 700, line: 'Boxed, with a tape deck. It came down from an attic.' },
       { name: 'Early beige office PC', value: 900, line: 'From a school sale. It still has its floppy drive.' },
@@ -123,17 +123,17 @@
   P.add({
     id: 'ap-refurb', shop: 'appliance', model: 'restore',
     title: 'Refurbish for resale',
-    story: 'A used machine bought at a house clearance. Put it right, your way, and sell it on.',
+    story: 'A used machine bought at an estate sale. Put it right, your way, and sell it on.',
     machines: [
       { name: 'Premium washing machine', value: 1100, line: 'Five years old. It stopped mid-wash and the owner bought a new one.' },
       { name: 'Gas range', value: 2600, line: 'A big dual-fuel range from a farmhouse kitchen.' },
-      { name: 'American fridge freezer', value: 1500, line: 'From a landlord. The ice maker has not worked in a year.' }
+      { name: 'Side-by-side fridge', value: 1500, line: 'From a landlord. The ice maker has not worked in a year.' }
     ],
     systems: [
       { id: 'power', name: 'Power and control', weight: 3, part: 140, devices: ['Control board', 'Display', 'Door lock', 'Power light'],
         looks: [['The board is clean on both sides.', 'The plugs on the board are bright.'],
           ['A plug on the board is brown.', 'There is dust on the board.'],
-          ['A track on the board has burnt.', 'A relay is melted.']] },
+          ['A trace on the board has burned.', 'A relay is melted.']] },
       { id: 'motor', name: 'Motor and drive', weight: 3, part: 160, devices: ['Motor', 'Fan', 'Pump', 'Belt'],
         looks: [['It turns by hand without a sound.', 'The belt is firm.'],
           ['It rumbles when turned by hand.', 'The belt is glazed.'],
@@ -144,7 +144,7 @@
           ['The element has split.', 'The thermostat is stuck.']] },
       { id: 'water', name: 'Water', weight: 2, part: 90, devices: ['Inlet valve', 'Drain pump', 'Level sensor', 'Ice maker'],
         looks: [['The hoses are supple.', 'The filter is clean.'],
-          ['The filter is half blocked.', 'A hose is stiff.'],
+          ['The filter is half clogged.', 'A hose is stiff.'],
           ['The pump is full of coins and grit.', 'A hose has split.']] }
     ]
   });
@@ -155,8 +155,8 @@
     story: 'An old aircraft out of a barn. Decide what it needs, with an inspector signing every part, and have it flying for the fly-in.',
     machines: [
       { name: '1956 two-seat tailwheel', value: 45000, line: 'Fabric-covered and stored in a barn since the owner lost his medical.' },
-      { name: '1960s four-seat tourer', value: 60000, line: 'Parked at a grass strip for eight years under a cover.' },
-      { name: 'Ex-club glider tug', value: 38000, line: 'Retired by the club when it bought a newer one.' }
+      { name: '1960s four-seat cruiser', value: 60000, line: 'Parked at a grass strip for eight years under a cover.' },
+      { name: 'Retired glider tug', value: 38000, line: 'Sold by the glider club when it bought a newer one.' }
     ],
     systems: [
       { id: 'mags', name: 'Magnetos', weight: 3, part: 1800, devices: ['Left mag', 'Right mag', 'Starter', 'Tach'],
@@ -167,10 +167,10 @@
         looks: [['The sump drains clear blue.', 'The tank vent is clear.'],
           ['There is water in the sump.', 'The gauge reads odd.'],
           ['There is sludge in the sump.', 'A tank has a weeping seam.']] },
-      { id: 'elec', name: 'Electrics', weight: 2, part: 1200, devices: ['Nav lights', 'Beacon', 'Radio', 'Landing light'],
+      { id: 'elec', name: 'Electrical', weight: 2, part: 1200, devices: ['Nav lights', 'Beacon', 'Radio', 'Landing light'],
         looks: [['The master switch is crisp.', 'The bus bar is clean.'],
           ['A breaker is warm.', 'A terminal is green.'],
-          ['The loom has chafed through.', 'The battery box has corroded.']] },
+          ['The wiring harness has chafed through.', 'The battery box has corroded.']] },
       { id: 'inst', name: 'Instruments', weight: 2, part: 1100, devices: ['Pitot heat', 'Airspeed', 'Altimeter', 'Turn coord'],
         looks: [['The glass is clear and the needles rest at zero.', 'The pitot tube is clear.'],
           ['A needle sticks.', 'There is a wasp nest at the pitot.'],

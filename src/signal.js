@@ -1511,7 +1511,7 @@
      skin reads as electric. Type lines are templates: {none} ... {high} are levels, {steady} ... {slow} are shapes. */
   var SKIN_WORDS = {
     electric: {
-      unit: 'power', meter: 'meter', scope: 'scope', outs: 'loads and gauges', steady: 'steady', flicker: 'flickering',
+      unit: 'power', meter: 'meter', scope: 'scope', outs: 'devices and gauges', steady: 'steady', flicker: 'flickering',
       levels: ['no voltage', 'low voltage', 'normal voltage', 'high voltage'], chip: ['none', 'low', 'normal', 'high'],
       shapes: ['DC', 'clock', 'rounded edges', 'ripple', 'dropouts', 'slow clock'],
       glow: ['dark', 'dim', 'bright', 'very bright'],

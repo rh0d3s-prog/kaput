@@ -47,9 +47,9 @@
   // The how-it-works cards for the Field manual, shown after the job is solved.
   var HOW = {
     'bk-muffin': ['How baking powder makes muffins rise',
-      'Baking powder is baking soda mixed with a dry acid. When it gets wet and hot, the two react and make carbon dioxide, and the bubbles lift the batter. In an open tin, damp air sets the reaction off slowly over the months, and the powder loses its lift.\n\n' +
-      'The cookies came out right in the same oven, so the oven was cleared for free. A proof test at the tin found the trouble there: the baking powder had little lift left. A baker tests it by stirring a spoonful into hot water. Fresh powder fizzes hard at once.\n\n' +
-      'Write the date on the tin when you open it, and replace it every six months or so.'],
+      'Baking powder is baking soda mixed with a dry acid. When it gets wet and hot, the two react and make carbon dioxide, and the bubbles lift the batter. In an open can, damp air sets the reaction off slowly over the months, and the powder loses its lift.\n\n' +
+      'The cookies came out right in the same oven, so the oven was cleared for free. A proof test at the can found the trouble there: the baking powder had little lift left. A baker tests it by stirring a spoonful into hot water. Fresh powder fizzes hard at once.\n\n' +
+      'Write the date on the can when you open it, and replace it every six months or so.'],
     'bk-rolls': ['How a proof box helps dough rise',
       'Yeast works fastest when it is warm, around 80 degrees F, and dough rises best in damp air that keeps its skin soft. A proof box is a cabinet that holds that warmth and damp. In a cool box the same dough rises far less in the same time.\n\n' +
       'Switching on the spare box and moving the rolls to it was the cheap test. The rolls rose well there, so the yeast, the mix and the oven were cleared at once, and only the box by the door was left. A passing cart had knocked its dial down, so it ran cool.\n\n' +
@@ -63,7 +63,7 @@
       'The baker blamed the new baking soda, so it was tested first: the dough had already gone too far before the soda went in. The minute in the microwave had half melted the butter. Fresh baking soda does not spread a cookie like this.\n\n' +
       'Leave butter on the counter for about an hour, or cut it in cubes so it warms faster. If it does go too soft, chill the dough for an hour before baking.'],
     'bk-bread': ['Why dough rises slowly in a cold kitchen',
-      'Yeast slows down sharply as it gets cooler. Dough that doubles in an hour at 78 degrees F can take two hours or more at 65 degrees F. A recipe time assumes a warm kitchen, so the dough itself is the better guide: it is ready when it has about doubled and a floured finger leaves a dent that springs back slowly.\n\n' +
+      'Yeast slows down sharply as it gets cooler. Dough that doubles in an hour at 78 degrees F can take two hours or more at 65 degrees F. A recipe time assumes a warm kitchen, so the dough itself is the better guide. It is ready when it has about doubled and a floured finger leaves a dent that springs back slowly.\n\n' +
       'Tasting the middle of the recipe first split it in two. The kneaded dough was right and the dough after the first rise was not, so the trouble was the first rise. The yeast was fine. The dough had too little time in the cold.\n\n' +
       'In winter, let dough rise in the oven with only the light on, or beside a bowl of hot water, and go by size, not time.'],
     'bk-pie': ['Why a pie crust turns tough',
@@ -115,7 +115,7 @@
         system: 'The oven heats both trays at once. The cookie dough is mixed in its own bowl. The muffin batter gets its rise from baking powder, which makes gas bubbles as it bakes. Each tray bakes only as well as the lesser of its two parts, the heat and what is on it.',
         modules: {},
         parts: { 0: 'Oven: the home oven, set for both trays.', 1: 'Oven heat: the heat reaching the trays.', 2: 'Dough: the cookie dough, mixed this morning.',
-          3: 'Cookie bake: needs both the heat and the dough.', 4: 'Cookies: the cookies as they come out.', 5: 'Leaven: the baking powder, from the tin in the cupboard.',
+          3: 'Cookie bake: needs both the heat and the dough.', 4: 'Cookies: the cookies as they come out.', 5: 'Leaven: the baking powder, from the can in the cupboard.',
           6: 'Batter: flour, sugar, milk and eggs, stirred with the baking powder.', 7: 'Muffin bake: needs both the heat and the batter.', 8: 'Muffins: the muffins as they come out.' },
         notes: ['Tip: read what is free first. A tray that came out right clears everything it shares with the one that did not.',
           'Symptom: one tray flat, the other in the same oven fine. Check what the two do not share.'] } },
@@ -201,7 +201,7 @@
         parts: { 0: 'Flour: all-purpose flour, weighed out for both crusts.', 1: 'Butter: cold butter in cubes, the new brand.', 2: 'By hand: the quiche dough rubbed together by hand.',
           3: 'Ice water: a few spoons of ice water for the quiche dough.', 4: 'Rest: an hour in the fridge.', 5: 'Quiche: the quiche crust as it is served.',
           6: 'Blade mix: the flour and butter pulsed in the food processor.', 7: 'Cold water: water added to the pie dough.', 8: 'Chill: an hour in the fridge.',
-          9: 'Roll out: the dough rolled and fitted into the pie plate.', 10: 'Bake: the pie baked until golden.', 11: 'Apple pie: the pie crust as it is served.' },
+          9: 'Roll out: the dough rolled and settled into the pie plate.', 10: 'Bake: the pie baked until golden.', 11: 'Apple pie: the pie crust as it is served.' },
         notes: ['Tip: two crusts from one batch are a pair. Whatever they share is cleared, and the good one shows what right tastes like.',
           'Symptom: one crust tough, the other from the same flour fine. Check only what the tough crust has to itself.'] } },
       { herring: 'Butter' }),

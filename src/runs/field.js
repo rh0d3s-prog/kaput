@@ -103,7 +103,7 @@
     stock: [],
     steps: [
       { id: 'pump', name: 'Book a new well pump', on: ['you'], dur: 1, opt: true, cost: 900, line: 'The well company fits it tomorrow. You book it and walk the owner through why.' },
-      { id: 'psu', name: 'Fit a stronger PC supply', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A better power supply in the PC, one that rides through a short dip.' },
+      { id: 'psu', name: 'Put in a stronger PC supply', on: ['you'], dur: 2, opt: true, cost: 90, line: 'A better power supply in the PC, one that rides through a short dip.' },
       { id: 'neut', name: 'Make the neutral good', on: ['you'], dur: 2, opt: true, cost: 150, line: 'With the electrician: main switch off, the neutral bar cleaned and every screw torqued.' },
       { id: 'back', name: 'Test and hand back', on: ['you'], dur: 1, line: 'A flush and a restart with the owner watching, and the bill. The job ends here.' }
     ],

@@ -21,15 +21,15 @@
   // How it works: the card the Field manual shows once the job is solved. [title, body]; paragraphs split by a blank line.
   var HOW = {
     'an-club': ['What an annual inspection proves',
-      'Once a year a light aircraft gets a full inspection by a certified mechanic before it may keep flying. On the electrical side the battery feeds the main bus through the master, and each circuit hangs off the bus behind its own breaker or switch: here the flaps, the fuel pump and the landing light.\n\n' +
+      'Once a year a light aircraft gets a full inspection by a certified mechanic before it may keep flying. On the electrical side the battery feeds the main bus through the master, and each circuit hangs off the bus behind its own breaker or switch. Here those are the flaps, the fuel pump and the landing light.\n\n' +
       'This trainer was airworthy. A normal volt gauge proved the battery and the master relay, and nothing after them. Each circuit had to be switched on and seen working: the flaps running down and up, the pump humming, the landing light shining. Only then was nothing left that could still be wrong.\n\n' +
       'An annual ends with a signed entry in the aircraft logbook. Signing it says every item was inspected, not that nothing was found.'],
     'an-flaps': ['How electric flaps are checked',
-      'Electric flaps are driven by a motor, usually in the wing root or under the cabin floor. The flap switch sends power from its breaker through the flap lead to the motor, which runs a screw jack or a cable drum until a limit switch stops it at each setting.\n\n' +
+      'Electric flaps are driven by a motor, usually in the wing root or under the cabin floor. The flap switch sends power from its breaker through the flap lead to the motor. The motor runs a screw jack or a cable drum until a limit switch stops it at each setting.\n\n' +
       'The flap lead was open, so the motor got nothing and the flaps never moved. With the switch off nothing showed it, and the volt gauge looked normal because it reads the supply, not the circuit. An inspector runs the flaps through every setting and watches both sides move together. With the switch on, a meter at each point along the circuit shows where the power stops.\n\n' +
       'A no-flap landing is possible but needs a faster approach and more runway. Find out on the ground, not on short final to a grass strip.'],
     'an-twin': ['Why a twin can hide a lazy side',
-      'Each engine of a light twin turns its own alternator, and each has a regulator that holds its output at the right voltage. A heavy lead carries each output to the bus tie, which passes the stronger feed, so the main bus and the volt gauge look normal as long as either side is working. Each side has its own ammeter.\n\n' +
+      'Each engine of a light twin turns its own alternator, and each has a regulator that holds its output at the right voltage. A heavy lead carries each output to the bus tie, which passes the stronger feed. So the main bus and the volt gauge look normal as long as either side is working. Each side has its own ammeter.\n\n' +
       'The right output lead had a corroded terminal and was dropping voltage, so the right side delivered far less than the left. The bus looked healthy, because the left side carried everything, and the battery was never fully charged on a long flight. An inspector runs each alternator alone and compares the two ammeters. With the right side low, a meter on its regulator read normal, which left the lead after it.\n\n' +
       'With one side doing all the work, losing the other engine or alternator in flight leaves far less than the pilot expects.'],
     'an-pump': ['Why some parts mean taking a panel off',

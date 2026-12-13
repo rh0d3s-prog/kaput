@@ -35,7 +35,7 @@
   var MODELS = {
     restore: {
       name: 'Restoration', open: 'Strip it and look', done: 'Sell it', place: 'the bench',
-      ways: { orig: ['Original parts', 'Correct for the year. Dear, quick to fit.'], pattern: ['Pattern parts', 'Modern copies. Cheap, but not original.'],
+      ways: { orig: ['Original parts', 'Correct for the year. Costly, quick to put in.'], pattern: ['Pattern parts', 'Modern copies. Cheap, but not original.'],
         rebuild: ['Rebuild the old parts', 'Cheap and original, but a day longer and a harder job on the bench.'] },
       buyers: [
         { id: 'show', name: 'A collector', line: 'Will judge it at a show. Pays for original and right.', F: { orig: 1, pattern: 0.5, rebuild: 1 } },
@@ -44,12 +44,12 @@
     },
     renovate: {
       name: 'Renovation', open: 'Open it up and look', done: 'Hand it over', place: 'the job',
-      ways: { orig: ['Like for like', 'New, to match what was there. Dear, quick.'], pattern: ['Budget fit', 'The cheapest kit that works. Not to the old standard.'],
+      ways: { orig: ['Like for like', 'New, to match what was there. Costly, quick.'], pattern: ['Budget parts', 'The cheapest parts that work. Not to the old standard.'],
         rebuild: ['Repair what is there', 'Cheap and keeps the old, but a day longer and a harder job.'] },
       buyers: [
-        { id: 'heritage', name: 'A listed-building owner', line: 'The conservation officer checks every change. Pays for keeping it as it was.', F: { orig: 1, pattern: 0.5, rebuild: 1 } },
+        { id: 'heritage', name: 'A historic-home owner', line: 'The preservation board checks every change. Pays for keeping it as it was.', F: { orig: 1, pattern: 0.5, rebuild: 1 } },
         { id: 'family', name: 'A family moving in', line: 'Moving in next month. Pays for everything working.', F: { orig: 1, pattern: 0.88, rebuild: 0.92 } },
-        { id: 'landlord', name: 'A landlord', line: 'Will let it out. Pays for sound and tidy, not fancy.', F: { orig: 1, pattern: 0.82, rebuild: 0.9 } }]
+        { id: 'landlord', name: 'A landlord', line: 'Will rent it out. Pays for sound and tidy, not fancy.', F: { orig: 1, pattern: 0.82, rebuild: 0.9 } }]
     }
   };
 

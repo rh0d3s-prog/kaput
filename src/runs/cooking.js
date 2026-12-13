@@ -71,7 +71,7 @@
       { id: 'plate', name: 'Carve and plate', on: ['you'], dur: 1, after: ['rest', 'mash', 'gravy'] }
     ],
     rules: [
-      { k: 'gap', a: 'roast', b: 'gravy', max: 1, loss: 2, why: 'The juices set into fat and a sticky skin in a cold roasting tin. Gravy wants them warm, straight from the oven.' },
+      { k: 'gap', a: 'roast', b: 'gravy', max: 1, loss: 2, why: 'The juices set into fat and a sticky skin in a cold roasting pan. Gravy wants them warm, straight from the oven.' },
       { k: 'together', a: 'mash', b: 'gravy', max: 1, loss: 2, why: 'Mash left standing turns gluey and cold; it should come off the ring as the gravy is ready.' },
       { k: 'gap', a: 'rest', b: 'plate', max: 1, loss: 2, why: 'A rested bird left too long goes cold on the board.' },
       { k: 'by', a: 'plate', t: 14, loss: 3, why: 'Six people sat down at 6:50.' }
@@ -109,7 +109,7 @@
     steps: [
       { id: 'oil', name: 'Change the fryer oil', on: ['you', 'fryer'], dur: 3, opt: true, cost: 80, line: 'Drain it, scrub the pot, fifty pounds of fresh oil in and back up to heat: forty-five minutes.' },
       { id: 'lot', name: 'Switch potato lots', on: ['you'], dur: 2, opt: true, cost: 250, line: 'The week\'s sacks written off, new ones kept at room temperature bought from another supplier, fetched and cut.' },
-      { id: 'stat', name: 'Fit a new thermostat', on: ['fryer'], dur: 4, opt: true, cost: 320, line: 'A service tech comes out the same day and fits it: the call-out, the part, an hour with the fryer off.' },
+      { id: 'stat', name: 'Put in a new thermostat', on: ['fryer'], dur: 4, opt: true, cost: 320, line: 'A service tech comes out the same day and fits it: the call-out, the part, an hour with the fryer off.' },
       { id: 'back', name: 'Open for dinner', on: ['you'], dur: 1, line: 'The first orders go out. The job ends here.' }
     ],
     rules: [

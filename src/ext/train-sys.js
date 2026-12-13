@@ -17,7 +17,7 @@ var TR_SYS = {
   ],
   plumbing: [
     ['supply', 'Supply and pressure', 'Water in: the main, valves, filters, screens and pressure.', ['pl-aerator', 'pl-hot', 'pl-booster', 'pl-filter', 'pl-frozen', 'pl-well', 'pl-zone', 'h-surge', 'f-water', 'mi-taps', 'mi-spigot']],
-    ['fixtures', 'Fixtures', 'Toilets, taps and the washer hookup.', ['pl-fill', 'pl-washer']],
+    ['fixtures', 'Fixtures', 'Toilets, faucets and the washer hookup.', ['pl-fill', 'pl-washer']],
     ['drains', 'Drains and vents', 'Water out: traps, the main drain and the vent on the roof.', ['pl-sewer', 'pl-vent']],
     ['heat', 'Hot water and heating', 'Water heaters, relief valves and hot-water radiators.', ['pl-tp', 'h-heater', 'h-rads']]
   ],
@@ -39,7 +39,7 @@ var TR_SYS = {
     ['controls', 'Controls and thermostat', 'The thermostat, its wires, safety switches and the contactor.', ['hv-door', 'hv-chafe', 'hv-float', 'hv-contactor']],
     ['furnace', 'Furnace and ignition', 'Power, the inducer, safeties, the igniter, the gas valve and the flame.', ['fp-power', 'fp-igniter', 'fp-safety', 'fp-fan', 'fp-valve', 'hv-pressure', 'hv-flame', 'fz-filter', 'fz-cap', 'fz-call', 'fz-gas', 'fz-inducer', 'fz-gasrelay']],
     ['cooling', 'Cooling and heat pumps', 'The outdoor unit, capacitors, the refrigerant line and the heat pump.', ['hv-cap', 'hv-lineset', 'hv-motor', 'hv-heatpump']],
-    ['air', 'Air and ducts', 'Blowers, filters, dampers and getting air to every room.', ['hv-booster', 'hv-zone', 'f-furnace', 'h-rads', 'mi-hvac']]
+    ['air', 'Air and ducts', 'Blowers, filters, dampers and getting air to every room.', ['hv-booster', 'hv-zone', 'f-furnace', 'mi-hvac']]
   ],
   appliance: [
     ['laundry', 'Laundry', 'Washers and dryers: lids, locks, pumps and heat.', ['ap-washer', 'ap-dryer', 'ap-front', 'ap-lock', 'h-dryer']],
@@ -70,7 +70,7 @@ var TR_SYS = {
     ['payments', 'Payments and the bank', 'Cards, debits, refunds and transfers.', ['m-refund', 'm-debit', 'm-card', 'm-loan', 'm-rent', 'bd-card', 'bd-hold', 'bd-trial', 'bd-twice']],
     ['pay', 'Pay and tax', 'Pay stubs, overtime, withholding and refunds.', ['m-overtime', 'm-tax', 'bd-stub', 'bd-w4', 'f-payroll']],
     ['budget', 'Budgets and saving', 'Where the money goes, and checks before a change.', ['m-cushion', 'm-save', 'bd-sync', 'bd-split', 'bd-fees', 'bd-cap', 'bd-grace', 'bd-away']],
-    ['offices', 'Offices and forms', 'Applications, queues and the desks paperwork passes.', ['o-passport', 'o-queue', 'o-claim', 'o-stamp', 'o-permit', 'o-name', 'o-mail', 'o-expense']]
+    ['offices', 'Offices and forms', 'Applications, waiting lines and the desks paperwork passes.', ['o-passport', 'o-queue', 'o-claim', 'o-stamp', 'o-permit', 'o-name', 'o-mail', 'o-expense']]
   ],
   grammar: [
     ['sound', 'Words that sound alike', 'Their and there, its and it\'s, who and whom.', ['gr-their', 'gr-its', 'gr-whom']],
@@ -93,7 +93,7 @@ var TR_SYS = {
     ['safety', 'Safety check', 'Brakes, drive and hubs checked before a bike goes back on the road.', ['bc-clean', 'bc-rear', 'bc-drag', 'bc-front', 'bc-grind', 'bc-hub']]
   ],
   motorcycles: [
-    ['electric', 'Electrics and safety switches', 'Starting, charging, lights and the stand switch.', ['mc-crank', 'mc-charge', 'mc-flicker', 'mc-brake', 'mc-stand']],
+    ['electric', 'Electrical and safety switches', 'Starting, charging, lights and the stand switch.', ['mc-crank', 'mc-charge', 'mc-flicker', 'mc-brake', 'mc-stand']],
     ['drive', 'Fuel and drive', 'Fuel pickup, the pump and the clutch.', ['mc-reserve', 'mc-pump', 'bk-clutch']],
     ['inspect', 'Pre-purchase inspection', 'Checking every function of a used motorcycle before someone buys it.', ['um-clean', 'um-pedal', 'um-tail', 'um-lead', 'um-turn', 'um-charge']]
   ],

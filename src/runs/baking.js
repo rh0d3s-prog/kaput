@@ -68,7 +68,7 @@
       { id: 'mix', name: 'Mix the bread dough', on: ['mixer', 'you'], dur: 1, after: ['scale'], uses: ['flour'], line: 'You add the water a bit at a time and judge the dough by feel.' },
       { id: 'bulk', name: 'Bulk rise', on: [], dur: 3, after: ['mix'], line: 'In a tub on the bench for an hour.' },
       { id: 'shapel', name: 'Shape the loaves', on: ['you'], dur: 1, after: ['bulk'] },
-      { id: 'proofl', name: 'Proof the loaves', on: [], dur: 2, after: ['shapel'], line: 'In their tins, on the warm shelf.' },
+      { id: 'proofl', name: 'Proof the loaves', on: [], dur: 2, after: ['shapel'], line: 'In their pans, on the warm shelf.' },
       { id: 'bakel', name: 'Bake the loaves', on: ['oven'], dur: 2, after: ['proofl'] },
       { id: 'lam', name: 'Laminate and cut croissants', on: ['you'], dur: 2, after: ['scale'], uses: ['butter'], line: 'Lock the butter into last night\'s dough, three folds, roll out, cut and roll up.' },
       { id: 'proofc', name: 'Proof the croissants', on: ['proof'], dur: 3, after: ['lam'], line: 'Warm but not hot, or the butter melts out.' },
@@ -136,7 +136,7 @@
         reads: { '': '97 C in the middle.', core: '88 C in the middle.' } },
       { id: 'swap', name: 'Bake from a sealed sack, hold it', on: ['room'], dur: 2, cost: 25, adds: ['warm'], line: 'One batch from a sack from another mill, same mixer and racks, then two days in the warm room.',
         reads: { '': 'Day two: soft crumb, smells of bread.', kit: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.', core: 'Day two: sticky gray middle, threads when pulled apart, a smell of overripe melon.' } },
-      { id: 'lab', name: 'Send flour to the lab', on: [], dur: 5, cost: 120, watch: true, adds: ['warm'], line: 'The lab heat-shocks a sample and keeps bread slices at 30 C for days. Slow and dear, but it misses nothing.',
+      { id: 'lab', name: 'Send flour to the lab', on: [], dur: 5, cost: 120, watch: true, adds: ['warm'], line: 'The lab heat-shocks a sample and keeps bread slices at 30 C for days. Slow and costly, but it misses nothing.',
         reads: { '': 'Rope spore count: low, slices clean after five days.', flour: 'Rope spore count: high, slices sticky by day three.' } }
     ],
     how: ['Why good bread can go stringy later', 'Rope is a bacterium that lives in flour and on bakery kit as spores. Baking does not kill a spore. In a warm kitchen, a day or two later, it wakes up in the crumb and turns it sticky, with threads and a melon smell. So a perfect loaf proves nothing. Keep one warm and wait, change one thing at a time (the flour, the kit, the bake), and probe the middle: below about 90 C it stays damp enough to grow.']

@@ -70,12 +70,12 @@
       'The desk lamp was dim with a new bulb, so the power reaching it was low, and the computer running fine did not clear the outlet. A meter at the outlet read low, and the wall run before it read normal. Worn outlet contacts, or a poor connection on the back of the outlet, add resistance, so the voltage drops whenever something draws current. A real electrician checks the voltage at the outlet with a load on it, because a poor contact can read normal with nothing plugged in.\n\n' +
       'A warm outlet cover or plug is a warning sign. Stop using that outlet until it is checked.'],
     'el-garage': ['How a feeder serves an outbuilding',
-      'A detached garage is usually fed by a feeder: a heavy cable from a breaker in the house panel to a subpanel in the garage, buried in the yard at a depth set by code. Everything in the garage depends on that one cable, so trouble in it shows on every garage circuit at once.\n\n' +
-      'The house was fine and every garage load was low, so the trouble lay between the house breaker and the garage loads. Testing the middle of that path split it in half, and the low reading started in the buried section, where the new trench had crossed it. A nicked cable lets in water and corrodes, which adds resistance and drops the voltage. A real electrician also checks the subpanel lugs, since a poor connection there looks the same from the lights.\n\n' +
+      'A detached garage is usually fed by a feeder, a heavy cable from a breaker in the house panel to a subpanel in the garage. It is buried in the yard at a depth set by code. Everything in the garage depends on that one cable, so trouble in it shows on every garage circuit at once.\n\n' +
+      'The house was fine and everything in the garage was low, so the trouble lay between the house breaker and the garage loads. Testing the middle of that path split it in half, and the low reading started in the buried section, where the new trench had crossed it. A nicked cable lets in water and corrodes, which adds resistance and drops the voltage. A real electrician also checks the subpanel lugs, since a poor connection there looks the same from the lights.\n\n' +
       'Call 811 before anyone digs, so buried cables are marked. Feeder work is for a licensed electrician.'],
     'el-yard': ['How low voltage landscape lighting works',
       'Landscape lights run on about 12 volts. A transformer box plugs into an outdoor outlet, usually through a timer or a light sensor, and steps 120 volts down. A low voltage cable runs along the beds, just under the mulch, to each light.\n\n' +
-      'The string lights on the same outlet worked, so the outlet was fine. Reading the output of the closed box told the rest: it put out normal voltage, so the box was cleared, and nothing reached the lights at the far end of the buried cable. The new shrubs had been planted right along its path, and a shovel cut it. A real electrician checks the box output first, then walks the cable, often finding the break where the soil was disturbed.\n\n' +
+      'The string lights on the same outlet worked, so the outlet was fine. Reading the output of the closed box told the rest: it put out normal voltage, so the box was cleared. Nothing reached the lights at the far end of the buried cable. The new shrubs had been planted right along its path, and a shovel cut it. A real electrician checks the box output first, then walks the cable, often finding the break where the soil was disturbed.\n\n' +
       'Low voltage cable can be spliced with outdoor connectors. The outlet and the box plug are 120 volts, so keep them on a GFCI.'],
     'el-chain': ['Daisy-chained outlets and backstabs',
       'Outlets on one circuit are usually wired in a chain: power arrives at the first, and wires carry it on to the next. Many outlets have push-in holes on the back, called backstabs, that grip the wire with a small spring. Over the years they can lose their grip, and the wire makes an on and off contact.\n\n' +
@@ -95,7 +95,7 @@
       'When one fixture keeps eating bulbs, look at what holds them before buying better bulbs.'],
     'el-can': ['Why recessed lights cycle off and on',
       'A recessed can light has a thermal protector, a small heat switch inside the can. If the can gets too hot, it opens and the light goes out. When it cools, it closes and the light comes back. Too big a bulb, or insulation packed against a can not rated for it, can make it trip correctly.\n\n' +
-      'Here the power reaching the can was steady, with no dropouts before the protector and dropouts after it. So it was opening at a temperature it was meant to handle. These protectors can grow sensitive with age and heat. A real electrician checks the bulb against the wattage on the can label and looks in the attic for insulation against a can that is not rated for contact, before replacing the protector or the can.\n\n' +
+      'Here the power reaching the can was steady, with no dropouts before the protector and dropouts after it. So it was opening at a temperature it was meant to handle. These protectors can grow sensitive with age and heat. A real electrician checks the bulb against the wattage on the can label and looks in the attic for insulation against a can that is not rated for contact. Only then do they replace the protector or the can.\n\n' +
       'Never bypass a thermal protector. It is there to prevent a fire.']
   };
   function job(id, skin, says, rig, more) {
@@ -106,7 +106,7 @@
     return j;
   }
 
-  SC.addSet({ id: 'electrical', area: 'Around the house', title: 'Home electrical', blurb: 'Outlets, switches, lights and the service. Find where the power stops before you replace the obvious part. Real mains wiring is a job for a licensed electrician.', jobs: [
+  SC.addSet({ id: 'electrical', area: 'Around the house', title: 'Home electrical', blurb: 'Outlets, switches, lights and the service. Find where the power stops before you replace the obvious part. Real house wiring is a job for a licensed electrician.', jobs: [
 
     // 1. The mirror light shares the breaker and clears it; both dead loads share the outlet by the sink.
     job('el-bath', 'electric', [['Hair dryer', 'dark'], ['Toothbrush', 'dark'], ['Vanity light', 'steady']], { title: 'Bathroom outlet out',
@@ -115,12 +115,12 @@
         p('fuse', 3, 1, 'Bath GFCI', [3]), p('load', 4, 1, 'Hair dryer', [4]), p('load', 4, 2, 'Toothbrush', [4])],
       modules: [], fault: [4, 'dead'],
       manual: {
-        system: 'The panel feeds the bathroom through breaker 12. The vanity light is wired first, then a feed runs to the outlet by the sink. That outlet has test and reset buttons and protects anything plugged into it. Each load shows what reaches it.',
+        system: 'The panel feeds the bathroom through breaker 12. The vanity light is wired first, then a feed runs to the outlet by the sink. That outlet has test and reset buttons and protects anything plugged into it. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 12: protects the bathroom circuit.', 2: 'Vanity light: the light over the mirror, wired before the outlet.',
           3: 'Bath feed: the cable from the vanity light box to the outlet.', 4: 'Bath GFCI: the outlet by the sink, with test and reset buttons.',
           5: 'Hair dryer: plugged into the outlet by the sink.', 6: 'Toothbrush: the toothbrush charger, plugged into the same outlet.' },
-        notes: ['Tip: read what is free first. A load that works clears everything it shares with the ones that stopped.',
+        notes: ['Tip: read what is free first. A device that works clears everything it shares with the ones that stopped.',
           'Symptom: everything at one outlet out, a light on the same breaker fine. Check from the point where they split.'] } },
       { herring: 'Hair dryer' }),
 
@@ -131,7 +131,7 @@
         p('wire', 3, 1, 'Switch leg', [3]), p('load', 4, 1, 'Ceiling light', [4])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'Breaker 5 feeds the bedroom outlets and the switch box by the door. The switch by the door passes power up the switch leg to the ceiling light while it is on. The neutral goes straight to the light. Each load shows what reaches it.',
+        system: 'Breaker 5 feeds the bedroom outlets and the switch box by the door. The switch by the door passes power up the switch leg to the ceiling light while it is on. The neutral goes straight to the light. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 5: protects the bedroom circuit.', 2: 'Clock radio: plugged into a bedroom outlet.',
           3: 'Wall switch: the switch by the door, on.', 4: 'Switch leg: the cable from the switch box up to the fixture.', 5: 'Ceiling light: the fixture and its new bulb.' },
@@ -218,14 +218,14 @@
         p('load', 6, 0, 'Shop lights', [6]), p('load', 6, 2, 'Heater', [6])],
       modules: [], fault: [4, 'weak'],
       manual: {
-        system: 'The house panel feeds the kitchen and, through the garage breaker, the feeder to the garage. The feeder leaves the house in a length of conduit, runs buried across the yard, and comes up into the garage wall. It ends at the subpanel, which feeds the shop lights and the heater. Each load shows what reaches it.',
+        system: 'The house panel feeds the kitchen and, through the garage breaker, the feeder to the garage. The feeder leaves the house in a length of conduit, runs buried across the yard, and comes up into the garage wall. It ends at the subpanel, which feeds the shop lights and the heater. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Kitchen light: on a house circuit.', 2: 'Garage breaker: the double breaker for the feeder.',
           3: 'Conduit: the feeder in its conduit where it leaves the house.', 4: 'Buried run: the feeder under the yard. Buried: probing it costs one more.',
           5: 'Garage riser: the feeder where it comes up into the garage.', 6: 'Subpanel: the garage panel, its lugs and its breakers.',
           7: 'Shop lights: the garage ceiling lights.', 8: 'Heater: the garage space heater.' },
         notes: ['Tip: on a long path with nothing to see along it, test near the middle. Each test clears half of what is left.',
-          'Symptom table: every garage load low, the house fine. Causes: anything from the garage breaker to the subpanel.'] } },
+          'Symptom table: everything in the garage low, the house fine. Causes: anything from the garage breaker to the subpanel.'] } },
       { herring: 'Subpanel' }),
 
     // 8. The working leg clears the utility; everything leg B shares is left.
@@ -309,7 +309,7 @@
         system: 'Breaker 6 feeds the hall light and the dimmer for the kitchen can. The dimmer sets the power. The can feed runs across the ceiling to a small junction box on the side of the can over the sink. From there a thermal protector inside the can passes the power to the lamp while the can stays cool enough, and cuts it until the can cools when it gets too hot.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 6: protects the hall and kitchen lights.', 2: 'Hall light: on the same breaker.',
-          3: 'Dimmer: sets the brightness of the kitchen can. Fitted last year.', 4: 'Can feed: the cable across the ceiling to the can.',
+          3: 'Dimmer: sets the brightness of the kitchen can. Installed last year.', 4: 'Can feed: the cable across the ceiling to the can.',
           5: 'Junction box: the small box on the side of the can, where the feed is spliced to the can leads.', 6: 'Heat cutoff: the thermal protector inside the can.',
           7: 'Sink light: the can light over the sink.' },
         notes: ['Tip: the customer\'s guess is a lead, not a fact. Find where the dropouts start before you replace anything.',

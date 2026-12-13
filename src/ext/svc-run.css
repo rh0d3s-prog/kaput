@@ -29,6 +29,7 @@
 .run-ctl .eyebrow { margin: 0; }
 
 .run-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .4rem; }
+.run-steps > p { grid-column: 1 / -1; margin: 0; }
 .run-go { display: grid; text-align: left; gap: 1px; padding: .35rem .55rem; min-height: 44px; }
 .run-go b { font-size: .92rem; line-height: 1.1; }
 .run-go span { font-size: .72rem; color: var(--ink-2); line-height: 1.1; }
