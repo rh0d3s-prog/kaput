@@ -230,6 +230,8 @@ window.addEventListener('hashchange', function () {
      outside  a click that lands on nothing with a data-act (and on no form control or link) and in no panel closes
               every open panel, innermost first; a click inside a panel closes only a panel nested in it, if any
      Escape   closes the innermost open panel (the last one in the markup)
+   One exception: a panel marked data-stays (the Academy guide, which tells the player to tap elsewhere) closes by its
+   x and Escape only; a click outside passes it by.
    The list of open panels is read from the markup, so the harness can test it like the page. */
 function closeX(act) { return '<button type="button" class="x-close" data-act="' + act + '" aria-label="Close"><span aria-hidden="true">×</span></button>'; }
 /* fitSheet: the one sheet every screen uses for details, a confirm or a tool. A bottom sheet on phones, a centred
@@ -239,14 +241,14 @@ function fitSheet(act, title, body, cls) {
   return '<div class="fit-sheet-back"><section class="fit-sheet' + (cls ? ' ' + cls : '') + '" data-dismissible="' + act + '" role="dialog" aria-modal="true" aria-labelledby="sh-' + act + '">' +
     '<div class="fit-sheet-head"><h2 id="sh-' + act + '">' + title + '</h2>' + closeX(act) + '</div><div class="fit-sheet-body">' + body + '</div></section></div>';
 }
-function dismissList() {
-  var out = [], re = /data-dismissible="([a-z0-9-]+)"/g, m, h = String($app.innerHTML || '');
-  while ((m = re.exec(h))) if (ACT[m[1]]) out.push(m[1]);
+function dismissList(outside) {
+  var out = [], re = /data-dismissible="([a-z0-9-]+)"( data-stays)?/g, m, h = String($app.innerHTML || '');
+  while ((m = re.exec(h))) if (ACT[m[1]] && !(outside && m[2])) out.push(m[1]);
   return out;
 }
 function dismissRun(act) { if (!ACT[act]) return false; app.armed = ''; ACT[act](null); return true; }
 function dismissOutside(t) {
-  var list = dismissList();
+  var list = dismissList(true);
   if (!list.length) return false;
   try {
     if (t && t.closest && t.closest('input, select, textarea, label, summary, a, button, [role="button"]')) return false;
@@ -254,7 +256,7 @@ function dismissOutside(t) {
   } catch (e) { return false; }
   var inner = t && t.closest ? t.closest('[data-dismissible]') : null;
   if (!inner) { for (var i = list.length - 1; i >= 0; i--) dismissRun(list[i]); return true; }
-  var nested = inner.querySelector ? inner.querySelector('[data-dismissible]') : null;
+  var nested = inner.querySelector ? inner.querySelector('[data-dismissible]:not([data-stays])') : null;
   if (nested && !(nested.contains && nested.contains(t))) return dismissRun(nested.getAttribute('data-dismissible'));
   return false;
 }

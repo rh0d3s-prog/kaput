@@ -86,13 +86,31 @@ T.click('go', { to: 'academy' });
 T.click('acad-lesson', { i: 0 }); T.click('sig-drawer-close');
 T.expect(!guide(T), 'a lesson already done plays without the guide');
 
-/* ---------- the guide closes three ways, and stays closed ---------- */
-for (const how of ['x', 'outside', 'escape']) {
+/* ---------- the guide closes by its x or Escape, and stays closed; a click outside passes it by ---------- */
+{
+  const U = boot({ hash: '#home' });
+  U.click('acad-lesson', { i: 2 }); U.click('sig-drawer-close');
+  outside(U);
+  U.expect(!!guide(U), 'a tap on the empty board leaves the floating guide open');
+  U.click('sig-sel', { s: 'p1' });
+  outside(U);
+  U.expect(!!guide(U) && sel(U) === '' && !((U.saved().x.academy || {}).off || {}).L03, 'with a part picked it closes the part panel, and the guide stays');
+}
+{
+  // The first briefing: the complaint and Start. The scene and the three numbers are on its other page.
+  const U = boot({ hash: '#home' });
+  U.click('acad-lesson', { i: 0 });
+  const page = () => (/<aside class="sig-drawer sig-brief"[\s\S]*?<\/aside>/.exec(U.html()) || [''])[0];
+  U.expect(/class="complaint"/.test(page()) && !/sig-scene|acad-hud-note/.test(page()), 'lesson 1 briefing is only the complaint');
+  U.click('brief-tab', { tab: 'bench' });
+  U.expect((page().match(/class="sig-scene"/g) || []).length === 1 && /acad-hud-note/.test(page()), 'its other page has the scene and what the numbers count');
+}
+for (const how of ['x', 'escape']) {
   const U = boot({ hash: '#home' });
   U.click('acad-lesson', { i: 2 }); U.click('sig-drawer-close');
   U.click('sig-sel', { s: 'p1' });
   U.expect(!!guide(U), how + ': the guide is open');
-  if (how === 'x') U.click('acad-guide-x'); else if (how === 'outside') outside(U); else escape(U);
+  if (how === 'x') U.click('acad-guide-x'); else escape(U);
   U.expect(!guide(U) && screenOf(U) === 'sigplay', how + ': it closes, and the job stays open');
   if (how === 'escape') U.expect(sel(U) === 'p1', 'escape: only the guide closed, the part stays picked');
   U.expect(U.saved().x.academy && U.saved().x.academy.off.L03 === 1, how + ': it stays closed for that lesson');

@@ -643,10 +643,14 @@ function sigLegend(rig) {
 }
 
 /* An upright board fills the bench, so the part panel that rises from the bottom can cover the part it is about. The
-   board then slides up just far enough to show that part above the panel, and back when the panel goes. Only for the
-   player's eyes: no state, and nothing happens with no layout to measure (the tests). */
+   board then slides up just far enough to show that part above the panel, and back when the panel goes. When the
+   Academy guide points at another part (acad-target), that one comes first: it is the one to tap next, and the part
+   already picked is named in the panel. Only for the player's eyes: no state, and nothing happens with no layout to
+   measure (the tests). z-anchor calls it after the last hook that redraws, when the panel has its final height. */
 var SIG_UP_BENCH = 206;                          // px the bench's ticket, bill strip and margins take on a phone
 var sgShift = 0;
+// The slide nearest to `by` that shows rect r whole between top and bottom; if it cannot fit, its top shows.
+function sgSlide(by, r, top, bottom) { return Math.max(0, Math.min(Math.max(by, r.bottom + 10 - bottom), r.top - top - 4)); }
 function sgReveal() {
   try {
     var svg = document.querySelector('.sig-play .sig-board.sig-up');
@@ -654,8 +658,13 @@ function sgReveal() {
     var box = svg.parentElement.getBoundingClientRect(), part = svg.querySelector('.sel'), tray = document.querySelector('.sig-play .tray.live'), by = 0;
     if (part && tray) {
       svg.style.transition = 'none'; svg.style.translate = '0 0';
-      var p = part.getBoundingClientRect(), t = tray.getBoundingClientRect();
-      if (t.top > box.top && t.top < box.bottom) by = Math.max(0, Math.min(p.bottom + 10 - t.top, p.top - box.top - 4));
+      var p = part.getBoundingClientRect(), t = tray.getBoundingClientRect(), goal = svg.querySelector('.acad-target');
+      // The panel may still be growing from its bottom edge: its top is where it will rest.
+      var top = tray.offsetHeight ? Math.min(t.top, t.bottom - tray.offsetHeight) : t.top;
+      if (top > box.top && top < box.bottom) {
+        by = sgSlide(0, p, box.top, top);
+        if (goal) by = sgSlide(by, goal.getBoundingClientRect(), box.top, top);
+      }
       by = Math.round(by);
     }
     if (by !== sgShift) {
@@ -667,7 +676,6 @@ function sgReveal() {
     sgShift = by;
   } catch (e) { sgShift = 0; }
 }
-AFTER_RENDER.push(function () { if (app.screen === 'sigplay') sgReveal(); else sgShift = 0; });
 // A phone turned on its side (or back) draws its board the other way round.
 try {
   var sgWas = sgPhone();

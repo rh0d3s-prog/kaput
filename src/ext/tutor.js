@@ -5,8 +5,8 @@
      #jobs-academy and #jobs-basics open #academy too (old links, and where a lesson's Leave goes).
    The guide: the first time a lesson is played (it has no result yet), a card in the tray points at what to tap
    next and says why in one line. It follows the lesson's own `guide` steps, then steps back. It never points at a
-   fix and never says what is wrong. It closes three ways (its x, a click outside, Escape) and stays closed for that
-   lesson. It is drawn onto the play screen through AFTER_RENDER, so src/ext/signal.js is not touched.
+   fix and never says what is wrong. It closes by its x or Escape, never by a click outside (it is
+   what tells the player to tap elsewhere), and stays closed for that lesson. It is drawn onto the play screen through AFTER_RENDER, so src/ext/signal.js is not touched.
    Old ids: six lessons were Bench basics jobs; a lesson's `alias` (b-meter and so on) still counts as its result,
    acadMigrate() copies an old result under the new id once, and sigFindJob('basics', 'b-meter') finds the lesson.
    Saved: save.x.academy = { off: { L01: 1 } } (guides closed), read defensively. Results live in save.x.signal. */
@@ -340,7 +340,7 @@ function acadGuideWalk(g, j, name, say) {
 }
 ACT['acad-guide-x'] = function (el) {
   var g = app.sig;
-  if (el === null) sigDismissed = true;            // an Escape or an outside click: the play screen's keys must not act on it too
+  if (el === null) sigDismissed = true;            // an Escape: the play screen's keys must not act on it too
   if (!g || g.acadClosed) return;
   g.acadClosed = true;
   var j = g.src ? acadJob(g.src.id) : null;
@@ -402,10 +402,12 @@ AFTER_RENDER.push(function () {
     $app.innerHTML = hm;
     return;
   }
-  // The first lesson's briefing also says what the three numbers at the top count (on the bench, a longer guide card
-  // would cover the part it points at on a small phone).
+  // The first lesson's briefing is the complaint and the Start button, nothing else to read. The scene, and what the
+  // three numbers at the top count, are on its other page.
   if (g.drawer === 'brief' && acadIndex(j.id) === 0 && !g.G.steps.length) {
-    $app.innerHTML = $app.innerHTML.replace('<div class="actions sig-brief-go">', '<p class="acad-why acad-hud-note">The numbers at the top of the bench count the <b>tests</b> you have paid for, how few to <b>aim for</b>, and <b>wrong fixes</b>: three end the job.</p><div class="actions sig-brief-go">');
+    var paged = /data-act="brief-tab"/.test($app.innerHTML);
+    if (paged && g.briefTab !== 'bench') { $app.innerHTML = $app.innerHTML.replace(/<p class="sig-scene">[\s\S]*?<\/p>/, ''); return; }
+    $app.innerHTML = $app.innerHTML.replace('<div class="actions sig-brief-go">', '<p class="acad-why acad-hud-note">The numbers at the top of the bench count the <b>tests</b> you have paid for, how few to <b>aim for</b>, and <b>wrong fixes</b>: three end the job.</p>' + (paged && g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : '') + '<div class="actions sig-brief-go">');
     return;
   }
   if (g.drawer || g.manual) return;
@@ -428,7 +430,7 @@ AFTER_RENDER.push(function () {
   var st = acadGuideStep(g, j);
   if (!st) return;
   var n = acadIndex(j.id) + 1, h = $app.innerHTML;
-  var card = '<div class="acad-guide" data-dismissible="acad-guide-x" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">' + (st.k ? 'Guide · step ' + st.k + ' of ' + st.n : 'Guide') + '</p>' + closeX('acad-guide-x') + '</div>' +
+  var card = '<div class="acad-guide" data-dismissible="acad-guide-x" data-stays role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">' + (st.k ? 'Guide · step ' + st.k + ' of ' + st.n : 'Guide') + '</p>' + closeX('acad-guide-x') + '</div>' +
     '<p class="acad-guide-text">' + st.text + '</p></div>';
   // On phones the tray is a bottom sheet that stays hidden until a part is picked, so a guide inside it would never
   // show at the first step: there the guide floats above the bottom edge instead. On desktop it sits in the tray.

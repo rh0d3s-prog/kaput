@@ -138,6 +138,10 @@ function anGrow(el, ox, oy, phone) {
    ticket) until the part shows above the sheet, and slides back when the panel closes (the next draw has no lift). */
 function anLift(p, a, isNew) {
   var bench = p.play.querySelector('.bench'), tr = anRect(p.el);
+  var goal = bench && bench.querySelector('.acad-target');
+  // The part the Academy guide points at comes before the one picked. An upright board has already slid to it:
+  // the bench lifts over the ticket only when too little of it shows to tap (a very short phone).
+  if (goal) { a = anRect(goal) || a; if (tr && goal.closest('.sig-up') && tr.t - a.t >= 48) return; }
   if (!bench || !tr || tr.l >= a.r) return;   // a phone on its side: the panel stands beside the board, nothing to lift
   var need = a.b + 10 - tr.t;
   if (need <= 0) return;
@@ -229,6 +233,7 @@ function anPlaceAll(fresh) {
   } catch (e) { /* the panel stays where its CSS puts it */ }
 }
 
+AFTER_RENDER.push(function () { if (app.screen === 'sigplay') sgReveal(); else sgShift = 0; });
 AFTER_RENDER.push(function () {
   if (typeof document === 'undefined' || typeof window === 'undefined' || !window.innerWidth) return;
   anWire();
