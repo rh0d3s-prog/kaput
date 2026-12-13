@@ -11,12 +11,12 @@
    OPEN mutes the game and switches animations off. The "start" screen's overlap is its intro, not a bug. */
 window.LN = {}; window.zz = ms => new Promise(r => setTimeout(r, ms));
 window.add = (tag, L) => L.forEach(x => { const k = x.k + ' ' + x.sel; (LN[k] = LN[k] || { n: 0, ex: tag + ' ' + (x.txt || '') + ' ' + (x.v || '') }).n++; });
-window.OPEN = async function (w, h) {
-  localStorage.setItem('kaput.v1', JSON.stringify({ sound: false, x: { ui: { music: 0, labels: 'icons' }, walk: { done: 1 } } }));
+window.OPEN = async function (w, h, save) {
+  localStorage.setItem('kaput.v1', JSON.stringify(save || { sound: false, x: { ui: { music: 0, labels: 'icons' }, walk: { done: 1 } } }));
   document.querySelectorAll('iframe.m').forEach(f => f.remove());
   const f = document.createElement('iframe'); f.className = 'm';
   f.style.cssText = 'position:fixed;left:0;top:0;border:0;background:#fff;width:' + w + 'px;height:' + h + 'px';
-  f.src = '/site/index.html?' + Date.now() + '#home'; document.body.appendChild(f);
+  f.src = (window.PAGE || '/site/index.html') + '?' + Date.now() + '#home'; document.body.appendChild(f);
   await new Promise(r => f.onload = () => setTimeout(r, 900));
   const W = f.contentWindow; W.AUDIT_TEXT_ONLY = true;
   try { await W.eval(await (await fetch('/ui-audit.js?' + Date.now())).text()); } catch (e) { }

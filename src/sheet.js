@@ -565,7 +565,19 @@
   /* ---------- write: a rig or a tree -> the sheet ---------- */
   function write(job, meta) {
     meta = meta || {};
-    var tree = L.isTree(job) ? job : L.fromRig(job), flat = !L.isTree(job), lost = [], out = ['KAPUT SCENARIO'], B = tree.boards;
+    var tree = L.isTree(job) ? job : L.fromRig(job), flat = !L.isTree(job), lost = [], out = ['KAPUT SCENARIO'], B;
+    // A name may hold = , ; or | on a board ("called," in a sentence), and not in a sheet: they are left out here.
+    if (tree.boards.some(function (b) { return b.parts.some(function (p) { return /[=,;|]/.test(p.n || ''); }); })) {
+      tree = JSON.parse(JSON.stringify(tree));
+      tree.boards.forEach(function (b) {
+        b.parts.forEach(function (p, i) {
+          if (!/[=,;|]/.test(p.n || '')) return;
+          var n = p.n.replace(/[=,;|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Part ' + (i + 1);
+          p.n = b.parts.some(function (q) { return q !== p && q.n === n; }) ? n + ' ' + (i + 1) : n;
+        });
+      });
+    }
+    B = tree.boards;
     function line(k, v) { if (v) out.push(k + ': ' + String(v).replace(/\s+/g, ' ').trim()); }
     line('title', tree.title);
     line('shop', meta.shop || (own(SKIN_SHOP, tree.skin || (flat && job.skin)) ? SKIN_SHOP[tree.skin || job.skin] : ''));

@@ -344,6 +344,12 @@ ACT['ws-starter'] = function (el) {
   wsState().view = 'board';
   wsLoad(s.text, wsShopName(id) + ': ' + s.name + '. It works. Tap a part to break it.');
 };
+// What a job code holds and the text form cannot, in words; '' when it all fits.
+function wsLostWords(lost) {
+  var w = [], say = { senses: 'what can be smelled, heard or felt', kills: 'what a wrong step breaks', limit: 'its time limit', portions: 'its amounts', compare: 'its comparisons' };
+  (lost || []).forEach(function (k) { var t = say.hasOwnProperty(k) ? say[k] : /^boxes inside/.test(k) ? 'units inside units' : ''; if (t && w.indexOf(t) < 0) w.push(t); });
+  return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w.join('');
+}
 // What a player brings in: a job code becomes the text of its scenario; anything else goes in as it is.
 function wsFromCode(text) {
   var code = String(text || '').replace(/\s+/g, ''), m = /^KS([GL])1\.[A-Za-z0-9_-]+$/.exec(code);
@@ -358,7 +364,7 @@ function wsFromCode(text) {
     }
   } catch (e) { job = null; }
   if (!job) return { why: 'That code is damaged. Copy it again from where you found it.' };
-  try { return { text: WSK.write(job, {}).text }; } catch (e) { return { why: 'That code could not be turned into a scenario.' }; }
+  try { var wr = WSK.write(job, {}); return { text: wr.text, lost: wsLostWords(wr.lost) }; } catch (e) { return { why: 'That code could not be turned into a scenario.' }; }
 }
 ON_INPUT['ws-imp'] = function (t) { wsState().imp = String(t.value || '').slice(0, WSK.MAX_TEXT + 10); };
 ACT['ws-imp-go'] = function () {
@@ -370,7 +376,7 @@ ACT['ws-imp-go'] = function () {
   if (!st.text.trim() || st.text === txt) st.imp = '';   // else Replace it clears it, and Keep mine keeps it for another try
   st.sheet = '';
   st.view = c || !wsIsJSON(t) ? 'board' : 'text';
-  wsLoad(txt, c ? 'Opened the job code. Its broken part is outlined. Change anything.' : 'Brought in. Check it when it is ready.');
+  wsLoad(txt, c ? 'Opened the job code. Its broken part is outlined. ' + (c.lost ? 'Left out, as this form cannot hold it: ' + c.lost + '.' : 'Change anything.') : 'Brought in. Check it when it is ready.');
 };
 ACT['ws-try'] = function (el) { wsLoad(el && el.getAttribute('data-k') === 'example' ? WSK.EXAMPLE : WSK.TEMPLATE, 'An example. Change it to your system, then check it.'); };
 ACT['ws-sheet'] = function (el) {

@@ -161,7 +161,7 @@ function opGoal() {
 }
 function opHTML() {
   var o = app.open, b = o.b, cap = OP_CAP[b] || ['', ''], auto = opMotion() && !!OP_MS[b];
-  var h = '<div class="op op-' + b + (opMotion() ? ' op-move' : ' op-still') + '" role="region" aria-label="Kaput: the opening">' +
+  var h = '<div class="op op-' + b + (opMotion() ? ' op-move' : ' op-still') + '" role="region" aria-label="Kaput: the opening"><h1 class="sr-only">Kaput</h1>' +
     '<div class="op-top">' + (b === 'goal' ? '' : '<button class="link op-skip" data-act="op-skip">Skip</button>') + '</div>';
   if (b === 'goal') return h + '<div class="op-stage op-stage-goal">' + opScene({ b: 'goal' }) + '</div>' + opGoal() + '</div>';
   h += '<div class="op-stage"' + (OP_MS[b] ? ' data-act="op-next"' : '') + '>' + opScene(o) +

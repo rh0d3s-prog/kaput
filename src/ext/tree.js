@@ -1115,3 +1115,30 @@ AFTER_RENDER.push(function () {
   if (!el || !g) return;
   el.scrollTop = g.G.solved || g.G.failed ? 0 : el.scrollHeight;
 });
+/* A machine's board is bigger than a phone and pans in its own box, both ways. Every press draws the page again, which put
+   the board back at its corner and the part just tapped off the edge: the pan is kept per board, and the picked part
+   is brought inside. */
+var treePan = { g: null, b: -1, x: 0, y: 0 };
+function treePanFor(left, width, inner, a, z) {       // the pan nearest to left that shows a..z (board px), 8px clear
+  var x = Math.max(0, Math.min(left, inner - width));
+  if (a === undefined) return x;
+  if (z + 8 > x + width) x = z + 8 - width;
+  if (a - 8 < x) x = a - 8;
+  return Math.max(0, Math.min(x, Math.max(0, inner - width)));
+}
+AFTER_RENDER.push(function () {
+  if (app.screen !== 'treeplay' || !app.tree || typeof document.querySelector !== 'function') return;
+  var box = document.querySelector('.tree-play .sig-scroll');
+  if (!box || !box.addEventListener || !box.getBoundingClientRect) return;
+  var g = app.tree, b = treeCur(g);
+  if (treePan.g !== g || treePan.b !== b) treePan = { g: g, b: b, x: 0, y: 0 };
+  box.scrollLeft = treePan.x; box.scrollTop = treePan.y;
+  var sel = box.querySelector('.tree-board .sel'), at = box.getBoundingClientRect();
+  if (sel) {
+    var r = sel.getBoundingClientRect(), x0 = r.left - at.left + box.scrollLeft, y0 = r.top - at.top + box.scrollTop;
+    box.scrollLeft = treePanFor(box.scrollLeft, box.clientWidth, box.scrollWidth, x0, x0 + r.width);
+    box.scrollTop = treePanFor(box.scrollTop, box.clientHeight, box.scrollHeight, y0, y0 + r.height);
+  }
+  treePan.x = box.scrollLeft; treePan.y = box.scrollTop;
+  box.addEventListener('scroll', function () { if (treePan.g === g && treePan.b === b) { treePan.x = box.scrollLeft; treePan.y = box.scrollTop; } }, { passive: true });
+});

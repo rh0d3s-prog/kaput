@@ -254,7 +254,7 @@ function triRunHTML(r) {
   var told = ty === 'half' ? 'Best first reading: <b>' + esc(b.rig.parts[b.cul].n) + '</b>.' : call ? (b.proven ? 'It was proven.' : 'Not yet: ' + b.left + ' parts fit.') : 'It was <b>' + esc(b.rig.parts[b.cul].n) + '</b>.';
   var foot = r.lock ? ''
     : (call ? '<button class="btn tool tri-callb" data-act="tri-call" data-v="1">Proven</button><button class="btn tri-callb" data-act="tri-call" data-v="0">Not yet</button>' : '') + skip;
-  return '<div class="tri-run' + (r.flash ? ' is-' + r.flash : '') + (r.lock ? '' : ' is-new') + '">' +
+  return '<div class="tri-run' + (r.flash ? ' is-' + r.flash : '') + (r.lock ? '' : ' is-new') + '"><h1 class="sr-only">Sprint</h1>' +
     '<div class="tri-hud"><span class="tri-cell tri-time"><small>Time</small><b id="tri-clock">' + triClockText(left) + '</b></span>' +
     '<span class="tri-cell tri-score"><small>Score</small><b>' + r.score + '</b>' + (r.flash === 'ok' && r.gain ? '<em class="tri-gain">+' + r.gain + '</em>' : r.flash === 'no' ? '<em class="tri-gain tri-loss">−' + (TRI_WRONG_MS / 1000) + ' s</em>' : r.flash === 'skip' ? '<em class="tri-gain tri-loss">−' + (TRI_SKIP_MS / 1000) + ' s</em>' : '') + '</span>' +
     '<span class="tri-cell"><small>Streak</small><b>' + r.streak + (r.streak ? ' <i class="tri-x">×' + mult.toFixed(1) + '</i>' : '') + '</b></span>' +
@@ -280,7 +280,7 @@ function triReviewHTML(r) {
   var n = r.log.length, i = Math.max(0, Math.min(n - 1, r.rev | 0)), e = r.log[i], b = e.b, ty = triType(e.type);
   var board = sigBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, dev: true, arrows: true, up: 320, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
   var yours = e.kind === 'skip' ? 'Skipped' : ty === 'call' ? 'You said ' + (b.proven ? 'Not yet' : 'Proven') : e.tapped >= 0 && e.tapped < b.rig.parts.length ? 'You tapped ' + esc(b.rig.parts[e.tapped].n) : 'Missed';
-  return '<div class="tri-run tri-rev"><div class="tri-revhead"><p class="eyebrow">Review · ' + (i + 1) + ' of ' + n + ' · ' + TRI_TYPES[ty].name + ', step ' + e.step + '</p><p class="tri-yours">' + yours + '</p></div>' +
+  return '<div class="tri-run tri-rev"><h1 class="sr-only">Sprint review</h1><div class="tri-revhead"><p class="eyebrow">Review · ' + (i + 1) + ' of ' + n + ' · ' + TRI_TYPES[ty].name + ', step ' + e.step + '</p><p class="tri-yours">' + yours + '</p></div>' +
     '<p class="tri-ask tri-why" role="status">' + e.why + '</p>' +
     '<p class="tri-say"><b>' + esc(triShopName(b.shop)) + '</b> ' + sbSay(b) + '</p>' +
     '<div class="bench tri-bench">' + board + '</div>' +

@@ -100,7 +100,7 @@ var START_STEPS = '<ol class="start-steps" aria-label="How it works">' +
   '<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><b>Fix</b><span>when you are sure</span></li></ol>';
 function viewStart() {
   if (!shellData().seen) { save.x.shell = { seen: 1 }; persist(); }
-  return '<div class="start">' + START_RIG + '<div class="start-mark logo" role="img" aria-label="Kaput">KAPUT</div>' +
+  return '<div class="start">' + START_RIG + '<div class="start-mark logo" role="heading" aria-level="1" aria-label="Kaput">KAPUT</div>' +
     '<p class="start-promise">Something is broken. Find it and fix it.</p>' + START_STEPS +
     '<div class="start-choices">' +
     '<button class="start-choice" data-act="start-learn"><b><span class="start-go" aria-hidden="true">▶</span> Start here</b><span>Fix your first machine. Two minutes; a guide shows you every tap.</span></button>' +

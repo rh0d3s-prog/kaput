@@ -112,8 +112,9 @@ function render() {
    - a sheet that has just opened takes the focus, on its Close button, so Tab moves through the sheet and not the
      page behind it, and Enter can never commit by accident; when it closes, the focus goes back to what opened it;
    - when the focused button is gone after a redraw (the meter, once the point is read), the focus goes to the same
-     kind of button, or to the part panel's tools, instead of dropping to the top of the page. */
-var focusKbd = false, focusOpener = null, FOCUS_SHEETS = '.fit-sheet, .sig-drawer[role="dialog"], .tree-drawer[role="dialog"]';
+     kind of button, or to the part panel's tools, instead of dropping to the top of the page;
+   - when the part panel closes, it goes back to the part; on a new screen, to the screen's heading. */
+var focusKbd = false, focusOpener = null, focusPart = '', focusScreen = '', FOCUS_SHEETS = '.fit-sheet, .sig-drawer[role="dialog"], .tree-drawer[role="dialog"]';
 try {
   document.addEventListener('keydown', function (e) { var k = e && e.key; if (k === 'Tab' || k === 'Enter' || k === ' ' || k === 'Escape' || /^Arrow/.test(String(k || ''))) focusKbd = true; }, true);
   document.addEventListener('pointerdown', function () { focusKbd = false; }, true);
@@ -136,7 +137,10 @@ try {
 } catch (e) { /* no document events here */ }
 function focusAfter(fk) {
   try {
-    if (!focusKbd || !$app.querySelectorAll) return;
+    if (!$app.querySelectorAll) return;
+    var moved = focusScreen !== app.screen, was = focusPart, on = $app.querySelector('.bench .sel[data-s]');
+    focusScreen = app.screen; focusPart = on ? on.getAttribute('data-s') : '';
+    if (!focusKbd) return;
     var a = document.activeElement, lost = !a || a === document.body || !$app.contains || !$app.contains(a);
     var sheets = $app.querySelectorAll(FOCUS_SHEETS), sheet = null, i, el = null;
     for (i = 0; i < sheets.length; i++) if (!sheets[i].closest || !sheets[i].closest('[hidden]')) sheet = sheets[i];
@@ -155,8 +159,10 @@ function focusAfter(fk) {
     if (!lost || !fk) return;
     var act = '';
     (fk.attrs || []).forEach(function (p) { if (p[0] === 'data-act' && /^[a-z0-9-]+$/.test(p[1])) act = p[1]; });
-    if (act) el = $app.querySelector('[data-act="' + act + '"]:not([disabled])');
+    if (/-unsel$/.test(act) && was) el = $app.querySelector('.bench [data-s="' + was + '"]');
+    if (!el && act && !moved) el = $app.querySelector('[data-act="' + act + '"]:not([disabled])');
     if (!el) el = $app.querySelector('.tray.live .actions [data-act]:not([disabled])') || $app.querySelector('.tray.live .x-close') || $app.querySelector('.sig-result .actions [data-act]:not([disabled])');
+    if (!el) { el = $app.querySelector('h1, [role="heading"]'); if (el) el.setAttribute('tabindex', '-1'); }   // read out, and Tab goes on from there
     if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
   } catch (e) { /* focus is a courtesy */ }
 }

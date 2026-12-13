@@ -141,7 +141,7 @@
 .wrap.screen-service .actions > .btn { font-size: .8rem; }
 .tr-mark, .td-dot { position: relative; }
 .tr-mark::after, .td-dot::after { content: ''; position: absolute; inset: -5px -3px; }
-@media (max-width: 700px) and (min-height: 760px) { .wrap.screen-you { gap: .5rem; padding-bottom: 0; } }
+@media (max-width: 700px) and (min-height: 760px) { .wrap.screen-you { gap: .5rem; } }
 
 /* A phone on its side. There is width to spare and no height, so the tabs stand in a rail on the left, the part panel
    sits beside the board instead of over it, and the Play cards lie two across. */
@@ -274,4 +274,14 @@
   .wrap.screen-service .sig-daily > .actions { grid-column: 2; grid-row: 1 / span 2; margin: 0; } .wrap.screen-service .section > h2 { margin: 0; font-size: 1rem; } .wrap.screen-service .btn { min-height: 38px; padding-block: .2rem; }
   .wrap.screen-garage-daily .gd > .gd-today { grid-column: 1; } .wrap.screen-garage-daily .gd > .gd-past { grid-column: 2; }
   .wrap.screen-settings .set-row { padding-block: .3rem; line-height: 1.25; }
+}
+
+/* A player with a shop, on a phone held sideways: the next job and the shop side by side, the day's five in one row. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1100px) {
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-art { display: none; }
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-hero { grid-row: 1; }
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-today { grid-column: 1 / -1; grid-row: 2; padding-block: .35rem; gap: .2rem; }
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-tiles { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-tile { min-height: 3.6rem; }
+  .wrap.screen-home .pl:not(:has(.pl-noshop)) .pl-foot { grid-column: 1 / -1; grid-row: 3; margin-top: -.2rem; }
 }
