@@ -76,7 +76,11 @@ var ACH = [
 var ACH_SET_TITLES = { garage2: 'Quick hands', electrical: 'Live wire', plumbing: 'Pipe dream', cooking: 'Home cook', car: 'Under the hood',
   pc: 'Power on', appliance: 'Appliance whisperer', baking: 'Proof positive', bikes: 'Stand-up mechanic', motos: 'Kickstand up', logic: 'Truth table', clinic: 'Good history',
   homenet: 'Network fixer', engines: 'Small engine, big fix', budget: 'Every cent', garden: 'Green thumb', hvac: 'Comfort zone',
-  grammar: 'Red pen' };
+  grammar: 'Red pen',
+  'hard-auto': 'Second opinion', 'hard-plumbing': 'Wall whisperer', 'hard-electrical': 'Panel master', 'hard-cooking': 'Calm in the rush', 'hard-hvac': 'Warm by morning',
+  'hard-appliance': 'No fourth visit', 'hard-baking': 'Up before dawn', 'hard-computers': 'Ticket closed', 'hard-clinical': 'Good listener', 'hard-money': 'To the cent', 'hard-grammar': 'Last reader',
+  'hard-garden': 'All-weather grower', 'hard-engines': 'First pull', 'hard-bikes': 'Race mechanic', 'hard-motorcycles': 'Long way home', 'hard-electronics': 'Steady hands', 'hard-logic': 'Plant floor',
+  'hard-aviation': 'Back in service', 'hard-field': 'After hours' };
 (function () {
   var have = {}, sets = [], at = 0;
   ACH.forEach(function (a, i) { have[a.id] = 1; if (a.fam === 'career') at = i + 1; });

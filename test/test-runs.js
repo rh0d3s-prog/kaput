@@ -13,7 +13,9 @@ function ok(c, msg) { checks++; if (!c) { fails++; if (fails <= 40) console.log(
 const GOALS = { auto: 'Customer', plumbing: 'Customer', electrical: 'Safety', cooking: 'Taste', hvac: 'Comfort', appliance: 'Customer', baking: 'Taste',
   computers: 'Customer', clinical: 'Patient', money: 'Fees', grammar: 'Clarity', garden: 'Harvest', engines: 'Customer', bikes: 'Ride', motorcycles: 'Customer',
   electronics: 'Customer', logic: 'Uptime', aviation: 'Safety', field: 'Customer' };
-const jobs = R.jobs();
+// node test/test-runs.js <shop> checks one shop's jobs while they are being written.
+const ONLY = process.argv[2] || '';
+const jobs = R.jobs().filter(j => !ONLY || j.shop === ONLY);
 ok(jobs.length >= 2, 'there are full jobs');
 // Each shop has its own two-letter id prefix (fj-xx-), so an id names its shop.
 const PREFIX = {};
@@ -23,9 +25,13 @@ for (const j of jobs) {
   ok(!PREFIX[p] || PREFIX[p] === j.C.shop, j.id + ': prefix ' + p + ' is also used by ' + PREFIX[p]);
   PREFIX[p] = PREFIX[p] || j.C.shop;
 }
+// The pars the game ships (src/ext/svc-run-pars.js): one per job, each the number the search finds today.
+const PARS = new Function(fs.readFileSync(path.join(__dirname, '..', 'src', 'ext', 'svc-run-pars.js'), 'utf8') + '\nreturn RUN_PARS;')();
+Object.keys(PARS).forEach(id => ok(R.jobs().some(j => j.id === id), id + ': a stored par for a job that is gone (run node tools/run-pars.js)'));
 for (const j of jobs) {
   const tag = j.id, C = j.C, t0 = Date.now(), v = R.validate(j.spec), ms = Date.now() - t0;
   ok(v.ok, tag + ': ' + v.errors.join('; '));
+  ok(PARS[j.id] === v.par, tag + ': the stored par is ' + PARS[j.id] + ', the search says ' + v.par + ' (run node tools/run-pars.js)');
   // A guard against a runaway search, not a speed target: a loaded machine took 6.6 s for the outboard.
   ok(ms < 10000, tag + ': validates in ' + ms + ' ms (under 10 s)');
   ok(/^fj-[a-z0-9-]+$/.test(j.id), tag + ': id starts fj-');
@@ -69,10 +75,9 @@ for (const j of jobs) {
   });
   if (v.ok) C.cases.forEach((c, h) => { const G = R.master(C, h); ok(R.result(G).sure >= v.par, tag + ': the master is sure of par in case ' + h); });
 }
-for (const shop of Object.keys(GOALS)) {
+for (const shop of Object.keys(GOALS).filter(s => !ONLY || s === ONLY)) {
   const mine = jobs.filter(j => j.shop === shop);
-  ok(mine.some(j => j.grade === 4), shop + ': a grade 4 full job');
-  ok(mine.some(j => j.grade === 5), shop + ': a grade 5 full job');
+  [4, 5, 6].forEach(g => ok(mine.filter(j => j.grade === g).length >= 2, shop + ': two grade ' + g + ' full jobs or more'));
 }
 console.log('test-runs: ' + jobs.length + ' full jobs, ' + checks + ' checks' + (fails ? ', ' + fails + ' failed' : ', all passed'));
 process.exit(fails ? 1 : 0);

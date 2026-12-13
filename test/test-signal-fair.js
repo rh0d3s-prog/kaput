@@ -109,7 +109,9 @@ ok(S.portionsLeft(S.replay(vt.C, G.actions)) === 0, 'a replay counts the same po
 
 /* ---------- the Cooking shop ---------- */
 let cook = 0;
-sets.filter(s => s.id === 'kitchen' || s.id === 'cooking').forEach(s => s.jobs.forEach(j => {
+const COOK = ['kitchen', 'cooking', 'hard-cooking'];
+sets.filter(s => COOK.includes(s.id)).forEach(s => s.jobs.forEach(j => {
+  if (j.rig.limit) { ok(j.id === 'hck-line' && j.rig.portions === undefined, j.id + ': the timed walk-through has a time limit in place of portions'); return; }
   const v = S.validate(j.rig);
   cook++;
   ok(v.ok && v.C.portions !== null, j.id + ': has portions and validates');
@@ -118,8 +120,8 @@ sets.filter(s => s.id === 'kitchen' || s.id === 'cooking').forEach(s => s.jobs.f
   ok(slack >= 0 && slack <= 1, j.id + ': ' + v.C.portions + ' portions for a need of ' + v.needPortions);
   ok(j.grade < 4 ? slack === 1 : slack === 0, j.id + ': one to spare below grade 4, none at grade 4');
 }));
-ok(cook === 20, 'all 20 Cooking jobs were checked (' + cook + ')');
-sets.filter(s => s.id !== 'kitchen' && s.id !== 'cooking').forEach(s => (s.jobs || []).forEach(j => { if (j.rig) ok(j.rig.portions === undefined, j.id + ': no portions outside the Cooking shop'); }));
+ok(cook === 25, 'all 25 Cooking jobs with portions were checked (' + cook + ')');
+sets.filter(s => !COOK.includes(s.id)).forEach(s => (s.jobs || []).forEach(j => { if (j.rig) ok(j.rig.portions === undefined, j.id + ': no portions outside the Cooking shop'); }));
 
 const ms = Date.now() - t0;
 console.log('fair: ' + n + ' jobs, ' + checks + ' checks, ' + (fails ? fails + ' FAILURES' : 'all passed') + ' (' + ms + ' ms)');

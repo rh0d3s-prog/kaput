@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+    ['v82', 'Harder jobs in every shop, 171 in all. Each shop has a new hard set of six: second and third visits, parts already replaced for nothing, two faults that look alike. Each shop also has three more full jobs, one of them Master class. Master class now opens with three stars on one grade 4 and one grade 5 full job. Handing back a full job no longer freezes the game for some seconds, and the job card shows the whole story.'],
   ['v81', 'A hundred checks of the game in the hand. On a whole machine, the names on a small phone are nearly twice as large, and the board stays where you slid it when you tap a part; it used to jump back to its corner. The links at the foot of You can be pressed again: on many phones they sat under the tabs. Play, Your shop, Sprint and full jobs fit the taller phones without a scroll, and folding phones and small tablets too. A message no longer blocks the buttons under it. Playing by keyboard, closing a panel takes you back to the part. A job code opened as a scenario says what the text could not hold.'],
   ['v80', 'The first lesson is easier to follow on a phone. The part the guide tells you to tap now stays in view when a panel opens; it used to slide under the top of the screen. The guide stays open until you close it with its x: a tap beside it no longer sends it away. The first briefing is two lines and a Start button.'],
   ['v79', 'Two hundred more small checks. The daily job, the random job and every shop’s made-up jobs now use real part names and plain sentences: a fuel pump, not Device 2. On a phone, the question after Swap now shows at once; it used to open below the edge of the panel. Full jobs fit on the smallest phones at every step. The names on an opened unit no longer print over each other. Turn your phone on its side and the menus use the width. American spelling all through, and shorter sentences in the long stories.'],
@@ -75,7 +76,7 @@ function alTopics() {
       '<p>The report holds job names, tests, times and answers. Nothing else, and nothing leaves this device until you send it. An issue on GitHub is public.</p>'],
     ['new', 'What is new', changes],
     ['gaps', 'Known gaps',
-      '<ul><li>Each shop has only three full jobs so far, one each of grades 4, 5 and 6.</li><li>Grades and ratings are first guesses. Your reports set them.</li>' +
+      '<ul><li>The newest hard jobs have not been read by people in those trades yet. If one gets your trade wrong, say so in your report.</li><li>Grades and ratings are first guesses. Your reports set them.</li>' +
       '<li>No accounts: Settings has a progress code to move your progress to another browser.</li>' +
       '<li>A few facts still wait for a tradesperson to check them.</li><li>On a small phone the panel for a picked part can scroll a little.</li></ul>']
   ];

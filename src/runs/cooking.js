@@ -1,4 +1,4 @@
-/* Full jobs: Cooking (grades 4 and 5; docs/design-full-jobs.md, engine src/run.js). Judged on taste.
+/* Full jobs: Cooking (grades 4 to 6; docs/design-full-jobs.md, engine src/run.js). Judged on taste.
    Ids are stable: saved results are keyed by them. */
 (function (root) {
   'use strict';
@@ -45,6 +45,53 @@
     ],
     how: ['Why a cream sauce splits', 'Cream is fat held in water by milk proteins. As cream ages, bacteria make acid, and acid plus heat makes those proteins clump: the sauce breaks into flecks and grease. A spoonful heated in the pan shows it before it ruins the dish; a sniff often does not, because the acid builds before the smell does.']
   });
+  // Real procedure: battered fish tacos on a truck. Oil heats first; batter with baking powder goes in soon after mixing;
+  // fried fish is served at once. A propane tank running low cannot make vapor fast enough to feed a big burner, and
+  // hot water poured down its side shows the level: the metal stays cold where there is liquid behind it.
+  R.add({
+    id: 'fj-ck-truck', shop: 'cooking', grade: 4,
+    title: 'Fish tacos for the noon line',
+    story: 'Forty fish tacos, crisp and hot, when the factory lets out at noon. The fish is battered and fried to order, and nothing on this truck keeps well.',
+    scene: 'A food truck outside a factory gate. The fryer burns propane from its own tank, and nobody wrote down when that tank was last filled. The batter mix has flour and baking powder in it, and lives in an open tub by the sink. The flat top for the tortillas runs on a second tank, filled yesterday.',
+    goal: { name: 'Taste', max: 10 },
+    time: { step: 5, unit: 'min', start: 660 }, ticks: 13,
+    words: { card: 'Recipe card', stock: 'Pantry', checks: 'Look and test' },
+    lanes: [{ id: 'fryer', name: 'Fryer' }, { id: 'top', name: 'Flat top' }, { id: 'you', name: 'Your hands' }],
+    stock: [
+      { id: 'fish', name: 'Cod fillets', cost: 52, fresh: 58, line: 'Off the boat this morning, on ice.' },
+      { id: 'mix', name: 'Batter mix', cost: 5, fresh: 9, line: 'An open tub by the sink.' },
+      { id: 'slaw', name: 'Cabbage and lime', cost: 8, fresh: 9 },
+      { id: 'tort', name: 'Corn tortillas', cost: 7, fresh: 8 }
+    ],
+    steps: [
+      { id: 'heat', name: 'Heat the fryer oil', on: ['fryer'], dur: 4, line: 'Up to 360 F. It looks after itself.' },
+      { id: 'salsa', name: 'Char the salsa', on: ['top', 'you'], dur: 2, line: 'Tomatoes and chilies on the steel, turned until they blister.' },
+      { id: 'batter', name: 'Whisk the batter', on: ['you'], dur: 1, uses: ['mix'], line: 'The mix and ice-cold water, just until it comes together.' },
+      { id: 'fry', name: 'Batter and fry the fish', on: ['fryer', 'you'], dur: 2, after: ['heat', 'batter'], uses: ['fish'], line: 'In small batches, so the oil stays hot.' },
+      { id: 'slaw', name: 'Dress the slaw', on: ['you'], dur: 1, uses: ['slaw'], line: 'Lime, salt and a little oil.' },
+      { id: 'warm', name: 'Warm the tortillas', on: ['top'], dur: 1, after: ['salsa'], uses: ['tort'], line: 'On the steel, then into a towel.' },
+      { id: 'build', name: 'Build and hand out', on: ['you'], dur: 1, after: ['fry', 'salsa', 'slaw', 'warm'], line: 'Tortilla, fish, slaw, salsa, out of the window.' }
+    ],
+    rules: [
+      { k: 'gap', a: 'batter', b: 'fry', max: 0, loss: 2, why: 'Baking powder starts working the moment it is wet. Batter left to sit loses its bubbles and fries up heavy.' },
+      { k: 'gap', a: 'fry', b: 'build', max: 0, loss: 2, why: 'Fried fish steams inside its own crust. Five minutes in a pan and the crunch is gone.' },
+      { k: 'together', a: 'warm', b: 'fry', max: 1, loss: 2, why: 'A warm corn tortilla folds. Once it cools it cracks down the middle.' },
+      { k: 'gap', a: 'slaw', b: 'build', max: 5, loss: 1, why: 'Salt pulls water out of cabbage. Dressed too early, the slaw goes limp and drips.' },
+      { k: 'by', a: 'build', t: 12, loss: 3, why: 'The factory lets out at noon and the line has half an hour to eat.' }
+    ],
+    faults: [
+      { id: 'flat', name: 'The baking powder in the mix was spent', k: 'bad', stock: 'mix', loss: 4, why: 'Steam from the sink had set off the baking powder in the open tub, a little every day. With no gas left in it, the batter fried up like a thick leather coat.' },
+      { id: 'low', name: 'The fryer tank was almost empty', k: 'slow', lane: 'fryer', add: 2, why: 'Propane boils off inside the tank to feed the burner. With only a little liquid left it cannot keep up, so the flame sags and the oil heats and recovers slowly.' }
+    ],
+    cases: [[], ['flat'], ['low']],
+    checks: [
+      { id: 'look', name: 'Glance at tub and flame', dur: 0, cost: 0, line: 'The tub by the sink and the fryer burner, just lit.', reads: { '': 'Dry white powder, blue flame.', flat: 'Dry white powder, blue flame.' } },
+      { id: 'fizz', name: 'Hot water on the mix', dur: 1, cost: 0, line: 'A spoon of the mix in a cup, hot water on top.', reads: { '': 'It foams up over the spoon at once.', flat: 'A few slow bubbles, then paste.' } },
+      { id: 'tank', name: 'Hot water down the tank', dur: 1, cost: 0, line: 'Pour a jug down the side of the fryer tank and run your hand down it.', reads: { '': 'Warm at the top, then cold metal from the shoulder down.', low: 'Warm nearly all the way down, cold only in the last inch.' } }
+    ],
+    how: ['Two cups of hot water tell you a lot', 'Baking powder has to make gas in the fryer, so ask it to make gas in a cup first. A propane tank has a trick of its own: hot water warms the empty part of the wall, while the liquid behind the rest keeps it cold, so your hand finds the level. With a low tank, the oil goes on first and everything else waits for it. With a full one, starting the salsa late is fine, but batter never waits.']
+  });
+
   // Real procedure: a Sunday roast chicken (preheat about 20 minutes, roughly an hour at high heat, rest 15 to 20 minutes,
   // gravy from the warm pan juices), boiled and mashed potatoes. Opened broth sours in days; green potatoes taste bitter.
   R.add({
@@ -89,6 +136,56 @@
       { id: 'cut', name: 'Cut a potato open', on: ['you'], dur: 1, cost: 0, line: 'Peel one and cut it in half.', reads: { '': 'White all the way through.', spuds: 'Green under the skin.' } }
     ],
     how: ['Why a cold oven upsets the whole meal', 'Everything else in a roast dinner is timed off the bird. If the oven runs cold, the bird is late, so the gravy (which needs its juices) is late, and anything you started by the clock sits waiting. Find out early, with a thermometer, and start the potatoes by the bird, not by the clock.']
+  });
+
+  // Real procedure: a brisket over charcoal and oak: light the pit, smoke until the bark is set, wrap, finish, rest, slice
+  // across the grain. A cool, smothered fire and unseasoned wood both make thick white smoke, which tastes harsh. Some
+  // packed meat is sold with a salt solution already in it, and the small print says so. (The pit is small and hot, so
+  // the hours are fewer than for a low, slow pit.)
+  R.add({
+    id: 'fj-ck-brisket', shop: 'cooking', grade: 5,
+    title: 'Brisket for the block party',
+    story: 'One big brisket, smoked, wrapped and rested, with cornbread and slaw. The street sits down at 7:00, and there is only one brisket.',
+    scene: 'A back yard at 5:00 in the morning. The pit is borrowed, with a thermometer screwed into the lid a foot above the rack. The oak came from a neighbor who took a tree down, sometime. The brisket was on sale, packed in a bag. A handful of coals with a piece of the same oak is already going in the pit, as a trial.',
+    goal: { name: 'Taste', max: 10 },
+    time: { step: 60, unit: 'min', start: 300 }, ticks: 15,
+    words: { card: 'Recipe card', stock: 'Pantry', checks: 'Look and test' },
+    lanes: [{ id: 'pit', name: 'Smoker' }, { id: 'oven', name: 'Kitchen stove' }, { id: 'you', name: 'Your hands' }],
+    stock: [
+      { id: 'meat', name: 'Whole brisket', cost: 68, fresh: 90, line: 'On sale, in a sealed bag.' },
+      { id: 'wood', name: 'Oak splits', cost: 0, fresh: 30, line: 'From the neighbor\'s tree.' },
+      { id: 'meal', name: 'Cornmeal and buttermilk', cost: 6, fresh: 7 }
+    ],
+    steps: [
+      { id: 'light', name: 'Light the pit', on: ['pit'], dur: 1, line: 'A full chimney of charcoal, vents open, until it settles.' },
+      { id: 'smoke', name: 'Smoke the brisket', on: ['pit'], dur: 4, after: ['light'], uses: ['meat', 'wood'], line: 'Salt, pepper and oak smoke until the bark is dark and dry.' },
+      { id: 'wrap', name: 'Wrap it at the pit', on: ['pit', 'you'], dur: 1, after: ['smoke'], line: 'Out, into paper, seam down, back on, and the fire fed.' },
+      { id: 'finish', name: 'Finish it wrapped', on: ['pit'], dur: 2, after: ['wrap'], line: 'Until a skewer slides in like butter.' },
+      { id: 'rest', name: 'Rest it in a cooler', on: [], dur: 1, after: ['finish'], line: 'Wrapped in towels, lid shut.' },
+      { id: 'bread', name: 'Bake the cornbread', on: ['oven'], dur: 1, uses: ['meal'], line: 'In a hot iron skillet.' },
+      { id: 'slaw', name: 'Cut and dress the slaw', on: ['you'], dur: 1, line: 'Cabbage, carrot, vinegar.' },
+      { id: 'slice', name: 'Slice and serve', on: ['you'], dur: 1, after: ['rest', 'bread', 'slaw'], line: 'Across the grain, thin.' }
+    ],
+    rules: [
+      { k: 'gap', a: 'smoke', b: 'wrap', max: 0, loss: 2, why: 'Once the bark is set, more time bare in the smoke only dries the meat and turns the crust bitter.' },
+      { k: 'gap', a: 'rest', b: 'slice', max: 1, loss: 2, why: 'A brisket holds its juice while it is warm. Let it go cold and the fat sets like candle wax.' },
+      { k: 'together', a: 'rest', b: 'bread', max: 1, loss: 2, why: 'Cornbread is at its best for an hour. After that it is dry crumbs.' },
+      { k: 'gap', a: 'slaw', b: 'slice', max: 2, loss: 1, why: 'Dressed slaw weeps. After a couple of hours in the heat it swims.' },
+      { k: 'by', a: 'slice', t: 14, loss: 3, why: 'Thirty neighbors sat down at 7:00 with plates in their hands.' }
+    ],
+    faults: [
+      { id: 'cool', name: 'The pit ran cool at the rack', k: 'slow', lane: 'pit', add: 1, why: 'The lid thermometer sat in the hot air at the top. Down at the rack it was fifty degrees cooler, with the fire half smothered, so every stage took longer.' },
+      { id: 'green', name: 'The oak was freshly cut', k: 'bad', stock: 'wood', loss: 4, why: 'Wood needs months to dry. Fresh wood spends its heat boiling off its own water, smolders, and coats the meat with harsh, bitter smoke.' },
+      { id: 'salty', name: 'The brisket was already salted', k: 'bad', stock: 'meat', loss: 4, why: 'Some packed meat is sold with a salt solution pumped in. Rub that with a normal amount of salt and nobody can finish a slice.' }
+    ],
+    cases: [[], ['cool'], ['green'], ['salty'], ['cool', 'green'], ['cool', 'salty']],
+    checks: [
+      { id: 'look', name: 'Watch the trial smoke', dur: 0, cost: 0, line: 'What comes out of the stack from the little fire.', reads: { '': 'A thin blue haze.', cool: 'Thick, white and rolling.', green: 'Thick, white and rolling.' } },
+      { id: 'rack', name: 'Thermometer at the rack', on: [], dur: 1, cost: 0, line: 'Clip one where the meat will sit and give it an hour.', reads: { '': 'Within ten degrees of the lid.', cool: 'Fifty degrees under the lid.' } },
+      { id: 'split', name: 'Knock two splits together', dur: 1, cost: 0, line: 'Pick two from the middle of the pile, knock them, and look at the ends.', reads: { '': 'A sharp crack. Gray ends with deep checks.', green: 'A dull thud. Smooth, pale ends.' } },
+      { id: 'trim', name: 'Fry a trimming plain', on: ['oven', 'you'], dur: 1, cost: 0, line: 'A scrap off the edge, no rub, in a dry pan.', reads: { '': 'Beefy, and it wants salt.', salty: 'Tastes like ham.' } }
+    ],
+    how: ['White smoke has two causes', 'Clean smoke comes from a fire hot enough to burn its own smoke. Wet wood cannot do that, and neither can a fire that is starved and cool, so both send up the same white cloud. Look at the wood itself and measure where the meat sits, not a foot above it. And cook a scrap of the meat before you salt the rest: a brisket takes all day, and a scrap takes two minutes.']
   });
 
   // Master class. Real case (docs/research/master-class/food-garden.md, Cooking C1): fries dark outside and raw inside
@@ -137,5 +234,53 @@
         reads: { '': 'The trace sits near 350 F all afternoon.', stat: 'The trace climbs to 390 F twice while the fryer sits idle.' } }
     ],
     how: ['Why a dark fry can come from the potato', 'Fries go dark when the outside browns before the middle cooks. Too-hot oil does that, and so does old oil. So does sugar in the potato: stored below about 42 F, potatoes turn starch to sugar, and sugar browns early. It varies tuber to tuber, so one good basket proves little. Fry a few, fry from another lot, and probe the oil when it has sat idle, not just when it is busy.']
+  });
+
+  // Master class. Real case pattern: beans that stay hard after hours of cooking (reader threads such as Food52's "white
+  // beans that I have been cooking for 3 days"; America's Test Kitchen on acid and on water). Three causes look the
+  // same in the pot: old beans, hard water, and acid from tomatoes going in early. Old and new beans are often mixed in
+  // one sack. A water softener that is used up lets hard water through late in a heavy day and tests fine in the
+  // morning: a true reading at the wrong time.
+  R.add({
+    id: 'fj-ck-beans', shop: 'cooking', grade: 6,
+    title: 'Chili beans that stay hard',
+    story: 'Since we moved to the new building, some pots of chili have beans like gravel, even after hours. Other pots are perfect. Same card, same cook, new sacks.',
+    scene: 'A chili house three weeks into a new building. The beans go on in the afternoon for the next day, once the lunch dishes are washed. The sacks come from a new supplier, with this spring\'s packing date on them. The cook now puts the tomatoes in at the start, to save a trip. There is a water softener in the basement, and a strip of test paper taped to it that says the water is soft.',
+    goal: { name: 'Taste', max: 10 },
+    time: { step: 60, unit: 'min', start: 600 }, ticks: 13,
+    words: { card: 'Recipe card', stock: 'Pantry', checks: 'Look and test' },
+    lanes: [{ id: 'stove', name: 'Stove' }, { id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'rush', name: 'Dish machine run hard' }],
+    stock: [],
+    steps: [
+      { id: 'run', name: 'Run thirty racks', on: ['you'], dur: 1, opt: true, sets: ['rush'], line: 'Every dish in the house through the machine, back to back, as after a full lunch.' },
+      { id: 'soft', name: 'Overhaul the softener', on: ['you'], dur: 3, opt: true, cost: 420, line: 'A water company comes out: new resin, a new control head, and it is set for what this kitchen uses.' },
+      { id: 'lot', name: 'Replace all the beans', on: ['you'], dur: 2, opt: true, cost: 340, line: 'Nine sacks written off, and new ones fetched from a grower who puts the harvest year on the label.' },
+      { id: 'card', name: 'Tomatoes in last', on: ['you'], dur: 1, opt: true, cost: 130, line: 'The pots already started go in the trash, the card is rewritten, and tomatoes wait until a bean crushes easily.' },
+      { id: 'back', name: 'Put tomorrow\'s chili on', on: ['you'], dur: 1, line: 'Six big pots for tomorrow. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 12, loss: 2, why: 'The kitchen closes at 10:00, and chili for tomorrow has to be on by then.' }
+    ],
+    faults: [
+      { id: 'hard', name: 'The softener runs out by afternoon', k: 'cause', when: ['rush'], tries: 2, fix: ['soft'], loss: 8,
+        why: 'A softener can only treat so much water before it has to renew itself. A lunch of dishes uses it up, and hard water comes through. The calcium in it ties up the skins of the beans, and they stay firm. Until the softener is put right, it happens on busy days.' },
+      { id: 'old', name: 'Old beans mixed into the sacks', k: 'cause', tries: 2, fix: ['lot'], loss: 8,
+        why: 'The date on the sack is when it was packed, not when the beans were picked. Beans kept for years in a warm store change inside and may never soften. Until the lot is replaced, some pots stay hard.' },
+      { id: 'acid', name: 'The tomatoes go in too early', k: 'cause', fix: ['card'], loss: 8,
+        why: 'Acid holds the walls of a bean together, so beans simmered in tomato from the start soften very slowly. Until the tomatoes go in last, the pots stay hard.' }
+    ],
+    cases: [['hard'], ['old'], ['acid']],
+    checks: [
+      { id: 'strip', name: 'Test paper at the faucet', dur: 1, cost: 1, again: 2, line: 'A strip under the kitchen faucet, as the water is right now.',
+        reads: { '': 'Green: 1 grain, soft water.', hard: 'Deep red: 20 grains, hard water.' } },
+      { id: 'pot', name: 'A pot by the card', on: ['stove'], dur: 2, cost: 6, again: 2, adds: ['rush'], line: 'Soaked beans and tomatoes, after a full run of dishes, simmered two hours as the cook does it.',
+        reads: { '': 'Creamy all the way through.', hard: 'Skins tight, chalky in the middle.', old: 'Skins tight, chalky in the middle.', acid: 'Skins tight, chalky in the middle.' } },
+      { id: 'plain', name: 'A pot with no tomatoes', on: ['stove'], dur: 2, cost: 5, again: 2, adds: ['rush'], line: 'The same beans and faucet water, after a full run of dishes, nothing else in the pot.',
+        reads: { '': 'Creamy all the way through.', hard: 'Skins tight, chalky in the middle.', old: 'Skins tight, chalky in the middle.' } },
+      { id: 'bottle', name: 'A pot in bottled water', on: ['stove'], dur: 2, cost: 14, line: 'The same beans from several sacks, no tomatoes, in distilled water from the store.',
+        reads: { '': 'Creamy all the way through.', old: 'Skins tight, chalky in the middle.' } }
+    ],
+    how: ['Three ways to keep a bean hard', 'A bean softens when the glue between its cells dissolves. Calcium from hard water stiffens that glue, acid from tomatoes protects it, and years in a warm store change it for good. The pot looks the same every time. So change one thing at a time: leave out the tomatoes, then change the water. A morning strip is true for the morning. Test the water at the hour you fill the pot, and cook beans from more than one sack.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

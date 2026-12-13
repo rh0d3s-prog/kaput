@@ -23,14 +23,15 @@ T.click('shop-close'); T.expect(!T.html().includes('data-act="shop-set"'), 'the 
 T.click('shop-pick'); T.key('Escape'); T.expect(!T.html().includes('data-act="shop-set"'), 'Escape closes the picker');
 T.expect(!(T.saved().x || {}).shop, 'closing never picks a shop');
 
-const LEAD = { auto: ['garage2', 'garage', 'car', 'buy'], plumbing: ['plumbing', 'home'], electrical: ['electrical', 'home'], cooking: ['cooking', 'kitchen'] };
+// the shop's own sets, easy first, with its hard set last
+const LEAD = { auto: ['garage2', 'garage', 'car', 'buy', 'hard-auto'], plumbing: ['plumbing', 'home', 'hard-plumbing'], electrical: ['electrical', 'home', 'hard-electrical'], cooking: ['cooking', 'kitchen', 'hard-cooking'] };
 ids.forEach(id => {
   T.click('go', { to: 'home' }); T.click('shop-pick'); T.click('shop-set', { shop: id });
   const w = T.html();
   T.click('go', { to: 'shop-' + id });
   T.expect(T.saved().x.shop.id === id && /Your shop: <\/span><svg[\s\S]*?<\/svg><b>[^<]+<\/b>/.test(w), id + ': saved and named on Play');
   const lead = (T.html().match(/data-to="jobs-([a-z0-9-]+)"/g) || []).map(s => s.slice(14, -1));
-  T.expect(lead.length >= 1 && lead.length <= 4, id + ': its page holds one to four of its sets (' + lead.join(', ') + ')');
+  T.expect(lead.length >= 2 && lead.length <= 5 && lead.indexOf('hard-' + id) > 0, id + ': its page holds two to five of its sets, the hard set after an easier one (' + lead.join(', ') + ')');
   if (LEAD[id]) T.expect(JSON.stringify(lead) === JSON.stringify(LEAD[id]), id + ': its page leads with ' + LEAD[id].join(', ') + ' (got ' + lead.join(', ') + ')');
   T.expect(w.includes('data-to="garage-daily"') === (id === 'auto'), id + ': the Garage daily is on Play only for Automotive');
   T.expect((w.match(/class="pl-tile[ "]/g) || []).length <= 7, id + ': Play keeps to seven tiles');

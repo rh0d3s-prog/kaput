@@ -1,0 +1,8 @@
+{
+  "hhv-zones": 3,
+  "hhv-brooder": 4,
+  "hhv-floor": 5,
+  "hhv-defrost": 4,
+  "hhv-limit": 4,
+  "hhv-lag": 7
+}

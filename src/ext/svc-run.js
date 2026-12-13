@@ -1,6 +1,6 @@
 /* svc-run: full jobs, grades 4 and 5, and Master class, grade 6 (docs/design-full-jobs.md, docs/design-master-class.md;
-   engine src/run.js, KaputRun; jobs src/runs/*.js). A shop's Master class job opens once both its full jobs are
-   proven at par (three stars). Its tests may be run again, their results may vary, and the job ends when you hand it back.
+   engine src/run.js, KaputRun; jobs src/runs/*.js). A shop's Master class jobs open once a grade 4 and a
+   grade 5 full job of the shop are proven at par (three stars). Its tests may be run again, their results may vary, and the job ends when you hand it back.
    You do the whole job on the clock: start steps on their lanes, look and test, buy new stock, wait. Judged on the
    shop's own goal (Taste, Comfort, the customer, fees), then money.
    Screens: #full-<shop> (a shop's full jobs, a card on the shop's page), #runplay (one job, state app.run).
@@ -35,12 +35,12 @@ function runShops() {
   return out;
 }
 
-// Is job j open? Master class (grade 6) opens once every grade 4 and 5 full job of its shop has three stars.
+// Is job j open? Master class (grade 6) opens once one grade 4 and one grade 5 full job of its shop have three stars,
+// so a shop that gains full jobs never locks a Master class a player had already opened.
 function runOpen(j, d) {
   if (!j || j.C.grade < 6) return true;
   d = d || runData();
-  var base = KR.jobs(j.shop).filter(function (x) { return x.C.grade === 4 || x.C.grade === 5; });
-  return base.length > 0 && base.every(function (x) { var r = d.jobs[x.id]; return r && r.stars >= 3; });
+  return [4, 5].every(function (g) { return KR.jobs(j.shop).some(function (x) { var r = d.jobs[x.id]; return x.C.grade === g && r && r.stars >= 3; }); });
 }
 
 /* ---------- a shop's full jobs ---------- */
@@ -53,7 +53,7 @@ function runListView(shop) {
     jobs.forEach(function (j) {
       var r = d.jobs[j.id] || null;
       if (!runOpen(j, d)) {
-        h += '<div class="row run-locked" aria-disabled="true"><span class="row-title">' + esc(j.C.title) + '</span><span class="row-desc">Opens when both full jobs above have three stars: done right at par.</span>' +
+        h += '<div class="row run-locked" aria-disabled="true"><span class="row-title">' + esc(j.C.title) + '</span><span class="row-desc">Opens when a grade 4 and a grade 5 job here have three stars.</span>' +
           '<span class="row-meta">' + shellGrade(j) + 'Locked</span></div>';
         return;
       }
@@ -82,7 +82,7 @@ if (KR && typeof SHELL_SHOPS !== 'undefined') {
 function runStart(id, h) {
   var j = KR && KR.find(id);
   if (!j) { toast('That job is not here.'); return false; }
-  if (!runOpen(j)) { toast('Prove both full jobs of this shop at par first.'); return false; }
+  if (!runOpen(j)) { toast('Prove a grade 4 and a grade 5 full job of this shop at par first.'); return false; }
   var C = j.C, n = C.cases.length;
   if (!(h >= 0 && h < n)) h = Math.floor(Math.random() * n);
   app.run = { id: id, C: C, G: KR.newGame(C, h), sheet: '', cardPg: 0, last: [], hint: '', recorded: false, res: null, master: null };
@@ -176,6 +176,7 @@ function runActName(C, a) {
 
 /* ---------- the result ---------- */
 function runParOf(r) {
+  if (RUN_PARS.hasOwnProperty(r.id)) return RUN_PARS[r.id];
   if (!RUN_PAR.hasOwnProperty(r.id)) { var p = KR.par(r.C); RUN_PAR[r.id] = p.exact ? p.value : null; }
   return RUN_PAR[r.id];
 }
@@ -246,12 +247,23 @@ function runBoardHTML(r, G) {
     var b = { a: G.ck[c], b: G.cd[c] ? G.ck[c] + ck.dur : G.ck[c] + ck.dur, name: ck.name, cls: 'check' };
     ck.on.forEach(function (l) { rows[l].blocks.push(b); });
   });
-  if (C.steps.some(function (st) { return !st.on.length; })) rows.push(free);
+  // Steps that need no lane can run at the same time: each goes on the first line where it is clear of the others.
+  if (C.steps.some(function (st) { return !st.on.length; })) {
+    var lines = [free], all = free.blocks; free.blocks = [];
+    all.sort(function (x, y) { return x.a - y.a; }).forEach(function (b) {
+      var l = lines.filter(function (q) { return q.blocks.every(function (x) { return Math.max(x.b, x.a + 1) <= b.a; }); })[0];
+      if (!l) lines.push(l = { name: '', lane: -1, blocks: [] });
+      l.blocks.push(b);
+    });
+    rows = rows.concat(lines);
+  }
   var h = '<div class="run-board" style="--n:' + n + '" role="img" aria-label="Timeline: ' + esc(KR.clock(C, G.t)) + ' now">';
   h += '<span class="run-lane run-axis"></span>';
   var dues = C.rules.filter(function (ru) { return ru.k === 'by' && ru.t < n; }).map(function (ru) { return ru.t; });   // two times due close together share one word
   var word = dues.filter(function (d, i) { return dues.indexOf(d) === i && !dues.some(function (x) { return x < d && d - x < 3; }); });
-  for (var t = 0; t < n; t++) h += '<span class="run-tick' + (word.some(function (d) { return Math.abs(d - t) < 2; }) ? ' by-due' : '') + (t === G.t ? ' now' : '') + (t < G.t ? ' past' : '') + '" style="grid-column:' + (t + 2) + '">' + (t % 2 === 0 ? esc(KR.clock(C, t).replace(/ (am|pm)$/, '')) : '') + '</span>';
+  // A long label (Week 11) on a long timeline needs four columns on a phone, not two.
+  var lab = function (t) { return KR.clock(C, t).replace(/ (am|pm)$/, ''); }, every = sgPhone() && lab(n - 1).length * n > 110 ? 4 : 2;
+  for (var t = 0; t < n; t++) h += '<span class="run-tick' + (word.some(function (d) { return Math.abs(d - t) < 2; }) ? ' by-due' : '') + (t === G.t ? ' now' : '') + (t < G.t ? ' past' : '') + '" style="grid-column:' + (t + 2) + '">' + (t % every === 0 ? esc(lab(t)) : '') + '</span>';
   rows.forEach(function (row, ri) {
     var gr = ri + 2;
     h += '<span class="run-lane" style="grid-row:' + gr + '">' + esc(row.name) + '</span>';
@@ -281,6 +293,7 @@ function runCardSheet(r) {
   for (var i = 0; i < n; i++) tabs.push(n === 1 ? 'Steps' : 'Steps ' + (i * RUN_PER + 1) + '–' + Math.min(C.steps.length, i * RUN_PER + RUN_PER));
   tabs.push('Timing');
   var pg = Math.min(r.cardPg, n), body = runTabs(tabs, pg);
+  if (pg === 0) body += '<p class="run-story">' + esc(C.story) + '</p>';   // the ticket cuts a long story on a phone
   if (pg < n) body += '<ol class="run-card" start="' + (pg * RUN_PER + 1) + '">' + C.steps.slice(pg * RUN_PER, pg * RUN_PER + RUN_PER).map(function (st) {
     var need = st.after.map(function (j) { return C.steps[j].name; }), uses = st.uses.map(function (k) { return C.stock[k].name; });
     return '<li><b>' + esc(st.name) + '</b>' + (st.opt ? ' <span class="chip">optional</span>' : '') + '<br><span class="muted">' + esc(runSpan(C, st.dur)) + (st.cost ? ', $' + st.cost : '') + ', ' + esc(runLanes(C, st.on)) +

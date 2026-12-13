@@ -543,7 +543,7 @@ D.expect(bare(want) === bare(raw) && S.validate(want, 200000).par === S.validate
       T.expect(all.includes(MW[0]), jb.id + ': the fault is named in ' + sk + ' words for its part (' + MW[0] + ')');
       T.expect(screens[screens.length - 1][1].includes(esc(MW[1])), jb.id + ': the result explains the fault in ' + sk + ' words for its part');
       // In a shop that teaches gates (Logic) a gate keeps its formal name; everywhere else it reads in plain words.
-      const tw = TYPEWORDS(sk, rig.parts[j.cul.p].t, rig.parts[j.cul.p])[0], formal = /^lg-/.test(jb.id) ? S.typeName(sk, rig.parts[j.cul.p].t) : tw;
+      const tw = TYPEWORDS(sk, rig.parts[j.cul.p].t, rig.parts[j.cul.p])[0], formal = /^h?lg-/.test(jb.id) ? S.typeName(sk, rig.parts[j.cul.p].t) : tw;
       T.expect(all.includes(tw) || all.includes(formal), jb.id + ': part types in ' + sk + ' words for the part');
     } else T.expect(screens[screens.length - 1][1].includes(esc(S.verdictLine(sk, 'cleared'))) || screens[screens.length - 1][1].includes(esc(S.verdictLine(sk, 'cleared-hunch'))), jb.id + ': the result explains the signoff in ' + sk + ' words');
     // The manual: the customer's story apart from theory, authored module text once, no nested parentheses.

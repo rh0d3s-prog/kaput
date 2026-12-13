@@ -44,6 +44,45 @@
     how: ['Why you stop the database first', 'A database keeps some of its work in memory and writes it out in bursts. A backup copies files one after another, so if the database is running, the copy can catch one file before a burst and the next file after it. Restored, the two disagree. Stop the program, then back up: the files are quiet and agree.']
   });
 
+  // Real procedure: moving a clinic's vaccine fridge to a new circuit after closing: check the transport cooler and the temperature logger first, pack the vaccine with conditioned frozen water bottles (held in water until the ice spins freely; CDC emergency packing), change over the outlet, let the fridge settle back between 36 and 46 F, then reload.
+  R.add({
+    id: 'fj-fd-vaccine', shop: 'field', grade: 4,
+    title: 'New circuit for the vaccine fridge',
+    story: 'A clinic\'s vaccine fridge shares its outlet with a copier that keeps tripping it. Give it a circuit of its own tonight, with the vaccine back inside by 8:45.',
+    scene: 'A children\'s clinic, just after closing at 6:00. The vaccine has to stay between 36 and 46 degrees the whole time, in the fridge or out of it. The nurse is staying to move it by the clinic\'s emergency plan. The transport cooler and the temperature logger come from a supply closet, and nobody remembers when they were last used.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 1080 }, ticks: 13,
+    words: { card: 'Work order', stock: 'What you have', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'nurse', name: 'The nurse' }, { id: 'fridge', name: 'The fridge' }],
+    stock: [
+      { id: 'cooler', name: 'Transport cooler', cost: 0, fresh: 65, line: 'The clinic\'s own, from the closet.' },
+      { id: 'logger', name: 'Temperature logger', cost: 0, fresh: 90, line: 'The clinic\'s own, with a fresh battery in it.' },
+      { id: 'wire', name: 'Wire, breaker and outlet', cost: 75, fresh: 90 }
+    ],
+    steps: [
+      { id: 'sweat', name: 'Ready the water bottles', on: [], dur: 2, line: 'Frozen water bottles stood in lukewarm water until the ice inside spins freely. Straight from the freezer they are too cold.' },
+      { id: 'pack', name: 'Pack the vaccine', on: ['nurse'], dur: 1, after: ['sweat'], uses: ['cooler', 'logger'], line: 'Bottles, cardboard, bubble wrap, the boxes with the logger in the middle, the lid on.' },
+      { id: 'run', name: 'Run the new wire', on: ['you'], dur: 4, uses: ['wire'], line: 'From the panel, over the ceiling tiles and down the wall. The fridge stays on.' },
+      { id: 'change', name: 'Change over the outlet', on: ['you'], dur: 1, after: ['run'], line: 'The old outlet dead, the new one in, the breaker on.' },
+      { id: 'settle', name: 'Let the fridge settle', on: ['fridge'], dur: 2, after: ['change'], line: 'Door shut until it holds between 36 and 46.' },
+      { id: 'load', name: 'Put the vaccine back', on: ['you', 'nurse'], dur: 1, after: ['settle', 'pack'], line: 'You hold the door, the nurse checks each box against the list.' }
+    ],
+    rules: [
+      { k: 'first', a: 'pack', b: 'change', loss: 4, why: 'Once the fridge is off it starts to warm. The vaccine goes into the cooler before you touch the outlet.' },
+      { k: 'gap', a: 'pack', b: 'load', max: 3, loss: 3, why: 'A packed cooler holds its temperature for a short while only. Pack late, so the vaccine does not sit in it while you pull wire.' },
+      { k: 'by', a: 'load', t: 11, loss: 2, why: 'The nurse has to be home by nine, and only she may sign the vaccine back in.' }
+    ],
+    faults: [
+      { id: 'lid', name: 'The cooler lid did not seal', k: 'bad', stock: 'cooler', loss: 4, why: 'Warm air comes in under the lid all the while. The vaccine goes over 46 degrees and may have to be thrown away.' },
+      { id: 'probe', name: 'The logger was reading low', k: 'bad', stock: 'logger', loss: 3, why: 'The logger reads five degrees under the truth. The record looks fine and proves nothing, so the clinic has to call about every box.' }
+    ],
+    checks: [
+      { id: 'look', name: 'Look over the closet things', dur: 0, cost: 0, line: 'On the counter, under a good light.', reads: { '': 'Dusty. The display on the logger is lit.', lid: 'Dusty. The display on the logger is lit.', probe: 'Dusty. The display on the logger is lit.' } },
+      { id: 'paper', name: 'Shut the lid on paper', on: ['you'], dur: 1, cost: 0, line: 'A strip of paper in the lid every few inches, and a gentle pull.', reads: { '': 'The paper grips all the way around.', lid: 'The paper slides right out along one side.' } },
+      { id: 'ice', name: 'Logger in ice water', on: ['nurse'], dur: 1, cost: 0, line: 'A cup of crushed ice with a little water, stirred, and fifteen minutes.', reads: { '': 'Settles at 32 degrees.', probe: 'Settles at 27 degrees.' } }
+    ],
+    how: ['Why the vaccine is packed last', 'Vaccine has to stay cold and must not freeze. A cooler keeps it right only for a while, and the water bottles in it must have started to melt, because ice straight from the freezer can freeze the vaccine. So the long work is done first, with the old outlet still on, and the packing is timed to the changeover. Crushed ice and water sit at 32 degrees, which makes a cup of it a free test for any thermometer.']
+  });
   // Real procedure: a walk-in cooler no-cool call: replace the dead condenser fan motor (check its rotation), clean the coil, check the cylinder against a P/T chart, top up, pull down, restock; door gasket leaks slow it.
   R.add({
     id: 'fj-fd-walkin', shop: 'field', grade: 5,
@@ -85,6 +124,46 @@
     how: ['Why a cooler takes time to pull down', 'A walk-in is cooled by moving heat out through the condenser coil. With the fan stopped, the heat stays in and the box warms. After the repair, the box and everything in it must lose that heat again, and every leak lets kitchen heat back in. A torn gasket can add an hour, so find it early and plan the restock around it.']
   });
 
+  // Real procedure: carrying a store on a rented generator through a planned outage: check the cables lead by lead and the fuel for water, warm the set up, open and lock the main before anything is tied in, close the generator breaker, then bring the refrigeration back in stages.
+  R.add({
+    id: 'fj-fd-genset', shop: 'field', grade: 5,
+    title: 'Carry the market through the night',
+    story: 'The power company cuts this block at 10:45 tonight. Have the market on a rented generator by then, with every freezer running.',
+    scene: 'A food market after closing, with sixty feet of freezer cases. The rented generator is on a trailer by the loading dock, and its cables and its tank of fuel came with it. The rental yard was busy and the driver was in a hurry. The compressors here run on three-phase power, so the order of the leads matters.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 1200 }, ticks: 13,
+    words: { card: 'Work order', stock: 'From the rental yard', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }, { id: 'gen', name: 'The generator' }],
+    stock: [
+      { id: 'cable', name: 'Cable set', cost: 120, fresh: 190, line: 'Five heavy leads with twist-lock ends.' },
+      { id: 'fuel', name: 'Tank of diesel', cost: 260, fresh: 320, line: 'Already in the trailer.' }
+    ],
+    steps: [
+      { id: 'main', name: 'Open and lock the main', on: ['you'], dur: 1, opt: true, line: 'The store goes dark. A lock and your tag on the handle.' },
+      { id: 'lay', name: 'Run the cables', on: ['you', 'helper'], dur: 2, uses: ['cable'], line: 'Dock to panel room, under rubber ramps where people walk.' },
+      { id: 'warm', name: 'Start it and warm it up', on: ['gen'], dur: 2, uses: ['fuel'], line: 'No load until it is warm and steady.' },
+      { id: 'tie', name: 'Tie in at the panel', on: ['you'], dur: 1, after: ['lay'], line: 'Each lead on its own lug, pulled tight.' },
+      { id: 'close', name: 'Put the store on it', on: ['you'], dur: 1, after: ['tie', 'warm'], line: 'Generator breaker closed, the lights first.' },
+      { id: 'cases', name: 'Bring up the freezer cases', on: ['helper'], dur: 2, after: ['close'], line: 'One compressor at a time, a few minutes apart.' }
+    ],
+    rules: [
+      { k: 'first', a: 'main', b: 'tie', loss: 5, why: 'With the main closed, the generator can feed back into the street lines. A line worker out there thinks they are off. The main is open and locked before any lead goes on.' },
+      { k: 'gap', a: 'main', b: 'close', max: 1, loss: 2, why: 'From the moment the main opens, the freezers are off and warming. Do everything you can before you open it.' },
+      { k: 'by', a: 'cases', t: 11, loss: 3, why: 'The street goes off at 10:45, ready or not.' }
+    ],
+    faults: [
+      { id: 'cross', name: 'Two leads were crossed', k: 'bad', stock: 'cable', loss: 4, why: 'With two leads swapped, three-phase motors turn backward. The compressors growl, cool nothing, and can wreck themselves in minutes.' },
+      { id: 'water', name: 'There was water in the fuel', k: 'bad', stock: 'fuel', loss: 4, why: 'Water settles to the bottom of the tank, right where the engine drinks. It quits at two in the morning with nobody there.' },
+      { id: 'start', name: 'The starting battery was flat', k: 'slow', lane: 'gen', add: 2, why: 'The engine will not turn over. Finding jumper cables and a truck to jump it from takes half an hour.' }
+    ],
+    cases: [[], ['cross'], ['water'], ['start'], ['cross', 'water'], ['cross', 'start'], ['water', 'start']],
+    checks: [
+      { id: 'tag', name: 'Read the rental tag', dur: 0, cost: 0, line: 'A yellow card wired to the trailer.', reads: { '': 'Cables and fuel checked. Two sets of initials.', cross: 'Back from a job yesterday. The check boxes are blank.', water: 'Back from a job yesterday. The check boxes are blank.' } },
+      { id: 'ring', name: 'Ring out each lead', on: ['you'], dur: 1, cost: 0, line: 'A tester on one end, then the other, one lead at a time.', reads: { '': 'Every color comes out on the same color.', cross: 'Red at one end comes out on blue at the other.' } },
+      { id: 'jar', name: 'Draw a jar of fuel', on: ['helper'], dur: 1, cost: 0, line: 'From the drain at the bottom of the tank, left to stand.', reads: { '': 'Clear and bright from top to bottom.', water: 'Two layers, with a line between them.' } }
+    ],
+    how: ['Why the main is opened late and locked', 'A generator and the street must never feed the same panel. If they do, power runs backward through the transformer and out onto lines that a crew believes are off. So the main is opened and locked before the generator is connected. It also stops the freezers, so everything else is ready first. Three-phase motors turn the way their leads are ordered. Swap any two and they run backward.']
+  });
   // Master class. Real case (docs/research/master-class/electronics.md, case F1): a farmhouse PC reset about two seconds
   // after every toilet flush. A new circuit had already been run for it. Watching a flush, the lights dipped: the flush
   // started the well pump, whose worn motor pulled the house voltage down. From the same notes: dips depend on what else
@@ -133,4 +212,49 @@
     ],
     how: ['Why a dip you cannot see resets a PC', 'A motor starting draws several times its running current for a second, so every house sags a little when the well pump kicks in. A worn pump draws far more and drags the house down with it, and a weak PC supply drops out at a dip a good one rides through. A meter at rest reads fine either way. Make the load start while you watch, or leave a recording meter on, and read how low it went.']
   });
-})(typeof window !== 'undefined' ? window : globalThis);
+
+  // Master class. Real case (docs/research/master-class/electronics.md, case F2): a hotel's server rack went down on
+  // random mornings. The hardware tested clean and a man who watched it for a whole day saw nothing. The rack had been
+  // put in a guest bedroom during building work, its battery backup left out of the path, and the vacuum cleaner took
+  // the power down whenever that room was cleaned. A clean pull of the plug and a short dip are not the same test.
+  R.add({
+    id: 'fj-fd-hotel', shop: 'field', grade: 6,
+    title: 'The rack that dies in the morning',
+    story: 'A hotel\'s server rack goes dark on some mornings and comes right back. It has a battery backup. The server got a new power supply last week: no change. New guests check in at 3:00.',
+    scene: 'The rack was moved into an empty guest room in the spring, while the office was being rebuilt. The logs say the power went away, and they find nothing wrong with the server. A man from the last company sat beside it for a whole day, and nothing happened. The times are never the same, but always before noon. The front desk can work on paper while you test.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 480 }, ticks: 14,
+    words: { card: 'Work order', stock: 'Truck stock', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Hotel staff' }],
+    conds: [{ id: 'vac', name: 'Vacuum on in the room' }],
+    stock: [],
+    steps: [
+      { id: 'plug', name: 'Re-plug the rack', on: ['you'], dur: 2, opt: true, cost: 80, line: 'Everything shut down in order, each plug traced and moved to the backup\'s battery outlets, everything started again.' },
+      { id: 'cell', name: 'New battery pack', on: ['you'], dur: 2, opt: true, cost: 380, line: 'A new pack slid into the backup, the old one taken for recycling.' },
+      { id: 'board', name: 'New transfer board', on: ['you'], dur: 3, opt: true, cost: 560, line: 'The board inside the backup that moves the load from the wall to the battery, replaced and set.' },
+      { id: 'back', name: 'Hand it back to the desk', on: ['you', 'helper'], dur: 1, line: 'Everything up, the front desk logged in, the bill signed. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 14, loss: 2, why: 'New guests check in from 3:00, and the desk cannot do that on paper.' }
+    ],
+    faults: [
+      { id: 'side', name: 'The rack is on the surge-only outlets', k: 'cause', fix: ['plug'], loss: 8,
+        why: 'Half of the outlets on the backup only guard against surges. The rack was plugged in there after the move, so the battery never helps it. Until it is moved over, every blink in that room takes it down.' },
+      { id: 'cell', name: 'The battery pack is worn out', k: 'cause', fix: ['cell'], loss: 8,
+        why: 'The battery takes over and is empty in seconds. Until there is a new pack, every dip on the wall takes the rack down.' },
+      { id: 'slow', name: 'The transfer board is slow on a dip', k: 'cause', when: ['vac'], tries: 2, fix: ['board'], loss: 8,
+        why: 'The board switches cleanly when the plug is pulled. On a short dip it sometimes waits too long, and the server lets go first. Until it is replaced, it happens again some morning.' }
+    ],
+    cases: [['side'], ['cell'], ['slow'], ['side', 'slow'], ['cell', 'side']],
+    checks: [
+      { id: 'self', name: 'Press the self-test', dur: 1, cost: 0, line: 'The button on the front of the battery backup.',
+        reads: { '': 'Passes. 100 percent, 40 minutes left.', cell: 'Starts, then beeps and stops after three seconds.' } },
+      { id: 'lamp', name: 'A lamp in the rack\'s outlet', dur: 1, cost: 0, line: 'The rack shut down, a desk lamp in the same outlet, and the backup\'s own plug pulled from the wall.',
+        reads: { '': 'The lamp stays lit.', side: 'The lamp goes out at once.', cell: 'The lamp goes out after three seconds.' } },
+      { id: 'clean', name: 'Run the vacuum in there', dur: 1, cost: 0, again: 3, adds: ['vac'], line: 'Housekeeping\'s own machine, in the same outlet they use, switched on and off a few times.',
+        reads: { '': 'The room lights blink. The rack runs on.', side: 'The room lights blink and the rack goes dark.', cell: 'The room lights blink and the rack goes dark.', slow: 'The room lights blink and the rack goes dark.' } },
+      { id: 'log', name: 'Leave a power logger on', dur: 5, cost: 0, watch: true, adds: ['vac'], line: 'One lead on the wall and one on the rack, through the morning cleaning.',
+        reads: { '': 'Four short dips on the wall. None on the rack.', side: 'Four short dips on the wall. The rack lost power in one or more.', cell: 'Four short dips on the wall. The rack lost power in one or more.', slow: 'Four short dips on the wall. The rack lost power in one or more.' } }
+    ],
+    how: ['Why a battery backup is tested two ways', 'A vacuum cleaner pulls hard when it starts, and the power on that circuit dips for a blink. A backup is there to cover that. But most have two kinds of outlets, and only some are fed by the battery. Batteries also wear out in a few years. And a unit can handle a pulled plug well and a short dip badly. So find out what the room does each morning, make it happen on purpose, and do it again after the repair.']
+  });})(typeof window !== 'undefined' ? window : globalThis);

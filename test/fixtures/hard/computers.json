@@ -1,0 +1,8 @@
+{
+  "hpc-signin": 3,
+  "hpc-failover": 3,
+  "hpc-calls": 4,
+  "hpc-drives": 5,
+  "hpc-riser": 7,
+  "hpc-feeds": 7
+}

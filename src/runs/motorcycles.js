@@ -42,9 +42,55 @@
     checks: [
       { id: 'bags', name: 'Read the parts bags', dur: 0, cost: 0, line: 'A glance at the labels.', reads: { '': 'The numbers on the bags match the order.', gasket: 'The numbers on the bags match the order.', shim: 'The numbers on the bags match the order.' } },
       { id: 'mic', name: 'Mic the new shims', dur: 1, cost: 0, line: 'Every shim you might use, under the micrometer.', reads: { '': 'Each one measures what is etched on it.', shim: 'One measures thicker than what is etched on it.' } },
-      { id: 'lay', name: 'Lay the gasket in the cover', dur: 1, cost: 0, line: 'Press it into the groove before it goes on.', reads: { '': 'It sits in the groove all the way round.', gasket: 'It stands out of the groove at one end.' } }
+      { id: 'lay', name: 'Lay the gasket in the cover', dur: 1, cost: 0, line: 'Press it into the groove before it goes on.', reads: { '': 'It sits in the groove all the way around.', gasket: 'It stands out of the groove at one end.' } }
     ],
     how: ['Why valves are set cold', 'A valve must close fully to pass its heat into the head. The small gap in the valve train makes sure it does, and the book gives that gap for a cold engine, because metal grows as it warms. Measure hot and the gap looks bigger than it is: set to it and the valve is held open when cold, and burns. The oil wants the opposite: it drains best hot. So the oil comes out first, and the valves wait for the engine to cool.']
+  });
+
+  // Real procedure: front brake overhaul with new braided hoses (pistons out, bores cleaned, new seals wetted with fluid,
+  // hoses on new copper washers, vacuum fill, bleed, then the lever tied back for a while so the last bubbles climb).
+  R.add({
+    id: 'fj-mc-brakes', shop: 'motorcycles', grade: 4,
+    title: 'New front brakes before the pass',
+    story: 'A sport bike with sticky front calipers and old rubber hoses. New seals, braided hoses, bled and ridden by 12:30. The rider heads over the mountains after lunch.',
+    scene: 'A small shop with a vacuum bleeder on the air line. The seal kit came from an online seller, and the bag says it fits many models. The copper washers for the hose bolts live in a jar on the shelf, with no lid and no label. The bleeder has been slow to pull down since the cold weather.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 540 }, ticks: 17,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'vac', name: 'Vacuum bleeder' }],
+    stock: [
+      { id: 'kit', name: 'Caliper seal kit', cost: 24, fresh: 48, line: 'From an online seller. The dealer kit costs twice as much.' },
+      { id: 'wash', name: 'Copper washers', cost: 1, fresh: 8, line: 'From the jar on the shelf.' },
+      { id: 'fluid', name: 'Brake fluid', cost: 9, fresh: 9, line: 'A sealed bottle.' }
+    ],
+    steps: [
+      { id: 'strip', name: 'Calipers and old hoses off', on: ['you'], dur: 1, line: 'Covers on the paint: brake fluid strips it.' },
+      { id: 'clean', name: 'Clean pistons and bores', on: ['you'], dur: 2, after: ['strip'], line: 'Pistons out, the seal grooves picked clean.' },
+      { id: 'seals', name: 'New seals, pistons in', on: ['you'], dur: 1, after: ['clean'], uses: ['kit'], line: 'Wet with fresh fluid, pushed in square by hand.' },
+      { id: 'hoses', name: 'Hang the new hoses', on: ['you'], dur: 1, after: ['strip'], uses: ['wash'], line: 'A washer on each side of every fitting.' },
+      { id: 'mount', name: 'Calipers on, torque it all', on: ['you'], dur: 1, after: ['seals', 'hoses'] },
+      { id: 'fill', name: 'Pull fluid through', on: ['vac'], dur: 2, after: ['mount'], uses: ['fluid'], line: 'Its own bottle keeps the reservoir full. It looks after itself.' },
+      { id: 'bleed', name: 'Bleed each caliper', on: ['you', 'vac'], dur: 1, after: ['fill'] },
+      { id: 'tie', name: 'Tie the lever back', on: [], dur: 2, after: ['bleed'], opt: true, line: 'A strap around the lever and the grip. It looks after itself.' },
+      { id: 'ride', name: 'Bed the pads, test ride', on: ['you'], dur: 1, after: ['bleed'] }
+    ],
+    rules: [
+      { k: 'gap', a: 'clean', b: 'seals', max: 0, loss: 2, why: 'A bare, clean bore picks up dust and lint in minutes, and one hair under a seal lets it weep. Seal it while it is clean.' },
+      { k: 'first', a: 'tie', b: 'ride', loss: 3, why: 'New hoses hold tiny bubbles that no bleeding moves. Hold the lever back and they climb and gather at the top, then slip out into the reservoir when you let go. Skip it and the lever is soft on the first long descent.' },
+      { k: 'by', a: 'ride', t: 14, loss: 3, why: 'The rider wants to be over the pass before the afternoon storms.' }
+    ],
+    faults: [
+      { id: 'size', name: 'The seals were a size off', k: 'bad', stock: 'kit', loss: 4, why: 'A seal that is too thick grips its piston and will not let it back. The brake drags, gets hot and fades on the mountain.' },
+      { id: 'used', name: 'A used washer was in the jar', k: 'bad', stock: 'wash', loss: 3, why: 'Copper seals by crushing once. A washer that has been crushed before is hard, so the joint weeps under a firm pull.' },
+      { id: 'slow', name: 'The bleeder had a split hose', k: 'slow', lane: 'vac', add: 1, why: 'A split in its hose lets in air, so the bleeder pulls a poor vacuum and each job on it runs long.' }
+    ],
+    checks: [
+      { id: 'look', name: 'Look over the parts', dur: 0, cost: 0, line: 'The bag and the jar.', reads: { '': 'Four seals, two sizes. The copper is clean and bright.', size: 'Four seals, two sizes. The copper is clean and bright.', used: 'Four seals, two sizes. The copper is clean and bright.' } },
+      { id: 'lay', name: 'Compare new and old seals', dur: 1, cost: 0, line: 'Calipers across each one, beside the one that came out or the book.', reads: { '': 'The same thickness, every one.', size: 'The new ones are a third of a millimeter thicker.' } },
+      { id: 'face', name: 'Washers under a loupe', dur: 0, cost: 0, line: 'Both faces of each, under the bench light.', reads: { '': 'Flat, plain faces on all of them.', used: 'One has a ring pressed into its face.' } },
+      { id: 'cap', name: 'Thumb over the bleeder hose', dur: 0, cost: 0, line: 'Air on, thumb on the end, watch the needle.', reads: { '': 'The needle snaps over and stays.', slow: 'The needle creeps halfway and hangs there.' } }
+    ],
+    how: ['Why a mechanic ties the brake lever back', 'Brake fluid does not squash, but air does, so a bubble makes the lever soft. A vacuum pulls most of the air out. The last tiny bubbles cling to the inside of new hoses. Hold the lever back for half an hour and tap the hoses, and many of them drift up to the master cylinder. Copper washers seal by being crushed, once. A used one looks fine but is already hard and flat. The ring pressed into its face is the giveaway.']
   });
 
   // Real procedures: activating a dry-charged battery (fill with its acid, stand 20 to 60 minutes, then a full charge)
@@ -92,6 +138,51 @@
     how: ['Why a new battery waits', 'A battery shipped dry has plates that have never seen acid. Filled, they need a while to soak it up before any current goes in, or the plates never take a full charge and the battery dies early. A patch is the same kind of wait: the cement must flash dry first, but not sit long. The trick is to start the slow things first: fill the battery before the wheel comes out, so it stands and charges while you patch.']
   });
 
+  // Real procedure: getting a road bike ready for a track day (glycol-free coolant, race wheels, safety wire, track pads,
+  // the tech inspection, tire warmers for about an hour, pressures set hot and straight out).
+  R.add({
+    id: 'fj-mc-trackday', shop: 'motorcycles', grade: 5,
+    title: 'First session at nine',
+    story: 'A customer has booked a track day. At the circuit, get his street bike through inspection and out on hot tires for the first session at 9:10.',
+    scene: 'A pit garage at 7:00, you and an apprentice. The race wheels came with a set of tires from the back of someone\'s trailer. The jug of track coolant was mixed at the shop by somebody who did not label it. The tire warmers are borrowed, and the lender said one of them "takes its time". The inspector shuts his table at 8:10.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 10, unit: 'min', start: 420 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'help', name: 'Apprentice' }, { id: 'warm', name: 'Tire warmers' }],
+    stock: [
+      { id: 'tires', name: 'Race tires', cost: 120, fresh: 260, line: 'Already on the wheels. The tire truck in the paddock sells and mounts new ones.' },
+      { id: 'cool', name: 'Track coolant', cost: 4, fresh: 18, line: 'A jug from the shop with no label.' }
+    ],
+    steps: [
+      { id: 'flush', name: 'Flush, fill with the jug', on: ['you'], dur: 2, uses: ['cool'], line: 'Road coolant out, two rinses, then the jug.' },
+      { id: 'pads', name: 'Track pads in', on: ['help'], dur: 2 },
+      { id: 'wheels', name: 'Race wheels on', on: ['you', 'help'], dur: 1, after: ['pads'], uses: ['tires'] },
+      { id: 'wire', name: 'Safety wire the drain plug', on: ['you'], dur: 1, after: ['flush'] },
+      { id: 'heat', name: 'Heat the tires', on: ['warm'], dur: 4, after: ['wheels'], line: 'Covers on, bike on its stands. It looks after itself.' },
+      { id: 'tech', name: 'Through inspection', on: ['you', 'help', 'warm'], dur: 1, after: ['wheels', 'wire'], line: 'Covers off: he spins both wheels and squeezes everything.' },
+      { id: 'press', name: 'Set the hot pressures', on: ['you'], dur: 1, after: ['heat', 'tech'], line: 'One cover off at a time, gauge, cover back on.' },
+      { id: 'out', name: 'Warm it up and send him out', on: ['you', 'help'], dur: 1, after: ['press'] }
+    ],
+    rules: [
+      { k: 'gap', a: 'heat', b: 'press', max: 0, loss: 3, why: 'Race rubber grips only when it is hot all the way through. Off the warmers it loses that in minutes, and the first corner is where a cold tire lets go.' },
+      { k: 'by', a: 'tech', t: 7, loss: 3, why: 'The inspector shuts his table at 8:10. No sticker, no first session.' },
+      { k: 'by', a: 'out', t: 13, loss: 3, why: 'The gate opens at 9:10 for twenty minutes, and a late bike waits an hour.' }
+    ],
+    faults: [
+      { id: 'old', name: 'The tires had gone hard', k: 'bad', stock: 'tires', loss: 4, why: 'Race rubber hardens with age and with every heating. It looks new and slides like wood. He would find out at the first fast corner.' },
+      { id: 'glycol', name: 'The jug held antifreeze', k: 'bad', stock: 'cool', loss: 4, why: 'Tracks ban antifreeze: it is slippery and will not wash off the pavement. One spill and the day stops for everyone, and he is sent home.' },
+      { id: 'slow', name: 'One warmer was half dead', k: 'slow', lane: 'warm', add: 1, why: 'Half the element in one cover has burned out, so that tire takes longer to heat through.' }
+    ],
+    cases: [[], ['old'], ['glycol'], ['slow'], ['old', 'slow'], ['glycol', 'slow']],
+    checks: [
+      { id: 'look', name: 'Look it all over', dur: 0, cost: 0, line: 'The tread, the jug, the covers.', reads: { '': 'Plenty of tread. The jug is clear and pink.', old: 'Plenty of tread. The jug is clear and pink.', glycol: 'Plenty of tread. The jug is clear and pink.' } },
+      { id: 'duro', name: 'Press a gauge in the rubber', on: ['help'], dur: 1, cost: 0, line: 'A hardness gauge, at four places on each tire.', reads: { '': 'Reads 55 all the way around.', old: 'Reads 74 all the way around.' } },
+      { id: 'refr', name: 'A drop on the refractometer', dur: 0, cost: 0, line: 'The little telescope that reads a freezing point.', reads: { '': 'Freezes at 32 F, like water.', glycol: 'Freezes at 5 F below zero.' } },
+      { id: 'plug', name: 'Plug in the empty warmers', on: ['warm'], dur: 1, cost: 0, line: 'Laid out on the bench for ten minutes, then a hand along each one.', reads: { '': 'Both hot from end to end.', slow: 'One is hot for half its length, then cool.' } }
+    ],
+    how: ['Why race tires get an electric blanket', 'Race rubber is made to grip hot. A cold one is slick, so teams wrap the tires in heated covers for most of an hour, until the heat reaches the cords. Pressure rises with heat, so it is set hot, right before the bike goes out. The rest is what inspectors look for: plugs wired so they cannot unscrew, and no antifreeze, because a spill stays slippery for hours. Tread tells you how worn a tire is. It says nothing about how hard the rubber has become.']
+  });
+
   // Master class. Real cases (docs/research/master-class/vehicles.md): case M1, a freshly rebuilt Norton Commando that
   // died ten minutes into every ride and ran again after cooling, all new parts, fuel attacked first, the battery at
   // 12.57 V resting and 11.91 V with the lights; found as a cracked crimp in the new ignition kit's wiring. And the
@@ -137,5 +228,53 @@
         reads: { '': 'Idled the hour. The light flashed steady throughout.', crimp: 'Died at fourteen minutes; the spark light went dark first.', pick: 'Died at fourteen minutes; the spark light went dark first.', vent: 'Died at fourteen minutes; the light kept flashing as it slowed.' } }
     ],
     how: ['Why you test it the moment it dies', 'A stall that comes after ten minutes and goes away when the bike cools is heat, and fuel and spark fail the same way to the rider. So catch it in the act: a spark tester right when it quits tells fuel from ignition. A part that opens when hot often meters fine cold, and a crack may hold one ride and part the next. One clean ride proves little. Make it fail, test it hot, then prove the fix the same way.']
+  });
+
+  // Master class. Real case (docs/research/master-class/vehicles.md): case M3, a BMW HP2 with no fuel pressure whose known
+  // weak part, the pump controller, was replaced first with no change, and whose pump ran normally in a bucket on 12 V,
+  // which cleared it wrongly: it drew more than the controller allows. Plus the pattern from other owners of that family:
+  // water stands in the controller's well, the pins corrode, and the bike stalls "after 1 to 50 miles".
+  R.add({
+    id: 'fj-mc-bucket', shop: 'motorcycles', grade: 6,
+    title: 'The pump that passed its test',
+    story: 'An adventure bike stalls anywhere from one to fifty miles out, then starts again later. It has a new pump controller. The rider sails on the 5:00 ferry.',
+    scene: 'The fuel pump sits in the tank and is run by a small controller in a well on top of it, under the seat. Controllers on this model are known for trouble, so the last shop put in a new one. No change. Then they took the pump out, ran it in a bucket of fuel off a battery, and wrote "pump perfect, 4 A" on the ticket. The rider crossed two rivers and a week of rain to get here.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 20, unit: 'min', start: 820 }, ticks: 15,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'load', name: 'Pump at full pressure' }, { id: 'wet', name: 'Water in the well' }],
+    stock: [],
+    steps: [
+      { id: 'pump', name: 'Put in a new fuel pump', on: ['you'], dur: 4, opt: true, cost: 320, line: 'Tank drained, pump unit out, new pump and strainer in, sealed up and checked for drips.' },
+      { id: 'ctrl', name: 'Put in another controller', on: ['you'], dur: 2, opt: true, cost: 240, line: 'From a different supplier than the last one.' },
+      { id: 'pins', name: 'New pins, seal the well', on: ['you'], dur: 3, opt: true, cost: 45, line: 'Both plugs repinned, a fresh gasket, and the drain hole in the well cleared.' },
+      { id: 'back', name: 'Ride it and hand back', on: ['you'], dur: 1, line: 'Up the coast road and back, then the keys. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 9, loss: 2, why: 'The ferry loads at 4:40, and the next one is on Thursday.' }
+    ],
+    faults: [
+      { id: 'drag', name: 'The pump draws too much at pressure', k: 'cause', when: ['load'], tries: 2, fix: ['pump'], loss: 8,
+        why: 'The pump is worn and binds when it has to push against pressure. It draws more than the controller allows, so the controller shuts it off to save itself. In a bucket it pushes against nothing.' },
+      { id: 'early', name: 'The new controller cuts out early', k: 'cause', when: ['load'], tries: 2, fix: ['ctrl'], loss: 8,
+        why: 'The replacement trips at a normal draw. It went in last week and was never proved, so everyone has treated it as the one part that must be good.' },
+      { id: 'green', name: 'Corroded pins in the controller plug', k: 'cause', when: ['wet'], tries: 2, fix: ['pins'], loss: 8,
+        why: 'Water stands in the well because its drain is blocked, and the pins have gone green. A splash is enough to drop the power to the pump. A new controller plugs into the same pins.' }
+    ],
+    cases: [['drag'], ['early'], ['green']],
+    checks: [
+      { id: 'bucket', name: 'Run the pump in a bucket', dur: 1, cost: 10, line: 'Pump out, hung in a bucket of fuel, wired straight to a battery with an ammeter.',
+        reads: { '': 'It hums along at 4 A.', drag: 'It hums along at 4 A.' } },
+      { id: 'tee', name: 'Run it with a gauge teed in', dur: 1, cost: 10, again: 3, adds: ['load'], line: 'Twenty minutes at a fast idle with hard blips, a pressure gauge in the fuel line.',
+        reads: { '': 'Holds 50 psi the whole time.', drag: 'Holds 50 psi, then drops to nothing and the engine dies.', early: 'Holds 50 psi, then drops to nothing and the engine dies.' } },
+      { id: 'amps', name: 'Same run, pump on a bypass', dur: 1, cost: 10, again: 2, adds: ['load'], line: 'A fused lead from the battery feeds the pump around its controller, with an ammeter in it.',
+        reads: { '': 'Holds 50 psi. The ammeter sits at 5 A.', drag: 'Holds 50 psi. The ammeter climbs from 5 A to 12 A.' } },
+      { id: 'spray', name: 'Run it, spray the well', dur: 1, cost: 10, again: 3, adds: ['wet'], line: 'Engine idling, seat off, a garden sprayer on the well for twenty minutes.',
+        reads: { '': 'Idles on as if nothing happened.', green: 'It stumbles twice, then dies. Dead fuel pump, live ignition.' } },
+      { id: 'log', name: 'Two hours out with a logger', dur: 6, cost: 10, watch: true, adds: ['load', 'wet'], line: 'A logger on the pump feed, taped to the tank, up the pass and through the ford.',
+        reads: { '': 'No cuts in the whole run.', drag: 'One cut, at mile 31, just after the draw passed 11 A.', early: 'One cut, at mile 31, with the draw at 5 A.', green: 'One cut, at mile 9, in the ford.' } }
+    ],
+    how: ['Why a good pump in a bucket proves little', 'A pump in a bucket pushes fuel against nothing. On the bike it pushes against 50 psi, and a tired one works so hard that it draws two or three times as much. The controller sees that and cuts it off. So the bucket test was true and answered the wrong question. Test a part where it lives, under its real load. A bypass lead takes the controller out of the picture: if the pump then runs at a normal draw, the pump is fine. And a part put in last week is a suspect like any other.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

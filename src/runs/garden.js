@@ -1,4 +1,4 @@
-/* Full jobs: Yard and garden (grades 4 and 5; docs/design-full-jobs.md, engine src/run.js). Judged on the harvest.
+/* Full jobs: Yard and garden (grades 4 to 6; docs/design-full-jobs.md, engine src/run.js). Judged on the harvest.
    Ids are stable: saved results are keyed by them. */
 (function (root) {
   'use strict';
@@ -44,6 +44,50 @@
     how: ['Hardening off, and the frost date', 'Seedlings grown indoors have soft leaves. A few days of sun and wind toughen them, and then they need to go straight in. So you count back from the day you plant, and that day is set by the last frost. A soil thermometer at dawn tells you more than the calendar. And compost that is still hot is still rotting: it burns roots, so dig in and feel before you use it.']
   });
 
+  // Real procedure: planting a container shade tree: find the flare where the trunk meets the roots and keep it at grade,
+  // dig wide and no deeper than the root ball, soak a dry ball first, backfill with the soil that came out, water in,
+  // mulch in a ring that stays off the trunk. Roots that circle the pot go on circling in the ground.
+  R.add({
+    id: 'fj-gd-tree', shop: 'garden', grade: 4,
+    title: 'A shade tree by lunchtime',
+    story: 'A twelve-foot maple in a pot goes into the front yard today. The family wants shade on the porch, and a tree that outlives them.',
+    scene: 'The tree came from the end of a nursery row, marked down, and rode here in the sun. The utility marks are painted and the spot is clear of them. A small digger is rented until 11:30. You have a helper with a strong back, one garden hose, and a truckload of wood chips. The lawn is dry and nobody has dug in it since the house was built.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { step: 30, unit: 'min', start: 480 }, ticks: 14,
+    words: { card: 'Planting plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'You' }, { id: 'help', name: 'Your helper' }, { id: 'digger', name: 'Rented digger' }, { id: 'hose', name: 'Garden hose' }],
+    stock: [
+      { id: 'tree', name: 'The maple', cost: 90, fresh: 160, line: 'Marked down, from the end of the row. The nursery can send another one over this morning.' }
+    ],
+    steps: [
+      { id: 'dig', name: 'Dig the hole', on: ['digger', 'you'], dur: 2, line: 'Three times as wide as the pot, and no deeper than the roots.' },
+      { id: 'soak', name: 'Soak the pot', on: ['hose'], dur: 1, line: 'A slow trickle until the water runs out of the bottom.' },
+      { id: 'flare', name: 'Pot off, trunk cleared', on: ['help'], dur: 1, after: ['soak'], line: 'The pot comes off, and the top soil is brushed away to where the trunk widens into roots.' },
+      { id: 'set', name: 'Set the tree', on: ['you', 'help'], dur: 1, after: ['dig', 'flare'], uses: ['tree'], line: 'Straight, with the wide part of the trunk just above the lawn.' },
+      { id: 'fill', name: 'Fill in around it', on: ['help'], dur: 1, after: ['set'], line: 'With the same soil that came out.' },
+      { id: 'water', name: 'Water it in', on: ['hose'], dur: 2, after: ['fill'], line: 'Slowly, so it settles the soil around the roots.' },
+      { id: 'chips', name: 'Spread the wood chips', on: ['help'], dur: 1, after: ['water'], line: 'A wide ring, three inches deep, kept off the trunk.' }
+    ],
+    rules: [
+      { k: 'gap', a: 'flare', b: 'set', max: 0, loss: 3, why: 'Out of the pot, the fine roots on the outside dry out in minutes of sun and wind. They are the ones that drink.' },
+      { k: 'gap', a: 'fill', b: 'water', max: 0, loss: 2, why: 'Loose fill leaves pockets of air around the roots. Water closes them, and it has to come before they dry.' },
+      { k: 'by', a: 'dig', t: 7, loss: 2, why: 'The digger goes back at 11:30. After that it is shovels, and the hole ends up too narrow.' },
+      { k: 'by', a: 'chips', t: 11, loss: 2, why: 'By 1:30 the sun is full on the front yard. A tree that is not watered and mulched by then loses its leaves.' }
+    ],
+    faults: [
+      { id: 'ring', name: 'Roots wound around the pot', k: 'bad', stock: 'tree', loss: 5, why: 'The tree sat in its pot for years, and thick roots went around and around the wall. In the ground they keep circling, and as they thicken they choke the trunk. It looks fine for years, then it fails. A few thin ones can be cut; this was a solid ring.' },
+      { id: 'clay', name: 'Hard clay under the lawn', k: 'slow', lane: 'digger', add: 1, why: 'Under four inches of good soil lay clay packed down by the trucks that built the house. The digger only scraped at it, and the sides had to be roughed up so roots can get in.' },
+      { id: 'dry', name: 'The root ball had dried right out', k: 'slow', lane: 'hose', add: 1, why: 'Potting mix that dries out completely sheds water. The first trickle ran down between the soil and the pot and out of the bottom, so every soak had to go slower.' }
+    ],
+    checks: [
+      { id: 'shake', name: 'Shake the trunk', dur: 0, cost: 0, line: 'A hand at chest height, back and forth.', reads: { '': 'Firm. Trunk and pot move as one.', ring: 'Firm. Trunk and pot move as one.' } },
+      { id: 'slide', name: 'Slide the pot down', on: ['you', 'help'], dur: 1, cost: 0, line: 'Tip it, ease the pot halfway off, look, and slide it back on.', reads: { '': 'Pencil-thin roots, pointing out and down. Soil shows between them.', ring: 'Roots as thick as a thumb run right around the wall, three times. Hardly any soil shows.' } },
+      { id: 'rod', name: 'Push a steel rod in', dur: 0, cost: 0, line: 'Where the hole will go, leaning on it with your weight.', reads: { '': 'It goes in two feet.', clay: 'It goes in four inches and stops dead.' } },
+      { id: 'lift', name: 'Tip the pot to feel its weight', dur: 0, cost: 0, line: 'One hand on the rim.', reads: { '': 'Too heavy to tip with one hand.', dry: 'One hand tips it easily.' } }
+    ],
+    how: ['The part of a tree you are buying', 'A young tree is mostly its roots, and they are the one part the nursery row does not show. Roots that have met the wall of a pot turn and follow it, and they keep that shape in the ground. A firm trunk says nothing about it, so slide the pot down before you plant. Then count back from the hole. The roots come out of the pot only when the hole is ready, so hard digging means a later soak, and dry soil means an earlier one.']
+  });
+
   // Real procedure: a market-garden bed on drip: flush the drip line after winter, till in compost, direct-sow bush
   // beans and soak them, set out pepper transplants and water them in the same day, before hot dry weather.
   R.add({
@@ -85,6 +129,54 @@
       { id: 'pile', name: 'Dig into the pile', dur: 1, cost: 0, line: 'A fork a foot into the heap and a compost thermometer.', reads: { '': 'Cool and earthy all the way in.', hot: 'Steaming a foot down, with a sharp smell of ammonia.' } }
     ],
     how: ['One zone, two jobs', 'A drip zone waters one thing at a time, and both the sown beans and the new peppers need it the day they go in. So the order of the hand work is set by the water: whatever goes in, the zone must be free for it. A clogged filter makes every watering longer and changes that order. A test tray tells you something in the bed is wrong, but not what: hot compost and weak seed both give a thin, yellow tray.']
+  });
+
+  // Real procedure: the first freeze: water the beds in the afternoon (damp soil holds and gives back more heat), carry
+  // pots in, cover before sunset so the day's heat is trapped, pin the covers to the ground, heat a tunnel if there is a
+  // heater made for it, and drain the hose and spigot. A propane bottle is checked by weight against the empty weight
+  // stamped on its collar (about 17 pounds for the common 20-pound size).
+  R.add({
+    id: 'fj-gd-frost', shop: 'garden', grade: 5,
+    title: 'First freeze, tonight',
+    story: 'The forecast says 26 degrees by dawn, two weeks early. The late peppers and lettuce in the long tunnel need one more week to make the last market.',
+    scene: 'It is 1:30 in the afternoon and still mild. The tunnel is hoops over two beds, with plant covers that go over them and a small propane heater made for greenhouses, which shuts itself off if it tips or the air gets poor. You tried the whole thing out last night, when it was only cool, with a thermometer inside that remembers its lowest. The covers are in their fourth season. The propane bottle is whatever was under the grill. The hose runs off the house well.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { step: 30, unit: 'min', start: 810 }, ticks: 13,
+    words: { card: 'Evening plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'You' }, { id: 'help', name: 'Your neighbor' }, { id: 'hose', name: 'The hose' }],
+    stock: [
+      { id: 'covers', name: 'Plant covers', cost: 0, fresh: 70, line: 'Four seasons old. The farm store has a new roll.' },
+      { id: 'gas', name: 'Propane bottle', cost: 0, fresh: 22, line: 'From under the grill. The gas station swaps them.' }
+    ],
+    steps: [
+      { id: 'water', name: 'Soak the beds', on: ['hose'], dur: 2, line: 'Damp soil holds more of the day\'s heat and gives it back at night.' },
+      { id: 'jugs', name: 'Fill the water jugs', on: ['hose', 'you'], dur: 1, line: 'Twenty jugs along the beds. They give back heat too.' },
+      { id: 'drain', name: 'Drain hose and spigot', on: ['hose', 'help'], dur: 1, after: ['water', 'jugs'], line: 'Off at the house, and the hose emptied, so nothing splits tonight.' },
+      { id: 'pots', name: 'Carry in the pots', on: ['help'], dur: 2, line: 'Herbs and a lemon tree, into the garage.' },
+      { id: 'pick', name: 'Pick what is ripe', on: ['you'], dur: 2, line: 'Anything ready comes in now.' },
+      { id: 'cover', name: 'Pull the covers on', on: ['you', 'help'], dur: 1, after: ['water', 'jugs', 'pick'], uses: ['covers'], line: 'Over the hoops and down to the ground on both sides.' },
+      { id: 'pin', name: 'Pin down the sides', on: ['help'], dur: 1, after: ['cover'], line: 'Boards and bricks all the way around.' },
+      { id: 'heat', name: 'Light the heater', on: ['you'], dur: 1, after: ['cover'], uses: ['gas'], line: 'On its stand, clear of the covers. The bottle stays outside, and the end flap stays open a hand for air.' }
+    ],
+    rules: [
+      { k: 'by', a: 'cover', t: 8, loss: 4, why: 'The sun is down by 5:30. Covers trap the heat that is in the soil, and once the sun is gone a clear sky starts taking it.' },
+      { k: 'gap', a: 'water', b: 'cover', max: 1, loss: 2, why: 'Wet soil left open to the wind dries, and drying cools it. The soak helps only if the covers follow soon after it.' },
+      { k: 'gap', a: 'cover', b: 'pin', max: 0, loss: 2, why: 'A cover that is open at the sides lets the warm air out underneath, and the evening wind takes it off the hoops.' },
+      { k: 'gap', a: 'cover', b: 'heat', max: 1, loss: 2, why: 'The heater holds the warmth that the covers have caught. Lit late, it has to make all of it from nothing.' },
+      { k: 'by', a: 'drain', t: 9, loss: 2, why: 'It is dark at 6, and a hose left full splits the spigot by morning.' }
+    ],
+    faults: [
+      { id: 'thin', name: 'The covers had worn too thin', k: 'bad', stock: 'covers', loss: 4, why: 'Sun breaks plant cloth down. After four seasons it was more holes than cloth, and the heat went straight through it.' },
+      { id: 'empty', name: 'The bottle was nearly empty', k: 'bad', stock: 'gas', loss: 4, why: 'It had a summer of cookouts behind it. The heater lit and burned well, then went out before midnight, hours ahead of the coldest part of the night.' },
+      { id: 'well', name: 'The well was running slow', k: 'slow', lane: 'hose', add: 1, why: 'After a dry fall the well gave half its usual flow, so everything done with the hose took longer.' }
+    ],
+    cases: [[], ['thin'], ['empty'], ['well'], ['well', 'thin'], ['well', 'empty']],
+    checks: [
+      { id: 'trial', name: 'Read last night\'s lowest', dur: 0, cost: 0, line: 'Two thermometers: one in the tunnel, one on the fence.', reads: { '': 'Lowest in the tunnel 48. Lowest on the fence 37.', thin: 'Lowest in the tunnel 39. Lowest on the fence 37.', empty: 'Lowest in the tunnel 39. Lowest on the fence 37.' } },
+      { id: 'weigh', name: 'Weigh the bottle', on: ['you'], dur: 1, cost: 0, line: 'On the bathroom scale, next to the empty weight stamped on its collar.', reads: { '': 'The scale says 33 pounds. The collar says 17.', empty: 'The scale says 18 pounds. The collar says 17.' } },
+      { id: 'bucket', name: 'Time a bucket at the spigot', dur: 0, cost: 0, line: 'One five-gallon bucket and a watch.', reads: { '': 'Full in 45 seconds.', well: 'Full in a minute and a half.' } }
+    ],
+    how: ['Keep the heat you already have', 'On a clear night the soil is the heater. It soaked up sun all day, and covers put on before sunset keep that warmth around the plants. So the evening runs backward from sunset, with the soak close before the covers. When the well is slow, the jugs get filled first. Last night\'s trial showed that the tunnel lost its heat, but thin cloth and an empty bottle leave the same low number. A scale splits them in minutes, since a bottle weighs little more than its stamp when the gas is gone.']
   });
 
   // Master class. Real case (docs/research/master-class/food-garden.md, Gardening G2, with G1's clean soil test):
@@ -136,5 +228,52 @@
         reads: { '': 'No virus found in the leaves.', virus: 'Curly top virus found in the leaves.' } }
     ],
     how: ['Why a clean soil test proves nothing here', 'Some weedkillers used on hay last for years and twist tomatoes at a few parts per billion, far below what a soil test looks for. They travel in manure, compost and straw, and lawn spray drift and the curly top virus give the same leaves. The test is a bean test: beans in pots of the suspect soil beside pots of clean mix. The weedkiller sits in patches, so take many cores from deep down, and do not trust one clean set.']
+  });
+
+  // Master class. Real case (docs/research/master-class/food-garden.md, Gardening G3): after spring rains one zone ran
+  // about 30 seconds, stopped and came back, while the timer showed it running. The thread never confirmed the cause.
+  // The notes' trap is used: a nicked wire or a poor splice can work for months, fail only when the soil is wet, and
+  // read normal on a meter at rest. Moving the zone to a known-good terminal shows whether the trouble follows the wire.
+  // The other two causes (a coil that lets water in, a tired timer output) are the notes' other candidates.
+  R.add({
+    id: 'fj-gd-zone', shop: 'garden', grade: 6,
+    title: 'The zone that quits after rain',
+    story: 'One flowerbed zone waters for half a minute, quits, and starts again. It began with the spring rains. The timer says it is running the whole time.',
+    scene: 'Six zones on one timer in the garage, and five of them never miss. The owner has filmed the sixth one doing it, always on a wet day. It has been dry for a week and this morning you ran it for two minutes without a hitch. Its wire runs a hundred feet under the lawn, with a joint somewhere along it, to a valve in a box in the lowest corner of the yard. The valve was replaced last summer. The flowers have until tonight before three hot days.',
+    goal: { name: 'Harvest', max: 10 },
+    time: { step: 60, unit: 'min', start: 480 }, ticks: 12,
+    words: { card: 'Work plan', stock: 'Shed', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'You' }, { id: 'zone', name: 'The flowerbed zone' }],
+    conds: [{ id: 'wet', name: 'Ground soaked' }],
+    stock: [],
+    steps: [
+      { id: 'joint', name: 'Dig up and remake the joint', on: ['you'], dur: 2, opt: true, cost: 170, line: 'Trace the wire, dig to the joint, and remake it with gel-filled connectors.' },
+      { id: 'coil', name: 'Put a new coil on the valve', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Bail out the valve box, screw a new coil on, and raise its connections out of the water.' },
+      { id: 'timer', name: 'Replace the timer', on: ['you'], dur: 2, opt: true, cost: 360, line: 'A new six-zone timer, with every program set up again.' },
+      { id: 'back', name: 'Set the program, hand back', on: ['you', 'zone'], dur: 1, line: 'The evening watering goes back on. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 9, loss: 2, why: 'The evening watering starts at 5. Miss it, and the bed goes into three hot days dry.' }
+    ],
+    faults: [
+      { id: 'splice', name: 'Water in the buried joint', k: 'cause', when: ['wet'], tries: 2, fix: ['joint'], loss: 8,
+        why: 'The joint had been twisted together and taped. In wet ground, water creeps under the tape and lets the power bleed off into the soil, so the valve drops out. When the ground dries, the joint works again, and the meter sees nothing.' },
+      { id: 'coil', name: 'A coil that lets water in', k: 'cause', when: ['wet'], tries: 2, fix: ['coil'], loss: 8,
+        why: 'The coil on the valve has a hairline crack in its shell. When rain fills the box, water gets in, the coil warms up and lets go. Dry, it measures like a new one. It was new last summer, which is why nobody looked at it.' },
+      { id: 'output', name: 'A tired output in the timer', k: 'cause', fix: ['timer'], loss: 8,
+        why: 'The part in the timer that switches this one zone cuts out once it has been on for a few minutes and is warm. The screen shows what the timer wants and not what it sends. Damp air in the garage made it worse, so it looked like the rain.' }
+    ],
+    cases: [['splice'], ['coil'], ['output']],
+    checks: [
+      { id: 'ohms', name: 'Measure the zone at the timer', on: ['you'], dur: 1, cost: 0, line: 'A meter across this zone\'s two wires, with everything switched off.',
+        reads: { '': '38 ohms, steady. The other five zones read 36 to 41.', output: '38 ohms, steady. The other five zones read 36 to 41.' } },
+      { id: 'soak', name: 'Soak the yard and run it', on: ['you', 'zone'], dur: 1, cost: 10, again: 3, adds: ['wet'], line: 'A hose on the whole run and into the valve box, then the zone on its own terminal for ten minutes.',
+        reads: { '': 'It waters for the whole ten minutes.', splice: 'A few minutes in it starts to quit: half a minute on, then off, then on.', coil: 'A few minutes in it starts to quit: half a minute on, then off, then on.', output: 'A few minutes in it starts to quit: half a minute on, then off, then on.' } },
+      { id: 'swap', name: 'Trade terminals with zone 2', on: ['you', 'zone'], dur: 1, cost: 0, line: 'Zone 2\'s wire on this terminal and this wire on zone 2\'s. No water on the ground.',
+        reads: { '': 'Both zones water for the whole ten minutes.', output: 'The flowerbeds run on. A few minutes in, zone 2 starts to quit: half a minute on, then off, then on.' } },
+      { id: 'over', name: 'New wire laid over the grass', on: ['you', 'zone'], dur: 1, cost: 15, again: 3, adds: ['wet'], line: 'The box flooded with the hose, and a loose pair of wires from zone 2\'s terminal straight to the valve, so nothing in the ground is used.',
+        reads: { '': 'It waters for the whole ten minutes.', coil: 'A few minutes in it starts to quit: half a minute on, then off, then on.' } }
+    ],
+    how: ['Make it rain, then take out one piece at a time', 'A fault that needs water hides on a dry day. The meter was right that morning: the wire and the coil really were good, dry. So bring the conditions back before you test, and do not trust one clean run. Then take pieces out. Another terminal leaves out the timer. A wire over the grass leaves out everything buried. If it still quits with both of those out of the way, only the valve is left.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

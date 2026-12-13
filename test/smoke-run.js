@@ -151,4 +151,23 @@ P.sane('full data keyed __proto__');
   N.expect(/drops flat/.test(N.html()), 'the master\'s way shows its readings');
   N.click('run-close');
 }
+// the job card holds the whole story, and steps that need no lane never sit on one another
+{
+  const stars3 = {}; R.jobs().forEach(j => { stars3[j.id] = { stars: 3, q: 10, money: 0, verdict: 'served', n: 1 }; });
+  const P = boot({ hash: '#full-plumbing', ext: EXT, store: { 'kaput.v1': JSON.stringify({ sound: false, x: { full: { jobs: stars3 } } }) } }), pa = P.sandbox.__app;
+  P.click('run-start', { id: 'fj-pl-smell' });
+  P.expect(pa.run && pa.run.id === 'fj-pl-smell', 'a Master class job opens once the others have three stars');
+  P.click('run-sheet', { s: 'card' });
+  P.expect(/class="run-story">[^<]*company/.test(P.html()), 'the job card starts with the whole story');
+  P.click('run-close');
+  pa.run.C.steps.forEach((s, i) => { if (!s.on.length) P.click('run-step', { s: i }); });
+  const at = [...P.html().matchAll(/class="run-blk[^"]*" style="grid-row:(\d+);grid-column:(\d+) \/ (\d+)"/g)].map(m => m.slice(1).map(Number));
+  P.expect(at.length >= 2, 'two steps that need no lane are under way (' + at.length + ')');
+  P.expect(at.every((x, i) => at.every((y, k) => i === k || x[0] !== y[0] || x[2] <= y[1] || y[2] <= x[1])), 'and each has its own line');
+  // the hand-back reads the stored par and never searches
+  const K = P.sandbox.window.KaputRun || P.sandbox.KaputRun, was = K.par; let asked = 0; K.par = function () { asked++; return was.apply(K, arguments); };
+  for (let i = 0; i < 30 && !pa.run.G.over; i++) { pa.run.C.steps.forEach((s, k) => { if (!s.opt) P.click('run-step', { s: k }); }); P.click('run-wait'); }
+  P.expect(pa.run.G.over && pa.run.res && pa.run.res.par !== null && asked === 0, 'handing back needs no search (' + asked + ')');
+  K.par = was;
+}
 T.done('smoke-run');

@@ -44,6 +44,48 @@
     ],
     how: ['How a float runs a fill valve', 'A float switch is a contact that a floating weight opens or closes. The level relay reads it: low, open the fill valve; high, shut it. A contact that sticks shut tells the relay the tank is still low, so it keeps filling. A meter on the contact while you lift and drop the float shows it; a look does not. And always lock out the heater before the water goes: an element out of water burns out.']
   });
+  // Real procedure: many older controllers keep their program in memory that a small lithium battery holds up while the
+  // power is off. Copy the program out first, change the battery with the cabinet live, and only then let the power go.
+  // A tired lithium cell still reads its full voltage on a meter; only a load shows it.
+  R.add({
+    id: 'fj-lg-battery', shop: 'logic', grade: 4,
+    title: 'Before the power goes off',
+    story: 'The site is cutting the power for switchgear work. A controller on the mixing line shows a battery warning. Get it safely through the cut and running again by 11:00.',
+    scene: 'A paint plant at 9:00 in the morning. The old controller keeps its program in memory that needs power or a battery. Stores found a spare battery in a drawer, sealed, and an empty memory card from another line. The switch room will cut the power when you tell them to, and the last cut dragged on.',
+    goal: { name: 'Uptime', max: 10 },
+    time: { step: 10, unit: 'min', start: 540 }, ticks: 14,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'The helper' }, { id: 'laptop', name: 'Laptop' }, { id: 'site', name: 'Switch room' }],
+    stock: [
+      { id: 'batt', name: 'Memory battery', cost: 12, fresh: 30, line: 'New: one from the parts counter in town, dated this spring.' },
+      { id: 'card', name: 'Memory card', cost: 40, fresh: 90, line: 'New: one from the maker, sent over by courier.' }
+    ],
+    steps: [
+      { id: 'copy', name: 'Copy the program out', on: ['laptop'], dur: 3, line: 'Controller to laptop, over the cable. It looks after itself.' },
+      { id: 'swap', name: 'Change the battery, live', on: ['you', 'helper'], dur: 1, uses: ['batt'], line: 'The power stays on, so the memory holds. The cabinet is live, so the helper stands at the disconnect.' },
+      { id: 'card', name: 'Write the memory card', on: ['laptop', 'you'], dur: 2, after: ['copy'], uses: ['card'], line: 'A second copy that stays in the cabinet door.' },
+      { id: 'cut', name: 'Power off for the site work', on: ['site'], dur: 4, line: 'Call the switch room and they pull the feed. The line is down until they are done.' },
+      { id: 'restart', name: 'Restart the mixing line', on: ['you', 'helper'], dur: 1, after: ['cut', 'swap', 'card'], line: 'One at the panel, one at the mixers, through a whole batch cycle.' }
+    ],
+    rules: [
+      { k: 'first', a: 'copy', b: 'swap', loss: 4, why: 'One slip with the battery out and the program is gone. Copy it out first and a slip costs ten minutes, not a week.' },
+      { k: 'first', a: 'swap', b: 'cut', loss: 5, why: 'The old battery was already giving its warning. Cut the power on it and the memory clears: the line has no program to run.' },
+      { k: 'by', a: 'restart', t: 12, loss: 3, why: 'A batch of primer goes hard in the tank if the mixers are not turning by 11:00.' }
+    ],
+    faults: [
+      { id: 'flat', name: 'The spare battery was run down', k: 'bad', stock: 'batt', loss: 5, why: 'Years in the drawer had used it up. It showed full voltage on a meter and gave way under load, so the memory cleared in the middle of the cut.' },
+      { id: 'blank', name: 'The memory card was bad', k: 'bad', stock: 'card', loss: 3, why: 'The card took the program and lost parts of it. The spare copy in the cabinet door is no copy at all, and nobody will know until the day it is needed.' },
+      { id: 'late', name: 'The switch room ran long', k: 'slow', lane: 'site', add: 2, why: 'A breaker truck would not rack in, so the power stayed off longer than planned.' }
+    ],
+    checks: [
+      { id: 'volts', name: 'Meter the spare battery', dur: 0, cost: 0, line: 'Red and black on the two ends, nothing connected.', reads: { '': 'Reads 3.6 volts.', flat: 'Reads 3.6 volts.' } },
+      { id: 'load', name: 'Battery under a test load', on: ['helper'], dur: 1, cost: 0, line: 'A small resistor across it for a few minutes, the meter still on.', reads: { '': 'Starts at 3.6 volts and stays there.', flat: 'Starts at 3.6 volts and slides to 2.2.' } },
+      { id: 'readback', name: 'Write and read the card', on: ['laptop'], dur: 1, cost: 0, line: 'A test file on, then off again, and the two compared.', reads: { '': 'The two files match.', blank: 'The two files differ in eleven places.' } },
+      { id: 'ring', name: 'Ring the switch room', dur: 0, cost: 0, line: 'Ask how the first section went this morning.', reads: { '': '"First section went in clean. We are ready when you are."', late: '"First section fought us all the way. We are ready when you are."' } }
+    ],
+    how: ['Why a meter passes a tired battery', 'Many older controllers keep the program in memory that a small lithium battery holds up while the power is off. A lithium cell reads its full voltage almost to the end of its life, so a meter alone tells you very little. Put a small load on it and a tired one slides. Change it with the power on, so the memory never goes without, and copy the program out before you touch anything.']
+  });
+
   // Real procedure: replacing a machine's safety relay and its 24 V supply. Lock out, change the parts, load the changed
   // program, then a functional test: open each guard door with the machine running to prove it stops. Fake safety parts
   // are a known problem in the trade.
@@ -86,6 +128,51 @@
       { id: 'load', name: 'Load-test the supply', on: ['helper'], dur: 1, cost: 0, line: 'A meter on the output with a test load on.', reads: { '': 'Steady at 24 volts with the load on.', badpsu: 'Sags to 21 volts with the load on.' } }
     ],
     how: ['Why a safety relay has two channels', 'A safety relay watches each guard door on two separate channels and stops the machine if either opens. Both must drop together: a channel that drops late lets the machine make one more stroke. A copied relay can look right and still do that, and a weak supply makes a good relay drop out at random. Bench-test both before they go in, and test each door with the machine running before the shift gets it.']
+  });
+
+  // Real procedure: replacing a variable-speed drive on a sewage plant aeration blower. The tank's bacteria need air, so
+  // the clock runs from the moment the blower stops: check everything first. A drive kept for years without power needs
+  // its capacitors brought up slowly, or they can fail at first power-up. Bump the motor to prove which way it turns.
+  R.add({
+    id: 'fj-lg-blower', shop: 'logic', grade: 5,
+    title: 'New drive for the air blower',
+    story: 'A sewage plant blower needs its failing speed drive changed for the spare. The tank lives on that air. Change it, set it up, and have the air back on by 11:20.',
+    scene: 'A treatment plant at 8:00 in the morning. The old drive still runs, on borrowed time. The spare has sat in stores, with a keypad that is meant to hold this blower\'s settings. A battery hoist lifts the drives, and it did a long day yesterday. Once the blower stops, the bacteria in the tank are holding their breath.',
+    goal: { name: 'Uptime', max: 10 },
+    time: { step: 20, unit: 'min', start: 480 }, ticks: 12,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'The helper' }, { id: 'hoist', name: 'The hoist' }],
+    stock: [
+      { id: 'drive', name: 'Spare drive', cost: 600, fresh: 850, line: 'New: one from the distributor, built this year, brought over by van.' },
+      { id: 'keypad', name: 'Settings keypad', cost: 60, fresh: 120, line: 'New: a blank keypad, loaded from the printed settings sheet by the distributor.' }
+    ],
+    steps: [
+      { id: 'pull', name: 'Lift out the old drive', on: ['you', 'hoist'], dur: 1, line: 'Wires labeled, bolts out, down on the cart. The blower stops here.' },
+      { id: 'lock', name: 'Lock out and wait', on: ['you'], dur: 1, line: 'Disconnect off, your lock on, then wait for the charge inside to drain and test it dead.' },
+      { id: 'mount', name: 'Mount and wire the spare', on: ['you', 'helper', 'hoist'], dur: 2, after: ['pull'], uses: ['drive'], line: 'The hoist holds it, the helper bolts, you land the wires to the labels.' },
+      { id: 'set', name: 'Load the settings', on: ['you'], dur: 1, after: ['mount'], uses: ['keypad'], line: 'Keypad on, settings copied into the drive.' },
+      { id: 'bump', name: 'Bump the motor', on: ['you', 'helper'], dur: 1, after: ['set'], opt: true, line: 'A touch of power with the helper watching which way the shaft turns.' },
+      { id: 'run', name: 'Bring the air back up', on: ['you'], dur: 1, after: ['set'], line: 'Slowly up to speed, watching the pressure at the tank.' }
+    ],
+    rules: [
+      { k: 'first', a: 'lock', b: 'pull', loss: 5, why: 'A drive holds a charge that can kill for minutes after the power goes off. Off, locked, wait, and test it before a hand goes in.' },
+      { k: 'gap', a: 'lock', b: 'run', max: 7, loss: 3, why: 'From the moment the blower stops, the bacteria in the tank use up what air is left. After a couple of hours they start to die, and the plant takes weeks to grow them back.' },
+      { k: 'first', a: 'bump', b: 'run', loss: 3, why: 'Two wires swapped and the blower spins backward. It makes noise and moves next to no air, and it can spin its wheel loose.' },
+      { k: 'by', a: 'run', t: 10, loss: 2, why: 'The big morning flow reaches the tank at 11:20, and it needs full air to meet it.' }
+    ],
+    faults: [
+      { id: 'asleep', name: 'The spare had sat too long', k: 'bad', stock: 'drive', loss: 6, why: 'The capacitors inside a drive go soft when it sits for years with no power. Put straight on the line, they popped within the hour and the blower stopped again.' },
+      { id: 'wrongset', name: 'The keypad held another motor\'s numbers', k: 'bad', stock: 'keypad', loss: 4, why: 'The keypad had last been used on a small mixer. The drive held the blower to the mixer\'s current and cut out every few minutes.' },
+      { id: 'tired', name: 'The hoist was low on charge', k: 'slow', lane: 'hoist', add: 1, why: 'On a low battery the hoist crept, and every lift took twice as long.' }
+    ],
+    cases: [[], ['asleep'], ['wrongset'], ['tired'], ['asleep', 'tired'], ['wrongset', 'tired']],
+    checks: [
+      { id: 'tag', name: 'Read the stores tag', dur: 0, cost: 0, line: 'One tag, tied to the box, for the drive and its keypad.', reads: { '': 'Spare for blower 3. Powered up and checked last winter, two sets of initials.', asleep: 'Spare for blower 3. The line for the last check is empty.', wrongset: 'Spare for blower 3. The line for the last check is empty.' } },
+      { id: 'plate', name: 'Read the drive\'s date plate', on: ['helper'], dur: 1, cost: 0, line: 'Box open, foam out, a flashlight on the side of the drive.', reads: { '': 'Built last year.', asleep: 'Built nine years ago. The bags on the terminals have never been off.' } },
+      { id: 'show', name: 'Power up the keypad', on: ['you'], dur: 1, cost: 0, line: 'On a bench supply, through its motor page. The blower plate says 60 amps, 1,780 rpm.', reads: { '': 'Motor page: 60 amps, 1,780 rpm.', wrongset: 'Motor page: 9 amps, 1,150 rpm.' } },
+      { id: 'hook', name: 'Run the hook up and down', dur: 0, cost: 0, line: 'Empty, one full trip.', reads: { '': 'Up and down in ten seconds.', tired: 'Up in twenty-five seconds, down in ten.' } }
+    ],
+    how: ['Check everything before the air stops', 'The clock that matters starts when the blower stops, so every question about the spare is asked while the old drive still runs. A drive that has sat for years with no power has soft capacitors, which need to be brought up slowly or they can fail the first time they see full voltage. The label on a keypad says what it was for, not what is in it. Read the date plate and the motor page, try the hoist, and then lock out.']
   });
 
   // Master class. Real cases (docs/research/master-class/electronics.md): L1, a gas turbine on a two-out-of-three (2oo3)
@@ -135,5 +222,54 @@
         reads: { '': 'Two clean hours: no alarms, all three agree.', cpux: 'R\'s sync alarms climb for ten minutes, then R drops to safe.', psux: 'R\'s 24 V dips at each fan start, and R drops to safe once.' } }
     ],
     how: ['Why one bad channel can trip a two-out-of-three system', 'Three controllers vote on every signal, so one wrong channel is outvoted. But water on a shared junction box hits all three at once, and a controller that fails slowly sends warnings, then drops out, and the mismatch can trip the lot. The trip log says only what tripped. Run it under the conditions that trip it, read which channel goes first and why, and do not clear warnings as nuisance.']
+  });
+
+  // Master class. Real case (docs/research/master-class/electronics.md, L3): an input that stays on with nothing there.
+  // The wiring and the sensor test fine; a meter shows 48 volts on the input with the sensor off. A two-wire sensor lets a
+  // little current through even when it is off, and on a light input that can be enough to hold it on; a long cable in a
+  // tray with motor cables can pick up the rest. The twin is a sensor whose output sticks on when warm: the input light
+  // looks the same. A load across the input splits them: leakage drains away through it, a sensor stuck on does not.
+  R.add({
+    id: 'fj-lg-ghost', shop: 'logic', grade: 6,
+    title: 'The jar that is not there',
+    story: 'A jar filler stops a few times a shift. The controller sees a jar at the gate when the gate is empty. Two new sensors have not cured it. Get it right by 4:00.',
+    scene: 'A jam factory. A two-wire sensor at the gate feeds a controller in a cabinet 200 feet away. The input card was changed for a newer type in the spring. The cable shares a tray with the cable of a big mixer. The last electrician left a note: "48 volts on the input with no jar there. Cable tests good end to end. Sensor tests good on the bench, so I put in another one the same."',
+    goal: { name: 'Uptime', max: 10 },
+    time: { step: 20, unit: 'min', start: 780 }, ticks: 13,
+    words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'log', name: 'The controller log' }],
+    conds: [{ id: 'warm', name: 'Filler warmed up' }, { id: 'mixer', name: 'Mixer running' }],
+    stock: [],
+    steps: [
+      { id: 'bleed', name: 'Put in a bleed resistor', on: ['you'], dur: 1, opt: true, cost: 60, line: 'A small resistor across the input for good. It drains a steady trickle, not a sharp burst.' },
+      { id: 'sensor', name: 'Replace the gate sensor', on: ['you'], dur: 3, opt: true, cost: 280, line: 'The jar rail off, a new sensor in, and the gap set with jars of every size.' },
+      { id: 'cable', name: 'Reroute the sensor cable', on: ['you'], dur: 5, opt: true, cost: 420, line: 'A new shielded cable in its own conduit, well away from the mixer tray.' },
+      { id: 'back', name: 'Hand the line back', on: ['you'], dur: 1, line: 'Sign the work order and give the filler back to the shift. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 9, loss: 2, why: 'The evening shift starts filling at 4:00 with a truck booked for the night.' }
+    ],
+    faults: [
+      { id: 'seep', name: 'Sensor leakage holding the input on', k: 'cause', when: ['warm'], tries: 2, fix: ['bleed'], loss: 8,
+        why: 'A two-wire sensor passes a trickle of current even when it is off, and more of it when warm. The old input card drained it away. The new card needs so little that the trickle can hold it on. Any sensor of this type does the same, so it comes back until something drains the trickle.' },
+      { id: 'sticky', name: 'This sensor sticking on when warm', k: 'cause', when: ['warm'], fix: ['sensor'], loss: 8,
+        why: 'The output inside this new sensor does not let go once it is warm. It was bad from new, and it passed on the bench because the bench is cold. Until it is replaced, the filler sees a jar that has gone.' },
+      { id: 'pickup', name: 'The mixer getting into the cable', k: 'cause', when: ['mixer'], tries: 2, fix: ['cable'], loss: 8,
+        why: 'The sensor cable lies against the mixer cable for most of 200 feet, and picks up sharp bursts from it, too strong for a small resistor to hold down. It only happens when the mixer works hard. Until the cable is moved, it comes back.' }
+    ],
+    cases: [['seep'], ['sticky'], ['pickup']],
+    checks: [
+      { id: 'cold', name: 'Ten jars by hand, line cold', on: ['you'], dur: 1, cost: 10, line: 'Filler and mixer stopped, ten jars pushed through the gate, watching the input light.',
+        reads: { '': 'On for each jar, off each time the gate clears. Ten out of ten.', seep: 'On for each jar, off each time the gate clears. Ten out of ten.', sticky: 'On for each jar, off each time the gate clears. Ten out of ten.', pickup: 'On for each jar, off each time the gate clears. Ten out of ten.' } },
+      { id: 'run', name: 'Run the filler warm, watch', on: ['you'], dur: 2, cost: 20, again: 3, adds: ['warm'], line: 'Mixer off. Forty minutes of jars, with your eyes on the input light.',
+        reads: { '': 'Off each time the gate clears, all the way through.', seep: 'Once, the light stays on for half a minute with the gate empty.', sticky: 'Once, the light stays on for half a minute with the gate empty.' } },
+      { id: 'mix', name: 'Start the mixer, gate empty', on: ['you'], dur: 1, cost: 10, again: 3, adds: ['mixer'], line: 'Filler stopped, no jars, and the mixer put through a heavy batch.',
+        reads: { '': 'The light stays off the whole batch.', pickup: 'The light flicks on three times with nothing at the gate.' } },
+      { id: 'drain', name: 'Warm run, test load clipped on', on: ['you'], dur: 2, cost: 20, again: 2, adds: ['warm'], line: 'Mixer off. The same warm run with a resistor clipped across the input.',
+        reads: { '': 'Off each time the gate clears, all the way through.', sticky: 'Once, the light stays on for half a minute with the gate empty.' } },
+      { id: 'logit', name: 'Log the input for a shift', on: ['log'], dur: 8, cost: 60, watch: true, adds: ['warm', 'mixer'], line: 'The controller records every change of that input, with the time, while the line works as normal.',
+        reads: { '': 'Every on and off matches a jar.', seep: 'Two long ons with no jar, both after the first hour.', sticky: 'Two long ons with no jar, both after the first hour.', pickup: 'Eleven quick ons with no jar, all while the mixer ran.' } }
+    ],
+    how: ['When "off" is not quite off', 'A two-wire sensor has to take a little current to stay awake, so even when it is off a trickle reaches the input. An older card drained that away; a newer one may need so little that the trickle keeps it on. A meter then shows a voltage that looks like bad wiring and is not. A load across the input tells you more than the meter: a trickle falls to nothing, and a sensor that is truly stuck on holds up. Make the machine warm and busy before you believe a clean test.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

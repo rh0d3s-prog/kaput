@@ -119,3 +119,4 @@
 .run-reads li { margin-bottom: .3rem; }
 .run-locked { opacity: .6; cursor: default; }
 .chip.grade.master { font-weight: 700; border-color: var(--ink); }
+@media (min-width: 900px) and (max-height: 760px) { .run-play.is-over > .run-board { grid-auto-rows: minmax(26px, auto); } }

@@ -48,6 +48,51 @@
     how: ['Why you watch the first fill', 'A dishwasher fitting holds water only while the machine is filling or draining. Most leaks on a new install are at the supply nut or the drain clamp, and they show in the first fill. Later the water runs along the floor under the machine and soaks in, and the first sign is a soft floor weeks later. A line from a loose bin may have been dropped or overtightened before; pressure-test it before it goes in.']
   });
 
+  // Real procedure: a glow-bar igniter in a gas oven: gas and power off, the oven let cool, floor out, igniter swapped,
+  // the burner ports brushed, the joint soaped with the gas on, then the first light watched and the rack temperature read.
+  // The igniter is in series with the gas valve: too few amps through it and the valve opens late or not at all.
+  R.add({
+    id: 'fj-ap-oven', shop: 'appliance', grade: 4,
+    title: 'Gas oven before the bake sale',
+    story: 'The oven takes an hour to get hot, if it lights at all. Put in a new igniter and prove it on the rack. Forty pies go in at 1:00.',
+    scene: 'A church hall kitchen, with pies lined up on every flat surface. The oven is still hot from a failed first batch. The old igniter glowed, so the last man left it alone. The new one is a universal kind with no name on the bag. The oven door has been leaned on by a lot of children over the years.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 15, unit: 'min', start: 585 }, ticks: 15,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'oven', name: 'Oven' }],
+    stock: [
+      { id: 'ign', name: 'Universal igniter', cost: 28, fresh: 65, line: 'No name on the bag. The one made for this oven costs more.' }
+    ],
+    steps: [
+      { id: 'off', name: 'Shut off gas and power', on: ['you'], dur: 1, opt: true, line: 'The valve behind the range, then the plug.' },
+      { id: 'cool', name: 'Oven cools, door open', on: [], dur: 2, line: 'It looks after itself.' },
+      { id: 'floor', name: 'Lift out racks and floor', on: ['you'], dur: 1, after: ['cool'], line: 'Two screws at the back, then the steel floor lifts out.' },
+      { id: 'swap', name: 'Put in the new igniter', on: ['you'], dur: 2, after: ['floor'], uses: ['ign'], line: 'Two screws and a plug. Hold it by the base: the bar is brittle.' },
+      { id: 'ports', name: 'Brush the burner ports', on: ['you'], dur: 1, after: ['floor'], line: 'A dry brush along the row of holes, on the bench.' },
+      { id: 'soap', name: 'Gas on, soap the joint', on: ['you'], dur: 1, after: ['swap', 'ports'], line: 'Soapy water on every joint you moved, watching for bubbles.' },
+      { id: 'light', name: 'Watch it light', on: ['you', 'oven'], dur: 1, after: ['soap'], line: 'On your knees with a flashlight until the whole burner is blue.' },
+      { id: 'heat', name: 'Let it heat to 375', on: ['oven'], dur: 2, after: ['light'], line: 'It looks after itself.' },
+      { id: 'foot', name: 'Screw down the floor bracket', on: ['you'], dur: 2, line: 'The steel foot that keeps a range from tipping. This one was never put in.' },
+      { id: 'rack', name: 'Read the middle rack', on: ['you'], dur: 1, after: ['heat', 'foot'], line: 'Your own thermometer, through one full cut-out and relight.' }
+    ],
+    rules: [
+      { k: 'first', a: 'off', b: 'floor', loss: 3, why: 'The igniter runs on house current and sits over an open burner. Work on it live and you risk a shock and a room full of gas.' },
+      { k: 'gap', a: 'soap', b: 'light', max: 0, loss: 2, why: 'You soap the joint to know it is tight now. Leave it an hour in a busy kitchen, with the range being leaned on, and you are lighting it on an old answer.' },
+      { k: 'gap', a: 'heat', b: 'rack', max: 0, loss: 2, why: 'The cooks load it the minute it looks hot. Read the rack as it first reaches heat, or the pies go in on a guess.' },
+      { k: 'by', a: 'rack', t: 13, loss: 3, why: 'Forty pies go in at 1:00, and the sale opens at 3:00.' }
+    ],
+    faults: [
+      { id: 'amps', name: 'The new igniter drew too few amps', k: 'bad', stock: 'ign', loss: 5, why: 'The gas valve opens only when enough current flows through the igniter. This one glows and looks right, but the valve opens late, and after a few weeks not at all.' },
+      { id: 'door', name: 'The oven door did not seal', k: 'slow', lane: 'oven', add: 1, why: 'Years of leaning had sprung the hinges. The top of the door stood half an inch off and let the heat out, so the oven took longer to light off and longer to heat.' }
+    ],
+    checks: [
+      { id: 'glow', name: 'Plug it in and watch it glow', dur: 0, cost: 0, line: 'On the bench, on a test cord.', reads: { '': 'Bright orange in half a minute.', amps: 'Bright orange in half a minute.' } },
+      { id: 'clamp', name: 'Clamp a meter on its lead', on: ['you'], dur: 1, cost: 0, line: 'The test cord again, two minutes, with the number on the gas valve beside it.', reads: { '': '3.4 amps. The valve is stamped 3.2 to 3.6.', amps: '2.5 amps. The valve is stamped 3.2 to 3.6.' } },
+      { id: 'paper', name: 'Shut the door on a dollar', dur: 0, cost: 0, line: 'At each corner, then pull the bill out.', reads: { '': 'It drags at all four corners.', door: 'It slides out free at the top two corners.' } }
+    ],
+    how: ['Why a glowing igniter can still be the problem', 'In many gas ovens the igniter has two jobs. It lights the gas, and it also decides when there is gas. It sits in line with the safety valve, and the valve opens only when enough current flows through both. As an igniter ages it still glows, but it passes less current, so the valve opens late or not at all. Your eyes cannot see amps. Clamp a meter on the lead and compare it with the number on the valve.']
+  });
+
   // Real procedure: a washer drain pump swap and a dryer thermal fuse swap with a vent cleaning, each proved under load:
   // the pump watched at the drain-out of a spin, the dryer's exhaust read at the outside hood on high heat.
   R.add({
@@ -91,6 +136,50 @@
       { id: 'stamp', name: 'Match the fuse to the old one', on: ['you'], dur: 1, cost: 0, line: 'Pull the old one and read both stamps under a lens.', reads: { '': 'The same numbers on both.', fuse: 'The new one has a lower number stamped.' } }
     ],
     how: ['Why you watch both machines at the end', 'A repair is proved when the part does its work under load. A drain pump proves itself at the drain-out of a spin, and a dryer heat circuit proves itself at the hood while the heat is on. Both are short moments at the end of a run, so the order of work is set by when each run ends: start the slow one first, and do not be busy elsewhere when either one finishes.']
+  });
+
+  // Real procedure: a frosted-over reach-in freezer: food into coolers, the coil thawed, a new evaporator fan motor (they
+  // come in both rotations), a new door gasket, the condenser brushed, a pull-down, and the food back while it is still hard.
+  R.add({
+    id: 'fj-ap-reachin', shop: 'appliance', grade: 5,
+    title: 'Diner freezer, food in coolers',
+    story: 'The reach-in freezer is a wall of frost. Thaw it, put in a new fan motor and a door gasket, and have the food back inside by 9:40, before lunch.',
+    scene: 'A diner at 7:30, the grill already lit. The fan behind the frost quit on Sunday. The motor and the gasket came in the same carton from a supplier the cook found. The cook can spare a few minutes to carry boxes, and that is all. There is one set of coolers and one bag of ice.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 10, unit: 'min', start: 450 }, ticks: 15,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'cook', name: 'The cook' }, { id: 'box', name: 'Freezer' }],
+    stock: [
+      { id: 'fan', name: 'Fan motor', cost: 55, fresh: 80, line: 'From the carton. New: the parts house two streets over.' },
+      { id: 'gask', name: 'Door gasket', cost: 40, fresh: 70, line: 'From the carton. New: the parts house two streets over.' }
+    ],
+    steps: [
+      { id: 'out', name: 'Food into the coolers', on: ['you', 'cook'], dur: 1, line: 'Meat at the bottom, ice on top, lids taped.' },
+      { id: 'brush', name: 'Brush out the condenser', on: ['you'], dur: 2, line: 'The coil under the freezer, gray with flour and grease.' },
+      { id: 'thaw', name: 'Thaw the coil', on: [], dur: 3, after: ['out'], line: 'Power off, door open, pans of hot water inside. It looks after itself.' },
+      { id: 'gask', name: 'Change the door gasket', on: ['you'], dur: 2, uses: ['gask'], line: 'The old one pulls out of its groove. The new one presses in, corners first.' },
+      { id: 'fan', name: 'Put in the fan motor', on: ['you'], dur: 1, after: ['thaw'], uses: ['fan'], line: 'Four screws, a plug, and the old blade moved across.' },
+      { id: 'pull', name: 'Pull down to zero', on: ['box'], dur: 3, after: ['fan', 'gask', 'brush'], line: 'Door shut, power on. It looks after itself.' },
+      { id: 'in', name: 'Food back in', on: ['you', 'cook'], dur: 1, after: ['pull'], line: 'Probe a box from the middle of each cooler as it goes in.' }
+    ],
+    rules: [
+      { k: 'gap', a: 'out', b: 'in', max: 9, loss: 4, why: 'Ice holds frozen food hard for about an hour and a half in a hot kitchen. After that the edges go soft, and the cook has to throw it out or cook it today.' },
+      { k: 'gap', a: 'thaw', b: 'fan', max: 0, loss: 2, why: 'Meltwater sits in the fan housing. Get the motor in and the box cold while you can still wipe it dry, or it freezes around the blade.' },
+      { k: 'by', a: 'in', t: 13, loss: 3, why: 'Lunch prep starts at 9:45, and the cook needs the freezer and the floor.' }
+    ],
+    faults: [
+      { id: 'spin', name: 'The fan motor turned the wrong way', k: 'bad', stock: 'fan', loss: 5, why: 'The same motor is sold turning left and turning right. Backward, it moves a little air the wrong way around. The box gets cold, then the coil frosts over again in a week.' },
+      { id: 'size', name: 'The gasket was for another door', k: 'bad', stock: 'gask', loss: 4, why: 'A gasket half an inch too long buckles at one corner. Damp kitchen air gets in there all day and turns to frost on the coil.' },
+      { id: 'warm', name: 'The kitchen was too hot', k: 'slow', lane: 'box', add: 2, why: 'A freezer throws its heat into the room. With the grill lit and the hood off, the room was too hot to take it, and the pull-down took half again as long.' }
+    ],
+    cases: [[], ['warm'], ['spin'], ['size'], ['warm', 'spin'], ['warm', 'size']],
+    checks: [
+      { id: 'slip', name: 'Read the packing slip', dur: 0, cost: 0, line: 'Two lines, stuck to the carton.', reads: { '': 'Two typed part numbers.', spin: 'One typed number is crossed out, with "use this one" written in. The line is too smeared to say which.', size: 'One typed number is crossed out, with "use this one" written in. The line is too smeared to say which.' } },
+      { id: 'bench', name: 'Run the motor on a test cord', on: ['you'], dur: 1, cost: 0, line: 'Beside the old one, with the arrow on its label facing you.', reads: { '': 'It turns with the arrow on the old label.', spin: 'It turns against the arrow on the old label.' } },
+      { id: 'lay', name: 'Lay the gasket on the door', on: ['you'], dur: 1, cost: 0, line: 'Flat against the old one, corner to corner.', reads: { '': 'All four corners meet.', size: 'Three corners meet. The fourth hangs over by half an inch.' } },
+      { id: 'air', name: 'Feel the air by the condenser', dur: 0, cost: 0, line: 'Your hand and a pocket thermometer down at the grille.', reads: { '': '78 degrees at the grille.', warm: '104 degrees at the grille, and the hood switch is off.' } }
+    ],
+    how: ['Why the same frost comes back', 'A freezer coil frosts over when damp air gets in or when the air inside stops moving. A bad door gasket does the first, and a bad fan does the second, so the frost looks the same either way. That is why a frosted freezer gets both checked. Motors are sold in both directions of turn. One that runs backward still makes noise and still blows a little, so it passes a quick look. Check the arrow before it goes in, because once the coil has frosted again you are back where you started, with the food in coolers.']
   });
 
   // Master class. Real cases (docs/research/master-class/building.md): A1, a dishwasher that froze with its lights
@@ -140,5 +229,55 @@
         reads: { '': 'Dry under the tub.', sump: 'Green crust on a sensor plug and a drip off the sump gasket.' } }
     ],
     how: ['Why the part that looks broken is often not the fault', 'A board that freezes and flashes is saying it got a signal that made no sense. That signal can come from the keypad, from dirt in a plug, from water on a sensor or from the board itself. Unplugging a part and seeing it run says which path the trouble is on, not which part. Make it happen on purpose (flex the cable, run it hot), test it more than once, and measure the part before you buy one.']
+  });
+
+  // Master class. Real case: the gas dryer noted in docs/research/master-class/building.md ("Also seen", fixitnow.com:
+  // valve coils "often fail intermittently, making diagnosis difficult"), with the owners' threads behind it: the coil
+  // that opens only when hot, the first load that dries and the second that does not, coils that ohm out fine cold
+  // (forum.appliancepartspros.com), and the glow that goes out with no flame, which points at the valve. Twin causes: the
+  // valve body itself, which looks the same through the port, and a weak limit, which looks the same as a packed vent.
+  R.add({
+    id: 'fj-ap-second', shop: 'appliance', grade: 6,
+    title: 'First load dry, second load wet',
+    story: 'A gas dryer does one load fine, and the next comes out cold and damp. Two visits so far: a new igniter, then a new fuse. Both times it dried the test load and the tech went home.',
+    scene: 'A family of six, with laundry up the basement stairs. The dryer is an old gas one with a small port to watch the burner through. You arrive at 9:00 and it is stone cold. The vent runs out through the wall behind it. You have a meter, a vent thermometer and a chair.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 20, unit: 'min', start: 540 }, ticks: 13,
+    words: { card: 'Job card', stock: 'Parts', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }],
+    conds: [{ id: 'hot', name: 'Hot from a full load' }],
+    stock: [],
+    steps: [
+      { id: 'coils', name: 'Put in new valve coils', on: ['you'], dur: 1, opt: true, cost: 45, line: 'Gas off, two screws, two plugs. The valve body stays where it is.' },
+      { id: 'valve', name: 'Put in a whole gas valve', on: ['you'], dur: 4, opt: true, cost: 210, line: 'Gas off, the burner out, a new valve with its own coils, every joint soaped.' },
+      { id: 'limit', name: 'Put in a new high limit', on: ['you'], dur: 2, opt: true, cost: 40, line: 'The safety cutout on the burner housing: two screws, two plugs.' },
+      { id: 'vent', name: 'Clear the whole vent', on: ['you'], dur: 3, opt: true, cost: 70, line: 'Dryer out, brushes through to the outside hood, the crushed hose behind it replaced.' },
+      { id: 'back', name: 'Hand it back', on: ['you'], dur: 1, line: 'Pushed back, leveled, and the bill. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 9, loss: 2, why: 'You told the family you would be out by noon, and another customer is waiting.' }
+    ],
+    faults: [
+      { id: 'coil', name: 'A valve coil opens when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['coils', 'valve'], loss: 8,
+        why: 'The wire inside one coil parts as it heats and closes as it cools. The first load dries. The next gets no gas, until the coils are changed.' },
+      { id: 'body', name: 'The gas valve sticks when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['valve'], loss: 8,
+        why: 'The coils pull, but the plunger inside the valve binds once it is hot, and the gas stays shut off. New coils pull on the same stuck plunger.' },
+      { id: 'lim', name: 'The high limit opens too soon', k: 'cause', when: ['hot'], tries: 2, fix: ['limit'], loss: 8,
+        why: 'A tired limit opens at a heat the dryer reaches on any second load. It cuts off the whole burner circuit until the drum cools.' },
+      { id: 'lint', name: 'The vent is nearly blocked', k: 'cause', when: ['hot'], fix: ['vent'], loss: 8,
+        why: 'Packed lint and a crushed hose hold the heat in. By the second load the limit does its job and cuts the burner. Changing the limit changes nothing.' }
+    ],
+    cases: [['coil'], ['body'], ['lim'], ['lint']],
+    checks: [
+      { id: 'cold', name: 'Meter the valve coils, cold', dur: 1, cost: 0, line: 'Plugs off, the meter across each coil, the maker\'s sheet on your knee.',
+        reads: { '': '1,365 and 560 ohms on one, 1,220 on the other. The same numbers as the sheet.', lint: '1,365 and 560 ohms on one, 1,220 on the other. The same numbers as the sheet.' } },
+      { id: 'port', name: 'Second load, eye at the port', dur: 2, cost: 5, again: 2, adds: ['hot'], line: 'One full wet load to heat it through, then watch the burner during the next one.',
+        reads: { '': 'A glow, a click, then blue flame, every time it calls.', coil: 'A glow. The glow goes out. No flame follows.', body: 'A glow. The glow goes out. No flame follows.', lim: 'The flame cuts off and nothing glows again while you watch.', lint: 'The flame cuts off and nothing glows again while you watch.' } },
+      { id: 'ohm', name: 'Meter the coils, hot', dur: 1, cost: 0, again: 2, adds: ['hot'], line: 'Straight after a hot run, before anything cools.',
+        reads: { '': 'The numbers sit a little above the cold ones and hold still.', coil: 'One coil reads 1,400 ohms, then nothing, then 1,400 again.' } },
+      { id: 'hose', name: 'Run it with the vent off', dur: 1, cost: 0, again: 2, adds: ['hot'], line: 'The vent hose off the back and a hot load in the drum. Burner fumes come into the room, so the windows are open and you stay with it.',
+        reads: { '': 'It blows hard at the back and the burner cycles on and off.', coil: 'It blows hard at the back, and the air goes cold.', body: 'It blows hard at the back, and the air goes cold.', lim: 'It blows hard at the back, and the air goes cold.' } }
+    ],
+    how: ['Why the second load tells the truth', 'A gas dryer lights its burner with a glowing igniter, then two coils pull the gas valve open. A coil can work cold and go open when it is hot, and so can a limit. So a cold meter reading and one good test load prove very little. Run a full load first. Then watch the burner: a glow that goes out with no flame says the spark side did its part and the gas did not come. No glow at all says something cut the power. Each has a twin, so test once more before you buy.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

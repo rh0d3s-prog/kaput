@@ -46,6 +46,46 @@
     how: ['Why you drain first and soap before you light', 'An old tank full of sediment drains slowly, so the drain hose goes on first and runs while you make up the new tank. Gas joints are tested with soapy water because a small leak makes bubbles long before anyone smells it. A flame finds the leak too, the hard way.']
   });
 
+  // Real procedure: plumbing rough-in of a bathroom and its inspection: glue the plastic drains first because solvent cement needs about two hours above 60 F before a water test, crimp the water lines meanwhile, fill the drains to the test height, pump up the water lines, guard the studs with nail plates, walk the inspector through.
+  R.add({
+    id: 'fj-pl-rough', shop: 'plumbing', grade: 4,
+    title: 'Rough-in before the inspector',
+    story: 'Run the drains and water lines for a new bathroom in open studs. Both have to be holding a test when the inspector walks in at 1:30.',
+    scene: 'A bathroom addition, bare studs, with the heat already on. The inspector comes once a week, and the drywall crew is booked for tomorrow. The crimp tool is the old one that rides loose in the van. The rubber test plug for the drain has been blown up and let down on a hundred jobs.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 480 }, ticks: 14,
+    words: { card: 'Job card', stock: 'Van stock', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }, { id: 'glue', name: 'Glued joints' }],
+    stock: [
+      { id: 'pipe', name: 'Pipe, rings and fittings', cost: 210, fresh: 230 },
+      { id: 'crimp', name: 'Crimp tool', cost: 0, fresh: 85, line: 'Yours, from the bottom of the van.' },
+      { id: 'plug', name: 'Rubber test plug', cost: 0, fresh: 35, line: 'Yours, patched with use.' }
+    ],
+    steps: [
+      { id: 'water', name: 'Crimp the water lines', on: ['you'], dur: 3, uses: ['pipe', 'crimp'], line: 'Flexible pipe to the sink, the toilet and the shower, a copper ring crimped on every fitting.' },
+      { id: 'drain', name: 'Glue up the drains', on: ['you'], dur: 2, uses: ['pipe'], line: 'Primer, cement, a quarter turn, and hold each joint.' },
+      { id: 'set', name: 'Let the glue cure', on: ['glue'], dur: 4, after: ['drain'], line: 'Two hours before any water stands on it. It looks after itself.' },
+      { id: 'fill', name: 'Plug and fill the drains', on: ['helper'], dur: 1, after: ['set'], uses: ['plug'], line: 'The plug pumped up in the low end, and water poured in until the tall pipe stands full.' },
+      { id: 'pump', name: 'Pump up the water lines', on: ['you', 'helper'], dur: 1, after: ['water'], line: 'You on the test pump, the helper feeling every joint.' },
+      { id: 'plates', name: 'Nail plates on the studs', on: ['helper'], dur: 1, opt: true, after: ['water', 'drain'], line: 'Steel plates wherever a pipe runs close behind the face of a stud.' },
+      { id: 'walk', name: 'Walk the inspector through', on: ['you'], dur: 1, after: ['fill', 'pump'], line: 'The water level, the gauge, every joint in sight.' }
+    ],
+    rules: [
+      { k: 'by', a: 'walk', t: 11, loss: 4, why: 'The inspector leaves at 1:30 and comes back next week. The drywall crew loses its day.' },
+      { k: 'first', a: 'plates', b: 'walk', loss: 2, why: 'Without steel plates a drywall screw can go right into the pipe. The inspector writes it up and has to come back.' },
+      { k: 'gap', a: 'pump', b: 'walk', max: 2, loss: 2, why: 'Other trades bump a line that stands under test all day. The inspector wants to see it freshly pumped and holding.' }
+    ],
+    faults: [
+      { id: 'jaw', name: 'The crimp tool was out of adjustment', k: 'bad', stock: 'crimp', loss: 4, why: 'Rings squeezed a hair too little hold for now and let go months later, inside a finished wall.' },
+      { id: 'valve', name: 'The test plug had a slow hole', k: 'bad', stock: 'plug', loss: 3, why: 'The plug goes soft and the water in the drains drops while the inspector looks at it. He cannot pass a test that does not hold.' }
+    ],
+    checks: [
+      { id: 'look', name: 'Look over the tools', dur: 0, cost: 0, line: 'Out on the subfloor, under the work light.', reads: { '': 'Old and scuffed, and nothing cracked.', jaw: 'Old and scuffed, and nothing cracked.', valve: 'Old and scuffed, and nothing cracked.' } },
+      { id: 'gauge', name: 'Crimp one ring and gauge it', dur: 1, cost: 2, line: 'A scrap of pipe, one ring, and the slotted gauge that came with the tool.', reads: { '': 'The GO slot slides on. The NO-GO slot does not.', jaw: 'Neither slot will slide over the ring.' } },
+      { id: 'tub', name: 'Hold the plug under water', on: ['helper'], dur: 1, cost: 0, line: 'Pumped up in a bucket for half an hour.', reads: { '': 'No bubbles, and still hard.', valve: 'A bubble every few seconds, and softer than it was.' } }
+    ],
+    how: ['Why the slow joint goes first', 'Plastic drains are welded with cement, and the joint needs hours before it can hold back water. So the drains go first and cure while you do the water lines. Crimp tools drift as they wear. The go and no-go gauge is the only way to know, because a loose ring looks just like a good one and passes today\'s test. It fails later, behind the tile.']
+  });
   // Real procedure: replacing a seized main shut-off and a pressure-reducing valve with the curb stop shut: drain down, cut out, sweat in a bench-built assembly, refill, flush, set at a gauge.
   R.add({
     id: 'fj-pl-prv', shop: 'plumbing', grade: 5,
@@ -90,6 +130,48 @@
     how: ['Why a drained line has to be soldered at once', 'Solder only flows into a clean, dry, hot joint. Water left in the pipe soaks up the torch heat, and the joint never gets hot enough. A curb valve that lets water by keeps feeding the line, so the pipe must be drained and sweated together, with the bench work already done.']
   });
 
+  // Real procedure: replacing a sewage ejector pump: power locked off, pit pumped down, lid unbolted, old pump out, new one in with its check valve and vent union, lid resealed, several full cycles watched.
+  R.add({
+    id: 'fj-pl-ejector', shop: 'plumbing', grade: 5,
+    title: 'New pump in the sewage pit',
+    story: 'The pump in the basement pit quit overnight. Put in a new one and have the house draining again by 11:20, before the birthday party.',
+    scene: 'A basement bathroom and a laundry that drain to a sealed pit in the floor. The family upstairs has agreed not to run water. The new pump, its float and the lid gasket all come in one box, the last one at the supply house. The pit sits a foot from brand new carpet.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 10, unit: 'min', start: 540 }, ticks: 16,
+    words: { card: 'Job card', stock: 'From the supply house', checks: 'Look and test' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }, { id: 'pit', name: 'The pit' }],
+    stock: [
+      { id: 'pump', name: 'New ejector pump', cost: 360, fresh: 410, line: 'With the float already tied on.' },
+      { id: 'seal', name: 'Lid gasket', cost: 20, fresh: 32, line: 'Folded flat in the bottom of the box.' },
+      { id: 'flap', name: 'Check valve and couplings', cost: 38, fresh: 45 }
+    ],
+    steps: [
+      { id: 'empty', name: 'Pump the pit down', on: ['pit'], dur: 3, line: 'A trash pump through the inspection plug, hose out to the yard cleanout. It runs by itself.' },
+      { id: 'off', name: 'Lock the power off', on: ['you'], dur: 1, opt: true, line: 'Breaker off, a lock and a tag on it, and the plug pulled.' },
+      { id: 'build', name: 'Make up the new pump', on: ['you'], dur: 3, uses: ['pump', 'flap'], line: 'Pipe cut to length, the weep hole drilled, the check valve on.' },
+      { id: 'lid', name: 'Unbolt the lid', on: ['you'], dur: 1, line: 'Eight rusty bolts, the old pipe cut above the floor.' },
+      { id: 'swap', name: 'Old pump out, new one in', on: ['you', 'helper'], dur: 2, after: ['empty', 'lid', 'build'], line: 'One lifts, one holds the bag and the light.' },
+      { id: 'close', name: 'Seal the lid and the vent', on: ['you'], dur: 1, after: ['swap'], uses: ['seal'], line: 'Gasket, bolts in a star pattern, the vent joined up again.' },
+      { id: 'cycle', name: 'Run it through three cycles', on: ['helper'], dur: 2, after: ['close'], line: 'Water in from the laundry sink, and watch it start, empty and stop.' }
+    ],
+    rules: [
+      { k: 'first', a: 'off', b: 'lid', loss: 4, why: 'The float can start the pump at any moment with your hands in the pit. Lock the power off before the lid comes up.' },
+      { k: 'gap', a: 'empty', b: 'swap', max: 1, loss: 3, why: 'Every drain in the house still runs to that pit. Left standing, it fills again, and it comes over the edge when the old pump is lifted.' },
+      { k: 'by', a: 'cycle', t: 14, loss: 2, why: 'The family was told 11:20, with twenty guests on the way.' }
+    ],
+    faults: [
+      { id: 'run', name: 'A toilet upstairs was running', k: 'slow', lane: 'pit', add: 2, why: 'A toilet that never stops filling sends a steady stream to the pit. It takes much longer to pump down.' },
+      { id: 'float', name: 'The float on the new pump hung up', k: 'bad', stock: 'pump', loss: 4, why: 'With the float caught, the pump does not shut off. It runs dry, overheats, and quits in a week.' },
+      { id: 'gasket', name: 'The lid gasket was split', k: 'bad', stock: 'seal', loss: 3, why: 'A split gasket lets sewer gas into the basement. The customer smells it as soon as you leave.' }
+    ],
+    cases: [[], ['run'], ['float'], ['gasket'], ['float', 'gasket'], ['run', 'float'], ['run', 'gasket']],
+    checks: [
+      { id: 'box', name: 'Look at the box', dur: 0, cost: 0, line: 'Before you carry it down the stairs.', reads: { '': 'Factory tape, never cut.', float: 'Cut open once and taped shut again.', gasket: 'Cut open once and taped shut again.' } },
+      { id: 'bucket', name: 'Run the pump in a barrel', on: ['you'], dur: 1, cost: 0, line: 'Clean water in a trash barrel, the float left to rise and fall.', reads: { '': 'Starts, pumps down, clicks off.', float: 'Starts, pumps down, and goes on running.' } },
+      { id: 'bend', name: 'Bend the gasket around', on: ['helper'], dur: 1, cost: 0, line: 'Opened out flat and worked along its whole length.', reads: { '': 'Springs back, smooth all the way around.', gasket: 'Opens at the fold, right through.' } }
+    ],
+    how: ['Why you test a pump before the lid goes on', 'Once the lid is sealed, every mistake costs the whole job again. So the new pump gets a run in clean water first, with its float rising and falling. The pit has to be pumped down last, right before the swap, because the house keeps draining into it. A box that was opened before may hold a part somebody sent back, and one look cannot say which.']
+  });
   // Master class. Real case (docs/research/master-class/building.md, case P1): a well pump starting every 15 seconds
   // with every tap shut; the gauge fell from 68 to 38 psi; closing the valve before the tank held the house, so the
   // leak was on the well side; a new check valve did nothing. Digging found a leaking joint on the buried line, then
@@ -137,4 +219,51 @@
     ],
     how: ['Why a leak you cannot see is found with valves and time', 'A well system should hold its pressure with every tap shut. If the pump keeps starting, water is going somewhere: out of a buried pipe, or back down the well. Shut a valve and see which side still falls. A fast leak shows in seconds and can hide a slow one. A slow leak shows only after the water settles, and the gauge drifts, so read it more than once. Prove the fix the same way.']
   });
-})(typeof window !== 'undefined' ? window : globalThis);
+
+  // Master class. Real case (docs/research/master-class/building.md, case P3): two rooms that smelled of sewage only on
+  // some days, never the bathroom; every trap was full and the vent had been moved during an addition. Which way the air
+  // moves through the house decides when it shows. Pros seal the roof vents, push smoke into the drains and look for it
+  // indoors. A trap that gets pulled empty reads full an hour later, once somebody has run the tap.
+  R.add({
+    id: 'fj-pl-smell', shop: 'plumbing', grade: 6,
+    title: 'The smell that comes and goes',
+    story: 'A back bedroom smells of sewer on some days and not on others. Two plumbers smelled nothing and found water in every trap. The family has company at 4:00.',
+    scene: 'A house with a bedroom added on behind the hall bath, with a small shower of its own. The old vent pipe was rerouted through the new wall during that work, and the toilet was set again on the new floor. The smell comes most on days with the windows shut, when the family cooks and washes. Nobody notices it in the bath, where a fan is always on. You have a gas sniffer and a smoke machine.',
+    goal: { name: 'Customer', max: 10 },
+    time: { step: 30, unit: 'min', start: 480 }, ticks: 16,
+    words: { card: 'Job card', stock: 'Van stock', checks: 'Tests' },
+    lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }],
+    conds: [{ id: 'pull', name: 'Shut up, fans running' }, { id: 'rush', name: 'Washer just emptied' }],
+    stock: [],
+    steps: [
+      { id: 'fans', name: 'Close up, fans on', on: [], dur: 1, opt: true, sets: ['pull'], line: 'Windows shut, the range hood, the bath fan and the dryer all running, so the house pulls air in wherever it can.' },
+      { id: 'wash', name: 'Empty the washer and tub', on: [], dur: 1, opt: true, sets: ['rush'], line: 'A full tub and a full washer let go down the drain together.' },
+      { id: 'wall', name: 'Open the wall, mend the vent', on: ['you', 'helper'], dur: 4, opt: true, cost: 650, line: 'The bedroom wall cut open along the vent pipe, the bad piece replaced, the drywall patched.' },
+      { id: 'seat', name: 'Pull and reset the toilet', on: ['you'], dur: 2, opt: true, cost: 340, line: 'Toilet up, the floor ring built up to the new floor, a new seal, toilet down and caulked.' },
+      { id: 'roof', name: 'Clear the vent at the roof', on: ['you', 'helper'], dur: 3, opt: true, cost: 320, line: 'Up on the roof with an auger and a hose, down to the first bend.' },
+      { id: 'back', name: 'Hand the house back', on: ['you'], dur: 1, line: 'Everything put away, the bill to the family. The job ends here.' }
+    ],
+    rules: [
+      { k: 'by', a: 'back', t: 16, loss: 2, why: 'The family has company at 4:00 and needs you gone by then.' }
+    ],
+    faults: [
+      { id: 'split', name: 'The vent pipe is split inside the wall', k: 'cause', when: ['pull'], fix: ['wall'], loss: 8,
+        why: 'Sewer air comes out of a split in the vent and into the wall. When the fans pull on the house, it reaches the bedroom. Until the pipe is mended, it comes back every time they cook.' },
+      { id: 'ring', name: 'The toilet seal leaks air at the floor', k: 'cause', when: ['pull'], fix: ['seat'], loss: 8,
+        why: 'The seal under the toilet holds water and not air. The fans draw sewer air under the floor and into the bedroom. Until the toilet is reset, the smell comes back.' },
+      { id: 'dry', name: 'The shower trap gets pulled empty', k: 'cause', when: ['rush'], tries: 2, fix: ['roof'], loss: 8,
+        why: 'The vent is half blocked at the roof. A big rush of water then pulls the shower trap empty, until somebody showers and fills it again. Until the vent is clear, it keeps happening.' }
+    ],
+    cases: [['split'], ['ring'], ['dry'], ['split', 'dry'], ['ring', 'dry']],
+    checks: [
+      { id: 'sniff', name: 'Sniffer along the walls', dur: 1, cost: 0, again: 2, line: 'The probe along the bedroom baseboard and at each outlet.',
+        reads: { '': '0 along every wall and at every outlet.', split: 'Climbs to 40 low on the wall toward the bath.', ring: 'Climbs to 40 low on the wall toward the bath.' } },
+      { id: 'trap', name: 'Light and stick in the traps', dur: 1, cost: 0, again: 3, line: 'A flashlight and a dry stick down each drain.',
+        reads: { '': 'Two inches of water in every trap.', dry: 'Two inches in the sink and tub. The shower stick comes up damp at the tip.' } },
+      { id: 'bag', name: 'Tape a bag around the toilet', dur: 1, cost: 0, line: 'Plastic taped to the floor all around the base, with the probe inside.',
+        reads: { '': '0 inside the bag after ten minutes.', ring: 'Climbs to 60 inside the bag.' } },
+      { id: 'smoke', name: 'Smoke the drains', dur: 4, cost: 60, adds: ['pull'], line: 'Roof vents capped, smoke pushed in at the cleanout, the fans on, and a walk through every room.',
+        reads: { '': 'No smoke indoors. The gauge on the machine holds.', split: 'Smoke comes out around the bedroom outlet.', ring: 'Smoke curls out under the bowl in the bath.' } }
+    ],
+    how: ['Why a sewer smell depends on the fans', 'Drains are full of sewer air, and the water in each trap keeps it there. A range hood and a dryer push air out of the house, so the house pulls air in through any gap, and a small opening that is quiet all week starts to smell. A trap can fail too, when a big rush of water pulls it empty because the vent is blocked. An hour later somebody runs the tap and it looks fine. So make the conditions first, then test, and test twice.']
+  });})(typeof window !== 'undefined' ? window : globalThis);

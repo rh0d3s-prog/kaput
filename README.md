@@ -11,9 +11,9 @@ This is an alpha. "Kaput" is a working title.
 ## What is in it
 
 - **Academy.** Fourteen short lessons, one idea each.
-- **Eighteen shops.** Automotive, home plumbing, home electrical, cooking, baking, heating and cooling, appliance
+- **Nineteen shops.** Automotive, home plumbing, home electrical, cooking, baking, heating and cooling, appliance
   repair, computers and networks, clinical diagnosis, money and paperwork, grammar, gardening, small engines,
-  bicycles, motorcycles, phones, aviation and field calls. About 270 written jobs, graded 1 to 4.
+  bicycles, motorcycles, phones, aviation, field calls, and logic and controls. More than 400 written jobs, graded 1 to 4, and 114 full jobs, graded 4 to 6.
 - **Dailies.** One job a day, the same for everyone.
 - **Random jobs, inspections, Rated and Sprint.**
 - **Make.** Write a scenario as a few lines of text (by hand or with an AI) and the game turns it into a job, or remix any job you have solved, and pass it on as a code.

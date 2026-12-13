@@ -47,7 +47,7 @@ T.expect(T.html().includes('data-to="shop-plumbing"'), 'the list links back to i
 T.sane('list with next');
 T.hash('#record');
 T.click('fit-tab', { view: 'record', tab: 'shop' });
-T.expect(/data-tab="shop"[^>]*>Shops</.test(T.html()) && /<th scope="row">Home plumbing<\/th><td>3 of 20<\/td>/.test(T.html()), 'Record has a Shops tab with the jobs done in each shop');
+T.expect(/data-tab="shop"[^>]*>Shops</.test(T.html()) && /<th scope="row">Home plumbing<\/th><td>3 of 26<\/td>/.test(T.html()), 'Record has a Shops tab with the jobs done in each shop');
 T.sane('record by shop');
 T.hash('#shop-plumbing');
 T.expect(T.html().includes('data-act="sig-job" data-set="plumbing" data-id="' + jobs[3].id + '">Next: '), 'the shop page offers its next job');

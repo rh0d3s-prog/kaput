@@ -311,25 +311,25 @@ function shellTradeRow(setId, section, group, order, title) {
    leads with its next job and its sets. Saved in save.x.shop = { id }. With
    none picked, Play asks for a pick, so no one shop is the front door. */
 var SHELL_SHOPS = [
-  { id: 'auto', name: 'Automotive', blurb: 'Cars: quick jobs, the garage, the whole car, buying inspections.', sets: ['garage2', 'garage', 'car', 'buy'] },
-  { id: 'plumbing', name: 'Home plumbing', blurb: 'Water in, water out: leaks, pressure, drains, heaters.', sets: ['plumbing', 'home'] },
-  { id: 'electrical', name: 'Home electrical', blurb: 'Breakers, outlets, switches and lights.', sets: ['electrical', 'home'] },
-  { id: 'cooking', name: 'Cooking', blurb: 'Sauces, roasts, rice and stews that went wrong.', sets: ['cooking', 'kitchen'] },
-  { id: 'hvac', name: 'Heating and cooling', blurb: 'Furnaces, air conditioners, heat pumps, thermostats.', sets: ['hvac'] },
-  { id: 'appliance', name: 'Appliance repair', blurb: 'Washers, dryers, dishwashers, fridges, ovens.', sets: ['appliance'] },
-  { id: 'baking', name: 'Baking and pastry', blurb: 'Bread that will not rise, cakes that sink, crusts that go tough.', sets: ['baking', 'kitchen'] },
-  { id: 'computers', name: 'Computers and networks', blurb: 'Home Wi-Fi, printers, laptops, and a PC that will not boot.', sets: ['homenet', 'pc'] },
-  { id: 'clinical', name: 'Clinical diagnosis', blurb: 'Made-up patients for practice: signs, vitals, tests. Not medical advice.', sets: ['clinic'] },
-  { id: 'money', name: 'Money and paperwork', blurb: 'Budgets, bills and offices, in a made-up town.', sets: ['budget', 'money', 'forms'] },
-  { id: 'grammar', name: 'Grammar and editing', blurb: 'Sentences that say the wrong thing.', sets: ['grammar'] },
-  { id: 'garden', name: 'Gardening and plants', blurb: 'Lawns, beds, irrigation and sick plants.', sets: ['garden'] },
-  { id: 'engines', name: 'Small engines', blurb: 'Mowers, trimmers, chainsaws, generators.', sets: ['engines'] },
-  { id: 'bikes', name: 'Bicycles', blurb: 'Shifting, brakes, chains, hubs and creaks.', sets: ['bikes', 'bikecheck'] },
-  { id: 'motorcycles', name: 'Motorcycles', blurb: 'Charging, starting, wiring, fuel and the clutch.', sets: ['motos', 'motobuy'] },
-  { id: 'electronics', name: 'Phones and electronics', blurb: 'The repair counter: phones, chargers, screens.', sets: ['phone', 'tradein'] },
-  { id: 'logic', name: 'Logic and controls', blurb: 'Permits, alarms, changeovers and voters: how inputs decide an output.', sets: ['logic'] },
-  { id: 'aviation', name: 'Aviation', blurb: 'Inspections on the flight line.', sets: ['flight', 'annual'] },
-  { id: 'field', name: 'Field calls', blurb: 'A bit of everything, out on call.', sets: ['field', 'movein'] }
+  { id: 'auto', name: 'Automotive', blurb: 'Cars: quick jobs, the garage, the whole car, buying inspections.', sets: ['garage2', 'garage', 'car', 'buy', 'hard-auto'] },
+  { id: 'plumbing', name: 'Home plumbing', blurb: 'Water in, water out: leaks, pressure, drains, heaters.', sets: ['plumbing', 'home', 'hard-plumbing'] },
+  { id: 'electrical', name: 'Home electrical', blurb: 'Breakers, outlets, switches and lights.', sets: ['electrical', 'home', 'hard-electrical'] },
+  { id: 'cooking', name: 'Cooking', blurb: 'Sauces, roasts, rice and stews that went wrong.', sets: ['cooking', 'kitchen', 'hard-cooking'] },
+  { id: 'hvac', name: 'Heating and cooling', blurb: 'Furnaces, air conditioners, heat pumps, thermostats.', sets: ['hvac', 'hard-hvac'] },
+  { id: 'appliance', name: 'Appliance repair', blurb: 'Washers, dryers, dishwashers, fridges, ovens.', sets: ['appliance', 'hard-appliance'] },
+  { id: 'baking', name: 'Baking and pastry', blurb: 'Bread that will not rise, cakes that sink, crusts that go tough.', sets: ['baking', 'kitchen', 'hard-baking'] },
+  { id: 'computers', name: 'Computers and networks', blurb: 'Home Wi-Fi, printers, laptops, and a PC that will not boot.', sets: ['homenet', 'pc', 'hard-computers'] },
+  { id: 'clinical', name: 'Clinical diagnosis', blurb: 'Made-up patients for practice: signs, vitals, tests. Not medical advice.', sets: ['clinic', 'hard-clinical'] },
+  { id: 'money', name: 'Money and paperwork', blurb: 'Budgets, bills and offices, in a made-up town.', sets: ['budget', 'money', 'forms', 'hard-money'] },
+  { id: 'grammar', name: 'Grammar and editing', blurb: 'Sentences that say the wrong thing.', sets: ['grammar', 'hard-grammar'] },
+  { id: 'garden', name: 'Gardening and plants', blurb: 'Lawns, beds, irrigation and sick plants.', sets: ['garden', 'hard-garden'] },
+  { id: 'engines', name: 'Small engines', blurb: 'Mowers, trimmers, chainsaws, generators.', sets: ['engines', 'hard-engines'] },
+  { id: 'bikes', name: 'Bicycles', blurb: 'Shifting, brakes, chains, hubs and creaks.', sets: ['bikes', 'bikecheck', 'hard-bikes'] },
+  { id: 'motorcycles', name: 'Motorcycles', blurb: 'Charging, starting, wiring, fuel and the clutch.', sets: ['motos', 'motobuy', 'hard-motorcycles'] },
+  { id: 'electronics', name: 'Phones and electronics', blurb: 'The repair counter: phones, chargers, screens.', sets: ['phone', 'tradein', 'hard-electronics'] },
+  { id: 'logic', name: 'Logic and controls', blurb: 'Permits, alarms, changeovers and voters: how inputs decide an output.', sets: ['logic', 'hard-logic'] },
+  { id: 'aviation', name: 'Aviation', blurb: 'Inspections on the flight line.', sets: ['flight', 'annual', 'hard-aviation'] },
+  { id: 'field', name: 'Field calls', blurb: 'A bit of everything, out on call.', sets: ['field', 'movein', 'hard-field'] }
 ];
 /* Categories: a level above shops, for the day there are too many shops for one page (the owner, 2026-12-03: plan it
    in, even if it is not shown yet). Nothing on screen uses them today. Every shop has exactly one; a new shop must be
