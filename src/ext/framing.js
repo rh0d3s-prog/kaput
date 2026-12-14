@@ -1,7 +1,7 @@
 /* framing: the thinking around a service job (docs/plan-shops.md §1). Four pieces, for flat service jobs
    (src/ext/signal.js) and deep systems (src/ext/tree.js).
    1. "So what was it?" After a fix that solves the job, the customer asks. The player picks the chain of cause and
-      effect that fits (frChains). On a job, a daily or a random job, the third star waits for a right answer; one try.
+      effect that fits (frWritten for written jobs, frChains for the rest). On a job, a daily or a random job, the third star waits for a right answer; one try.
    2. Suspects. A drawer on the bench lists the parts that could explain what was seen at the start (on a deep system,
       the parts and units on the board on screen; a unit stands for all inside it). A part is crossed off only by
       naming the reading that cleared it (frClearsSet), checked against the engine's alibis.
@@ -20,7 +20,7 @@ var FR_SKILLS = [
     earn: 'A point for each sharp test, up to three a job, and one for each suspect you cross off with the reading that cleared it, up to three.' },
   { id: 't', name: 'Test', means: 'Choose the cheapest test that decides between causes, and fix only when you have proof.',
     earn: 'Two points for a job proven at or under par. One for a job proven over par.' },
-  { id: 'e', name: 'Explain', means: 'Tell the chain of cause and effect. What failed, what it did, and why you saw what you saw.',
+  { id: 'e', name: 'Explain', means: 'Say how the fault caused the trouble: what failed, what that did, and why it looked the way it did.',
     earn: 'Two points when you answer the customer right.' }
 ];
 var FR_LEVELS = [[0, 'New'], [5, 'Learning'], [15, 'Steady'], [35, 'Sharp'], [70, 'Expert'], [120, 'Master']];
@@ -98,65 +98,76 @@ function frChainsOf(M, title) {
     while (at !== cul && at !== undefined) { path.unshift(at); at = from[at]; }
     for (i = 0; i < path.length - 1 && mid < 0; i++) if (off(path[i])) mid = path[i];
   }
-  /* Plain words. The player already found the fault, so the question never asks which part it was: it states the fault
-     and what they saw, and asks only how one led to the other. Each option is one short sentence about the part in
-     between, and each wrong one is wrong for one reason the player can see on the board (it went the other way; that
-     part is not on the way to what you saw), which the answer then says in so many words. */
+  /* Plain words, for jobs with no answers of their own (frWritten): random, daily and player-made ones. The question
+     states the fault and what was seen, so nobody is quizzed on the part again. Each option is one sentence a person
+     would say, and each wrong one is wrong for one reason the player can see on the board, which the answer gives. */
   function name(k) { return '<b>' + esc(M.name(k)) + '</b>'; }
-  // How much a part got, against what it gets when healthy, with the reading in brackets: "got less than it should
-  // (low airflow)". Nothing, less or more, in the same words in every shop.
-  function got(k, l, hl) {
-    var w = esc(sigWords('meter', l, sk, M.name(k)));
-    return l === 0 ? 'got nothing at all' + (/^nothing/i.test(w) ? '' : ' (' + w + ')') : hl === 0 ? 'should have been off but was not (' + w + ')' : l < hl ?'got less than it should (' + w + ')' : 'got more than it should (' + w + ')';
-  }
+  function be(k) { return /[^s]s$/i.test(M.name(k)) && !/(as|us|is|ss)$/i.test(M.name(k)) ? 'were' : 'was'; }
+  // What happened to a point: 'none', 'less', 'more', 'on' (should have been off), or 'shaky' (same level, unsteady).
+  function kind(l, hl) { return l === hl ? 'shaky' : l === 0 ? 'none' : hl === 0 ? 'on' : l < hl ? 'less' : 'more'; }
   // What the player saw, without the "steady" that only matters when it is not.
-  function saw(k) { var c = KS.coarse(T[base + k]); return name(k) + ' ' + esc(c & 1 ? sigWords('free', c, sk) : KS.sayLevel(sk, c >> 1)); }
-  var symK = syms.slice(0, 2), symNames = sigAnd(symK.map(name));
-  // The fault in the same words the result uses: the part itself, where there is one, picks them ("had failed open").
+  function saw(k) { var c = KS.coarse(T[base + k]); var w = sigWords('free', c, sk, M.part ? M.part(k) : null); return name(k) + ', ' + esc(c & 1 ? w : w.replace(', ' + sigW(sk).steady, '')); }
+  var symK = syms.slice(0, 2), symNames = sigAnd(symK.map(name)), s0 = symK[0];
+  var symDid = kind(lv(T[base + s0]), lv(Hh[base + s0]));
   var cause = name(cul) + ' ' + esc(sigModePastFor(sk, mode, M.part ? M.part(cul) : M.name(cul)));
-  function via(k, l, hl) {
-    var pulled = mode === 'short' && k === mid && l < hl;
-    return name(k) + (pulled ? ' was dragged down with it (' + esc(sigWords('meter', l, sk, M.name(k))) + ')' : ' ' + got(k, l, hl)) + ', and passed that on to ' + symNames + '.';
+  var ENDS = { none: 'got nothing', less: 'got less', more: 'got more', on: 'came on', shaky: 'became unsteady' };
+  // One thing leading to the next: "Nothing got through to the cord, so the lamp got nothing either."
+  function via(k, did, then) {
+    return (did === 'none' ? 'Nothing got through to ' + name(k) : did === 'less' ? 'Less than normal got through to ' + name(k)
+      : did === 'more' ? 'More than normal got through to ' + name(k) : did === 'on' ? name(k) + ' came on when it should have been off' : name(k) + ' became unsteady') +
+      ', so ' + symNames + ' ' + ENDS[then] + (did === then ? (did === 'none' ? ' either.' : ' too.') : '.');
   }
-  var tl = mid >= 0 ? lv(T[base + mid]) : 0, hl = mid >= 0 ? lv(Hh[base + mid]) : 0;
-  var rightHtml = mid >= 0 ? via(mid, tl, hl) : 'It hit ' + symNames + ' directly. Nothing in between changed.';
+  var tl = mid >= 0 ? lv(T[base + mid]) : 0, hl = mid >= 0 ? lv(Hh[base + mid]) : 0, rightHtml;
+  if (mid >= 0) rightHtml = mode === 'short' && tl < hl ? 'It dragged down ' + name(mid) + ', the part that feeds it, and that took ' + symNames + ' down as well.' : via(mid, kind(tl, hl), symDid);
+  else if (!reach[s0]) rightHtml = 'It shares a feed with ' + symNames + ', and it upset that feed for both.';
+  else if (symDid === 'on') rightHtml = 'It let things through when it should have been off, and that turned on ' + symNames + '.';
+  else rightHtml = 'What ' + symNames + (symK.length > 1 ? ' need' : ' needs') + ' comes through ' + name(cul) + ', and ' + { none: 'nothing was getting through.', less: 'not enough was getting through.', more: 'too much was getting through.', shaky: 'it was not getting through steadily.' }[symDid];
   var opts = [{ html: rightHtml, right: true, why: '' }];
   // Which way the fault pushed things: down (less) or up (more), read from the middle or else from the symptom.
-  var s0 = symK[0], dir = mid >= 0 ? tl - hl : lv(T[base + s0]) - lv(Hh[base + s0]);
-  // A wrong middle: a part the fault never reaches, said to have changed the same way. A part off to the side first:
-  // one upstream of the fault might change in the real world (a clogged filter does slow the blower), even where the
-  // model keeps it steady, and an answer that real sense says is right must never be marked wrong.
-  var ups = {}, decoys = [];
-  (function up(k, d) { M.ins(k).forEach(function (x) { if (x >= 0 && x < n && !ups[x] && d < 8) { ups[x] = 1; up(x, d + 1); } }); })(cul, 0);
-  function quiet(k) { return k !== cul && k !== mid && !reach[k] && !out(k) && M.type(k) !== 'switch' && lv(T[base + k]) === lv(Hh[base + k]) && lv(T[base + k]) > 0; }
+  var dir = mid >= 0 ? tl - hl : lv(T[base + s0]) - lv(Hh[base + s0]);
+  // A wrong cause: a part the fault never reaches, said to have changed. A part off to the side first: one upstream of
+  // the fault might change in the real world (a clogged filter does slow the blower), even where the model keeps it
+  // steady, and an answer that real sense says is right must never be marked wrong.
+  function above(k) { var got = {}; (function up(x, d) { M.ins(x).forEach(function (y) { if (y >= 0 && y < n && !got[y] && d < 24) { got[y] = 1; up(y, d + 1); } }); })(k, 0); return got; }
+  var ups = above(cul), feeds = {}, decoys = [];
+  symK.forEach(function (k) { var a2 = above(k); Object.keys(a2).forEach(function (x) { feeds[x] = 1; }); });
+  function quiet(k) { return k !== cul && k !== mid && !reach[k] && !out(k) && M.type(k) !== 'switch' && T[base + k] === Hh[base + k] && lv(T[base + k]) > 0; }
   for (j = 0; j < n && decoys.length < 2; j++) if (!ups[j] && quiet(j)) decoys.push(j);
   for (j = 0; j < n && !decoys.length; j++) if (quiet(j)) decoys.push(j);
   // With a middle there is a wrong direction too, so one decoy is enough.
   decoys.slice(0, mid >= 0 ? 1 : 2).forEach(function (k) {
-    var l = lv(T[base + k]), dl = dir > 0 ? Math.min(3, l + 1) : Math.max(0, l - 1);
-    if (dl === l) return;
-    opts.push({ html: via(k, dl, l), right: false,
-      why: name(k) + ' was fine. ' + (!ups[k] ? 'It is not on the way from ' + name(cul) + ' to ' + symNames + ', so the fault never reached it.'
-        : mode === 'short' && mid >= 0 ? 'This fault only drags down the part right before it, ' + name(mid) + ', not anything further back.'
-        : 'It comes before ' + name(cul) + ', and a fault passes forward, not back.') });
+    if (dir > 0 && lv(T[base + k]) >= 3) return;
+    opts.push({ html: name(k) + ' ' + be(k) + ' giving ' + (dir > 0 ? 'more' : 'less') + ' than normal too, and that is what reached ' + symNames + '.', right: false,
+      why: name(k) + ' ' + be(k) + ' working normally' + (ups[k] ? mode === 'short' && mid >= 0 ? '. This fault pulled down ' + name(mid) + ', but nothing further back.' : '. It comes before ' + name(cul) + ', and this fault only changes what comes after it.'
+        : feeds[k] ? '. The trouble came from ' + name(cul) + '.' : ', and ' + (be(k) === 'were' ? 'they do' : 'it does') + ' not feed ' + symNames + '.') });
   });
   // A wrong direction: the middle the other way from what happened.
-  if (mid >= 0) {
-    var wl = tl < hl ? Math.min(3, hl + 1) : Math.max(0, hl - 1);
-    if (wl === hl) wl = tl < hl ? hl : Math.max(0, hl - 1);
-    if (wl !== tl && wl !== hl) opts.push({ html: via(mid, wl, hl), right: false,
-      why: name(mid) + ' got ' + (tl < hl ? 'less' : 'more') + ', not ' + (tl < hl ? 'more' : 'less') + '. ' + (tl < hl ? 'This kind of fault takes away; it does not add.' : 'This kind of fault adds; it does not take away.') });
-  }
+  if (mid >= 0 && hl > 0 && tl !== hl) opts.push({ html: symDid === 'none' ? 'Too much got through to ' + name(mid) + ', and that shut off ' + symNames + '.' : via(mid, tl < hl ? 'more' : 'less', symDid === 'shaky' ? symDid : tl < hl ? 'more' : 'less'), right: false,
+    why: name(mid) + ' got ' + (tl === 0 ? 'nothing at all.' : tl < hl ? 'less than normal, not more.' : 'more than normal, not less.') });
   var seen = {}, list = [];
   opts.forEach(function (o) { if (!seen[o.html]) { seen[o.html] = 1; list.push(o); } });
   if (list.length < 2) return null;
-  var r = hashStr(title + ':' + cul + ':' + M.mode) % list.length;
-  list = list.slice(list.length - r).concat(list.slice(0, list.length - r));
+  list = frTurn(list, title + ':' + cul + ':' + M.mode);
   // The fault and what was seen, for the question and the answer.
-  list.cause = cause; list.saw = sigAnd(symK.map(saw));
+  list.cause = cause; list.q = 'What you saw: ' + symK.map(saw).join('; ') + '. How did the fault cause that?';
   return list;
 }
-// The job on the screen: a deep system (app.tree) or a flat one (app.sig).
+// The options in an order fixed by the job, so the right one is not always first.
+function frTurn(list, key) { var r = hashStr(key) % list.length; return list.slice(list.length - r).concat(list.slice(0, list.length - r)); }
+/* A written job has its own question, answers and reasons (src/whys/, one file per group of sets), in the words that
+   trade would use. They are tied to the part at fault by name, so a job whose fault was changed falls back to frChains
+   until its words are rewritten. test/test-whys.js checks that every job with a fault has them. */
+function frWritten(g) {
+  var f = frFieldJob(g), c = g.cul;
+  if (!f || f.sheet || !c || typeof KaputWhys === 'undefined') return null;
+  var w = KaputWhys.get(f.job.id), p = g.T ? g.T.B[c.b].parts[c.p] : g.rig.parts[c.p];
+  if (!w || !p || w.part !== p.n) return null;
+  var list = [{ html: esc(w.yes), right: true, why: '' }].concat(w.no.map(function (x) { return { html: esc(x[0]), right: false, why: esc(x[1]) }; }));
+  list = frTurn(list, f.job.id + ':' + w.part);
+  list.cause = sigSubject(g.rig, p.n, { written: true, bold: true }) + ' ' + esc(sigCulpritPast(g, KS.MODES[c.mode], p));
+  list.q = esc(w.q);
+  return list;
+}// The job on the screen: a deep system (app.tree) or a flat one (app.sig).
 function frCur() { return app.screen === 'treeplay' ? app.tree : app.sig; }
 // The customer's question is asked on a solved job with a culprit, unless the kind turns it off.
 function frWantsExplain(g) {
@@ -175,9 +186,9 @@ function frStars(g) {
 function frOnFinish(g, res) {
   var d = frData(), gain = frGains(g);
   if (frWantsExplain(g)) {
-    var opts = frChains(g);
+    var opts = frWritten(g) || frChains(g);
     if (opts) {
-      g.ex = { opts: opts, cause: opts.cause, saw: opts.saw, pick: -1, ok: false, skip: false, gate: frGates(g) && res.stars === 3 };
+      g.ex = { opts: opts, cause: opts.cause, q: opts.q, pick: -1, ok: false, skip: false, gate: frGates(g) && res.stars === 3 };
       if (g.ex.gate) res.stars = 2;
     }
   }
@@ -225,9 +236,9 @@ function frRestoreStar(g) {
   if (L && L.k === 'service' && L.at === g.recAt) L.st = full.stars;
 }
 function frAskHTML(g) {
-  var h = '<div class="fr-head"><h2 class="fr-q">“So what was it?”</h2><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip (no third star)' : 'Skip') + '</button></div>' +
-    '<p class="fr-sub">You found it: ' + g.ex.cause + '. You saw ' + g.ex.saw + '. How did one lead to the other?</p>' +
-    '<p class="muted fr-sub">' + (g.ex.gate ? 'Explain it right for the third star. One try.' : 'One try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
+  var h = '<div class="fr-head"><p class="fr-found"><span class="fr-said">“So what was it?”</span> You found it: ' + g.ex.cause + '.</p><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip and lose the third star' : 'Skip') + '</button></div>' +
+    '<h2 class="fr-q">' + g.ex.q + '</h2>' +
+    '<p class="muted fr-sub">' + (g.ex.gate ? 'Pick the best answer. You get one try, and the right one earns your third star.' : 'Pick the best answer. You get one try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
   g.ex.opts.forEach(function (o, i) { h += '<button class="btn fr-opt" data-act="fr-ex" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + o.html + '</span></button>'; });
   return h + '</div>';
 }
@@ -237,10 +248,9 @@ function frAfterHTML(g) {
   if (g.ex && !g.ex.skip) {
     var right = '', picked = g.ex.opts[g.ex.pick];
     g.ex.opts.forEach(function (o) { if (o.right) right = o.html; });
-    // The whole story in one go: the fault, then how it reached what was seen. A wrong pick first hears why it was wrong.
-    var story = g.ex.cause ? g.ex.cause + '. ' + right : right;
-    h += g.ex.ok ? '<p class="fr-exline ok"><b>You explained it.</b> ' + story + '</p>'
-      : '<p class="fr-exline miss"><b>Not quite.</b> ' + (picked && picked.why ? picked.why + ' ' : '') + '<br><b>What happened:</b> ' + story + '</p>';
+    // A wrong pick first hears why it was wrong, then the right answer.
+    h += g.ex.ok ? '<p class="fr-exline ok"><b>That’s right.</b> ' + right + '</p>'
+      : '<p class="fr-exline miss"><b>Not quite.</b> ' + (picked && picked.why ? picked.why + ' ' : '') + '<br><b>What happened:</b> ' + right + '</p>';
   }
   var gain = g.frGain || {}, bits = [];
   FR_SKILLS.forEach(function (s) { if (gain[s.id]) bits.push(s.name + ' +' + gain[s.id]); });
@@ -319,7 +329,7 @@ function frCard(job, set) {
   var rig = job.rig, f = rig && rig.fault;
   if (rig && f && rig.parts && rig.parts[f[0]]) {
     var p = rig.parts[f[0]], sk = rig.skin, m = typeof f[1] === 'number' ? KS.MODES[f[1]] : f[1];
-    b += '<p>What it was: <b>' + esc(p.n) + '</b> ' + esc(sigModePastFor(sk, m, p)) + '.</p>' +
+    b += '<p>What it was: ' + sigSubject(rig, p.n, { written: true, bold: true }) + ' ' + esc(sigModePastFor(sk, m, p)) + '.</p>' +
       '<p><b>' + esc(sigCap(sigTypeName(sk, p.t, p))) + '.</b> ' + esc(sigTypeLineFor(sk, p.t, p)) + '</p>' +
       '<p><b>' + esc(sigModeName(sk, m, p)) + '.</b> ' + esc(sigModeLineFor(sk, m, p)) + '</p>';
   }
@@ -450,13 +460,13 @@ function frSusHTML(g, closeAct) {
   M.entries.forEach(function (e) { if (e.key === S.pick) pick = e; });
   h += '<aside class="sig-drawer sig-sus" role="dialog" aria-label="Suspects" data-dismissible="' + closeAct + '"><div class="tray-head"><h3>Suspects' + (M.where ? ' on ' + esc(M.where) : '') + '</h3>' + closeX(closeAct) + '</div>';
   if (pick) {
-    h += '<p>Which step clears <b>' + esc(pick.name) + '</b>' + (pick.unit ? ' and everything inside it' : '') + '?</p>';
+    h += '<p>Which step rules out <b>' + esc(pick.name) + '</b>' + (pick.unit ? ' and everything inside it' : '') + '?</p>';
     if (!M.steps.length) h += '<p class="muted">Nothing yet. Take a reading first.</p>';
     else h += '<ol class="fr-ev">' + M.steps.map(function (s) { return '<li><button class="btn fr-evbtn" data-act="fr-sus-ev" data-n="' + s.n + '"><span class="n">' + s.n + '</span><span>' + M.text(s) + '</span></button></li>'; }).join('') + '</ol>';
     return h + '<div class="actions"><button class="btn" data-act="fr-sus-back">Back</button></div></aside>';
   }
   h += '<p class="muted">' + (g.T ? 'The parts and units on this board that could explain what you saw at the start. A unit stands for everything inside it.'
-    : 'The parts that could explain what you saw at the start.') + ' Cross one off by naming the step that clears it.</p>';
+    : 'The parts that could explain what you saw at the start.') + ' To cross one off, pick the step that rules it out.</p>';
   if (!M.entries.length) h += '<p class="muted">Nothing on this board could explain it.</p>';
   else {
     h += '<ul class="fr-sus">';

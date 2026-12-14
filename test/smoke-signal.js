@@ -117,7 +117,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   T.expect(new RegExp('<b>' + j.G.tests + '</b><span>tests?</span>').test(T.html()), 'seed ' + seed + ': the hud counts the tests');
   doAct(T, { k: 'fix', p: j.cul.p, mode: j.cul.mode });
   T.expect(stamp(T) === 'Proven', 'seed ' + seed + ': stamped PROVEN, got ' + stamp(T));
-  T.expect(T.html().includes('A perfect line on this job'), 'seed ' + seed + ': the perfect line is shown');
+  T.expect(T.html().includes('The shortest sure way to solve this job'), 'seed ' + seed + ': the perfect line is shown');
   T.expect(T.html().includes('<b>' + esc(j.rig.parts[j.cul.p].n)), 'seed ' + seed + ': the review names the part');
   T.expect(/Possible causes \d+ → \d+/.test(T.html()) || !j.v.line.length, 'seed ' + seed + ': the review shows hypotheses');
   T.sane('result seed ' + seed);
@@ -258,7 +258,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   T.expect(pts.every(p => h.includes('aria-label="Expected at ' + esc(j.rig.parts[p].n) + ': ' + S.sayCode(j.rig.skin, codes[p]) + '"')), 'every row gives the healthy reading at the current switch setting');
   T.expect(h.includes(esc(j.rig.parts[sw].n) + ' ' + ((j.G.cfg >> j.C.swBit[sw]) & 1 ? 'on' : 'off')), 'the table names the switch setting');
   T.expect(!h.includes('chip-read') && !/Meter on|Scope on|Your meter|Your scope/.test(h), 'no reading taken on the bench appears in the manual');
-  T.expect(/Theory of operation/.test(h) && /Block diagram/.test(h) && /Part reference/.test(h), 'theory, block diagram and part reference');
+  T.expect(/How this system works/.test(h) && /Block diagram/.test(h) && /Part reference/.test(h), 'theory, block diagram and part reference');
   T.expect(j.rig.parts.every(p => h.includes(esc(p.n))), 'every part is in the manual');
   T.expect(j.rig.modules.every(m => h.includes('<h3>' + esc(m.name) + '</h3>')), 'every module is in the block diagram');
   T.sane('manual');
@@ -329,7 +329,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
     else if (!j.v.line.length || j.v.line[j.v.line.length - 1].k !== 'signoff') doAct(T, { k: 'signoff' });
     const want = j.cul ? 'Proven' : S.verdictWord(jb.rig.skin, 'cleared');
     T.expect(stamp(T).toLowerCase() === want.toLowerCase(), jb.id + ': ' + (j.cul ? 'proven' : 'cleared') + ' along the par line, got ' + stamp(T));
-    const shown = (/A perfect line on this job: ([^<]*?)\. Par is/.exec(T.html()) || [])[1] || '';
+    const shown = (/The shortest sure way to solve this job: ([^<]*?)\. Par is/.exec(T.html()) || [])[1] || '';
     const steps = shown.split(', then ');
     T.expect(steps.every((x, i) => !(i && /^flip /.test(x) && x === steps[i - 1])), jb.id + ': no flip undone at once in the shown line');
     // Opens the shown line keeps: the culprit's module, or one with an interior point measured after it.
@@ -474,7 +474,8 @@ D.expect(bare(want) === bare(raw) && S.validate(want, 200000).par === S.validate
 /* ---------- words that fit the system: each skin speaks its own vocabulary on every screen ---------- */
 {
   const SC = require('../src/signal-content.js');
-  const ELECTRIC = /\b(voltage|ripple|clock|edges|scope)\b/i;
+  // A leaf or a pie has edges; only a pulse has soft or rounded ones.
+const ELECTRIC = /\b(voltage|ripple|clock|(soft|rounded|sharp) edges|scope)\b/i;
   // What a player reads: the text between tags, and every text alternative.
   const visible = h => h.replace(/<[^>]*>/g, ' ') + ' ' + (h.match(/aria-label="[^"]*"/g) || []).join(' ');
   const seenSkins = new Set();
@@ -549,7 +550,7 @@ D.expect(bare(want) === bare(raw) && S.validate(want, 200000).par === S.validate
     // The manual: the customer's story apart from theory, authored module text once, no nested parentheses.
     const man = screens.find(x => x[0] === 'manual page')[1];
     T.expect(/<h2>The customer says<\/h2><p class="lede sig-says">/.test(man) && man.includes(esc(rig.story)), jb.id + ': the story is labeled as the customer\'s');
-    const theory = (/<h2>Theory of operation<\/h2>([\s\S]*?)<\/section>/.exec(man) || [])[1] || '';
+    const theory = (/<h2>How this system works<\/h2>([\s\S]*?)<\/section>/.exec(man) || [])[1] || '';
     T.expect(theory && !theory.includes(esc(rig.story)), jb.id + ': theory of operation does not repeat the story');
     (rig.modules || []).forEach(md => {
       const extra = rig.manual && rig.manual.modules && rig.manual.modules[md.id];

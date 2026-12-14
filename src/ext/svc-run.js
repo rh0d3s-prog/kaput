@@ -6,6 +6,14 @@
    Screens: #full-<shop> (a shop's full jobs, a card on the shop's page), #runplay (one job, state app.run).
    Saved: save.x.full = { jobs: { id: { stars, q, money, verdict, n } } }: the best result per job (stars, then q,
    then less money), and n, how many times it was finished. */
+// What a full job is scored on, as a sentence: the shop's goal first, then money (a money job is money alone).
+var RUN_JUDGED = { Customer: 'how happy the customer is', Safety: 'how safe the work is', Taste: 'how good it tastes', Ride: 'how well the bike rides',
+  Patient: 'how well the patient does', Harvest: 'how good the harvest is', Clarity: 'how clear the writing is', Comfort: 'how comfortable the house is', Uptime: 'how long things stay running' };
+function runJudged(C) {
+  if (C.goal.money) return 'You are scored on how little it costs: the fewer fees and losses, the better.';
+  var own = Object.prototype.hasOwnProperty.call(RUN_JUDGED, C.goal.name) ? RUN_JUDGED[C.goal.name] : esc(C.goal.name.toLowerCase());
+  return 'You are scored on ' + own + ' first, then on how little you spend.';
+}
 var KR = window.KaputRun;
 var RUN_VERDICT = { served: 'Done right', lucky: 'Got lucky', late: 'Not finished', short: 'Done, with slips', back: 'It came back' };
 var RUN_PAR = {};                 // par per job id, worked out once a session (it takes a moment)
@@ -49,7 +57,7 @@ function runListView(shop) {
     var p = shellShopOf(shop), d = runData(), jobs = KR ? KR.jobs(shop) : [];
     if (!p) return SCREENS.trades();
     var C0 = jobs[0] && jobs[0].C, h = topBar() + '<div class="shell-sec run-list" data-sec="work"><header class="section"><h1>' + esc(p.name) + ': full jobs</h1>' +
-      '<p class="lede">The whole job, start to finish, on the clock. Judged on ' + esc(C0 ? C0.goal.name.toLowerCase() : 'the result') + ' first, then what you spend.</p></header><div class="cards fit-fill">';
+      '<p class="lede">The whole job, start to finish, on the clock. ' + (C0 ? runJudged(C0) : '') + '</p></header><div class="cards fit-fill">';
     jobs.forEach(function (j) {
       var r = d.jobs[j.id] || null;
       if (!runOpen(j, d)) {
@@ -383,7 +391,7 @@ SCREENS.runplay = function () {
   var h = topBar() + '<div class="run-play th th-' + esc(C.shop) + (over ? ' is-over' : '') + (C.mc ? ' run-mc' : '') + '"><div class="ticket run-ticket"><div class="ticket-top"><button class="link" data-act="run-leave">← Leave</button><span>' + (C.grade === 6 ? 'Hardest job' : 'Full job') + '</span>' + grade + '</div>' +
     '<h1>' + esc(C.title) + '</h1><p class="complaint">' + esc(C.story) + '</p>' +
     (C.mc && !over ? '<p class="run-vary">Results may vary: a clean reading is not proof.' + (on.length ? ' On now: ' + esc(on.join(', ')) + '.' : '') + '</p>' : '') +
-    '<p class="run-status"><b class="run-clock">' + esc(KR.clock(C, G.t)) + '</b><span>Judged on <b>' + esc(C.goal.name) + '</b></span><span>Spent <b>$' + G.money + '</b></span></p></div>';
+    '<p class="run-status"><b class="run-clock">' + esc(KR.clock(C, G.t)) + '</b><span>Scored on <b>' + esc(C.goal.name.toLowerCase()) + '</b></span><span>Spent <b>$' + G.money + '</b></span></p></div>';
   h += runBoardHTML(r, G);
   if (over) h += runResultHTML(r);
   else {

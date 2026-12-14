@@ -95,12 +95,12 @@
     words: { card: 'The week', stock: 'Papers', checks: 'Look and ask' },
     lanes: [{ id: 'you', name: 'You, at the desk' }, { id: 'bank', name: 'The bank' }, { id: 'pay', name: 'Payroll firm' }],
     stock: [
-      { id: 'takings', name: 'Weekend sales cash', cost: 0, fresh: 30, line: 'New: ask the catering customer to pay by card instead. The card company keeps a fee.' },
+      { id: 'takings', name: 'Weekend sales', cost: 0, fresh: 30, line: 'New: ask the catering customer to pay by card instead. The card company keeps a fee.' },
       { id: 'payee', name: 'Supplier payee details', cost: 0, fresh: 12, line: 'New: pay by cashier\'s check, which reaches whoever is named on it.' }
     ],
     steps: [
       { id: 'dep', name: 'Deposit the sales', on: ['you', 'bank'], dur: 1, uses: ['takings'], line: 'Count, fill the slip, take the bag to the branch.' },
-      { id: 'clear', name: 'Takings clear', on: ['bank'], dur: 2, after: ['dep'], line: 'The bank holds the checks before the money can be spent.' },
+      { id: 'clear', name: 'Deposit clears', on: ['bank'], dur: 2, after: ['dep'], line: 'The bank holds the checks before the money can be spent.' },
       { id: 'hours', name: 'Send hours to payroll', on: ['you'], dur: 1, line: 'Add up the time sheets and send them in.' },
       { id: 'run', name: 'Payroll run', on: ['pay'], dur: 2, after: ['hours'], line: 'The firm works out the pay and the tax.' },
       { id: 'pull', name: 'Wages drawn', on: [], dur: 1, after: ['run'], line: 'The firm draws the wages from checking and pays the staff.' },
@@ -132,7 +132,7 @@
   R.add({
     id: 'fj-mn-claim', shop: 'money', grade: 5,
     title: 'Water in the basement',
-    story: 'A water heater let go overnight and soaked a finished basement. The insurance pays, less what was not photographed, dried or proved. The claim packet is due Friday.',
+    story: 'A water heater let go overnight and soaked a finished basement. The insurance will not pay for what was not photographed, dried or proved. The claim packet is due Friday.',
     scene: 'A house in Elmport with wet carpet and a couple who have not slept. The drying crew can start as soon as they are called. A builder measured up in a hurry on his way to another job. The receipts are in one big envelope, three years of them. The adjuster has eight houses on the same street this week.',
     goal: { name: 'Fees', money: true, fail: 900 },
     time: { unit: 'day' }, ticks: 8,
@@ -165,7 +165,7 @@
       { id: 'tape', name: 'Measure the walls yourself', on: ['you'], dur: 1, cost: 0, line: 'A tape, a pad, and every wall in the basement.', reads: { '': 'Your tape and the estimate both say 84 feet.', wall: 'Your tape says 84 feet. The estimate says 112.' } },
       { id: 'phone', name: 'Call the adjuster\'s office', dur: 0, cost: 0, line: 'Ask how the route is running this week.', reads: { '': '"On time so far."', late: '"About a day over on every house."' } }
     ],
-    how: ['One wrong line holds up the whole claim', 'After water damage the order matters: photos before anything is thrown out, then drying at once, because an insurer pays for the water and not for the mold that follows. The packet has to be right as well as fast. One wall measured twice or one receipt for a thing that went back, and every other line gets questioned. A total that is too large says something is wrong, not what. Check the part you can measure yourself, and you know about the other.']
+    how: ['One wrong line holds up the whole claim', 'After water damage the order matters: photos before anything is thrown out, then drying at once, because an insurer pays for the water and not for the mold that follows. The packet has to be right as well as fast. One wall measured twice or one receipt for a thing that went back, and every other line gets questioned. A total that is too large says something is wrong, not what. Check the part you can measure yourself, and the answer tells you about the other.']
   });
 
   // Master class. Real cases (docs/research/master-class/precision.md): M1, a QuickBooks file whose book balance

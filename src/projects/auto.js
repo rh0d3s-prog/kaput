@@ -9,7 +9,7 @@
     story: 'An old car bought unseen at auction. Find out what you really bought, decide what is worth doing, and sell it before the show.',
     machines: [
       { name: '1967 roadster', value: 24000, line: 'Bought from a widow who said it was her husband\'s pride. It has not moved in twelve years.' },
-      { name: '1973 muscle coupe', value: 32000, line: 'Numbers matching, the ad said. It came in on a trailer.' },
+      { name: '1973 muscle coupe', value: 32000, line: 'Still has its original engine, the ad said. It came in on a trailer.' },
       { name: '1959 small sedan', value: 12000, line: 'A one-owner car from a garage in the country. Dusty, dry and complete.' },
       { name: '1985 hot hatch', value: 15000, line: 'A daily driver until its owner got a new car. Then it sat in the driveway.' }
     ],
@@ -27,8 +27,8 @@
           ['The fuel smells stale and sour.', 'There is gum around the carb linkage.'],
           ['The tank has rusted through at a seam.', 'The pump diaphragm is torn.']] },
       { id: 'lights', name: 'Lights and wiring', weight: 2, part: 380, devices: ['Headlamps', 'Tail lamps', 'Turn signals', 'Horn'],
-        looks: [['The wiring harness is supple and its tape is tight.', 'The fuse box clips are bright.'],
-          ['A fuse holder is green.', 'Someone has added wiring with tape and a screw connector.'],
+        looks: [['The wiring still bends easily and its tape is tight.', 'The fuse box clips are bright.'],
+          ['A fuse holder has gone green with corrosion.', 'Someone has added wiring with tape and a screw connector.'],
           ['The wiring harness has melted behind the dash.', 'Mice have nested in the fuse box.']] },
       { id: 'brakes', name: 'Brakes', weight: 3, part: 480, devices: ['Brake lights', 'Front brakes', 'Rear brakes', 'Parking brake'],
         looks: [['The fluid is clear and the pedal is firm.', 'The lines are clean.'],

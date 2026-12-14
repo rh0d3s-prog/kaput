@@ -84,7 +84,7 @@ var recSummary = function () { return { solved: 0, proven: '0%' }; };
       '<div><dt>Against par</dt><dd data-fig="par">' + parNum(all.avg) + '</dd><dd class="rec-sub">' + parWord(all.avg) + '</dd></div>' +
       '<div><dt>Hints</dt><dd data-fig="hints">' + all.hints + '</dd><dd class="rec-sub">asked for</dd></div>' +
       '<div><dt>Daily jobs</dt><dd data-fig="streak">' + streak + '</dd><dd class="rec-sub">' + (streak === 1 ? 'day' : 'days') + ' in a row</dd></div>' +
-      '</dl><p class="muted">Proven means only one fault still fit the evidence when you fixed it. A right answer with other faults still standing is a hunch, and is not counted here as proof.</p></section>';
+      '</dl><p class="muted">Proven means only one fault still fit your readings when you fixed it. A right answer while other faults were still possible is a hunch, and is not counted here as proof.</p></section>';
 
     if (log.length >= 20) {
       // Two full windows of ten, so the comparison is like for like.

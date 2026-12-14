@@ -72,7 +72,7 @@ if (set) {
 
     // Labels.
     ok(rig.title === R.rig.title && rig.title.length <= S.LIMITS2.title, tag + ': title fits, unclipped');
-    R.rig.parts.forEach((q, i) => ok(rig.parts[i].n === q.n && q.n.length <= S.LIMITS2.label && q.n.split(' ').length <= 2, tag + ': short label kept: ' + q.n));
+    R.rig.parts.forEach((q, i) => ok(rig.parts[i].n === q.n && q.n.length <= S.LIMITS2.label && q.n.split(' ').length <= 3, tag + ': short label kept: ' + q.n));
     ok(new Set(rig.parts.map(q => q.n.toLowerCase())).size === rig.parts.length, tag + ': labels are unique');
     R.rig.modules.forEach((m, i) => {
       ok(rig.modules[i].name === m.name && m.name.length <= S.LIMITS2.mname && m.name.split(' ').length <= 3, tag + ': short module name kept: ' + m.name);

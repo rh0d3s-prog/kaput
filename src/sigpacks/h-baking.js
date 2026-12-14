@@ -31,35 +31,35 @@
           modules: {},
           parts: { 0: 'Dough bowl: one double batch of chocolate chip dough.', 1: 'First scoop: the first dozen, onto the pan.', 2: 'First bake: eleven minutes.', 3: 'First batch: as they cool.',
             4: 'Bowl wait: twelve minutes on the counter.', 5: 'Second scoop: the second dozen, portioned with the same scoop.', 6: 'Baking sheet: the good heavy pan, used for both batches.', 7: 'Second bake: eleven minutes.', 8: 'Cooling rack: where the cookies cool.', 9: 'Second batch: as they cool.' },
-          notes: ['Tip: two batches from one bowl are a pair. Whatever they share is cleared, and the difference is in what one of them did alone.',
+          notes: ['Tip: compare two batches from one bowl. The good one rules out whatever they share, so look at what only the other one went through.',
             'Symptom: the second batch spreads. Causes: anything that came between the first batch and the second.'] } },
       ['Why cookies spread on a hot pan',
         'A cookie keeps its shape if the outside sets before the butter inside melts. On a cool pan the dough warms slowly and has time to set. On a pan straight from the oven the butter starts to melt at once, before the oven has done anything, and the cookie runs.\n\n' +
-        'The first batch came from the same bowl and the same oven and was right, so both were cleared. The dough was still right after its wait, and right on the scoop. It went too far the moment it touched the pan. Waiting in the bowl was not the trouble.\n\n' +
+        'The first batch came from the same bowl and the same oven and was right, so both were ruled out. The dough was still right after its wait, and right on the scoop. It went too far the moment it touched the pan. Waiting in the bowl was not the trouble.\n\n' +
         'Use two pans and let one cool while the other bakes. With one pan, leave it until you can lay your palm on it, or chill it in the cooler for a few minutes first.'],
       [['How many pans do you have?', 'One good one. The others are thin and burn things.'], ['Is the dough softer after the wait?', 'I did not check. I was in a hurry to get them in.']], 'Bowl wait'),
 
     // 2. Nothing holds the yeast back. The rolls come from another bowl and clear the flour.
     job('hbk-salt', 3, 'split', [['White loaves', 'steady'], ['Rolls', 'steady']],
-      'A village bakery at five in the morning. The night baker left early, sick, and a student from the weekend shift finished scaling the white dough from a list on the wall. By the time the owner came in, the dough was pushing the lid off its tub. The loaves went in tall and came out wrinkled and pale, with big holes under the crust. The rolls come from a separate bowl the night baker had already done.',
+      'A village bakery at five in the morning. The night baker left early, sick, and a student from the weekend shift finished weighing out the white dough from a list on the wall. By the time the owner came in, the dough was pushing the lid off its tub. The loaves went in tall and came out wrinkled and pale, with big holes under the crust. The rolls come from a separate bowl the night baker had already done.',
       { title: 'Dough raced and fell in',
         story: 'The white loaves rose like mad, then fell in the oven. They are pale, wrinkled and they taste of nothing. The rolls from the other bowl are right. It was a warm night, so I blame the bulk rise.',
         modes2: 1,
         parts: [p('supply', 0, 2, 'Flour'), p('wire', 1, 0, 'Roll dough', [0]), p('wire', 2, 0, 'Roll bake', [1]), p('load', 3, 0, 'Rolls', [2]),
-          p('wire', 1, 3, 'Scaled yeast', [0]), p('wire', 2, 3, 'Scaled salt', [4]), p('wire', 3, 3, 'Knead', [5]), p('wire', 4, 3, 'Bulk rise', [6]), p('wire', 5, 3, 'Shape', [7]), p('wire', 6, 3, 'Pan proof', [8]), p('load', 7, 3, 'White loaves', [9])],
+          p('wire', 1, 3, 'Weighed yeast', [0]), p('wire', 2, 3, 'Weighed salt', [4]), p('wire', 3, 3, 'Knead', [5]), p('wire', 4, 3, 'Bulk rise', [6]), p('wire', 5, 3, 'Shape', [7]), p('wire', 6, 3, 'Pan proof', [8]), p('load', 7, 3, 'White loaves', [9])],
         modules: [], fault: [5, 'high'],
         manual: {
-          system: 'Both doughs start from one bin of flour. For the white dough, the yeast and then the salt are scaled and added, and the mixer kneads it smooth. It rises in a tub, then it is shaped, risen again in pans and baked. Each step hands on a dough that is behind, on time or ahead, and the next step carries that along.',
+          system: 'Both doughs start from one bin of flour. For the white dough, the yeast and then the salt are scaled (weighed) and added, and the mixer kneads it smooth. It rises in a tub, then it is shaped, left to rise again in pans, and baked. Each step hands on a dough that is behind, on time or ahead, and the next step carries that along.',
           modules: {},
-          parts: { 0: 'Flour: one bin of white flour for both doughs.', 1: 'Roll dough: mixed in its own bowl.', 2: 'Roll bake: fifteen minutes on the top deck.', 3: 'Rolls: as they are sold.', 4: 'Scaled yeast: weighed from the list on the wall.',
-            5: 'Scaled salt: weighed from the same list, two percent of the flour.', 6: 'Knead: eight minutes in the mixer.', 7: 'Bulk rise: an hour in the tub.', 8: 'Shape: cut, rounded and set in pans.', 9: 'Pan proof: forty minutes in the pans.', 10: 'White loaves: as they come out.' },
+          parts: { 0: 'Flour: one bin of white flour for both doughs.', 1: 'Roll dough: mixed in its own bowl.', 2: 'Roll bake: fifteen minutes on the top deck.', 3: 'Rolls: as they are sold.', 4: 'Weighed yeast: weighed from the list on the wall.',
+            5: 'Weighed salt: weighed from the same list, two percent of the flour.', 6: 'Knead: eight minutes in the mixer.', 7: 'Bulk rise: an hour in the tub.', 8: 'Shape: cut, rounded and set in pans.', 9: 'Pan proof: forty minutes in the pans.', 10: 'White loaves: as they come out.' },
           notes: ['Tip: the step where you first notice trouble is only where it got big enough to see. Check the middle of the line, then halve what is left.',
             'Symptom: dough that runs ahead of the timer and falls in. Causes: anything from the scale to the pans.'] } },
       ['What salt does besides taste',
         'Salt slows yeast down and tightens the gluten that holds the gas. Leave it out and the dough races, turns slack, and has no strength left when it meets the oven. The crust stays pale as well, because the yeast has eaten the sugar that would have browned.\n\n' +
-        'A warm night speeds dough up too, so the bulk rise looked guilty. But the dough was already running ahead when it left the mixer, before it ever sat in the tub. It was right with the yeast in and wrong after the next line on the list. The loaves that tasted of nothing were the other clue.\n\n' +
+        'A warm night speeds dough up too, so the bulk rise looked guilty. But the dough was already running ahead when it left the mixer, before it ever sat in the tub. It was right after the yeast and wrong after the next line on the list, the salt. The loaves that tasted of nothing were the other clue.\n\n' +
         'Taste a pinch of every dough as it leaves the mixer. If the salt is missing, you can still knead it in, up to the moment you shape.'],
-      [['Who scaled the dough?', 'The student, from the list. He was careful, he says.'], ['Was the room hot?', 'Warm. The rolls sat in the same room and they are fine.']], 'Bulk rise'),
+      [['Who weighed out the dough?', 'The student, from the list. He was careful, he says.'], ['Was the room hot?', 'Warm. The rolls sat in the same room and they are fine.']], 'Bulk rise'),
 
     // 3. The rolls use the starter and packaged yeast, so the packaged yeast covers for a sleepy starter.
     job('hbk-levain', 4, 'hidden', [['Sourdough', 'dim'], ['Pan rolls', 'steady']],
@@ -74,7 +74,7 @@
           modules: {},
           parts: { 0: 'Starter jar: nineteen years old, kept on the shelf by the door.', 1: 'Feeding: flour and water, by the note on the fridge.', 2: 'Levain: a big bowl grown from the jar overnight.', 3: 'Baker yeast: packaged yeast, for the rolls only.', 4: 'Roll dough: takes either the levain or the packaged yeast.',
             5: 'Roll bake: twenty minutes in pans.', 6: 'Pan rolls: as they are sold.', 7: 'Whole wheat: a fresh sack, for the sourdough only.', 8: 'Flour soak: an hour in water before mixing.', 9: 'Dough mix: needs both the levain and the soaked flour.', 10: 'Stretch: four rounds by hand.', 11: 'Overnight rise: in baskets in the cooler.', 12: 'Stone bake: on the new stone floor.', 13: 'Sourdough: as it is sold.' },
-          notes: ['Tip: where two things can do the same job, a good result clears neither of them. Ask which one did the work.',
+          notes: ['Tip: where two things can do the same job, a good result proves neither of them. Ask which one did the work.',
             'Symptom: one bread flat, another from the same kitchen fine. Check what the good one had to help it.'] } },
       ['When packaged yeast covers for a starter',
         'A starter is a living mix of wild yeast and bacteria. It needs fresh flour often enough to stay strong. Fed too little or too seldom, it turns sour and slow. It can still bubble and smell right while it has too little lift to raise a loaf alone.\n\n' +
@@ -99,8 +99,8 @@
             'Symptom: one mousse stands and the other slumps. Check only what the two do not share.'] } },
       ['Why fresh pineapple will not set',
         'Gelatin is a protein. Fresh pineapple holds an enzyme, bromelain, that cuts protein into pieces too small to hold anything up. Canned pineapple has been heated, and heat destroys the enzyme. Kiwi, papaya and fresh figs play the same trick.\n\n' +
-        'The strawberry mousse came from the same gelatin and stood up, so the box was good. Every new batch of gelatin for the gold mousse was ruined by the fruit it went into, and more of it only made more for the enzyme to cut. The trouble was there in the fruit, before the blender.\n\n' +
-        'Simmer fresh pineapple for a few minutes and let it cool before the gelatin goes in. You can also use canned. Agar, which is not a protein, sets with it raw.'],
+        'The strawberry mousse came from the same gelatin and stood up, so the box was good. Every new batch of gelatin for the gold mousse was ruined by the fruit it went into, and adding more only gave the enzyme more to cut. The trouble was already in the fruit, before the blender.\n\n' +
+        'Simmer fresh pineapple for a few minutes and let it cool before the gelatin goes in. Canned pineapple works too. Agar, which is not a protein, sets even with raw pineapple.'],
       [['What changed on Friday?', 'Only the fruit man. He had to bring a different crate.'], ['Is there enough gelatin in it?', 'Double what the card says by now. It made no difference.']], 'Extra gelatin'),
 
     // 5. Every step tastes right. Only watching the chocolate set shows where the streaks begin.
@@ -109,18 +109,18 @@
       { title: 'Streaks on the chocolate shells',
         story: 'The chocolate shells come out streaked, part glossy and part dull. The ganache from the same tank is silky. They taste perfect. I think the new molds have a film on them.',
         parts: [p('supply', 0, 1, 'Dark chocolate'), p('wire', 1, 1, 'Melting tank', [0]), p('wire', 2, 0, 'Warm cream', [1]), p('wire', 3, 0, 'Blend', [2]), p('load', 4, 0, 'Ganache', [3]),
-          p('wire', 2, 2, 'Seeding', [1]), p('wire', 3, 2, 'Fill molds', [5]), p('wire', 4, 2, 'Tap out', [6]), p('wire', 5, 2, 'Cold room', [7]), p('wire', 6, 2, 'Unmold', [8]), p('load', 7, 2, 'Chocolate shells', [9])],
+          p('wire', 2, 2, 'Solid chocolate', [1]), p('wire', 3, 2, 'Fill molds', [5]), p('wire', 4, 2, 'Tap out', [6]), p('wire', 5, 2, 'Cold room', [7]), p('wire', 6, 2, 'Unmold', [8]), p('load', 7, 2, 'Chocolate shells', [9])],
         modules: [], fault: [5, 'gappy'],
         manual: {
-          system: 'One tank of dark chocolate feeds both products. For ganache, hot cream is blended in until smooth. For shells, solid chocolate is stirred into the melted chocolate as it cools, until it is ready to mold. It is poured into molds, tapped out to leave a thin wall, set in a cold room and turned out. A taste tells you about flavor, and only a close look over time shows how evenly it sets.',
+          system: 'One tank of dark chocolate feeds both products. For ganache, hot cream is blended in until smooth. For shells, more chocolate in hard pieces is stirred into the melted chocolate as it cools, until it is ready to mold. It is poured into molds, tapped out to leave a thin wall, set in a cold room and turned out. A taste tells you about flavor, and only a close look over time shows how evenly it sets.',
           modules: {},
-          parts: { 0: 'Dark chocolate: blocks, one lot for everything.', 1: 'Melting tank: holds it melted and clean.', 2: 'Warm cream: for the ganache.', 3: 'Blend: the ganache worked smooth.', 4: 'Ganache: as it goes into the shells.', 5: 'Seeding: solid chocolate stirred in while the melted chocolate cools.',
+          parts: { 0: 'Dark chocolate: blocks, one lot for everything.', 1: 'Melting tank: holds it melted and clean.', 2: 'Warm cream: for the ganache.', 3: 'Blend: the ganache worked smooth.', 4: 'Ganache: as it goes into the shells.', 5: 'Solid chocolate: hard pieces stirred in while the melted chocolate cools.',
             6: 'Fill molds: poured to the top, in the new molds.', 7: 'Tap out: turned over and tapped, so a thin wall stays.', 8: 'Cold room: twenty minutes to set.', 9: 'Unmold: turned out onto a tray.', 10: 'Chocolate shells: as they are sold.' },
           notes: ['Tip: when every step tastes right and the result is still off, a taste has nothing left to tell you. Set a little aside from each step and watch it.',
             'Symptom: shells with streaks, ganache smooth. Causes: anything the shells go through alone.'] } },
       ['What makes chocolate set glossy',
         'Cocoa butter can harden into several kinds of crystal, and only one of them is glossy and snaps. Tempering fills the melted chocolate with that kind, often by stirring in solid chocolate as a seed while it cools. If the seed is not stirred through evenly, some patches set well and others set dull and gray.\n\n' +
-        'The ganache was smooth, so the chocolate in the tank was sound. Ganache needs no tempering, so it could say nothing about the rest. A smear set aside after the seeding was already streaked, before it touched a mold. In the chilly room the chocolate had cooled fast along the side of the bowl, and the seed was not stirred in there. The new molds were clean.\n\n' +
+        'The ganache was smooth, so the chocolate in the tank was sound. Ganache needs no tempering, so it could say nothing about the rest. A smear set aside after the solid pieces went in was already streaked, before it touched a mold. In the chilly room the chocolate had cooled fast along the side of the bowl, and the seed was not stirred in there. The new molds were clean.\n\n' +
         'Dip the tip of a knife and wait five minutes. If it sets shiny and even, pour. If it is streaked, stir and wait, and test again.'],
       [['Did you wash the new molds?', 'Twice, and I wiped them with cotton.'], ['Is the workroom colder than usual?', 'By ten degrees. The tank keeps its own heat, though.']], 'Fill molds'),
 
@@ -141,11 +141,11 @@
           modules: { works: 'Oven works: behind the side panel. What reaches each loaf can be seen without opening it.' },
           parts: { 0: 'Gas: the supply to the oven.', 1: 'Oven main: feeds both decks.', 2: 'Deck gauge: reads the oven main.', 3: 'Top dial: the upper deck, off.', 4: 'Top stone: the floor of the upper deck.', 5: 'Top loaf: a test loaf on the upper deck.',
             6: 'Low dial: the lower deck, off.', 7: 'Low stone: the floor of the lower deck.', 8: 'Low loaf: a test loaf on the lower deck.', 9: 'Water tank: feeds the steam.', 10: 'Steam button: off.', 11: 'Steam jet: what comes out when the button is held.' },
-          notes: ['Tip: somebody\'s bad feeling is a reason to look, and it is not a finding. Turn on each thing in turn and see what it does.',
+          notes: ['Tip: somebody\'s bad feeling is a reason to look, but it proves nothing. Turn on each thing in turn and see what it does.',
             'Send it out only when nothing is left that could still be wrong.'] } },
       ['How to say yes to an oven',
         'A new oven is accepted by using it. Heat each deck by itself, bake something plain on it, and work the steam. The gauge on the front proves only that the oven has its supply.\n\n' +
-        'Nothing was wrong here. Both decks baked an even loaf and the steam came when it was called. A close look caught nothing hidden behind a good average. The night baker had thirty years on the old oven and knew its faults by heart. A new oven browns differently, and different had felt like broken.\n\n' +
+        'Nothing was wrong here. Both decks baked an even loaf and the steam came when it was called. A close look at each one found nothing hidden. The night baker had thirty years on the old oven and knew its faults by heart. A new oven browns differently, and different had felt like broken.\n\n' +
         'Run a tray of plain white bread on each deck and keep the slices. If someone says later that the oven has changed, you have something to hold next to the new ones.'],
       [['What was odd about the first bread?', 'It was not like ours. He could not say more.'], ['Did the installer test it?', 'He says so. Nobody was here to watch.']])
   ] });

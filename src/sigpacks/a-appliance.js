@@ -45,51 +45,51 @@
   var HOW = {
     'ap-micro': ['Why a microwave goes completely dark',
       'Every circuit in a microwave is fed through one line fuse inside the cabinet. When it opens, the display, the lamp and the oven all go dark together.\n\n' +
-      'The toaster on the same outlet worked, which cleared the breaker and the outlet for free. A meter at the end of the cord showed power arriving, so only the fuse was left. A real technician unplugs the oven and checks the fuse for continuity with the power off.\n\n' +
-      'A line fuse rarely opens on its own. A worn door interlock switch can blow it, so a pro checks the door switches before closing up.'],
+      'The toaster on the same outlet worked, which ruled out the breaker and the outlet without a test. A meter at the end of the cord showed power arriving, so only the fuse was left. A real technician unplugs the oven and checks the fuse with a meter.\n\n' +
+      'A line fuse rarely opens on its own. A worn door safety switch can blow it, so a pro checks the door switches before closing up.'],
     'ap-disposal': ['How a disposal protects its motor',
-      'A garbage disposal has an overload protector on the bottom of the unit, usually with a red reset button. When the motor jams or runs too long, it heats up, and the protector cuts the power before the windings burn.\n\n' +
-      'The dishwasher cleared the breaker. Walking the meter from the switch found power going into the protector and none coming out: it had tripped when the pits jammed the plate. A real technician turns the switch off, frees the plate with the hex key that fits the socket under the unit, waits for it to cool, and presses reset.\n\n' +
+      'A garbage disposal has an overload protector on the bottom of the unit, usually with a red reset button. When the motor jams or runs too long, it heats up, and the protector cuts the power before the motor burns out.\n\n' +
+      'The dishwasher ruled out the breaker. Walking the meter from the switch found power going into the protector and none coming out: it had tripped when the pits jammed the plate. A real technician turns the switch off, frees the plate with the hex key that fits the socket under the unit, waits for it to cool, and presses reset.\n\n' +
       'Never put a hand in a disposal. Turn it off at the switch and use tongs or the hex key.'],
     'ap-washer': ['Why a washer waits for the lid',
-      'Many top-loading washers will not agitate or spin with the lid up. A small switch under the lid edge closes when a tab on the lid presses it, and the motor circuit runs through it. The motor needs power from the timer and that go-ahead together.\n\n' +
+      'Many top-loading washers will not wash or spin with the lid up. A small switch under the lid edge closes when a tab on the lid presses it, and the motor circuit runs through it. The motor needs power from the timer and that go-ahead together.\n\n' +
       'The washer filled, so the outlet, the cord and the timer were fine. The meter found power at the motor contact and nothing coming through the lid circuit with the lid down: the switch was not closing. Lid switches are among the most common washer repairs, often after years of slammed lids or a broken tab.\n\n' +
-      'Never tape or jumper a lid switch closed. It stops the drum before hands can reach it.'],
+      'Never tape a lid switch closed or wire around it. It stops the drum before hands can reach it.'],
     'ap-dryer': ['The safety chain in a dryer heater',
-      'An electric dryer heats through a chain of parts in a row. They are a cycling thermostat that holds the temperature, a high limit that opens if the air gets too hot, a thermal fuse, and the element. Any one of them open leaves the dryer tumbling cold.\n\n' +
-      'The drum turned, so the power and the timer were fine. Testing the middle of the chain split it in half, and the thermal fuse was the open link: it opens once and stays open. On some models it sits in the motor circuit instead, and then the drum will not turn at all. A real technician checks each part for continuity with the dryer unplugged.\n\n' +
-      'A thermal fuse opens because the dryer overheated. Clean the vent all the way outside, or the new fuse will open too.'],
+      'An electric dryer heats through a chain of parts in a row. They are a cycling thermostat that holds the temperature, a high limit that opens if the air gets too hot, a thermal fuse, and the element. If any one of them stops passing power, the dryer tumbles cold.\n\n' +
+      'The drum turned, so the power and the timer were fine. Testing the middle of the chain split it in half, and the thermal fuse was the broken link: once it blows, it stays blown. On some models it sits in the motor circuit instead, and then the drum will not turn at all. A real technician checks each part with a meter, with the dryer unplugged.\n\n' +
+      'A thermal fuse blows because the dryer overheated. Clean the vent all the way outside, or the new fuse will blow too.'],
     'ap-oven': ['Bake and broil, side by side',
       'An electric oven has two elements, bake at the bottom and broil at the top. The control board switches each one through its own relay and its own wire. During preheat many ovens run both, then hold the heat with the bake element.\n\n' +
-      'The broil side worked, so the breaker and the terminal block were cleared, and only the bake side was left. The bake relay output read normal, and the meter found nothing at the element end of the bake lead: the wire had burned off at its terminal. The long heat of a self-clean is a common cause. A real technician checks the element and its terminals before ordering a new one.\n\n' +
+      'The broil side worked, so the breaker and the terminal block were fine, and only the bake side was left. The bake relay output read normal, and the meter found nothing at the element end of the bake wire: the wire had burned off at its terminal. The long heat of a self-clean is a common cause. A real technician checks the element and its terminals before ordering a new one.\n\n' +
       'Turn the breaker off before you pull a range out or open its back.'],
     'ap-garage': ['What a long cord does to a fridge',
-      'A refrigerator compressor draws a big surge to start and a steady load to run. A long or thin extension cord has enough resistance to drop the voltage under that load, so the compressor labors, runs hot and trips off. The electronic control has its own regulated supply, so its display looks normal the whole time.\n\n' +
-      'The good display cleared nothing before the board. The shop light cleared the breaker, and the meter found the drop starting in the cord along the wall. The start relay and the compressor were only passing on what they got. Fridge makers say to plug straight into a wall outlet, with no extension cord or power strip. A real technician checks the voltage at the compressor while it starts.\n\n' +
+      'A refrigerator compressor takes a big surge of power to start and a steady amount to run. A long or thin extension cord has enough resistance to drop the voltage under that load, so the compressor labors, runs hot and trips off. The electronic control has its own regulated supply, so its display looks normal the whole time.\n\n' +
+      'The good display said nothing about the power before the board. The shop light ruled out the breaker, and the meter found the drop starting in the cord along the wall. The start relay and the compressor were only passing on what they got. Fridge makers say to plug straight into a wall outlet, with no extension cord or power strip. A real technician checks the voltage at the compressor while it starts.\n\n' +
       'Low voltage shortens a compressor\'s life. Move the fridge or have an outlet added near it.'],
     'ap-defrost': ['How a fridge defrosts itself',
       'A frost-free fridge melts the frost off its freezer coil a few times a day. A timer switches the power from the compressor to a heater under the coil, through a thermostat that stays closed only while the coil is cold. If any of the three quits, frost builds until it blocks the air, and the fresh food side warms first.\n\n' +
-      'Turning the timer back to cooling started the compressor, which cleared the feed into the timer. The defrost output of the timer was the first point without power, so its defrost contact was not closing. Mechanical timers wear out, and they are a cheap and common part. A real technician turns the timer into defrost and reads each part in turn.\n\n' +
+      'Turning the timer back to cooling started the compressor, which showed that power was reaching the timer. The defrost output of the timer was the first point without power, so its defrost contact was not closing. Mechanical timers wear out, and they are a cheap and common part. A real technician turns the timer into defrost and reads each part in turn.\n\n' +
       'Unplug the fridge before you reach behind the kick plate or the freezer panel.'],
     'ap-front': ['Read the board before you buy one',
       'A washer board reports a drain error when the water does not go down in time. The code says what went wrong, not which part caused it: the board, the wires to the pump, the pump itself, or a clog.\n\n' +
-      'The drum turning and the filling cleared the power and the main harness. The pump relay output read normal, so the board was doing its job. Power went down the harness and through the plug, and the meter found it at the pump with nothing pumped: the pump motor had opened. A real technician first cleans the pump filter behind the small door at the bottom front, where coins and socks collect, then checks the pump for continuity.\n\n' +
+      'The drum turned and the tub filled, so the power and the main harness were fine. The pump relay output read normal, so the board was doing its job. Power went down the harness and through the plug, and the meter found it at the pump, yet no water moved: the pump motor had burned out. A real technician first cleans the pump filter behind the small door at the bottom front, where coins and socks collect, then checks the pump with a meter.\n\n' +
       'A new board would not have fixed it. Read the output of a board before you replace it.'],
     'ap-nuke': ['How a microwave makes its heat',
       'A microwave oven runs its light and turntable on house power. To cook, a relay switches on the high voltage section. A transformer steps the power up to about 2,000 volts, a diode and a capacitor double it, and the magnetron turns it into microwaves.\n\n' +
-      'The turntable cleared the outlet and the door switch. The meter found high voltage leaving the capacitor and arriving at the diode, and nothing leaving it toward the magnetron: the diode had opened. HV diodes fail more often than magnetrons, and they cost a small part of the price. A real technician never measures this section live: the oven is unplugged, the capacitor discharged, and the diode checked with a meter made for it.\n\n' +
+      'The turntable ruled out the outlet and the door switch. The meter found high voltage leaving the capacitor and arriving at the diode, and nothing leaving it toward the magnetron: the diode had failed. HV diodes fail more often than magnetrons, and they cost a small part of the price. A real technician never measures this section live: the oven is unplugged, the capacitor discharged, and the diode checked with a meter made for it.\n\n' +
       'The capacitor can hold a deadly charge long after the oven is unplugged. Leave this work to a trained technician.'],
     'ap-dish': ['A board that keeps dying',
       'Every load on a dishwasher control board draws its power through the board: the wash motor, the fill valve, the drain pump and the heater. If one of them draws far too much, it pulls the shared line down, and the parts on the board that carry it overheat and fail.\n\n' +
-      'The washing was low, and the relay line read low too, so the wash side was a victim. The fill test ran as weakly as the wash. Running the drain test showed nothing at the drain, and the meter found the pump lead taking the line down. Its wires had rubbed thin against the frame and were leaking power to it through the damp under the tub, not enough to trip the breaker. It had killed the first board, and the new one was going the same way. A real technician tests the loads on a board before replacing it.\n\n' +
-      'A new board on a shorted load is a comeback. Find what killed the old board first.'],
+      'The washing was weak, and the line after the relay read low too, so the wash side was not to blame. The fill test ran as weakly as the wash. Running the drain test showed nothing at the drain, and the meter found the pump wire taking the line down. Its wires had rubbed thin against the frame and were leaking power to it through the damp under the tub, not enough to trip the breaker. It had killed the first board, and the new one was going the same way. A real technician tests the loads on a board before replacing it.\n\n' +
+      'Wire a new board to a bad load and it will burn out too. Find what killed the old board first.'],
     'ap-high': ['When the house is the problem',
       'Power comes to a US house on two hot legs and a shared neutral. If the neutral connection in the panel or at the service loosens, the two legs stop sharing it evenly. One half of the house can then run well above 120 volts while the other sags.\n\n' +
       'The compressor overload was cutting out because the voltage reaching it was too high, and a new one did the same. With the door open the inside light runs too bright, and the meter found normal voltage at the service and too much after the neutral bar. A real appliance technician checks the outlet voltage first when parts keep failing, and calls an electrician when it is wrong.\n\n' +
       'A loose neutral can burn out electronics all over a house and can start a fire. Work in the panel is for a licensed electrician.'],
     'ap-lock': ['A lock that lets go',
       'A front-loading washer will not turn its drum until the door lock has latched and told the control it is safe. The lock has a small switch inside, and the drum side gets its power through it. When the contacts wear, they open for a moment under vibration, and the drum stops and starts again.\n\n' +
-      'A quick meter reading showed normal voltage at every point, because the average was fine. Watching it over time showed dropouts starting at the lock output while the power going in was steady. A real technician watches the lock signal during a spin, and checks that the door strike lines up, before replacing the lock.\n\n' +
+      'A quick meter reading showed normal voltage at every point, because the average was fine. Watching it over time showed dropouts starting at the lock output while the power going in was steady. A real technician watches the lock signal during a spin, and checks that the door latch lines up, before replacing the lock.\n\n' +
       'Never defeat a door lock. It keeps the door shut while the drum spins at full speed.']
   };
   function job(id, skin, says, rig, more) {
@@ -114,7 +114,7 @@
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 8: protects the kitchen counter circuit.', 2: 'Counter outlet: the outlet the toaster and the microwave share.',
           3: 'Toaster: plugged into the counter outlet.', 4: 'Cord: the microwave cord and plug.', 5: 'Line fuse: a ceramic fuse inside the cabinet that every microwave circuit passes through.',
           6: 'Display: the clock and keypad display.', 7: 'Oven lamp: the lamp inside the oven.' },
-        notes: ['Tip: read what is free first. A device that works clears everything it shares with the ones that stopped.',
+        notes: ['Tip: look at the free readings first. A device that works rules out everything it shares with the ones that stopped.',
           'Symptom: the whole microwave dark, the toaster on the same outlet fine. Check from where the two part ways.'] } },
       { herring: 'Counter outlet' }),
 
@@ -122,14 +122,14 @@
     job('ap-disposal', 'electric', [['Grinding', 'dark'], ['Dishwasher', 'steady']], { title: 'Disposal makes no sound',
       story: 'Flip the switch and there is no grinding, not even a hum. The dishwasher on the same breaker runs fine. I think the motor is burned out.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 1, 'Breaker 10', [0]), p('load', 2, 0, 'Dishwasher', [1]), p('switch', 2, 1, 'Wall switch', [1], { on: 1 }),
-        p('wire', 3, 1, 'Sink outlet', [3]), p('wire', 4, 1, 'Cord', [4]), p('fuse', 5, 1, 'Overload', [5]), p('wire', 6, 1, 'Motor', [6]), p('load', 7, 1, 'Grinding', [7])],
+        p('wire', 3, 1, 'Sink outlet', [3]), p('wire', 4, 1, 'Cord', [4]), p('fuse', 5, 1, 'Overload switch', [5]), p('wire', 6, 1, 'Motor', [6]), p('load', 7, 1, 'Grinding', [7])],
       modules: [], fault: [6, 'dead'],
       manual: {
         system: 'Breaker 10 feeds the dishwasher and the wall switch by the sink. The switch feeds an outlet under the sink, and the disposal plugs into it. Inside the disposal, a heat protector on the bottom of the unit passes power to the motor while it stays cool. The motor turns the grinding plate. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 10: protects the sink circuit.', 2: 'Dishwasher: on the same breaker, wired before the switch.',
           3: 'Wall switch: the disposal switch by the faucet, on.', 4: 'Sink outlet: the switched outlet under the sink.', 5: 'Cord: the disposal cord and plug.',
-          6: 'Overload: the heat protector on the bottom of the disposal.', 7: 'Motor: the disposal motor.', 8: 'Grinding: the grinding plate turning.' },
+          6: 'Overload switch: the heat protector on the bottom of the disposal.', 7: 'Motor: the disposal motor.', 8: 'Grinding: the grinding plate turning.' },
         notes: ['Tip: walk the path in the order the power travels. The trouble sits between the last point with power and the first point without.',
           'Symptom: the disposal silent, the dishwasher fine. Check from the wall switch to the motor.'] } },
       { herring: 'Motor' }),
@@ -155,36 +155,36 @@
     // 4. A chain of heat parts in a row: split it.
     job('ap-dryer', 'electric', [['Heat', 'dark'], ['Drum', 'steady']], { title: 'Dryer turns but stays cold',
       story: 'The dryer runs and the drum turns, but there is no heat and the clothes come out damp. I think the element burned out.',
-      parts: [p('supply', 0, 1, 'Outlet'), p('wire', 1, 1, 'Cord', [0]), p('wire', 2, 1, 'Timer', [1]), p('wire', 3, 0, 'Motor lead', [2]), p('load', 4, 0, 'Drum', [3]),
-        p('wire', 3, 1, 'Cycling stat', [2]), p('fuse', 4, 1, 'High limit', [5]), p('fuse', 5, 1, 'Thermal fuse', [6]), p('wire', 6, 1, 'Element', [7]), p('load', 7, 1, 'Heat', [8])],
+      parts: [p('supply', 0, 1, 'Outlet'), p('wire', 1, 1, 'Cord', [0]), p('wire', 2, 1, 'Timer', [1]), p('wire', 3, 0, 'Motor wire', [2]), p('load', 4, 0, 'Drum', [3]),
+        p('wire', 3, 1, 'Drum thermostat', [2]), p('fuse', 4, 1, 'High limit', [5]), p('fuse', 5, 1, 'Thermal fuse', [6]), p('wire', 6, 1, 'Element', [7]), p('load', 7, 1, 'Heat', [8])],
       modules: [], fault: [7, 'dead'],
       manual: {
         system: 'The outlet feeds the dryer through its cord, and the timer feeds both the drum motor and the heat circuit. The heat circuit is a chain of parts in a row behind the back panel. Power passes the cycling thermostat, the high limit and a one-time safety cutoff, then the element. The element heats only when every part in the chain passes power.',
         modules: {},
         parts: { 0: 'Outlet: the dryer outlet.', 1: 'Cord: the dryer cord and plug.', 2: 'Timer: runs the cycle and feeds the motor and the heat circuit.',
-          3: 'Motor lead: timer to the drum motor.', 4: 'Drum: the drum turning.', 5: 'Cycling stat: holds the drum air at the set heat by switching on and off.',
+          3: 'Motor wire: timer to the drum motor.', 4: 'Drum: the drum turning.', 5: 'Drum thermostat: holds the drum air at the set heat by switching on and off.',
           6: 'High limit: opens if the air gets too hot, and closes again when it cools.', 7: 'Thermal fuse: the one-time cutoff, which opens for good if the heat ever runs away.',
           8: 'Element: the heating coil.', 9: 'Heat: the heat in the drum.' },
-        notes: ['Tip: on a long chain with no readings along it, test near the middle. Each test clears half of what is left.',
+        notes: ['Tip: on a long chain with no readings along it, test near the middle. Each test rules out half of what is left.',
           'Symptom: the drum turns, no heat. Causes: anything in the heat chain.'] } },
       { herring: 'Element' }),
 
-    // 5. The broil side works, so everything the two sides share is cleared.
+    // 5. The broil side works, so everything the two sides share is fine.
     job('ap-oven', 'electric', [['Bake heat', 'dark'], ['Broil heat', 'steady']], { title: 'Oven heats only on top',
       story: 'Preheat takes forever and cakes burn on top. There is broil heat from the top, but no bake heat from the bottom. The bake element must be done for.',
       parts: [p('supply', 0, 2, 'Panel'), p('fuse', 1, 2, 'Range breaker', [0]), p('wire', 2, 2, 'Terminal block', [1]), p('buffer', 3, 1, 'Bake relay', [2]), p('buffer', 3, 3, 'Broil relay', [2]),
-        p('wire', 4, 1, 'Bake lead', [3]), p('wire', 4, 3, 'Broil lead', [4]), p('wire', 5, 1, 'Bake element', [5]), p('wire', 5, 3, 'Broil element', [6]),
+        p('wire', 4, 1, 'Bake wire', [3]), p('wire', 4, 3, 'Broil wire', [4]), p('wire', 5, 1, 'Bake element', [5]), p('wire', 5, 3, 'Broil element', [6]),
         p('load', 6, 1, 'Bake heat', [7]), p('load', 6, 3, 'Broil heat', [8])],
       modules: [{ id: 'board', name: 'Control board', line: 'The oven control behind the back panel, with the bake and broil relays. Its outputs can be checked without opening it.', parts: [3, 4] }],
       fault: [5, 'dead'],
       manual: {
-        system: 'The range breaker feeds the terminal block behind the range. On the control board, a bake relay and a broil relay each switch power to their own element, through its own lead. During preheat the board runs both elements together. Each heat shows what its element gives.',
+        system: 'The range breaker feeds the terminal block behind the range. On the control board, a bake relay and a broil relay each switch power to their own element, through its own wire. During preheat the board runs both elements together. Each heat shows what its element gives.',
         modules: { board: 'Control board: the bake and broil relays. Their outputs can be checked from outside; open it to reach the relays.' },
         parts: { 0: 'Panel: the house supply.', 1: 'Range breaker: the double breaker for the range.', 2: 'Terminal block: the screw terminals where the cord meets the range.',
           3: 'Bake relay: switches power to the bake side.', 4: 'Broil relay: switches power to the broil side.',
-          5: 'Bake lead: the wire from the board to the bake element.', 6: 'Broil lead: the wire from the board to the broil element.',
+          5: 'Bake wire: the wire from the board to the bake element.', 6: 'Broil wire: the wire from the board to the broil element.',
           7: 'Bake element: the bottom element, under the oven floor.', 8: 'Broil element: the top element.', 9: 'Bake heat: the heat from the bottom.', 10: 'Broil heat: the heat from the top.' },
-        notes: ['Tip: when one of two matching paths works, everything they share is cleared. Look only at what the one that stopped has to itself.',
+        notes: ['Tip: when one of two matching paths works, everything they share is fine. Look only at what the one that stopped has to itself.',
           'Symptom: top heat fine, bottom cold. Causes: anything on the bake side, from its relay to its heat.'] } },
       { herring: 'Bake element', decoy: 'board' }),
 
@@ -196,31 +196,31 @@
         p('wire', 5, 2, 'Start relay', [5]), p('wire', 6, 2, 'Compressor', [8]), p('load', 7, 2, 'Cooling', [9])],
       modules: [], fault: [4, 'weak'],
       manual: {
-        system: 'Breaker 3 feeds the shop light and the garage outlet. A cord from the outlet runs along the wall to a power strip, and the fridge plugs into the strip. Inside the fridge, a small power supply on the control board brings any live feed up to a normal level for the display. The start relay passes the feed on to the compressor, and the cooling shows what the compressor gets.',
+        system: 'Breaker 3 feeds the shop light and the garage outlet. A cord from the outlet runs along the wall to a power strip, and the fridge plugs into the strip. Inside the fridge, a small power supply on the control board brings even low power up to normal for the display. The start relay passes the feed on to the compressor, and the cooling shows what the compressor gets.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 3: protects the garage circuit.', 2: 'Shop light: on the same breaker.', 3: 'Garage outlet: the outlet by the door.',
           4: 'Extension cord: the orange cord along the wall.', 5: 'Power strip: the strip at the end of the cord, where the fridge plugs in.',
-          6: 'Board supply: brings any live feed up to normal level for the display.', 7: 'Display: the temperature display on the door.',
+          6: 'Board supply: brings even low power up to normal for the display.', 7: 'Display: the temperature display on the door.',
           8: 'Start relay: on the side of the compressor; it passes the feed to the compressor windings.', 9: 'Compressor: the compressor at the back.', 10: 'Cooling: the cold the compressor makes.' },
         notes: ['Tip: a regulator makes everything after it look normal. A good display says nothing about the feed before it.',
           'Symptom: poor cooling with a normal display. Causes: anything from the garage outlet to the compressor.'] } },
       { herring: 'Compressor' }),
 
-    // 7. Turn the timer back to cooling: if the compressor runs, the feed into the timer is cleared.
+    // 7. Turn the timer back to cooling: if the compressor runs, the feed into the timer is fine.
     job('ap-defrost', 'electric', [['Defrost heat', 'dark'], ['Compressor', 'dark'], ['Fridge light', 'steady']], { title: 'Frosted freezer coil',
       story: 'The freezer coil is a block of ice. I turned the timer by hand: the fridge light is on and the compressor stopped, but there is no defrost heat. The defrost heater under the coil must be gone.',
       parts: [p('supply', 0, 1, 'Outlet'), p('wire', 1, 1, 'Cord', [0]), p('switch', 2, 0, 'Door switch', [1], { on: 1 }), p('load', 3, 0, 'Fridge light', [2]),
-        p('wire', 2, 2, 'Timer feed', [1]), p('switch', 3, 1, 'Cool contact', [4], { on: 0 }), p('wire', 4, 1, 'Compressor lead', [5]), p('load', 5, 1, 'Compressor', [6]),
-        p('switch', 3, 3, 'Defrost contact', [4], { on: 1 }), p('wire', 4, 3, 'Defrost stat', [8]), p('wire', 5, 3, 'Defrost heater', [9]), p('load', 6, 3, 'Defrost heat', [10])],
+        p('wire', 2, 2, 'Timer feed', [1]), p('switch', 3, 1, 'Cool contact', [4], { on: 0 }), p('wire', 4, 1, 'Compressor wire', [5]), p('load', 5, 1, 'Compressor', [6]),
+        p('switch', 3, 3, 'Defrost contact', [4], { on: 1 }), p('wire', 4, 3, 'Coil thermostat', [8]), p('wire', 5, 3, 'Defrost heater', [9]), p('load', 6, 3, 'Defrost heat', [10])],
       modules: [{ id: 'timer', name: 'Defrost timer', line: 'The timer behind the kick plate. Its contacts can be turned with a screwdriver, and its outputs read from outside.', parts: [4, 5, 8] }],
       fault: [8, 'dead'],
       manual: {
         system: 'The outlet feeds the fridge through its cord, and the door switch runs the fridge light. The defrost timer has two contacts fed from one point. In cooling it feeds the compressor, and in defrost it feeds the defrost circuit instead. The defrost circuit runs through a thermostat clipped to the coil, which passes power while the coil is cold, to the heater under the coil.',
         modules: { timer: 'Defrost timer: the feed into the timer and its cool and defrost contacts. Open it to reach the feed inside.' },
         parts: { 0: 'Outlet: the kitchen outlet.', 1: 'Cord: the fridge cord and plug.', 2: 'Door switch: turns the light on with the door open.', 3: 'Fridge light: the light inside.',
-          4: 'Timer feed: power into the timer and its motor.', 5: 'Cool contact: feeds the compressor during cooling. Open now, in defrost.', 6: 'Compressor lead: timer to the compressor.',
+          4: 'Timer feed: power into the timer and its motor.', 5: 'Cool contact: feeds the compressor during cooling. Open now, in defrost.', 6: 'Compressor wire: timer to the compressor.',
           7: 'Compressor: runs the cooling.', 8: 'Defrost contact: feeds the defrost circuit during defrost. Turned on now.',
-          9: 'Defrost stat: clipped to the coil, closed while the coil is cold.', 10: 'Defrost heater: the heater under the freezer coil.', 11: 'Defrost heat: heat at the coil.' },
+          9: 'Coil thermostat: clipped to the coil, closed while the coil is cold.', 10: 'Defrost heater: the heater under the freezer coil.', 11: 'Defrost heat: heat at the coil.' },
         notes: ['Tip: change one thing and watch what follows. Turning the timer back to cooling tells you about everything the two sides share.',
           'Symptom: in defrost, no heat at the coil. Causes: the timer, the thermostat on the coil, or the heater.'] } },
       { herring: 'Defrost heater' }),
@@ -238,9 +238,9 @@
         modules: { board: 'Control board: the motor relay, the fill relay and the pump relay. Their outputs can be checked from outside; open it to reach the relays.' },
         parts: { 0: 'Outlet: the laundry outlet.', 1: 'Cord: the washer cord and plug.', 2: 'Main harness: the wiring from the cord to the control board.', 3: 'Motor relay: switches the drum motor.',
           4: 'Motor: the drum motor.', 5: 'Drum: the drum turning.', 6: 'Pump relay: switches the pump.',
-          7: 'Pump harness: the wires down to the pump. Behind the front panel: probing it costs one more.', 8: 'Drain pump: pumps the water out to the standpipe.', 9: 'Draining: water going out.',
+          7: 'Pump harness: the wires down to the pump. Behind the front panel: testing it costs one extra test.', 8: 'Drain pump: pumps the water out to the standpipe.', 9: 'Draining: water going out.',
           10: 'Fill relay: switches the fill valve.', 11: 'Fill valve: lets water in while its relay is on.', 12: 'Filling: water coming in.', 13: 'Pump plug: the connector where the harness meets the pump.' },
-        notes: ['Tip: read the box before you open or swap it. If its output is good, the box is cleared.',
+        notes: ['Tip: read the box before you open or swap it. If its output is good, the box is good.',
           'Symptom: fills and tumbles but the water stays in. Causes: anything from the pump relay to the water going out.'] } },
       { herring: 'Control board', decoy: 'board' }),
 
@@ -255,10 +255,10 @@
         system: 'The outlet feeds the microwave through the door switch. The turntable runs whenever the oven runs. The cook relay feeds the high voltage section: the transformer steps the power up, the diode and the capacitor double it, and the magnetron turns it into microwaves. Every part of the high voltage section sits behind a cover and has to be discharged first.',
         modules: {},
         parts: { 0: 'Outlet: the break room outlet.', 1: 'Door switch: closed with the door shut.', 2: 'Turntable: the plate turning.',
-          3: 'Cook relay: switches on the high voltage section when cooking starts.', 4: 'HV transformer: steps the power up. Behind a discharge cover: probing it costs one more.',
-          5: 'HV capacitor: with the diode, doubles the transformer output. Behind a discharge cover: probing it costs one more.',
-          6: 'HV diode: with the capacitor, doubles the transformer output for the magnetron. Behind a discharge cover: probing it costs one more.',
-          7: 'Magnetron: turns the high voltage into microwaves. Behind a discharge cover: probing it costs one more.', 8: 'Heating: the heat in the food.' },
+          3: 'Cook relay: switches on the high voltage section when cooking starts.', 4: 'HV transformer: steps the power up. Behind a discharge cover: testing it costs one extra test.',
+          5: 'HV capacitor: with the diode, doubles the transformer output. Behind a discharge cover: testing it costs one extra test.',
+          6: 'HV diode: with the capacitor, doubles the transformer output for the magnetron. Behind a discharge cover: testing it costs one extra test.',
+          7: 'Magnetron: turns the high voltage into microwaves. Behind a discharge cover: testing it costs one extra test.', 8: 'Heating: the heat in the food.' },
         notes: ['Tip: the customer\'s guess is a lead, not a fact. Check what it would show before you buy the part.',
           'Symptom: it runs and turns, no heat. Causes: anything from the cook relay to the magnetron.'] } },
       { herring: 'Magnetron' }),
@@ -267,62 +267,62 @@
     job('ap-dish', 'electric', [['Washing', 'dim'], ['Display', 'steady']], { title: 'Dishwasher washes slow again',
       story: 'The washing sounds slow and the dishes come out dirty, though the display looks normal. We had a new control board put in last month for the same thing.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 1, 'Breaker 12', [0]), p('wire', 2, 1, 'Junction box', [1]), p('switch', 3, 1, 'Door latch', [2], { on: 1 }),
-        p('regulator', 4, 0, 'Board supply', [3]), p('load', 5, 0, 'Display', [4]), p('buffer', 4, 2, 'Main relay', [3]), p('wire', 5, 1, 'Wash lead', [6]),
-        p('wire', 6, 1, 'Wash motor', [7]), p('load', 7, 1, 'Washing', [8]), p('wire', 5, 3, 'Pump lead', [6], { b: 1 }), p('switch', 6, 3, 'Drain test', [10], { on: 0 }),
-        p('load', 7, 3, 'Draining', [11]), p('wire', 5, 4, 'Heater lead', [6], { b: 1 }), p('switch', 6, 4, 'Heat test', [13], { on: 0 }), p('load', 7, 4, 'Drying', [14]),
-        p('wire', 5, 2, 'Fill lead', [6], { b: 1 }), p('switch', 6, 2, 'Fill test', [16], { on: 0 }), p('load', 7, 2, 'Filling', [17])],
+        p('regulator', 4, 0, 'Board supply', [3]), p('load', 5, 0, 'Display', [4]), p('buffer', 4, 2, 'Main relay', [3]), p('wire', 5, 1, 'Wash wire', [6]),
+        p('wire', 6, 1, 'Wash motor', [7]), p('load', 7, 1, 'Washing', [8]), p('wire', 5, 3, 'Pump wire', [6], { b: 1 }), p('switch', 6, 3, 'Drain test', [10], { on: 0 }),
+        p('load', 7, 3, 'Draining', [11]), p('wire', 5, 4, 'Heater wire', [6], { b: 1 }), p('switch', 6, 4, 'Heat test', [13], { on: 0 }), p('load', 7, 4, 'Drying', [14]),
+        p('wire', 5, 2, 'Fill wire', [6], { b: 1 }), p('switch', 6, 2, 'Fill test', [16], { on: 0 }), p('load', 7, 2, 'Filling', [17])],
       modules: [{ id: 'board', name: 'Control board', line: 'The dishwasher control in the door, with its supply and the main relay. Its outputs can be checked without opening it.', parts: [4, 6] }],
       fault: [10, 'short'], kills: [{ m: 0 }],
       manual: {
-        system: 'Breaker 12 feeds the dishwasher through the junction box and the door latch. On the control board, a small supply brings any live feed up to a normal level for the display. The main relay on the board powers the wash motor, the fill valve, the drain pump and the heater. The service test can run the fill, the drain and the heat one at a time. Each device shows what reaches it.',
+        system: 'Breaker 12 feeds the dishwasher through the junction box and the door latch. On the control board, a small supply brings even low power up to normal for the display. The main relay on the board powers the wash motor, the fill valve, the drain pump and the heater. The service test can run the fill, the drain and the heat one at a time. Each device shows what reaches it.',
         modules: { board: 'Control board: the display supply and the main relay. Their outputs can be checked from outside; open it to reach them.' },
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 12: protects the dishwasher circuit.', 2: 'Junction box: where the house cable meets the dishwasher, behind the kick plate.',
-          3: 'Door latch: closed with the door shut.', 4: 'Board supply: brings any live feed up to normal level for the display.', 5: 'Display: the buttons and lights on the door.',
-          6: 'Main relay: brings its feed up to normal level for the wash motor, the fill valve, the pump and the heater.', 7: 'Wash lead: main relay to the wash motor.', 8: 'Wash motor: drives the spray arms.',
-          9: 'Washing: the spray inside the tub.', 10: 'Pump lead: main relay to the drain pump, under the tub. Buried: probing it costs one more.',
+          3: 'Door latch: closed with the door shut.', 4: 'Board supply: brings even low power up to normal for the display.', 5: 'Display: the buttons and lights on the door.',
+          6: 'Main relay: brings its feed up to normal level for the wash motor, the fill valve, the pump and the heater.', 7: 'Wash wire: main relay to the wash motor.', 8: 'Wash motor: drives the spray arms.',
+          9: 'Washing: the spray inside the tub.', 10: 'Pump wire: main relay to the drain pump, under the tub. Buried: testing it costs one extra test.',
           11: 'Drain test: runs the drain pump in the service test, off now.', 12: 'Draining: water going out.',
-          13: 'Heater lead: main relay to the heater, under the tub. Buried: probing it costs one more.', 14: 'Heat test: runs the heater in the service test, off now.',
-          15: 'Drying: heat from the heater.', 16: 'Fill lead: main relay to the fill valve, under the tub. Buried: probing it costs one more.',
+          13: 'Heater wire: main relay to the heater, under the tub. Buried: testing it costs one extra test.', 14: 'Heat test: runs the heater in the service test, off now.',
+          15: 'Drying: heat from the heater.', 16: 'Fill wire: main relay to the fill valve, under the tub. Buried: testing it costs one extra test.',
           17: 'Fill test: opens the fill valve in the service test, off now.', 18: 'Filling: water coming in.' },
-        notes: ['Tip: when a new part goes the same way as the old one, it may be a victim. Look at everything else on the line it feeds.',
-          'Symptom: the washing low with a new board. Causes: the main relay, the wash side, or anything else on the relay line.'] } },
+        notes: ['Tip: when a new part goes the same way as the old one, it may not be the cause. Look at everything else on the line it feeds.',
+          'Symptom: the washing weak with a new board. Causes: the main relay, the wash side, or anything else on the relay line.'] } },
       { herring: 'Control board', decoy: 'board' }),
 
     // 11. The new overload cuts out again: the voltage reaching it comes from the house. Replacing the overload is a comeback.
     job('ap-high', 'electric', [['Cooling', 'flickering'], ['Display', 'steady']], { title: 'Fridge keeps clicking off',
-      story: 'The fridge compressor clicks on and off all day, so the cooling comes and goes. The display looks normal. A tech put in a new overload last month and it is doing it again.',
+      story: 'The fridge compressor clicks on and off all day, so the cooling comes and goes. The display looks normal. A tech put in a new overload switch last month and it is doing it again.',
       modes2: 1,
       parts: [p('supply', 0, 1, 'Service'), p('wire', 1, 1, 'Neutral bar', [0], { b: 1 }), p('wire', 2, 1, 'Kitchen run', [1], { b: 1 }), p('wire', 3, 1, 'Outlet', [2]),
         p('wire', 4, 1, 'Fridge cord', [3]), p('regulator', 5, 0, 'Board supply', [4]), p('load', 6, 0, 'Display', [5]), p('switch', 5, 1, 'Door switch', [4], { on: 0 }),
-        p('load', 6, 1, 'Inside light', [7]), p('limit', 5, 2, 'Overload', [4]), p('wire', 6, 2, 'Compressor', [9]), p('load', 7, 2, 'Cooling', [10])],
+        p('load', 6, 1, 'Inside light', [7]), p('limit', 5, 2, 'Overload switch', [4]), p('wire', 6, 2, 'Compressor', [9]), p('load', 7, 2, 'Cooling', [10])],
       modules: [], fault: [1, 'high'], kills: [{ p: 9 }],
       manual: {
-        system: 'The service feeds the house panel, and the kitchen run carries one circuit from the panel to the fridge outlet. Inside the fridge, a small supply on the board brings any live feed to a normal level for the display. The door switch runs the inside light while the door is open. An overload on the compressor passes power while the level is at or below normal, and cuts out and resets above it.',
+        system: 'The service feeds the house panel, and the kitchen run carries one circuit from the panel to the fridge outlet. Inside the fridge, a small supply on the board brings even low power up to normal for the display. The door switch runs the inside light while the door is open. An overload on the compressor passes power while the voltage is at or below normal, and cuts out and resets above it.',
         modules: {},
-        parts: { 0: 'Service: the power company supply.', 1: 'Neutral bar: where the neutral wires land in the panel. Inside the panel: probing it costs one more.',
-          2: 'Kitchen run: the circuit from the panel to the kitchen. In the wall: probing it costs one more.', 3: 'Outlet: the outlet behind the fridge.', 4: 'Fridge cord: the fridge cord and plug.',
-          5: 'Board supply: brings any live feed to normal level for the display.', 6: 'Display: the temperature display on the door.',
+        parts: { 0: 'Service: the power company supply.', 1: 'Neutral bar: where the neutral wires land in the panel. Inside the panel: testing it costs one extra test.',
+          2: 'Kitchen run: the circuit from the panel to the kitchen. In the wall: testing it costs one extra test.', 3: 'Outlet: the outlet behind the fridge.', 4: 'Fridge cord: the fridge cord and plug.',
+          5: 'Board supply: brings even low power up to normal for the display.', 6: 'Display: the temperature display on the door.',
           7: 'Door switch: turns the light on with the door open. The door is shut now.', 8: 'Inside light: the light in the fresh food side.',
-          9: 'Overload: on the compressor, set to cut out above normal level. Installed last month.', 10: 'Compressor: the compressor motor.', 11: 'Cooling: cold air from the vents.' },
+          9: 'Overload switch: on the compressor, set to cut out above normal level. Installed last month.', 10: 'Compressor: the compressor motor.', 11: 'Cooling: cold air from the vents.' },
         notes: ['Tip: when a new part fails the same way as the old one, it may be doing its job. Find what is pushing it past its setting.',
           'Symptom: an overload that keeps cutting out. Causes: its own setting, or too much reaching it.'] } },
-      { herring: 'Overload' }),
+      { herring: 'Overload switch' }),
 
     // 12. The level is right everywhere; only watching it says where the dropouts start.
     job('ap-lock', 'electric', [['Drum', 'flickering'], ['Draining', 'steady'], ['Display', 'steady']], { title: 'Washer stops and starts',
       story: 'In the spin the drum keeps stopping and starting, and the clothes come out soaked. Draining works and the display is fine. I think the motor is wearing out.',
       parts: [p('supply', 0, 1, 'Outlet'), p('wire', 1, 1, 'Cord', [0]), p('regulator', 2, 0, 'Board supply', [1]), p('load', 3, 0, 'Display', [2]), p('switch', 2, 1, 'Door lock', [1], { on: 1 }),
         p('wire', 3, 1, 'Lock harness', [4]), p('buffer', 4, 1, 'Motor control', [5]), p('wire', 5, 1, 'Motor harness', [6]), p('wire', 6, 1, 'Motor', [7]), p('load', 7, 1, 'Drum', [8]),
-        p('wire', 2, 2, 'Pump lead', [1]), p('load', 3, 2, 'Draining', [10])],
+        p('wire', 2, 2, 'Pump wire', [1]), p('load', 3, 2, 'Draining', [10])],
       modules: [{ id: 'mcu', name: 'Motor control box', line: 'The box under the tub that holds the motor control. Its output can be checked without opening it.', parts: [6] }],
       fault: [4, 'gappy'],
       manual: {
         system: 'The outlet feeds the washer through its cord. A small supply on the main board runs the display, and the pump runs straight from the cord. The drum side runs through the lock on the door, which passes power only while it is locked, then through the motor control to the motor. The motor control brings its feed up to a normal level for the motor.',
         modules: { mcu: 'Motor control box: holds the board that runs the motor. Its output can be checked from outside; open it to reach the board.' },
-        parts: { 0: 'Outlet: the laundry outlet.', 1: 'Cord: the washer cord and plug.', 2: 'Board supply: runs the display from any live feed, at normal level.', 3: 'Display: the buttons and countdown.',
+        parts: { 0: 'Outlet: the laundry outlet.', 1: 'Cord: the washer cord and plug.', 2: 'Board supply: runs the display at normal brightness, even on low power.', 3: 'Display: the buttons and countdown.',
           4: 'Door lock: locks the door for the cycle and passes power to the drum side while locked.', 5: 'Lock harness: door lock to the motor control.',
           6: 'Motor control: the board that runs the motor. It brings its feed up to normal level for the motor.', 7: 'Motor harness: motor control to the motor.', 8: 'Motor: the drum motor.', 9: 'Drum: the drum turning.',
-          10: 'Pump lead: cord to the drain pump.', 11: 'Draining: water going out.' },
+          10: 'Pump wire: cord to the drain pump.', 11: 'Draining: water going out.' },
         notes: ['Tip: when the level is right and it still stops and starts, a quick reading says nothing. Watch the power over time, point by point.',
           'Symptom: the drum stops and starts, the pump and the display fine. Causes: anything on the drum side.'] } },
       { herring: 'Motor', decoy: 'mcu' })

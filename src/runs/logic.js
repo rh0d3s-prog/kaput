@@ -11,7 +11,7 @@
     id: 'fj-lg-float', shop: 'logic', grade: 4,
     title: 'New float switch over the lunch stop',
     story: 'The rinse tank\'s level control has been overfilling. Swap its float switch while the line is stopped for lunch, and have the line running again by 1:00.',
-    scene: 'A parts-washing line in a small plant. The rinse tank has a heater, a fill valve and a float switch that tells the level relay when to stop filling. Stores sent up a spare float from the shelf. The drain was slow to empty the last time the tank was cleaned.',
+    scene: 'A parts-washing line in a small plant. The rinse tank has a heater, a fill valve and a float switch that tells the level relay when to stop filling. The storeroom sent up a spare float from the shelf. The drain was slow to empty the last time the tank was cleaned.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 5, unit: 'min', start: 720 }, ticks: 14,
     words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
@@ -21,7 +21,7 @@
     ],
     steps: [
       { id: 'drain', name: 'Drain the rinse tank', on: ['tank'], dur: 3, line: 'Open the drain valve to the floor drain.' },
-      { id: 'lock', name: 'Lock out the tank panel', on: ['you'], dur: 1, line: 'Heater and pump off, your lock on, test it dead.' },
+      { id: 'lock', name: 'Lock out the tank panel', on: ['you'], dur: 1, line: 'Heater and pump off, your lock on, then check for no power.' },
       { id: 'swap', name: 'Swap the float switch', on: ['you', 'helper'], dur: 2, after: ['drain'], uses: ['float'], line: 'The helper holds the cover plate; you move the wires.' },
       { id: 'wire', name: 'Check the level logic', on: ['you'], dur: 1, after: ['swap'], line: 'Meter the float through the relay to the fill valve.' },
       { id: 'fill', name: 'Refill the tank', on: ['tank'], dur: 3, after: ['swap'] },
@@ -40,7 +40,7 @@
     checks: [
       { id: 'look', name: 'Look at the spare', dur: 0, cost: 0, line: 'Out of the box, under the light.', reads: { '': 'Clean, the right part number, the leads intact.', badfloat: 'Clean, the right part number, the leads intact.' } },
       { id: 'bench', name: 'Bench-test the spare', on: ['you'], dur: 1, cost: 0, line: 'A meter on the contact, lifting and dropping the float.', reads: { '': 'The contact closes as the float lifts and opens as it drops, every time.', badfloat: 'The contact closes as the float lifts, and once in three drops stays closed.' } },
-      { id: 'flow', name: 'Pour a bucket down the drain', dur: 0, cost: 0, line: 'Into the tank drain\'s floor gully, the same line.', reads: { '': 'It runs away at once with a swirl.', slowdrain: 'It stands in the gully a while before it goes.' } }
+      { id: 'flow', name: 'Pour a bucket down the drain', dur: 0, cost: 0, line: 'Into the floor drain that the tank empties to.', reads: { '': 'It runs away at once with a swirl.', slowdrain: 'It stands there a while before it goes.' } }
     ],
     how: ['How a float runs a fill valve', 'A float switch is a contact that a floating weight opens or closes. The level relay reads it: low, open the fill valve; high, shut it. A contact that sticks shut tells the relay the tank is still low, so it keeps filling. A meter on the contact while you lift and drop the float shows it; a look does not. And always lock out the heater before the water goes: an element out of water burns out.']
   });
@@ -51,7 +51,7 @@
     id: 'fj-lg-battery', shop: 'logic', grade: 4,
     title: 'Before the power goes off',
     story: 'The site is cutting the power for switchgear work. A controller on the mixing line shows a battery warning. Get it safely through the cut and running again by 11:00.',
-    scene: 'A paint plant at 9:00 in the morning. The old controller keeps its program in memory that needs power or a battery. Stores found a spare battery in a drawer, sealed, and an empty memory card from another line. The switch room will cut the power when you tell them to, and the last cut dragged on.',
+    scene: 'A paint plant at 9:00 in the morning. The old controller keeps its program in memory that needs power or a battery. The storeroom found a spare battery in a drawer, sealed, and an empty memory card from another line. The switch room will cut the power when you tell them to, and the last cut dragged on.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 10, unit: 'min', start: 540 }, ticks: 14,
     words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
@@ -75,7 +75,7 @@
     faults: [
       { id: 'flat', name: 'The spare battery was run down', k: 'bad', stock: 'batt', loss: 5, why: 'Years in the drawer had used it up. It showed full voltage on a meter and gave way under load, so the memory cleared in the middle of the cut.' },
       { id: 'blank', name: 'The memory card was bad', k: 'bad', stock: 'card', loss: 3, why: 'The card took the program and lost parts of it. The spare copy in the cabinet door is no copy at all, and nobody will know until the day it is needed.' },
-      { id: 'late', name: 'The switch room ran long', k: 'slow', lane: 'site', add: 2, why: 'A breaker truck would not rack in, so the power stayed off longer than planned.' }
+      { id: 'late', name: 'The switch room ran long', k: 'slow', lane: 'site', add: 2, why: 'A big breaker would not slide back into place, so the power stayed off longer than planned.' }
     ],
     checks: [
       { id: 'volts', name: 'Meter the spare battery', dur: 0, cost: 0, line: 'Red and black on the two ends, nothing connected.', reads: { '': 'Reads 3.6 volts.', flat: 'Reads 3.6 volts.' } },
@@ -93,7 +93,7 @@
     id: 'fj-lg-guard', shop: 'logic', grade: 5,
     title: 'New guard relay before the early shift',
     story: 'A press is getting a new safety relay and a new 24 volt supply for its door switches. Put them in, load the new program, test every door, and run by 7:00.',
-    scene: 'A metal shop at 5 am. The press has three guard doors; the safety relay stops it if any door opens. The controller program was changed for the new relay. Stores bought this order of parts in a hurry, and the old cable to the controller loads programs slowly some days.',
+    scene: 'A metal shop at 5 am. The press has three guard doors; the safety relay stops it if any door opens. The controller program was changed for the new relay. The storeroom bought these parts in a hurry, and the old cable to the controller loads programs slowly some days.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 15, unit: 'min', start: 300 }, ticks: 10,
     words: { card: 'Work order', stock: 'Parts', checks: 'Look and test' },
@@ -104,7 +104,7 @@
     ],
     steps: [
       { id: 'pull', name: 'Pull the old relay, supply', on: ['you', 'helper'], dur: 1, line: 'Label every wire before it comes off.' },
-      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Press drive disconnect off, your lock on, test it dead. The controller keeps its own supply.' },
+      { id: 'lock', name: 'Lock out the press', on: ['you'], dur: 1, line: 'Press power switched off, your lock on, then check for no power. The controller keeps its own supply.' },
       { id: 'fit', name: 'Put in the new relay and supply', on: ['you', 'helper'], dur: 2, after: ['pull'], uses: ['relay', 'psu'], line: 'On the rail, wired to the labels.' },
       { id: 'load', name: 'Load the new program', on: ['plc'], dur: 2, after: ['fit'], line: 'From the laptop, over the cable.' },
       { id: 'doors', name: 'Wire the door switches', on: ['you'], dur: 2, after: ['fit'], line: 'Two channels from each door to the relay.' },
@@ -123,7 +123,7 @@
     ],
     cases: [[], ['badrelay'], ['badpsu'], ['slowload'], ['badrelay', 'slowload'], ['badpsu', 'slowload']],
     checks: [
-      { id: 'receipt', name: 'Read the stores receipt', dur: 0, cost: 0, line: 'Who each part was bought from.', reads: { '': 'Both from the usual distributor.', badrelay: 'One line is from a seller stores have not used before; the part number is smudged.', badpsu: 'One line is from a seller stores have not used before; the part number is smudged.' } },
+      { id: 'receipt', name: 'Read the stores receipt', dur: 0, cost: 0, line: 'Who each part was bought from.', reads: { '': 'Both from the usual distributor.', badrelay: 'One line is from a seller the storeroom has not used before; the part number is smudged.', badpsu: 'One line is from a seller the storeroom has not used before; the part number is smudged.' } },
       { id: 'bench', name: 'Bench-test the relay', on: ['you'], dur: 1, cost: 0, line: 'Open both channels together and watch them drop.', reads: { '': 'Both channels drop together.', badrelay: 'One channel drops a beat after the other.' } },
       { id: 'load', name: 'Load-test the supply', on: ['helper'], dur: 1, cost: 0, line: 'A meter on the output with a test load on.', reads: { '': 'Steady at 24 volts with the load on.', badpsu: 'Sags to 21 volts with the load on.' } }
     ],
@@ -148,8 +148,8 @@
     ],
     steps: [
       { id: 'pull', name: 'Lift out the old drive', on: ['you', 'hoist'], dur: 1, line: 'Wires labeled, bolts out, down on the cart. The blower stops here.' },
-      { id: 'lock', name: 'Lock out and wait', on: ['you'], dur: 1, line: 'Disconnect off, your lock on, then wait for the charge inside to drain and test it dead.' },
-      { id: 'mount', name: 'Mount and wire the spare', on: ['you', 'helper', 'hoist'], dur: 2, after: ['pull'], uses: ['drive'], line: 'The hoist holds it, the helper bolts, you land the wires to the labels.' },
+      { id: 'lock', name: 'Lock out and wait', on: ['you'], dur: 1, line: 'Disconnect off, your lock on, then wait for the charge inside to drain and check for no voltage.' },
+      { id: 'mount', name: 'Mount and wire the spare', on: ['you', 'helper', 'hoist'], dur: 2, after: ['pull'], uses: ['drive'], line: 'The hoist holds it, the helper bolts, you connect the wires by their labels.' },
       { id: 'set', name: 'Load the settings', on: ['you'], dur: 1, after: ['mount'], uses: ['keypad'], line: 'Keypad on, settings copied into the drive.' },
       { id: 'bump', name: 'Bump the motor', on: ['you', 'helper'], dur: 1, after: ['set'], opt: true, line: 'A touch of power with the helper watching which way the shaft turns.' },
       { id: 'run', name: 'Bring the air back up', on: ['you'], dur: 1, after: ['set'], line: 'Slowly up to speed, watching the pressure at the tank.' }
@@ -161,7 +161,7 @@
       { k: 'by', a: 'run', t: 10, loss: 2, why: 'The big morning flow reaches the tank at 11:20, and it needs full air to meet it.' }
     ],
     faults: [
-      { id: 'asleep', name: 'The spare had sat too long', k: 'bad', stock: 'drive', loss: 6, why: 'The capacitors inside a drive go soft when it sits for years with no power. Put straight on the line, they popped within the hour and the blower stopped again.' },
+      { id: 'asleep', name: 'The spare had sat too long', k: 'bad', stock: 'drive', loss: 6, why: 'The capacitors inside a drive go soft when it sits for years with no power. Given full power all at once, they popped within the hour and the blower stopped again.' },
       { id: 'wrongset', name: 'The keypad held another motor\'s numbers', k: 'bad', stock: 'keypad', loss: 4, why: 'The keypad had last been used on a small mixer. The drive held the blower to the mixer\'s current and cut out every few minutes.' },
       { id: 'tired', name: 'The hoist was low on charge', k: 'slow', lane: 'hoist', add: 1, why: 'On a low battery the hoist crept, and every lift took twice as long.' }
     ],
@@ -184,7 +184,7 @@
     id: 'fj-lg-voter', shop: 'logic', grade: 6,
     title: 'Three alarms at once, and no fire',
     story: 'A gas turbine tripped on fire, gas and stop all at once. No fire, no gas, nobody pressed stop. It has tripped twice this month. Have it back on line by 10:00.',
-    scene: 'A turbine on a two-out-of-three safety system: three controllers, R, S and T, vote on every signal, so one bad channel should never trip it. The fire, gas and stop inputs share one field junction box on the skid, which is hosed down every morning. The sync alarms from R in the log were cleared last week as nuisance.',
+    scene: 'A turbine on a two-out-of-three safety system: three controllers, R, S and T, vote on every signal, so one bad channel should never trip it. The fire, gas and stop inputs share one junction box on the turbine\'s steel base, the skid, hosed down every morning. The sync alarms from R in the log were cleared last week as nuisance.',
     goal: { name: 'Uptime', max: 10 },
     time: { step: 15, unit: 'min', start: 360 }, ticks: 18,
     words: { card: 'Work order', stock: 'Parts', checks: 'Tests' },
@@ -202,7 +202,7 @@
     ],
     faults: [
       { id: 'cpux', name: 'Controller R failing slowly', k: 'cause', when: ['load'], tries: 2, fix: ['cpu'], loss: 8,
-        why: 'Controller R is losing step with S and T. When it can no longer prove itself healthy it drops its outputs to safe, as designed, and the mismatch that follows trips the turbine. Until R is swapped, it trips again.' },
+        why: 'Controller R is losing step with S and T. When it can no longer prove itself healthy it switches its outputs off, as designed, and the mismatch that follows trips the turbine. Until R is swapped, it trips again.' },
       { id: 'psux', name: 'R\'s power supply sagging under load', k: 'cause', when: ['load'], fix: ['psu'], loss: 8,
         why: 'R\'s own 24 V supply sags when the cooling fans start at full load, and R drops to safe. In the vote it looks just like a failing controller. Until the supply is swapped, it trips again.' },
       { id: 'boxx', name: 'Water in the field junction box', k: 'cause', when: ['wet'], tries: 2, fix: ['box'], loss: 8,
@@ -221,7 +221,7 @@
       { id: 'trend', name: 'Trend R, S and T for two hours', on: ['trend'], dur: 8, cost: 100, watch: true, adds: ['load'], line: 'The recorder on every channel and R\'s diagnostics while the turbine runs at full load.',
         reads: { '': 'Two clean hours: no alarms, all three agree.', cpux: 'R\'s sync alarms climb for ten minutes, then R drops to safe.', psux: 'R\'s 24 V dips at each fan start, and R drops to safe once.' } }
     ],
-    how: ['Why one bad channel can trip a two-out-of-three system', 'Three controllers vote on every signal, so one wrong channel is outvoted. But water on a shared junction box hits all three at once, and a controller that fails slowly sends warnings, then drops out, and the mismatch can trip the lot. The trip log says only what tripped. Run it under the conditions that trip it, read which channel goes first and why, and do not clear warnings as nuisance.']
+    how: ['Why one bad channel can trip a two-out-of-three system', 'Three controllers vote on every signal, so one wrong channel is outvoted. But water on a shared junction box hits all three at once, and a controller that fails slowly sends warnings, then drops out, and the mismatch can trip the whole turbine. The trip log says only what tripped. Run it under the conditions that trip it, read which channel goes first and why, and do not clear warnings as nuisance.']
   });
 
   // Master class. Real case (docs/research/master-class/electronics.md, L3): an input that stays on with nothing there.

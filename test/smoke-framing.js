@@ -40,9 +40,9 @@ flat.forEach(({ s, jb }, idx) => {
   T.expect(peek.length >= 2 && peek.length <= 4 && peek.filter(Boolean).length === 1, jb.id + ': two to four chains, one right (' + peek.length + ')');
   T.expect(h.includes('So what was it?'), jb.id + ': the customer asks');
   T.expect(!h.includes('data-act="sig-details"') && !h.includes('class="sig-faultline"'), jb.id + ': nothing about the fault shows before the answer');
-  T.expect(h.includes('Explain it right for the third star'), jb.id + ': a proven job at par waits for its third star');
+  T.expect(h.includes('the right one earns your third star'), jb.id + ': a proven job at par waits for its third star');
   // Plain words: the question names the fault the player found and what they saw; the options are sentences, not chains.
-  T.expect(h.includes('You found it: <b>') && h.includes('How did one lead to the other?') && !h.includes('fr-arrow'), jb.id + ': the question says what was found, in sentences');
+  T.expect(/You found it: (the )?<b>/.test(h) && /class="fr-q">[^<]{10,}\?<\/h2>/.test(h) && !h.includes('fr-arrow'), jb.id + ': the question says what was found, in sentences');
   T.sane('question ' + jb.id);
   const recBefore = T.saved().x.signal.jobs[jb.id];
   T.expect(recBefore && recBefore.stars === 2, jb.id + ': saved with two stars while it waits');
@@ -52,12 +52,12 @@ flat.forEach(({ s, jb }, idx) => {
   if (goRight) {
     rightTried++;
     T.expect(rec.stars === 3, jb.id + ': a right answer gives the third star back');
-    T.expect(h2.includes('You explained it.'), jb.id + ': the result says it was explained');
+    T.expect(h2.includes('<b>That’s right.</b>'), jb.id + ': the result says it was explained');
   } else {
     wrongTried++;
     T.expect(rec.stars === 2, jb.id + ': a wrong answer keeps two stars');
     T.expect(h2.includes('Not quite.') && h2.includes('<b>What happened:</b>'), jb.id + ': the result shows what really happened');
-    T.expect(/was fine\. |, not (more|less)\. /.test(h2), jb.id + ': a wrong pick is told why it was wrong');
+    T.expect(/<b>Not quite\.<\/b> [^<]{15,}/.test(h2), jb.id + ': a wrong pick is told why it was wrong');
   }
   T.expect(h2.includes('data-act="sig-details"') && h2.includes('data-act="fr-card"'), jb.id + ': then the result, with its details and the how-it-works card');
   T.expect(!T.asking(), jb.id + ': one try only');

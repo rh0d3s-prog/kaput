@@ -49,7 +49,11 @@ function sigWords(kind, v, skin, part) {
   var L = part ? sigLevelWords(skin, part) : null;
   if (kind === 'meter') return L ? L[v] : KS.sayLevel(skin, v);
   // What an output shows for free, in its own terms where it has them: a drum is 'not running', never 'no voltage'.
-  if (kind === 'free') return !L ? KS.sayCoarse(skin, v) : v === 0 ? L[0] : L[v >> 1] + ', ' + (v & 1 ? sigW(skin).flicker : sigW(skin).steady);
+  var F = kind === 'free' ? sigLook(skin, part) : null;
+  if (F && F.dish) return v === 5 ? F.mixed : F.levels[v >> 1] + (v & 1 ? ', ' + F.odd : '');
+  // A good level that is not steady is joined with "but": "just right but uneven".
+  if (F) return F.levels[v >> 1] + (v === 0 ? '' : v === 5 ? ' but ' + F.odd : ', ' + (v & 1 ? F.odd : sigW(skin).steady));
+  if (kind === 'free') return v === 5 ? (L || sigW(skin).levels)[2] + ' but ' + sigW(skin).flicker : !L ? KS.sayCoarse(skin, v) : v === 0 ? L[0] : L[v >> 1] + ', ' + (v & 1 ? sigW(skin).flicker : sigW(skin).steady);
   if (!L) return KS.sayCode(skin, v);
   var base = KS.sayCode(skin, v), lv = KS.sayLevel(skin, v >> 3);
   return base.indexOf(lv) === 0 ? L[v >> 3] + base.slice(lv.length) : base;
@@ -454,7 +458,9 @@ function sgRoute(jobs, occ, maxRow) {
   return { d: d, dots: dots };
 }// What a load or a gauge shows, in the skin's word for it: a load glows (off, weak, working), a gauge reads a level.
 function sigDevWord(skin, p, coarse) {
-  var W = KS.skinWords(skin), list = p.t === 'load' ? W.glow : W.chip;
+  var W = KS.skinWords(skin), F = sigLook(skin, p);
+  if (F && F.dish) return (coarse | 0) === 5 ? F.mixedChip : F.chips[(coarse | 0) >> 1];
+  var list = F && F.own ? F.levels : p.t === 'load' ? W.glow : W.chip;
   return String((list && list[(coarse | 0) >> 1]) || '');
 }
 function sigBoardSVG(g, o) {

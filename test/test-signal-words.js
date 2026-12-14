@@ -50,7 +50,7 @@ for (const sk of SKINS) {
   const P = S.SKIN_WORDS.phone, K = S.SKIN_WORDS.kitchen;
   ok(P.meter === 'multimeter' && P.scope === 'scope' && P.outs === 'screens, lights and speakers' && P.flicker === 'flickering', 'phone: tools and outs');
   ok(eq(P.levels, ['no power', 'low power', 'normal power', 'too much power']) && eq(P.glow, ['off', 'dim', 'working', 'too hot']) && eq(P.shapes, S.SKIN_WORDS.electric.shapes), 'phone: levels, glow, shapes as electric');
-  ok(eq(S.MODES.slice(0, 11).map(m => P.modes[m][0]), ['Open', 'Stuck on', 'Weak', 'Noisy', 'Intermittent', 'Soft edges', 'Slow', 'Shorted', 'Overvoltage', 'Cuts out early', 'Reads low']), 'phone: mode names');
+  ok(eq(S.MODES.slice(0, 11).map(m => P.modes[m][0]), ['Open', 'Stuck on', 'Weak', 'Noisy', 'Intermittent', 'Soft pulses', 'Slow', 'Shorted', 'Overvoltage', 'Cuts out early', 'Reads low']), 'phone: mode names');
   ok(eq(S.TYPES2.slice(0, 16).map(t => P.types[t]), ['Charger', 'Clock crystal', 'Trace', 'Button', 'Fuse', 'Power chip', 'Driver chip', 'Filter', 'Divider', 'Logic gate', 'Either-source', 'Inverter', 'Screen, speaker or radio', 'Indicator', 'Thermal cutoff', 'Sensor']), 'phone: type names');
   ok(P.signoff === 'Hand it back working' && eq(['cleared', 'cleared-hunch', 'missed', 'false-alarm'].map(v => P.verdicts[v][0]), ['Passed the check', 'Passed on a hunch', 'Missed fault', 'Replaced a good part']), 'phone: signoff and verdicts');
   ok(/whine/.test(P.senses.sound[1].join()) && /click/.test(P.senses.sound[1].join()) && /burnt/.test(P.senses.smell[1][1]) && /water/.test(P.senses.look[1][1]) && /pin/.test(P.senses.look[1][2]) && /fuse/.test(P.senses.look[1][3]), 'phone: a repair tech\'s senses');
@@ -72,22 +72,22 @@ const worse = (x, y) => (RANK[x] >= RANK[y] ? x : y);
 // For each type: [phrases (any one must be in the template), keys (placeholders it must use), holds(a, b, on, max, out)].
 const CLAIMS = {
   supply: [[['puts out {normal}, {steady}'], ['normal', 'steady'], (a, b, on, mx, o) => o === 16]],
-  clock: [[['puts out {normal}, {clock}'], ['normal', 'clock'], (a, b, on, mx, o) => o === 17]],
+  clock: [[['puts out {normal} in this pattern: {clock}'], ['normal', 'clock'], (a, b, on, mx, o) => o === 17]],
   wire: [[['exactly what went in'], [], (a, b, on, mx, o) => o === a]],
-  'switch': [[['On, it passes its input on unchanged'], [], (a, b, on, mx, o) => !on || o === a],
+  'switch': [[['On, it passes on what it gets, unchanged'], [], (a, b, on, mx, o) => !on || o === a],
     [['off, it gives {none}'], ['none'], (a, b, on, mx, o) => on || o === 0]],
-  fuse: [[['While it is good it passes its input on unchanged'], [], (a, b, on, mx, o) => o === a],
+  fuse: [[['While it is good it passes on what it gets, unchanged'], [], (a, b, on, mx, o) => o === a],
     [['when it fails it gives {none}', 'when it blows it gives {none}'], ['none'], (a, b, on, mx, o) => S.hurt(0, o) === 0]],
   regulator: [[['Holds its output at {normal} whatever level comes in'], ['normal'], (a, b, on, mx, o) => !a || L(o) === 2],
     [['turns {noisy} into {steady}'], ['noisy', 'steady'], (a, b, on, mx, o) => !a || H(a) !== 3 || H(o) === 0],
     [['Other patterns pass'], [], (a, b, on, mx, o) => !a || H(a) === 3 || H(o) === H(a)],
     [['{none} in still gives {none}'], ['none'], (a, b, on, mx, o) => a || o === 0],
     [['look fine while its feed is {weak} or {high}'], ['weak', 'high'], (a, b, on, mx, o) => (L(a) !== 1 && L(a) !== 3) || L(o) === 2]],
-  buffer: [[['back to {normal}, keeping the pattern', '{normal} goes out with the same pattern'], ['normal'], (a, b, on, mx, o) => !a || o === SIG(2, H(a))],
+  buffer: [[['Gives {normal} even from {weak} or {high}, with the same pattern', 'back to {normal}, keeping the pattern', '{normal} goes out with the same pattern'], ['normal'], (a, b, on, mx, o) => !a || o === SIG(2, H(a))],
     [['{none} in still gives {none}'], ['none'], (a, b, on, mx, o) => a || o === 0],
-    [['a {weak} or {high} feed before it looks fine after it', 'a {weak} feed before it looks fine after it'], ['weak'], (a, b, on, mx, o) => (L(a) !== 1 && L(a) !== 3) || L(o) === 2]],
-  filter: [[['{noisy} comes out {steady}'], ['noisy', 'steady'], (a, b, on, mx, o) => !a || H(a) !== 3 || o === SIG(L(a), 0)],
-    [['{clock} comes out {rounded}'], ['clock', 'rounded'], (a, b, on, mx, o) => !a || H(a) !== 1 || o === SIG(L(a), 2)],
+    [['a bad feed before it can look fine after it', 'a {weak} feed before it looks fine after it'], ['weak'], (a, b, on, mx, o) => (L(a) !== 1 && L(a) !== 3) || L(o) === 2]],
+  filter: [[['{noisy} becomes {steady}', '{noisy} comes out {steady}'], ['noisy', 'steady'], (a, b, on, mx, o) => !a || H(a) !== 3 || o === SIG(L(a), 0)],
+    [['{clock} becomes {rounded}', '{clock} comes out {rounded}'], ['clock', 'rounded'], (a, b, on, mx, o) => !a || H(a) !== 1 || o === SIG(L(a), 2)],
     [['at the same level', 'just as done as before'], [], (a, b, on, mx, o) => L(o) === L(a)],
     [['Anything else passes unchanged'], [], (a, b, on, mx, o) => (a && (H(a) === 3 || H(a) === 1)) || o === a]],
   divider: [[['{clock} or {rounded} comes out {slow}', 'done {clock} or coming out {rounded} ends up {slow}'], ['clock', 'rounded', 'slow'], (a, b, on, mx, o) => !a || (H(a) !== 1 && H(a) !== 2) || o === SIG(L(a), 5)],
@@ -95,18 +95,18 @@ const CLAIMS = {
     [['Anything else passes unchanged'], [], (a, b, on, mx, o) => (a && (H(a) === 1 || H(a) === 2)) || o === a]],
   and: [[['if either has {none}, it gives {none}'], ['none'], (a, b, on, mx, o) => (a && b) || o === 0],
     [['the lower level of the two'], [], (a, b, on, mx, o) => !a || !b || L(o) === Math.min(L(a), L(b))],
-    [['a {steady} input lets the other one\'s through'], ['steady'], (a, b, on, mx, o) => !a || !b || ((H(a) !== 0 || H(o) === H(b)) && (H(b) !== 0 || H(o) === H(a)))],
+    [['if one input is {steady}, the other one\'s pattern gets through'], ['steady'], (a, b, on, mx, o) => !a || !b || ((H(a) !== 0 || H(o) === H(b)) && (H(b) !== 0 || H(o) === H(a)))],
     [['two patterns give the worse one'], [], (a, b, on, mx, o) => !a || !b || !H(a) || !H(b) || H(o) === worse(H(a), H(b))]],
   or: [[['it gives {none} only when both inputs have {none}'], ['none'], (a, b, on, mx, o) => (o === 0) === (a === 0 && b === 0)],
-    [['passes the input with the higher level'], [], (a, b, on, mx, o) => (L(a) > L(b) ? o === a : L(b) > L(a) ? o === b : true)],
-    [['on a tie it takes the worse pattern of the two'], [], (a, b, on, mx, o) => L(a) !== L(b) || !a || o === SIG(L(a), worse(H(a), H(b)))]],
+    [['passes on the input with the higher level'], [], (a, b, on, mx, o) => (L(a) > L(b) ? o === a : L(b) > L(a) ? o === b : true)],
+    [['on a tie it gives the worse pattern of the two'], [], (a, b, on, mx, o) => L(a) !== L(b) || !a || o === SIG(L(a), worse(H(a), H(b)))]],
   not: [[['{none} in gives {normal}, {steady} out'], ['none', 'normal', 'steady'], (a, b, on, mx, o) => a || o === 16],
     [['anything else in gives {none}'], ['none'], (a, b, on, mx, o) => !a || o === 0]],
-  load: [[['what reaches it'], [], (a, b, on, mx, o) => o === a],
+  load: [[['Looking is free'], [], (a, b, on, mx, o) => o === a],
     [['roughly'], [], (a, b, on, mx, o) => S.coarse(o) === (a ? L(a) * 2 + (H(a) ? 1 : 0) : 0)]],
-  limit: [[['At or below the setting it passes its input on unchanged'], [], (a, b, on, mx, o) => L(a) > mx || o === a],
-    [['trips and resets', '{gappy} at the same level'], ['gappy'], (a, b, on, mx, o) => L(a) <= mx || o === SIG(L(a), 4)]],
-  sensor: [[['as a {steady} reading, so the pattern never gets through'], ['steady'], (a, b, on, mx, o) => H(o) === 0 && L(o) === L(a)],
+  limit: [[['At or below the setting it passes on what it gets, unchanged'], [], (a, b, on, mx, o) => L(a) > mx || o === a],
+    [['trips and resets', 'keeps the same level but with this pattern: {gappy}'], ['gappy'], (a, b, on, mx, o) => L(a) <= mx || o === SIG(L(a), 4)]],
+  sensor: [[['always {steady}, so the pattern never gets through'], ['steady'], (a, b, on, mx, o) => H(o) === 0 && L(o) === L(a)],
     [['{none} in gives {none}'], ['none'], (a, b, on, mx, o) => a || o === 0]],
   // The gate family (see LOGIC). The selector and the voter take three inputs: their claims are checked over every third input.
   nand: [[['Gives {none} only while every one of its inputs has something'], ['none'], (a, b, on, mx, o) => (o === 0) === (a !== 0 && b !== 0)],
@@ -139,7 +139,7 @@ for (const t of S.TYPES2) {
 // Every skin's line says every claim of its type: some phrasing of it, filled with that skin's own words, is in the
 // filled line (so a skin may write a word out instead of using its placeholder, and still has to say the same thing).
 const FILL = {};
-['none', 'weak', 'normal', 'high'].forEach((k, i) => { FILL[k] = sk => S.SKIN_WORDS[sk].levels[i]; });
+['none', 'weak', 'normal', 'high'].forEach((k, i) => { FILL[k] = sk => (S.SKIN_WORDS[sk].say || S.SKIN_WORDS[sk].levels)[i]; });   // say: the level as a noun
 ['steady', 'clock', 'rounded', 'noisy', 'gappy', 'slow'].forEach((k, i) => { FILL[k] = sk => S.SKIN_WORDS[sk].shapes[i]; });
 const fillIn = (sk, ph) => ph.replace(/\{(\w+)\}/g, (m, k) => FILL[k](sk)).toLowerCase();
 const changedLines = [];
@@ -157,7 +157,7 @@ for (const sk of SKINS) for (const t of S.TYPES2) {
   changedLines.push(sk + ' ' + t);
 }
 // The old regulator line read like a rule; the new one leads with what the part does.
-ok(/^Holds its output at normal voltage whatever level comes in, and turns ripple into DC/.test(S.typeLine('electric', 'regulator')), 'electric regulator line: ' + S.typeLine('electric', 'regulator'));
+ok(/^Holds its output at normal voltage whatever level comes in, and turns ripple into steady/.test(S.typeLine('electric', 'regulator')), 'electric regulator line: ' + S.typeLine('electric', 'regulator'));
 ok(/trips and resets/.test(S.typeLine('electric', 'limit')) && /sputtering/.test(S.typeLine('plumbing', 'limit')), 'the limit line says it cycles, in the skin\'s shape word');
 
 /* ---------- 3. ask and compare ---------- */

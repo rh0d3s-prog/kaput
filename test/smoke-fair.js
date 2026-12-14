@@ -33,7 +33,7 @@ function driver(T) {
   let h = T.html(), hud = D.hud();
   T.sane('a garage job scored by its bill');
   T.expect(T.sandbox.__sc(), 'a shop job is scored by its bill');
-  T.expect(hud.includes('sig-hud-bill') && hud.includes('<b>' + money(pb.diag.total) + '</b><span>proof budget</span>'), 'the HUD shows the proof budget, ' + money(pb.diag.total));
+  T.expect(hud.includes('sig-hud-bill') && hud.includes('<b>' + money(pb.diag.total) + '</b><span>test budget</span>'), 'the HUD shows the test budget, ' + money(pb.diag.total));
   T.expect(!/<span>tests?<\/span>/.test(hud) && !/<span>par<\/span>/.test(hud), 'and neither tests nor par');
   T.expect(!hud.includes(money(pb.fair.total) + '</b><span>fair bill') , 'the fair bill is not shown during play');
   T.expect(h.includes('>Hint · no third star<'), 'the hint says what it costs: the third star');
@@ -53,7 +53,7 @@ function driver(T) {
   T.sane('the result of a job scored by its bill');
   T.expect(hud.includes('<b>' + money(pb.fair.total) + '</b><span>fair bill</span>'), 'once solved the HUD shows the fair bill, ' + money(pb.fair.total));
   T.expect(h.includes(' · fair bill ' + money(pb.fair.total) + ' · '), 'the bill line names the fair bill');
-  T.expect(h.includes('Stars here follow the bill.'), 'and the result says how the stars are given');
+  T.expect(h.includes('Stars here go by the bill.'), 'and the result says how the stars are given');
   const rec = T.saved().x.signal.jobs['g-lamp'];
   T.expect(rec && rec.fair === pb.fair.total && rec.bill <= rec.fair && rec.stars >= 2, 'the saved result keeps the bill and the fair bill');
   T.hash('#service');
@@ -92,7 +92,7 @@ function driver(T) {
   T.hash('#academy');
   const acad = SC.sets().find(s => s.id === 'academy');
   T.click('sig-job', { set: 'academy', id: acad.jobs[0].id });
-  T.expect(!T.sandbox.__sc() && /<span>par<\/span>/.test(T.html()) && !T.html().includes('proof budget'), 'an Academy lesson is still scored by its tests');
+  T.expect(!T.sandbox.__sc() && /<span>par<\/span>/.test(T.html()) && !T.html().includes('test budget'), 'an Academy lesson is still scored by its tests');
 }
 
 /* ---------- the kitchen: portions ---------- */
@@ -141,8 +141,8 @@ function driver(T) {
   T.click('sig-job', { set: 'kitchen', id: 'k-loaf' });
   const hud = D.hud();
   T.sane('the kitchen bench with icons');
-  T.expect(hud.includes('<span>budget</span>') && hud.includes('<span>portions</span>') && !hud.includes('proof budget</span>'), 'with icons the counters get short names');
-  T.expect(/data-tip="The proof budget: [^"]+[^.]\."/.test(hud) && /data-tip="Each taste or close look uses one up\. [^"]+[^.]\."/.test(hud), 'and their explanations as tips, with one full stop');
+  T.expect(hud.includes('<span>budget</span>') && hud.includes('<span>portions</span>') && !hud.includes('test budget</span>'), 'with icons the counters get short names');
+  T.expect(/data-tip="The test budget: [^"]+[^.]\."/.test(hud) && /data-tip="Each taste or close look uses one up\. [^"]+[^.]\."/.test(hud), 'and their explanations as tips, with one full stop');
   D.pick('p0');
   const m = (/<button[^>]*data-act="sig-meter"[^>]*>[\s\S]*?<\/button>/.exec(T.html()) || [''])[0];
   T.expect(/<span class="ic-n[^"]*">\d+ min<\/span>/.test(m) && !/ic-pips/.test(m), 'an icon button shows its minutes, not test pips');

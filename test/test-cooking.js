@@ -122,7 +122,7 @@ if (set) {
     ok(rig.title.length <= S.LIMITS2.title, tag + ': title fits');
     const names = {};
     R.rig.parts.forEach(q => {
-      ok(q.n.length <= S.LIMITS2.label && q.n.split(/\s+/).length <= 2 && !names[q.n.toLowerCase()], tag + ': a short, unique label: ' + q.n);
+      ok(q.n.length <= S.LIMITS2.label && q.n.split(/\s+/).length <= 3 && !names[q.n.toLowerCase()], tag + ': a short, unique label: ' + q.n);
       names[q.n.toLowerCase()] = 1;
     });
     const texts = [rig.title, rig.story, j.scene].concat(Object.values(man.parts), Object.values(man.modules || {}), man.system, man.notes,

@@ -39,11 +39,11 @@ var SIG_INFO = {
   }
 };
 SIG_INFO.plumbing = {
-  supply: 'The water source: the main from the street, a well pump or a storage tank. Everything downstream depends on its pressure.',
+  supply: 'The water source: the main from the street, a well pump or a storage tank. Everything after it depends on its pressure.',
   clock: 'A pulser: a timer-driven valve or pump that sends water in regular bursts, like an irrigation controller.',
   wire: 'A pipe or fitting. It should pass on whatever flows into it. Most real pipe faults are at joints and fittings: scale narrowing the bore, a joint drawing air, a pipe split by frost.',
   'switch': 'A valve you open or close by hand, like a stop tap or an isolation valve. Shut, it passes nothing; open, it passes everything. Old valves stick, seize and let by.',
-  fuse: 'A safety valve: it shuts off the flow if something goes badly wrong downstream, so a burst does not flood the building.',
+  fuse: 'A safety valve: it shuts off the flow if something goes badly wrong after it, so a burst does not flood the building.',
   regulator: 'A pressure-reducing valve: it takes street pressure, which wanders, and holds the house side steady. Because it evens things out, the taps after it can look fine while the supply before it is weak.',
   buffer: 'A booster pump: it takes a weak flow and brings it back up to full pressure, for upper floors or long runs.',
   filter: 'A surge tank or accumulator: a cushion of air that smooths out surges and hammering in the pipes.',
@@ -129,15 +129,15 @@ SIG_INFO.aircraft = {
    never say what it should be at that point: that stays in the manual. */
 var SIG_MEANS = {
   electric: {
-    levels: ['No voltage is getting through to it, or it has stopped passing anything on.', 'It is getting less than full voltage: something on the way is losing some, or the source itself is low.',
+    levels: ['No voltage is getting through to it, or the part itself has failed.', 'It is getting less than full voltage: something on the way is losing some, or the source itself is low.',
       'It is getting full, normal voltage.', 'It is getting more than normal voltage. Too much voltage runs parts hot and burns them out.'],
-    unsteady: 'The voltage is not steady. That is right for a part run by pulses; anywhere else it means a contact keeps breaking or noise is riding on the line.',
-    shapes: ['Steady DC, the way a battery or a power supply delivers it.', 'Clean square pulses at a regular rate, the way a timer or a computer sends them.',
-      'Pulses with soft, rounded edges: something is slowing the switching, like a filter or a weak driver.', 'Ripple: noise riding on the voltage. Common causes are a failing alternator diode, a dried-out filter capacitor or a poor ground.',
-      'Dropouts: the signal keeps vanishing for an instant. That is the signature of a loose, corroded or cracked contact.', 'Pulses arriving at a lower rate than they started out: something is dividing or slowing them.']
+    unsteady: 'The voltage is not steady. That is right for a part run by pulses; anywhere else it means a contact keeps breaking, or something is putting electrical noise on the line.',
+    shapes: ['Steady, the way a healthy supply delivers it.', 'Clean square pulses at a regular rate, the way a timer or a computer sends them.',
+      'Pulses with soft, rounded edges: something is slowing the switching, like a filter or a weak driver.', 'Ripple: the voltage is rough instead of smooth. Common causes are a failing alternator diode, a dried-out filter capacitor or a poor ground.',
+      'Dropouts: the voltage keeps vanishing for an instant. A loose, corroded or cracked contact does this.', 'Pulses arriving at a lower rate than they started out: something is dividing or slowing them.']
   },
   plumbing: {
-    levels: ['No water is reaching it, or it is passing nothing on.', 'The flow is weak: something on the way is restricting it, or the supply pressure is low.',
+    levels: ['No water is reaching it, or it is blocked itself.', 'The flow is weak: something on the way is restricting it, or the supply pressure is low.',
       'It is getting full, normal flow.', 'It is getting more pressure than normal. Too much pressure strains joints and seals.'],
     unsteady: 'The flow is not steady. That is right for a part fed in bursts; anywhere else it means air in the line, a joint drawing air, or a pump hunting.',
     shapes: ['A steady flow.', 'Regular pulses, the way a timed pump or valve sends them.', 'Pulses that have been damped and spread out.', 'Surging: the flow rises and falls, often from air or a pump that cannot settle.',
@@ -145,12 +145,12 @@ var SIG_MEANS = {
   },
   network: {
     levels: ['No traffic is getting through to it.', 'Traffic arrives slower than normal: congestion, a degraded link or retries somewhere on the way.',
-      'Traffic arrives at the normal rate.', 'More traffic arrives than normal. Too much traffic can swamp what is downstream.'],
+      'Traffic arrives at the normal rate.', 'More traffic arrives than normal. Too much traffic can swamp whatever comes next.'],
     unsteady: 'The traffic is not stable. That is right for a heartbeat; anywhere else it means jitter or lost packets on a flaky link or an overloaded device.',
     shapes: ['Steady traffic.', 'A regular heartbeat.', 'A heartbeat that arrives late.', 'Jitter: the timing wobbles, usually from congestion or an overloaded device.', 'Packet loss: some packets never arrive. Bad links and full queues do this.', 'A heartbeat at a slower rate than it started.']
   },
   process: {
-    levels: ['Nothing is arriving at it, or it is passing nothing on.', 'Work arrives slower than normal: a step on the way is slow, short of people, or stuck.',
+    levels: ['Nothing is arriving at it, or the work has stopped right here.', 'Work arrives slower than normal: a step on the way is slow, short of people, or stuck.',
       'Work arrives at the normal pace.', 'More work arrives than normal. Too much at once swamps the next step.'],
     unsteady: 'Work does not arrive evenly. That is right for work sent in batches; anywhere else it means items going missing or a step working in fits and starts.',
     shapes: ['A steady stream of work.', 'Regular batches, the way a schedule sends them.', 'Batches that arrive late.', 'An erratic pace: work arrives in bursts and gaps.', 'Items going missing: some work never comes out the other side.', 'Batches on a slower cycle than they started.']
@@ -166,7 +166,7 @@ SIG_MEANS.kitchen = {
   shapes: ['Even and smooth.', 'In regular batches.', 'Batches that come late.', 'Lumpy: something surges or splits as it goes.', 'Patchy: parts of it are missing or uncooked.', 'Slow to set: it takes longer than it should to come together.']
 };
 SIG_MEANS.hvac = {
-  levels: ['No heating or cooling reaches it, or it passes nothing on.', 'It gets less than it should: dirt, low charge or a weak part on the way, or the source itself is short.',
+  levels: ['No heating or cooling reaches it, or the part itself has failed.', 'It gets less than it should: dirt, low charge or a weak part on the way, or the source itself is short.',
     'It gets the right amount: on target.', 'It gets more than it should. Overshooting wastes energy and strains parts.'],
   unsteady: 'It is not steady. That is right for a part that runs in cycles; anywhere else it means a flame, a contact or a valve that keeps dropping out.',
   shapes: ['Steady.', 'Clean on and off cycles, the way a thermostat calls for heat or cooling.', 'Cycles that are slow to respond: something sluggish is in the way.',
@@ -191,7 +191,7 @@ SIG_MEANS.bike = {
   shapes: ['Smooth.', 'Clean clicks in time, the way an indexed shifter moves.', 'Soft, mushy clicks: something is worn.', 'Grinding: grit or wear in the way.', 'Skipping: it slips for a moment and catches again.', 'Clicks slower than they started.']
 };
 SIG_MEANS.text = {
-  levels: ['Nothing gets through: a word or a clause before it is missing.', 'It reads off: something on the way is in the wrong form, or attached to the wrong word.',
+  levels: ['Nothing gets through: a word or a clause before it is missing.', 'It reads wrong: something on the way is in the wrong form, or attached to the wrong word.',
     'It reads right.', 'It is overdone: more words than the sense needs.'],
   unsteady: 'The reader stumbles. That is right for a list or a beat; anywhere else it means choppy punctuation or a dropped word.',
   shapes: ['Plain, smooth prose.', 'A clean rhythm, the way a list or a series reads.', 'A stiff rhythm: something makes the beat awkward.', 'Choppy: punctuation breaks the flow.', 'Gaps: a small word is missing.', 'A slower rhythm than it started.']
@@ -210,7 +210,7 @@ function sigMeansCode(skin, code) {
 // A meter or scope on a part reads what comes out of it, so a measured point is described as what it carries.
 function sigMeansPoint(sk, lv, part) {
   var W = sigW(sk), L = part ? sigLevelWords(sk, part) : null;
-  return lv === 0 ? 'Nothing comes out of this point.' : 'This point carries ' + (L ? L[lv] : W.levels[lv]) + (lv === 1 ? ': less than normal.' : lv === 3 ? ': more than normal.' : ', the normal level.');
+  return lv === 0 ? 'Nothing comes out of this point.' : 'It reads “' + (L ? L[lv] : W.levels[lv]) + '” here' + (lv === 1 ? ', which is less than normal.' : lv === 3 ? ', which is more than normal.' : ', which is the normal level.');
 }
 function sigMeansHTML(g, i, R) {
   var sk = g.rig.skin, t, out = sigIsOut(g.rig.parts[i].t);
@@ -226,12 +226,12 @@ function sigBenchNowHTML(g) {
   C.free.forEach(function (i) {
     var k = R.free[i];
     if (k === undefined) return;
-    var word = P[i].t === 'meter' ? 'reads ' + W.chip[k >> 1] : W.glow[k >> 1];      // a gauge reads high; a lamp glows too strong
+    var word = (P[i].t === 'meter' ? 'reads ' : '') + sigDevWord(sk, P[i], k);      // a gauge reads high; a lamp glows too strong
     rows += '<li><b>' + esc(P[i].n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) ? ', ' + esc(W.flicker) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k)) + '</span></li>';
   });
   return rows ? '<section class="sig-now"><h4>On the bench now: what you can see</h4><ul>' + rows + '</ul></section>' : '';
 }
-// After the job: why each symptom looked the way it did, following the fault forward through the system.
+// After the job: what else the one fault changed, and which of it anyone could see.
 function sigWhyHTML(g) {
   var G = g.G, C = G.C, P = g.rig.parts, sk = g.rig.skin, W = sigW(sk), base = C.cfg0 * C.n, c = g.cul;
   if (!c || C.trueH < 0) return '';
@@ -241,15 +241,15 @@ function sigWhyHTML(g) {
     changed.push(sigPN(g.rig, P[i].n));
     if (C.free.indexOf(i) >= 0) {
       var k = KS.coarse(T[base + i]), kh = KS.coarse(C.healthy[base + i]);
-      if (k !== kh) shown.push('<li><b>' + sigPN(g.rig, P[i].n) + '</b> ' + esc(P[i].t === 'meter' ? 'read ' + W.chip[k >> 1] : 'looked ' + W.glow[k >> 1]) + '. ' + esc(sigMeansFree(sk, k)) + '</li>');
+      if (k !== kh) shown.push('<li><b>' + sigPN(g.rig, P[i].n) + '</b>: ' + esc(k & 1 ? sigWords('free', k, sk, P[i]) : sigWords('free', k, sk, P[i]).replace(', ' + sigW(sk).steady, '')) + '</li>');
     }
   }
   if (!changed.length) return '';
   var lead = KS.MODES[c.mode] === 'short'
-    ? 'The ' + esc(KS.modeName(sk, 'short').toLowerCase()) + ' part, <b>' + sigPN(g.rig, P[c.p].n) + '</b>, pulled down the line feeding it, so its neighbors on that line changed too: '
-    : 'The change at <b>' + sigPN(g.rig, P[c.p].n) + '</b> carried on to everything it feeds: ';
-  return '<section class="sig-why"><h3>Why it looked that way</h3><p>' + lead + sigAnd(changed) + '.</p>' +
-    (shown.length ? '<ul>' + shown.join('') + '</ul>' : '') + '</section>';
+    ? '<b>' + sigPN(g.rig, P[c.p].n) + '</b> dragged down the line that feeds it, and everything else on that line: '
+    : '<b>' + sigPN(g.rig, P[c.p].n) + '</b> was the only bad part. These read wrong because of it: ';
+  return '<section class="sig-why"><h3>What else it affected</h3><p>' + lead + sigAnd(changed) + '.</p>' +
+    (shown.length ? '<p>What you could see:</p><ul>' + shown.join('') + '</ul>' : '') + '</section>';
 }
 function sigInfoText(skin, t) {
   var own = SIG_INFO[skin] && Object.prototype.hasOwnProperty.call(SIG_INFO[skin], t) ? SIG_INFO[skin][t] : '';
@@ -260,7 +260,7 @@ function sigInfoText(skin, t) {
 function sigShouldRead(g, i) {
   var G = g.G, C = G.C, code = C.healthy[G.cfg * C.n + i], sk = g.rig.skin, P = g.rig.parts;
   var s = 'In a healthy system, at the switch setting now, it carries ' + sigWords('scope', code, sk, P[i]) + '.';
-  if (sigIsOut(P[i].t)) s += ' It should show ' + sigWords('free', KS.coarse(code), sk, P[i]) + ' (' + sigW(sk).glow[code >> 3] + ').';
+  if (sigIsOut(P[i].t)) s += ' It should show ' + sigWords('free', KS.coarse(code), sk, P[i]) + '.';
   return s;
 }
 function sigPartInfoHTML(g, i) {

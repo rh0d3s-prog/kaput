@@ -27,7 +27,7 @@
       { id: 'pull', name: 'Pull the old pump', on: ['you'], dur: 1, after: ['drain'] },
       { id: 'bead', name: 'Clean up, lay the bead', on: ['you'], dur: 1, after: ['pull'], uses: ['seal'], line: 'Scrape the old gasket off and run a bead of sealant.' },
       { id: 'fit', name: 'Bolt in the new pump', on: ['you'], dur: 1, after: ['bead'], uses: ['pump'] },
-      { id: 'cure', name: 'Let the sealant cure', on: [], dur: 6, after: ['fit'], opt: true, line: 'The tube asks for an hour before it sees coolant.' },
+      { id: 'cure', name: 'Let the sealant cure', on: [], dur: 6, after: ['fit'], opt: true, line: 'The tube asks for an hour before coolant touches it.' },
       { id: 'vac', name: 'Pull a vacuum and hold', on: ['vac'], dur: 2, after: ['fit'], line: 'The filler pulls the system down and holds it. It looks after itself.' },
       { id: 'fill', name: 'Draw the coolant in', on: ['vac', 'you'], dur: 1, after: ['vac'], uses: ['coolant'], line: 'You open the valve and watch the jug.' },
       { id: 'run', name: 'Run it hot, look for leaks', on: ['you'], dur: 2, after: ['fill'] }
@@ -46,7 +46,7 @@
       { id: 'spin', name: 'Bench-check the new pump', dur: 1, cost: 0, line: 'Spin the shaft, rock it for play, look at the weep hole.', reads: { '': 'Turns smooth and silent, no play.', pump: 'Turns with a faint gritty feel.' } },
       { id: 'test', name: 'Lay a test bead', dur: 1, cost: 1, line: 'A bead on a scrap of card, watched for a few minutes.', reads: { '': 'Smooth and glossy, skins over in a few minutes.', seal: 'Comes out lumpy, with dry bits in it.' } }
     ],
-    how: ['Why sealant has two clocks', 'Gasket sealant cures from the air. First it skins over, in minutes: parts must go together before that, or the skin keeps it from bonding. Then it cures through, over an hour for a quick-return sealant and a day for the rest: coolant or oil on it before then washes it out of the joint. An old tube may have started to set already. A test bead on card shows it before it is on the engine.']
+    how: ['Why sealant has two clocks', 'Gasket sealant cures from the air. First it skins over, in minutes: parts must go together before that, or the skin keeps it from bonding. Then it cures through, over an hour for a fast sealant and a day for the rest: coolant or oil on it before then washes it out of the joint. An old tube may have started to set already. A test bead on card shows it before it is on the engine.']
   });
 
   // Real procedure: a pressed-in wheel bearing (knuckle off, old bearing pressed out, bore cleaned and warmed, the new one
@@ -99,8 +99,8 @@
   R.add({
     id: 'fj-au-ac', shop: 'auto', grade: 5,
     title: 'AC condenser on a delivery van',
-    story: 'A delivery van with no cold air: a stone holed the AC condenser. Put in the new one, charge it, and have the van back to the driver by 3:20.',
-    scene: 'Your bay, an apprentice, and the AC machine that recovers, vacuums and charges. The condenser came in a dented box. The bottle of compressor oil on the cart was opened last week, and the cap was found loose. The machine was slow to pull down on the last car, or so the apprentice says.',
+    story: 'A delivery van with no cold air: a stone put a hole in the AC condenser. Put in the new one, charge it, and have the van back to the driver by 3:20.',
+    scene: 'Your bay, an apprentice, and the AC machine that recovers, vacuums and charges. The condenser came in a dented box. The bottle of compressor oil on the cart was opened last week, and the cap was found loose. The machine was slow to pull a vacuum on the last car, or so the apprentice says.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 780 }, ticks: 16,
     words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
@@ -130,7 +130,7 @@
     faults: [
       { id: 'cond', name: 'The new condenser had a pinhole', k: 'bad', stock: 'cond', loss: 4, why: 'A tube cracked in shipping leaks too slowly to show on a ten-minute vacuum hold, and the charge is gone in days: the van comes back warm.' },
       { id: 'oil', name: 'The oil had taken on water', k: 'bad', stock: 'oil', loss: 3, why: 'Compressor oil soaks water from the air. Wet oil makes acid in the system and shortens the compressor\'s life.' },
-      { id: 'slow', name: 'The machine was pulling down slowly', k: 'slow', lane: 'mach', add: 1, why: 'Spent oil in the machine\'s vacuum pump: every job on it runs long.' }
+      { id: 'slow', name: 'The machine was pumping slowly', k: 'slow', lane: 'mach', add: 1, why: 'Spent oil in the machine\'s vacuum pump: every job on it runs long.' }
     ],
     cases: [[], ['cond'], ['oil'], ['slow'], ['cond', 'slow'], ['oil', 'slow']],
     checks: [
@@ -206,7 +206,7 @@
       { id: 'tray', name: 'Repair the tray harness', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Battery and tray out, the loom along the tray edge repaired and padded.' },
       { id: 'radio', name: 'Swap the radio unit', on: ['you'], dur: 2, opt: true, cost: 300, line: 'A radio from the dealer, coded to the car.' },
       { id: 'door', name: 'Put in another door module', on: ['you'], dur: 2, opt: true, cost: 260, line: 'A new module from the dealer, installed and programmed.' },
-      { id: 'back', name: 'Road test and hand back', on: ['you'], dur: 1, line: 'You drive it round the block and give back the keys. The job ends here.' }
+      { id: 'back', name: 'Road test and hand back', on: ['you'], dur: 1, line: 'You drive it around the block and give back the keys. The job ends here.' }
     ],
     rules: [
       { k: 'by', a: 'back', t: 16, loss: 2, why: 'The owner was promised the car at noon.' }
@@ -234,7 +234,7 @@
       { id: 'road', name: 'Scope it on the rough road', on: ['you', 'scope'], dur: 2, cost: 10, again: 2, adds: ['road'], line: 'Drive the rough road behind the shop, the scope on the seat recording.',
         reads: { '': 'Clean square bursts the whole way.', trayw: 'The bus drops flat to 0 V over the rail crossing.', mod: 'Clean bursts, then a stretch pulled low and ragged.' } }
     ],
-    how: ['Why a network short points everywhere', 'The car\'s modules talk on two twisted wires, the bus. Each end has a 120-ohm resistor, so the pair reads about 60 ohms at the plug: that proves the resistors, not the wires. When one wire touches metal, nobody can talk, so every module logs that it lost the others. The codes point everywhere at once. The fault shows only when the wire touches: when the dash flexes, over a bump. A clean picture once proves little. Make it happen, watch it, and prove the fix the same way.']
+    how: ['Why a network short points everywhere', 'The car\'s modules talk on two twisted wires, the bus. Each end has a 120-ohm resistor, so the pair reads about 60 ohms at the plug: that proves the resistors, not the wires. When one wire touches metal, nobody can talk, so every module logs that it lost the others. The codes point everywhere at once. The fault shows only when the wire touches: when the dash flexes, or over a bump. One clean reading proves little. Make it happen, watch it, and prove the fix the same way.']
   });
 
   // Master class. Real case (docs/research/master-class/vehicles.md): case A2, a Pontiac Grand Am that died at stops as if
@@ -269,7 +269,7 @@
       { id: 'pin', name: 'A spread terminal at the crank sensor', k: 'cause', when: ['rock'], tries: 2, fix: ['pins'], loss: 8,
         why: 'A terminal opened up by a test probe grips its pin loosely. When the engine rolls at a stop, the signal drops out. Until the plug is replaced, it comes back.' },
       { id: 'new', name: 'The new crank sensor quits hot', k: 'cause', when: ['hot'], tries: 2, fix: ['sensor'], loss: 8,
-        why: 'The new sensor has a cracked winding that opens when it is heat soaked. It was installed last month, and nobody tested it hot.' },
+        why: 'The new sensor has a cracked winding that opens when it gets fully hot. It was installed last month, and nobody tested it hot.' },
       { id: 'relay', name: 'The ignition relay opens hot', k: 'cause', when: ['hot'], fix: ['relay'], loss: 8,
         why: 'A cracked joint inside the relay opens with heat and takes the power away from the coils and the injectors together. No new sensor changes that.' }
     ],
@@ -278,7 +278,7 @@
       { id: 'ohms', name: 'Meter the crank sensor', dur: 1, cost: 10, line: 'Unplugged, engine off, a meter across its two terminals.',
         reads: { '': '870 ohms, the same as the old one in the box.', new: '870 ohms, the same as the old one in the box.' } },
       { id: 'rock', name: 'Scope the signal, rocking it', on: ['you', 'scope'], dur: 1, cost: 10, again: 3, adds: ['rock'], line: 'Brake held, from drive to reverse and back, so the engine rolls on its mounts. The scope on the sensor signal.',
-        reads: { '': 'Even teeth, tall and clean, the whole time.', strand: 'The teeth break into hash as the engine rolls, then come back.', pin: 'The teeth break into hash as the engine rolls, then come back.' } },
+        reads: { '': 'Even teeth, tall and clean, the whole time.', strand: 'The teeth break up into noise as the engine rolls, then come back.', pin: 'The teeth break up into noise as the engine rolls, then come back.' } },
       { id: 'drop', name: 'Scope its ground, rocking it', on: ['you', 'scope'], dur: 1, cost: 10, again: 2, adds: ['rock'], line: 'The same rocking, with the scope between the sensor ground wire at the plug and the battery post.',
         reads: { '': 'Flat on 0 V.', strand: 'Leaps to 3 V as the engine rolls.' } },
       { id: 'heat', name: 'Scope signal and power, hot', on: ['you', 'scope'], dur: 2, cost: 10, again: 2, adds: ['hot'], line: 'Half an hour at idle with the hood down. One lead on the sensor signal, the other on the relay output.',

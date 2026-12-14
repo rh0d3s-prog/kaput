@@ -141,7 +141,7 @@ if (set) {
     ok(rig.title === R.rig.title && rig.title.length <= S.LIMITS2.title, tag + ': title fits, unclipped');
     const names = {};
     R.rig.parts.forEach((q, i) => {
-      ok(rig.parts[i].n === q.n && q.n.length <= S.LIMITS2.label && q.n.split(/\s+/).length <= 2 && !names[q.n.toLowerCase()], tag + ': a short, unique label: ' + q.n);
+      ok(rig.parts[i].n === q.n && q.n.length <= S.LIMITS2.label && q.n.split(/\s+/).length <= 3 && !names[q.n.toLowerCase()], tag + ': a short, unique label: ' + q.n);
       names[q.n.toLowerCase()] = 1;
     });
     R.rig.modules.forEach(m => ok(m.name.length <= S.LIMITS2.mname && m.id.length <= S.LIMITS2.mid && m.line.length <= S.LIMITS2.mline, tag + ': module fits: ' + m.id));

@@ -47,23 +47,23 @@
   var HOW = {
     'cl-thirst': ['How the body holds its fluid',
       'Blood is mostly water. When more is lost in sweat than is taken in, the blood volume falls and the blood pressure drops, most of all on standing. The kidneys save water by making less urine, so it turns dark.\n\n' +
-      'Here the appetite was fine, so the diet as a whole was cleared, and the low blood pressure and the dark urine shared one path. The fluid taken in was already low before it reached the blood: he had sweated all afternoon and drunk very little. A real clinician also checks the pulse and blood pressure lying and standing, and may test how concentrated the urine is.\n\n' +
+      'Here the appetite was fine, so food was not the trouble, and the low blood pressure and the dark urine had one path in common. The fluid taken in was already low before it reached the blood: he had sweated all afternoon and drunk very little. A real clinician also checks the pulse and blood pressure lying and standing, and may test how concentrated the urine is.\n\n' +
       'Mild cases improve with fluids and rest in the shade. Fainting, confusion or no urine at all need care right away.'],
     'cl-ear': ['How a middle ear fills with fluid',
       'The middle ear is a small air space behind the eardrum. A narrow tube drains it to the back of the nose. A cold can swell that tube shut, and fluid collects behind the eardrum, so sound reaches the inner ear muffled. The inner ear sits right behind that space and also senses balance. Fluid and pressure next to it can unsettle it, so the brain gets two reports that do not match.\n\n' +
-      'The left ear was fine, which cleared what the two sides share. On the right, the canal passed sound normally, so wax was ruled out, and the trouble started behind the eardrum. A real clinician looks at the eardrum with an otoscope and may test how well it moves.\n\n' +
+      'The left ear was fine, which ruled out what the two sides share. On the right, the canal passed sound normally, so wax was ruled out, and the trouble started behind the eardrum. A real clinician looks at the eardrum with an otoscope and may test how well it moves.\n\n' +
       'Most fluid after a cold clears in a few weeks. Hearing that stays muffled, or real spinning, needs a recheck.'],
     'cl-thyroid': ['How the thyroid sets the pace',
       'The pituitary gland sends a hormone called TSH to the thyroid in the neck. The thyroid answers with its own hormones, which set how fast the body burns fuel. When the thyroid makes too little, people feel cold, gain weight, get dry skin and tire easily.\n\n' +
-      'Here the coffee lifted her energy back to normal, so the good energy cleared nothing. Her circulation was only passing on what it got: metabolism was slow before the blood ever carried its heat to the skin. The message from the pituitary was getting through, and the thyroid output was low, so the trouble started at the gland itself. In real life the pituitary answers a quiet thyroid by sending more TSH, so a raised TSH with a low thyroid hormone is the classic blood test result.\n\n' +
+      'Here the coffee lifted her energy back to normal, so her good energy proved nothing. Her circulation was only passing on what it got: metabolism was slow before the blood ever carried its heat to the skin. The message from the pituitary was getting through, and the thyroid output was low, so the trouble started at the gland itself. In real life the pituitary answers a quiet thyroid by sending more TSH, so a raised TSH with a low thyroid hormone is the classic blood test result.\n\n' +
       'An underactive thyroid is common. It is usually treated with a daily hormone pill and checked with blood tests.'],
     'cl-throat': ['Viral or strep: telling sore throats apart',
       'Most sore throats are caused by viruses, often the same cold that brought the runny nose and cough. Strep throat is a bacterial infection of the throat and tonsils. It usually comes with fever, swollen neck glands and white patches on the tonsils, and usually without a cough.\n\n' +
-      'Here the tonsils tested normal, so strep was ruled out. The ring of muscle above the stomach was holding, so acid coming up, another common cause of a sore throat, was out too, and the nose was clear by now. The soreness came from the lining at the back of the throat, irritated by the virus. Clinicians use a short checklist of signs, then a rapid strep test or a throat culture, before giving antibiotics.\n\n' +
+      'Here the tonsils tested normal, so strep was ruled out. The ring of muscle above the stomach was holding, so acid coming up, another common cause of a sore throat, was ruled out too, and her nose was clear by now. The soreness came from the lining at the back of the throat, irritated by the virus. Clinicians use a short checklist of signs, then a rapid strep test or a throat culture, before giving antibiotics.\n\n' +
       'Antibiotics do not help a virus. Rest, fluids and lozenges do, and it usually clears in about a week.'],
     'cl-iron': ['How iron becomes red cells',
       'Red cells carry oxygen in hemoglobin, and every hemoglobin needs iron. The gut takes iron from food, the body keeps a store of it, and the bone marrow draws on that store to build red cells. When more iron is lost than taken in, the store runs down first, then red cells come out smaller and fewer.\n\n' +
-      'The finger clip read normal because it measures how full each red cell is with oxygen, not how many there are, so it cleared the lungs and nothing more. A blood test of the stores, called ferritin, came back low while the gut was taking up iron as usual. In adults, heavy periods and slow bleeding in the gut are common causes, so a clinician asks about both.\n\n' +
+      'The finger clip read normal because it measures how full each red cell is with oxygen, not how many there are, so it showed that the lungs were fine and nothing more. A blood test of the stores, called ferritin, came back low while the gut was taking up iron as usual. In adults, heavy periods and slow bleeding in the gut are common causes, so a clinician asks about both.\n\n' +
       'Iron pills help, but the reason for the loss needs an answer too.'],
     'cl-b12': ['Why B12 needs a helper',
       'Vitamin B12 comes in meat, fish, eggs and dairy. Cells in the stomach lining make a protein called intrinsic factor, and the gut takes up B12 only when it is bound to that protein. B12 keeps nerves healthy and lets the marrow build normal red cells, so a shortage can bring tingling, unsteadiness and tiredness together.\n\n' +
@@ -71,15 +71,15 @@
       'A blood test checks the B12 level. B12 by shot or by high-dose pills treats it, and the nerves often recover when it is caught early.'],
     'cl-uti': ['How a bladder infection shows itself',
       'Bacteria from the nearby skin, mostly ones that live in the gut, can travel up the short urethra into the bladder. The irritated lining tells the brain the bladder is full when it holds very little, which brings urgency, frequent small trips and burning. Infections that climb to the kidneys usually add fever and back or side pain.\n\n' +
-      'Here the kidneys sent out normal urine, so they were cleared without imaging, and the ureters were fine. The trouble started in the bladder wall. A clinician tests a urine sample for signs of infection, and may grow it in a culture to pick the right antibiotic.\n\n' +
+      'Here the kidneys sent out normal urine, so there was no need to scan them, and the ureters were fine. The trouble started in the bladder wall. A clinician tests a urine sample for signs of infection, and may grow it in a culture to pick the right antibiotic.\n\n' +
       'Fever, back pain or blood in the urine need prompt care. Drinking enough and not holding urine for hours help prevent repeats.'],
     'cl-sugar': ['When a diabetes pill becomes too strong',
       'Some diabetes pills, such as glipizide, make the pancreas release more insulin whatever the blood sugar is. That works while meals and activity stay the same. After weight loss and daily walks, the body needs less help, and the same dose can push sugar too low a few hours after breakfast.\n\n' +
-      'Candy and juice raised the blood sugar for a while, but the low kept coming back, because the cause was further up. The liver was letting sugar out just as it was told to, and the setting it was told was too low: the set point that insulin and the pill were holding. Treating each low is the right first step. The lasting fix is to lower or change the pill, which the prescriber decides.\n\n' +
+      'Candy and juice raised the blood sugar for a while, but the low kept coming back, because the cause was still there. The liver was letting sugar out just as it was told to. What told it was set too low: that was the level insulin and the pill were holding. Treating each low is the right first step. The lasting fix is to lower or change the pill, which the prescriber decides.\n\n' +
       'People on these pills learn the rule of 15: take 15 grams of fast sugar and recheck in 15 minutes. Never stop or change a diabetes medicine without the prescriber.'],
     'cl-allergy': ['How an allergic skin rash works',
       'The immune system is meant to react to germs and ignore harmless things. In an allergy it reacts to something harmless, such as a fragrance or a preservative in a soap, as if it were a threat. Each time contact builds up again it flares, so the rash comes and goes.\n\n' +
-      'Switching back to the old soap settled the skin, which cleared the diet and the inside path. On the outside path the soap itself passed through as usual, and the reaction started at the immune response: his wife used the same towels with no rash. Clinicians call this allergic contact dermatitis, and a patch test on the back can name the exact ingredient.\n\n' +
+      'Switching back to the old soap settled the skin, which ruled out the diet and the inside path. On the outside path there was nothing odd about the soap itself, and the reaction started with his immune system: his wife used the same towels with no rash. Clinicians call this allergic contact dermatitis, and a patch test on the back can name the exact ingredient.\n\n' +
       'Food allergies usually cause hives within two hours of eating, not ten days of flares that come and go. Trouble breathing or a swollen face needs care right away.'],
     'cl-sleep': ['How sleep apnea steals rest',
       'In sleep the throat muscles relax. In obstructive sleep apnea the airway narrows or closes over and over, the oxygen dips, and the brain wakes just enough to reopen it, often with a snort. The sleeper rarely remembers, but deep sleep keeps breaking up, so the day feels tired.\n\n' +
@@ -111,45 +111,45 @@
         p('meter', 3, 0, 'Blood pressure', [3]), p('load', 3, 2, 'Urine', [3])],
       modules: [], fault: [2, 'weak'],
       manual: {
-        system: 'Food and drink come in through the diet, and the appetite shows how eating is going. What he drinks keeps up the blood volume. The blood volume holds up the blood pressure and lets the kidneys make urine. Each sign and vital sign shows what reaches it.',
+        system: 'Food and drink come in through the diet, and the appetite shows how eating is going. What he drinks keeps up the blood volume. The blood volume holds up the blood pressure and lets the kidneys make urine. Each sign shows how well it is being supplied.',
         modules: {},
         parts: { 0: 'Diet: food and drink through the day.', 1: 'Appetite: how hungry he is and how meals go down.',
           2: 'Fluid intake: the water and other drinks taken in, set against what is lost in sweat.', 3: 'Blood volume: the fluid in the bloodstream.',
           4: 'Blood pressure: the vital sign, taken standing.', 5: 'Urine: how much there is and how pale it is.' },
-        notes: ['Tip: read what is free first. A sign that is fine clears everything it shares with the signs that are off.',
+        notes: ['Tip: read what is free first. If one sign is fine, everything it shares with the bad signs is fine too.',
           'Symptom: dizzy on standing and dark urine, appetite fine. Start with what the two low signs share.'] } }),
 
     // 2. The left ear clears what both sides share; balance takes the lower of the two inner ears.
     job('cl-ear', [['Right hearing', 'dim'], ['Steadiness', 'dim'], ['Left hearing', 'steady']], { title: 'Muffled ear, off balance',
-      story: 'My right hearing is muffled and my steadiness is off since a cold last week. My left hearing is fine. I think it is just wax in the right canal.',
-      parts: [p('supply', 0, 2, 'Sound'), p('wire', 1, 1, 'Left canal', [0]), p('wire', 2, 1, 'Left middle', [1]), p('wire', 3, 1, 'Left inner', [2]), p('load', 4, 0, 'Left hearing', [3]),
-        p('wire', 1, 3, 'Right canal', [0]), p('wire', 2, 3, 'Right middle', [5]), p('wire', 3, 3, 'Right inner', [6]), p('load', 4, 4, 'Right hearing', [7]),
+      story: 'Since a cold last week my right hearing is muffled and my steadiness is off. My left hearing is fine. I think it is just wax in the right canal.',
+      parts: [p('supply', 0, 2, 'Sound'), p('wire', 1, 1, 'Left canal', [0]), p('wire', 2, 1, 'Left middle ear', [1]), p('wire', 3, 1, 'Left inner ear', [2]), p('load', 4, 0, 'Left hearing', [3]),
+        p('wire', 1, 3, 'Right canal', [0]), p('wire', 2, 3, 'Right middle ear', [5]), p('wire', 3, 3, 'Right inner ear', [6]), p('load', 4, 4, 'Right hearing', [7]),
         p('and', 4, 2, 'Balance', [3, 7]), p('load', 5, 2, 'Steadiness', [9])],
       modules: [], fault: [6, 'weak'],
       manual: {
-        system: 'Sound reaches each ear and passes through the outer canal, the middle ear behind the eardrum, and the inner ear. Each inner ear sends what it hears to the brain, and it also helps with balance. Balance needs both inner ears to agree, so it follows the lower of the two. Steadiness shows how balance is going.',
+        system: 'Sound reaches each ear and passes through the outer canal, the middle ear behind the eardrum, and the inner ear. Each inner ear sends what it hears to the brain, and it also helps with balance. Balance needs both inner ears to agree, so it is only as good as the worse of the two. Steadiness shows how balance is going.',
         modules: {},
-        parts: { 0: 'Sound: the sound around her, the same for both ears.', 1: 'Left canal: the left outer ear canal, up to the eardrum.', 2: 'Left middle: the left middle ear, the air space behind the eardrum.',
-          3: 'Left inner: the left inner ear, for hearing and balance.', 4: 'Left hearing: how well she hears on the left.', 5: 'Right canal: the right outer ear canal, up to the eardrum.',
-          6: 'Right middle: the right middle ear, the air space behind the eardrum.', 7: 'Right inner: the right inner ear, for hearing and balance.', 8: 'Right hearing: how well she hears on the right.',
+        parts: { 0: 'Sound: the sound around her, the same for both ears.', 1: 'Left canal: the left outer ear canal, up to the eardrum.', 2: 'Left middle ear: the left middle ear, the air space behind the eardrum.',
+          3: 'Left inner ear: the left inner ear, for hearing and balance.', 4: 'Left hearing: how well she hears on the left.', 5: 'Right canal: the right outer ear canal, up to the eardrum.',
+          6: 'Right middle ear: the right middle ear, the air space behind the eardrum.', 7: 'Right inner ear: the right inner ear, for hearing and balance.', 8: 'Right hearing: how well she hears on the right.',
           9: 'Balance: the brain comparing both inner ears.', 10: 'Steadiness: how steady she feels on her feet.' },
-        notes: ['Tip: when one side works, it clears everything the two sides share and shows what a good reading looks like. Look only at what the other side has to itself.',
+        notes: ['Tip: when one side works, everything the two sides share is fine, and it shows what a good reading looks like. Then look only at what belongs to the bad side.',
           'Symptom: one ear muffled and balance off, the other ear fine. Causes: anything on the muffled side.'] } },
       { herring: 'Right canal' }),
 
     // 3. Coffee brings her energy back to normal, so the energy reading clears nothing before it; her guess sits after it.
     job('cl-thyroid', [['Warmth', 'dim'], ['Skin', 'dim'], ['Energy', 'steady']], { title: 'Always cold',
-      story: 'I cannot find any warmth, even in a sweater, and my skin is dry. My energy is fine as long as I keep up the coffee. My hands are like ice, so I think it is poor circulation.',
+      story: 'I get no warmth, even from a sweater, and my skin is dry. My energy is fine as long as I keep up the coffee. My hands are like ice, so I think it is poor circulation.',
       parts: [p('supply', 0, 1, 'Pituitary'), p('wire', 1, 1, 'Thyroid', [0]), p('wire', 2, 1, 'Metabolism', [1]), p('wire', 3, 0, 'Circulation', [2]),
         p('load', 4, 0, 'Warmth', [3]), p('load', 4, 1, 'Skin', [3]), p('buffer', 3, 2, 'Coffee', [2]), p('load', 4, 2, 'Energy', [6])],
       modules: [], fault: [1, 'weak'],
       manual: {
-        system: 'The pituitary, at the base of the brain, sends a message to a gland in the neck, and that gland sets the pace of metabolism. Metabolism makes the body\'s heat, and the circulation carries that heat, and what the skin lives on, out to the skin. Coffee lifts how alert she feels back to normal from any starting point, so her energy can look fine whatever metabolism is doing. Each sign shows what reaches it.',
+        system: 'The pituitary, at the base of the brain, sends a message to a gland in the neck, and that gland sets the pace of metabolism. Metabolism makes the body\'s heat, and the circulation carries that heat out to the skin, with everything else the skin needs. Coffee makes her feel alert however tired she really is, so her energy can look fine whatever her metabolism is doing. Each sign shows how well it is being supplied.',
         modules: {},
         parts: { 0: 'Pituitary: the gland at the base of the brain that sends the message to the neck.',
           1: 'Thyroid: the gland in the front of the neck that sets the pace of metabolism.', 2: 'Metabolism: how fast the body burns its fuel and makes heat.',
           3: 'Circulation: the blood carrying heat and supplies out to the skin, the hands and the feet.',
-          4: 'Warmth: whether she feels warm enough.', 5: 'Skin: how soft and moist her skin is.', 6: 'Coffee: four cups a day, which lift alertness back to normal from any starting point.',
+          4: 'Warmth: whether she feels warm enough.', 5: 'Skin: how soft and moist her skin is.', 6: 'Coffee: four cups a day, which make her feel alert however tired she really is.',
           7: 'Energy: how alert and lively she feels.' },
         notes: ['Tip: something that lifts a reading back to normal hides what feeds it. A good reading after it says nothing about what comes before.',
           'Symptom: cold and dry skin, energy fine on coffee. Causes: anything on the path to the warmth and the skin.'] } },
@@ -163,7 +163,7 @@
         p('wire', 1, 4, 'Stomach valve', [6]), p('and', 4, 2, 'Food pipe', [5, 8]), p('load', 5, 2, 'Swallowing', [9])],
       modules: [], fault: [4, 'weak'],
       manual: {
-        system: 'Air comes in through the airway, and breathing shows how that is going. At the back of the mouth the tonsils sit on either side of the throat, and air and mucus from the nose pass over the lining behind them. Below the throat the food pipe runs down to the stomach, where a ring of muscle keeps the acid from coming back up. A comfortable swallow needs the tonsils, the lining and that ring of muscle all doing their job, so it follows whichever is worst. Appetite shows how the stomach itself is doing.',
+        system: 'Air comes in through the airway, and breathing shows how that is going. At the back of the mouth the tonsils sit on either side of the throat, and air and mucus from the nose pass over the lining behind them. Below the throat the food pipe runs down to the stomach, where a ring of muscle keeps the acid from coming back up. A comfortable swallow needs the tonsils, the lining and that ring of muscle all doing their job, so it is only as good as the worst of them. Appetite shows how the stomach itself is doing.',
         modules: {},
         parts: { 0: 'Airway: the air coming in through the mouth and nose.', 1: 'Breathing: how easily she breathes.', 2: 'Tonsils: the two tonsils at the back of the mouth.',
           3: 'Nose: the inside of the nose, which warms and moistens the air.', 4: 'Throat lining: the lining at the back of the throat, behind the nose.',
@@ -181,11 +181,11 @@
         p('load', 6, 2, 'Energy', [9])],
       modules: [], fault: [2, 'weak'],
       manual: {
-        system: 'The diet brings in iron, and the gut takes it up. The body keeps iron in its stores until the bone marrow uses it to build red cells. Red cells give the skin its color and carry oxygen. The lungs load the oxygen, and the finger clip reads that. Energy needs both the red cells and the lungs, so it follows whichever is lower.',
+        system: 'The diet brings in iron, and the gut takes it up. The body keeps iron in its stores until the bone marrow uses it to build red cells. Red cells give the skin its color and carry oxygen. The lungs load the oxygen, and the finger clip reads that. Energy needs both the red cells and the lungs, so it is only as good as the weaker of the two.',
         modules: {},
         parts: { 0: 'Diet: what she eats.', 1: 'Absorption: the gut taking iron up from food.', 2: 'Iron stores: the iron the body keeps in reserve.',
           3: 'Marrow: the bone marrow, which builds red cells.', 4: 'Red cells: the red cells in the blood.', 5: 'Skin color: how pink or pale she looks.',
-          6: 'Air: the air she breathes.', 7: 'Lungs: the lungs, which load oxygen into the blood.', 8: 'Oxygen level: the finger clip reading of how well the lungs load the blood.',
+          6: 'Air: the air she breathes.', 7: 'Lungs: the lungs, which load oxygen into the blood.', 8: 'Oxygen level: the finger clip reading, which shows how well the lungs do that.',
           9: 'Oxygen delivery: red cells and lungs together bringing oxygen to the body.', 10: 'Energy: how much get up and go she has.' },
         notes: ['Tip: walk the path in the order it travels. The trouble sits between the last good reading and the first low one.',
           'Symptom: tired and pale, the finger clip fine. Check the path from the diet to the red cells.'] } },
@@ -222,7 +222,7 @@
         parts: { 0: 'Fluids: what she drinks.', 1: 'Thirst: how thirsty she is.', 2: 'Kidney filters: the tiny filters inside the kidneys.', 3: 'Kidney outflow: the urine leaving the kidneys.',
           4: 'Ureters: the two tubes from the kidneys down to the bladder.', 5: 'Bladder wall: the lining and muscle of the bladder, which hold urine and sense when it is full.',
           6: 'Urethra: the short tube that lets urine out.', 7: 'Urination: how often she goes and how it feels.' },
-        notes: ['Tip: read what leaves a closed organ before you look inside it. If its output is normal, it is cleared.',
+        notes: ['Tip: read what leaves a closed organ before you look inside it. If what comes out is normal, the organ is fine.',
           'Symptom: going far too often, thirst normal. Causes: the kidneys or anything after them.'] } },
       { herring: 'Kidneys', decoy: 'kid' }),
 
@@ -241,7 +241,7 @@
           3: 'Liver: stores sugar after a meal and lets it out between meals, as insulin directs.',
           4: 'Blood sugar: the sugar in the bloodstream.', 5: 'Circulation: the blood carrying sugar around the body.', 6: 'Brain fuel: the sugar reaching the brain.',
           7: 'Focus: how clearly he thinks.', 8: 'Muscle fuel: the sugar reaching the muscles.', 9: 'Hands: how steady his hands are.' },
-        notes: ['Tip: if a quick fix makes the symptom go away for a while, it may only treat a victim. Look for what keeps pushing it back.',
+        notes: ['Tip: if a quick fix helps for a while and then wears off, it did not reach the cause. Look for what keeps pushing it back.',
           'Symptom: shaky and foggy late in the morning. Causes: anything that sets, stores or carries the blood sugar.'] } },
       { herring: 'Blood sugar' }),
     // 9. Change back to the old soap and watch: the skin settling says the trouble is on the outside path.
@@ -251,11 +251,11 @@
         p('switch', 1, 3, 'New soap', [3], { on: 1 }), p('limit', 2, 3, 'Immune trigger', [4], { b: 1 }), p('or', 3, 2, 'Skin layer', [2, 5]), p('load', 4, 2, 'Skin', [6])],
       modules: [], fault: [5, 'trips'],
       manual: {
-        system: 'The diet is digested in the gut, and the bloodstream carries what the body needs to the skin from inside. From outside, the skin meets whatever touches it, now including clothes washed in the new soap. The immune system watches what touches the skin and stays quiet unless something passes its threshold. The skin is fed from inside and from outside, and a flare on either side shows on it.',
+        system: 'The diet is digested in the gut, and the bloodstream carries what the body needs to the skin from inside. From outside, the skin meets whatever touches it, now including clothes washed in the new soap. The immune system watches what touches the skin and stays quiet unless something bothers it enough. The skin sits between the inside and the outside, and a flare on either side shows on it.',
         modules: {},
         parts: { 0: 'Diet: what he eats, shrimp included.', 1: 'Gut: digests food and takes it up.', 2: 'Bloodstream: carries what the body needs to the skin. Blood tests for it cost one more.',
           3: 'Skin contact: whatever touches his skin through the day.', 4: 'New soap: clothes washed in the new laundry soap, worn now. Going back to the old soap turns this off.',
-          5: 'Immune trigger: the immune cells in the skin, which react to what touches it once it passes their threshold. Testing them takes a patch test, which costs one more.',
+          5: 'Immune trigger: the immune cells in the skin, which react once something that touches it bothers them enough. Testing them takes a patch test, which costs one more.',
           6: 'Skin layer: where the inside and the outside meet.', 7: 'Skin: how calm or itchy his skin is.' },
         notes: ['Tip: change one thing and watch what follows. What changes, and what does not, tells you which side the trouble is on.',
           'Symptom: an itchy rash that comes and goes. Causes: anything on the inside or the outside path to the skin.'] } },
@@ -276,23 +276,23 @@
           4: 'Night airway: the airway at the back of the throat during sleep, held open by the throat muscles.', 5: 'Night oxygen: the oxygen in the blood while he sleeps.',
           6: 'Deep sleep: the restful stages of sleep.', 7: 'Alertness: how rested the brain is the next day.',
           8: 'Wakefulness: staying awake through the day, which needs a rested brain and a normal pace from the thyroid together.', 9: 'Day energy: how awake he feels through the day.' },
-        notes: ['Tip: when the level is right and the sign still comes and goes, a quick reading says nothing. Watch the pattern over time, point by point.',
+        notes: ['Tip: when a reading is right and the trouble still comes and goes, one quick look proves nothing. Watch each point over time.',
           'Symptom: daytime energy comes and goes, day oxygen fine. Causes: the thyroid, or anything on the path from night breathing to the day.'] } },
       { herring: 'Thyroid' }),
     // 11. A long nerve with nothing to see along it: watch it over time near the middle.
     job('cl-nerve', [['Fingers', 'flickering'], ['Left hand', 'steady']], { title: 'Tingling fingers',
       story: 'My right fingers tingle on and off, mostly on the thumb side. My left hand is fine. I type all day, so I am sure it is carpal tunnel in my wrist.',
-      parts: [p('supply', 0, 2, 'Spinal cord'), p('load', 1, 0, 'Left hand', [0]), p('wire', 1, 2, 'Neck root', [0]), p('wire', 2, 2, 'Shoulder', [2]), p('wire', 3, 2, 'Upper arm', [3]),
+      parts: [p('supply', 0, 2, 'Spinal cord'), p('load', 1, 0, 'Left hand', [0]), p('wire', 1, 2, 'Neck nerve', [0]), p('wire', 2, 2, 'Shoulder', [2]), p('wire', 3, 2, 'Upper arm', [3]),
         p('wire', 4, 2, 'Elbow', [4]), p('wire', 5, 2, 'Wrist', [5]), p('load', 6, 2, 'Fingers', [6])],
       modules: [], fault: [2, 'gappy'],
       manual: {
-        system: 'Feeling in the hand travels along one nerve between the spinal cord and the fingers. The nerve leaves the spine through a small opening in the neck, then runs past the shoulder, down the upper arm, across the elbow and through the wrist. The left hand has its own nerve from the same spinal cord. Each hand shows what reaches it.',
+        system: 'Feeling in the hand travels along one nerve between the spinal cord and the fingers. The nerve leaves the spine through a small opening in the neck, then runs past the shoulder, down the upper arm, across the elbow and through the wrist. The left hand has its own nerve from the same spinal cord. Each hand feels only what its own nerve brings.',
         modules: {},
         parts: { 0: 'Spinal cord: where the nerves to both arms begin.', 1: 'Left hand: how the left hand feels.',
-          2: 'Neck root: where the nerve leaves the spine through a small opening between two neck bones.', 3: 'Shoulder: the nerve passing the shoulder.',
+          2: 'Neck nerve: where the nerve leaves the spine through a small opening between two neck bones.', 3: 'Shoulder: the nerve passing the shoulder.',
           4: 'Upper arm: the nerve along the upper arm.', 5: 'Elbow: the nerve crossing the elbow.', 6: 'Wrist: the nerve through the wrist, in the carpal tunnel.',
           7: 'Fingers: how the right thumb and fingers feel.' },
-        notes: ['Tip: on a long path with nothing to see along it, test near the middle. Each test clears about half of what is left.',
+        notes: ['Tip: on a long path with nothing to see along it, test near the middle. Each test rules out about half of what is left.',
           'Symptom: tingling that comes and goes in one hand, the other hand fine. Causes: anywhere along that nerve.'] } },
       { herring: 'Wrist' }),
 
@@ -305,14 +305,14 @@
         p('wire', 3, 3, 'Effort output', [10]), p('meter', 4, 3, 'Effort pulse', [11])],
       modules: [], fault: [4, 'weak'], inspect: 1, limit: { min: 30 },
       manual: {
-        system: 'The breathing drive moves air through the airways, and the oxygen reading shows that at rest. During exercise the airways have to stay wide for the bigger flow, and the peak flow reading shows how much air gets through. The heart drives the circulation, and the pulse shows it at rest. A stair climb tests the heart under effort, and the effort pulse shows how it answers. With an effort test not running, nothing after it shows anything, healthy or not.',
+        system: 'The breathing drive moves air through the airways, and the oxygen reading shows that at rest. During exercise the airways have to stay wide for the bigger flow, and the peak flow reading shows how much air gets through. The heart drives the circulation, and the pulse shows it at rest. A stair climb tests the heart under effort, and the effort pulse shows how it answers. Until an effort test is running, nothing after it can show whether it is healthy.',
         modules: {},
         parts: { 0: 'Breath drive: the drive to breathe, from the brain.', 1: 'Airways: the airways at rest.', 2: 'Oxygen: a finger clip reading at rest.',
           3: 'Exercise: a hard run on the treadmill, not running yet.', 4: 'Effort airways: the airways during hard exercise, when the flow is biggest.',
           5: 'Airflow: the air moving in and out under effort.', 6: 'Peak flow: how fast he can blow out, measured after exercise.', 7: 'Heart: the heart and its pumping.',
           8: 'Circulation: the blood moving at rest.', 9: 'Pulse: the resting pulse.', 10: 'Stair climb: a few flights of stairs, not started yet.',
           11: 'Effort output: how the heart answers a climb.', 12: 'Effort pulse: the pulse after the climb.' },
-        notes: ['Tip: a checkup is not done until each system has been tested under effort. Something not running can hide anything.',
+        notes: ['Tip: a checkup is not done until each system has been tested under effort. A part at rest can hide any kind of trouble.',
           'Clear the patient only when nothing is left that could still be wrong.'] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

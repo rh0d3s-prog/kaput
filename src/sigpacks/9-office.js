@@ -43,10 +43,10 @@
   var HOW = {
     'o-passport': ['How a passport renewal moves through the office',
       'A renewal starts with the application and the fee, and the receipt goes out at once because payment is automatic. Then people take over. A clerk checks the form, the photo check compares the new photo with the rules and with the old passport, and the print office prints the book and mails it.\n\n' +
-      'This application was stuck at the photo check. Photos are one of the most common reasons a passport is held: wrong size, shadows, a tilted head, or, in the US, glasses, which are no longer allowed. The fee receipt proved only the first step. A careful applicant reads the tracking page for its exact stage, watches the mail and email for a request for a new photo. They call with the reference number once the stated time has passed.\n\n' +
+      'This application was stuck at the photo check. Photos are one of the most common reasons a passport is held: wrong size, shadows, a tilted head, or, in the US, glasses, which are no longer allowed. The fee receipt proved only the first step. A careful applicant reads the tracking page for its exact stage, watches the mail and email for a request for a new photo, and calls with the reference number once the stated time has passed.\n\n' +
       'Apply well before you travel. Processing times change with the season, and a held photo can add weeks.'],
     'o-queue': ['Why one busy campaign slows every desk',
-      'Every request at the town hall starts at one front desk, which passes it to the desk that handles it: the dog desk, the business desk, or the parking drive. A shared front desk is like a single checkout lane. Every request waits behind everything ahead of it, whatever it is for.\n\n' +
+      'Every request at the town hall starts at one front desk, which passes it to the desk that handles it: the dog desk, the business desk, or the parking mail. A shared front desk is like a single checkout lane. Every request waits behind everything ahead of it, whatever it is for.\n\n' +
       'The parking renewal drive sent a flood of replies through the front desk, and they took most of its time, even though the permits themselves were on hold. Dog tags and shop licenses waited behind the pile. The business desk was not short of staff: its work was arriving late. An analyst counts what reaches the front desk each day, by type. One kind taking far more than its share is the cause.\n\n' +
       'Before launching a big campaign, give it its own route in, or the everyday work will queue behind it.'],
     'o-claim': ['What an insurance claim waits for',
@@ -67,11 +67,11 @@
       'In the US, update Social Security first. Many employers, banks and agencies check names against its records.'],
     'o-mail': ['How to find where mail goes missing',
       'Paperwork leaves the charity, which keeps a list of what it posted. The post office sorts it and delivers it to the town hall. Inside, the mail room passes each item to the grants desk, which logs it, and records files it. Every step has to pass every item.\n\n' +
-      'Since the move to the new building, the mail room had been losing some items: perhaps mail sorted to an old room number or a desk that no longer exists. Some arrived and some did not, which is the shape of a step that drops items, not one that has stopped. The post office was cleared once tracked letters showed delivery to the town hall. A careful sender uses tracked mail for a few items and asks the mail room to check its log.\n\n' +
+      'Since the move to the new building, the mail room had been losing some items: perhaps mail sorted to an old room number or a desk that no longer exists. Some arrived and some did not, which is the shape of a step that drops items, not one that has stopped. The post office was ruled out once tracked letters showed delivery to the town hall. A careful sender uses tracked mail for a few items and asks the mail room to check its log.\n\n' +
       'For important paperwork, use tracked or signed delivery, and ask for a receipt or a log number when it is filed.'],
     'o-expense': ['How an approval limit can make claims bounce',
       'Staff send claims through the portal, and the submitted tally counts them. A receipt check matches each claim to its receipts. Then an approval limit applies: claims within it pass, and claims above it need someone with more authority. Finance queues the approved claims for the payment run.\n\n' +
-      'The new approval rules had set the cap too low, so larger claims bounced back while smaller ones went through. Nobody had told the staff about the cap, so from their side it looked random. The portal received every claim, as the submitted tally showed, and the receipt check passed every one it got. A careful clerk lists the paid claims and the bounced ones side by side and sorts them by amount. A clean dividing line is a cap.\n\n' +
+      'The new approval rules had set the cap too low, so larger claims bounced back while smaller ones went through. Nobody had told the staff about the cap, so from their side it looked random. The portal received every claim, as the submitted tally showed, and the receipt check passed every one it got. A careful clerk lists the paid claims and the bounced ones side by side and sorts them by amount. If one amount divides them cleanly, that is the cap.\n\n' +
       'When failures look random, sort them by one property at a time: amount, date, person, type. A hidden rule often shows up.']
   };
 
@@ -97,22 +97,22 @@
     job('o-queue', [['Dog tags', 'dim'], ['Shop licenses', 'dim']], { title: 'Everything at the town hall crawls',
       story: 'Dog tags and shop licenses at the town hall take twice as long since spring, and parking permits are on hold. The business desk must need more staff.',
       parts: [p('supply', 0, 1, 'Residents'), p('wire', 1, 1, 'Front desk', [0]), p('wire', 2, 0, 'Dog desk', [1]), p('load', 3, 0, 'Dog tags', [2]),
-        p('wire', 2, 1, 'Business desk', [1]), p('load', 3, 1, 'Shop licenses', [4]), p('wire', 2, 2, 'Parking drive', [1]), p('switch', 3, 2, 'Parking hold', [6], { on: 0 }),
+        p('wire', 2, 1, 'Business desk', [1]), p('load', 3, 1, 'Shop licenses', [4]), p('wire', 2, 2, 'Parking mail', [1]), p('switch', 3, 2, 'Parking hold', [6], { on: 0 }),
         p('load', 4, 2, 'Parking permits', [7])],
       modules: [], fault: [6, 'short'],
       manual: {
-        system: 'In Riverton every request starts at the front desk, which passes it to the desk that handles it. The dog desk issues dog tags, the business desk issues shop licenses, and the parking drive handles permit renewals. Parking permits wait at the parking hold until it is released.',
+        system: 'In Riverton every request starts at the front desk, which passes it to the desk that handles it. The dog desk issues dog tags, the business desk issues shop licenses, and the parking mail comes from the town\'s push to renew every permit. Parking permits wait at the parking hold until it is released.',
         modules: {},
         parts: { 0: 'Residents: everyone who comes to the town hall.', 1: 'Front desk: the one queue every request starts in.', 2: 'Dog desk: the dog license desk.',
           3: 'Dog tags: tags issued.', 4: 'Business desk: the business license desk.', 5: 'Shop licenses: licenses issued.',
-          6: 'Parking drive: the permit renewal replies, sorted at the front desk.', 7: 'Parking hold: permits held until the new system is ready.', 8: 'Parking permits: permits issued.' },
+          6: 'Parking mail: the replies to the permit renewal letters, sorted at the front desk.', 7: 'Parking hold: permits held until the new system is ready.', 8: 'Parking permits: permits issued.' },
         notes: ['Tip: when everything on one shared queue slows at once, the queue may be fine. Look for what is taking more than its share.',
           'Symptom table: several desks slow together. Causes: the front desk itself, or one stream of work swamping it.'] } },
       { herring: 'Business desk' }),
 
     // 3. The decision needs both the logged claim and the shop figures; the logged claim is fine, so look at the other need.
     job('o-claim', [['Payout', 'dark'], ['Claim logged', 'steady']], { title: 'Claim stuck waiting',
-      story: 'I got a claim logged text the next morning, but three weeks later there is no payout and the car is still at the body shop. The insurer must be stalling.',
+      story: 'I got a text saying "claim logged" the next morning, but three weeks later there is no payout and the car is still at the body shop. The insurer must be stalling.',
       parts: [p('supply', 0, 0, 'Claim form'), p('wire', 1, 0, 'Insurer inbox', [0]), p('meter', 2, 0, 'Claim logged', [1]), p('supply', 0, 2, 'Body shop'),
         p('wire', 1, 2, 'Shop figures', [3]), p('wire', 2, 2, 'Shop outbox', [4]), p('wire', 3, 2, 'Estimates desk', [5]), p('and', 4, 1, 'Decision', [1, 6]),
         p('wire', 5, 1, 'Claims payer', [7]), p('load', 6, 1, 'Payout', [8])],
@@ -129,7 +129,7 @@
 
     // 4. Something comes out that should not: find the step that passes work without what it needs.
     job('o-stamp', [['Visits tally', 'dark'], ['Permits issued', 'steady']], { title: 'Permits with no visits',
-      story: 'Site visits are paused this month and the visits tally shows none, yet permits issued keep going out. Someone must have left the fast track on.',
+      story: 'Site visits are paused this month and the visits tally shows none, yet the list of permits issued keeps growing. Someone must have left the fast track on.',
       parts: [p('supply', 0, 1, 'Applicants'), p('wire', 1, 1, 'Intake desk', [0]), p('supply', 0, 3, 'Inspectors'), p('switch', 1, 3, 'Site visits', [2], { on: 0 }),
         p('meter', 2, 4, 'Visits tally', [3]), p('wire', 2, 3, 'Visit reports', [3]), p('and', 3, 2, 'Permit sign-off', [1, 5]), p('switch', 2, 1, 'Fast track', [1], { on: 0 }),
         p('or', 4, 2, 'Either path', [6, 7]), p('buffer', 5, 2, 'Issue desk', [8]), p('load', 6, 2, 'Permits issued', [9])],
@@ -147,7 +147,7 @@
 
     // 5. The planning office is the expensive guess; read what comes out of each office, then look inside the one that sends nothing.
     job('o-permit', [['Decision', 'dark'], ['Fee taken', 'steady']], { title: 'No permit decision',
-      story: 'The town hall shows fee taken and gave me a reference, but six weeks later there is no decision on the deck. The planning office must have lost it.',
+      story: 'The town hall shows "fee taken" and gave me a reference number, but six weeks later there is no decision on the deck. The planning office must have lost it.',
       parts: [p('supply', 0, 1, 'Builder'), p('wire', 1, 1, 'Forms desk', [0]), p('meter', 2, 0, 'Fee taken', [1]), p('wire', 2, 1, 'Drawings', [1]), p('wire', 3, 1, 'Town mail', [3]),
         p('wire', 4, 1, 'Plan review', [4]), p('wire', 5, 1, 'Sign-off', [5]), p('load', 6, 1, 'Decision', [6])],
       modules: [{ id: 'plan', name: 'Planning office', line: 'The forms desk, the fee check and the drawings it sends on. Moving the case to a new planning officer costs four.', parts: [1, 2, 3] },
@@ -155,7 +155,7 @@
       fault: [5, 'dead'],
       manual: {
         system: 'In Riverton a permit application goes to the forms desk in the planning office, which takes the fee, issues a reference and sends the drawings on. The town mail carries the drawings to the review team in another building. The review team checks the plans and signs them off, and the sign-off becomes the decision. Both offices are closed to you, but you can check what comes out of each one.',
-        modules: { plan: 'Planning office: the forms desk, the fee check and the drawings. Ports: the fee check and the drawings.', review: 'Review team: plan review and sign-off. Port: the sign-off.' },
+        modules: { plan: 'Planning office: the forms desk, the fee check and the drawings. Test from outside: the fee check and the drawings.', review: 'Review team: plan review and sign-off. Test from outside: the sign-off.' },
         parts: { 0: 'Builder: submits the application.', 1: 'Forms desk: takes the application and the fee.', 2: 'Fee taken: the reference number.',
           3: 'Drawings: the plans, sent on by the forms desk.', 4: 'Town mail: the internal mail between town hall buildings.', 5: 'Plan review: checks the plans against the building rules.',
           6: 'Sign-off: approves the reviewed plans.', 7: 'Decision: what reaches the builder.' },

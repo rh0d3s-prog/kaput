@@ -66,10 +66,10 @@
         parts: { 0: 'Meaning: what the manager means to tell the tenants.', 1: 'The twins: the first possible subject.', 2: 'or Dana: the second possible subject, and the word that joins them.', 3: 'next door: says where they live, and fits either name.',
           4: 'carry: the verb.', 5: 'the key: what they have.', 6: 'every day: says when.', 7: 'until June.: says for how long.', 8: 'End reader: a reader at the end of the notice.' },
         notes: ['Tip: a phrase that fits either of two words can hide which one the sentence is following. Read each side on its own.',
-          'Symptom: the notice reads off at the end. Any word group the two names do not cover for can be the cause.'] } },
+          'Symptom: the notice reads wrong at the end. Read each name, then each word group after them.'] } },
       { herring: 'The twins' }),
 
-    // 2. The price reads off as a victim, and rewording it has been tried: the word before it drags what they share.
+    // 2. The price reads wrong as a victim, and rewording it has been tried: the word before it drags what they share.
     job('hgr-often', [['End reader', 'dim']], { title: 'The sign by the boat ramp',
       story: 'The End reader at the harbor window finds our price sign off again. Last year we reworded the price, "pay half", and painted a new board. I think it needs to say "half price".',
       parts: [p('supply', 0, 1, 'Meaning'), p('wire', 1, 1, 'Boats', [0]), p('wire', 2, 1, 'docked here', [1]), p('wire', 3, 0, 'often', [2]), p('switch', 4, 0, 'in summer', [3], { on: 0 }), p('load', 5, 0, 'Boat owner', [4]),
@@ -80,8 +80,8 @@
         parts: { 0: 'Meaning: what the harbor office means to charge.', 1: 'Boats: what the sign is about.', 2: 'docked here: picks out which boats.', 3: 'often: says how much of the time.',
           4: 'in summer: an extra line for the season, off for now.', 5: 'Boat owner: reads the side phrase once the summer line is on.', 6: 'pay half: what those boats are charged.', 7: 'the rate.: what it is half of.',
           8: 'End reader: a reader at the end of the sign.' },
-        notes: ['Tip: two phrases that hang on the same words share trouble. The one that reads off may be the victim of the other.',
-          'Symptom: the price reads off, and rewording it did not help. Read what stands before it, and what else hangs there.'] } },
+        notes: ['Tip: two phrases that hang on the same words share trouble. The one that reads badly may be fine, and the other one to blame.',
+          'Symptom: the price reads wrong, and rewording it did not help. Read what stands before it, and what else hangs there.'] } },
       { herring: 'pay half' }),
 
     // 3. The sense is at the right level all along; only a close reading finds where the flow breaks, at the comma pair.
@@ -91,7 +91,7 @@
         p('wire', 5, 1, 'a day.', [4]), p('load', 6, 1, 'End reader', [6])],
       fault: [2, 'noisy'],
       manual: {
-        system: 'The line opens with the people it is about, says something more about them, and then says what they owe. The second word group is set off by a pair of commas. A pair like that settles an uneven opening, so what comes out of it normally reads plain. One reader stops after the amount and one at the end.',
+        system: 'The line opens with the people it is about, says something more about them, and then says what they owe. The second word group is set off by a pair of commas. A pair like that normally smooths out an uneven opening, so what follows it reads plain. One reader stops after the amount and one at the end.',
         parts: { 0: 'Meaning: what the owner means to charge, and whom.', 1: 'Tenants,: the subject.', 2: 'paying late,: says more about the tenants, between a pair of commas.', 3: 'owe ten: the verb and the figure.',
           4: 'dollars: the rest of the amount.', 5: 'First reader: a reader who stops after the amount.', 6: 'a day.: says how the charge adds up.', 7: 'End reader: a reader at the end of the line.' },
         notes: ['Tip: when every word is right and readers still stumble, a quick reading says nothing. Read closely for the flow.',
@@ -109,7 +109,7 @@
         parts: { 0: 'Meaning: what the radio host means to say.', 1: 'Rosa\'s: says whose book it is.', 2: 'new cookbook: the book itself. You can take it out to test the line.', 3: 'is impossible: the verb of the line.',
           4: 'to underrate: what the host says about rating the book.', 5: 'Cover reader: a reader at the end of the line on the cover.', 6: 'for cooks: opens the longer version, off on this cover.', 7: 'on weeknights.: the end of the longer version.',
           8: 'End reader: a reader at the end of the longer version.' },
-        notes: ['Tip: take away the words a phrase leans on. If it still seems to read right, it was not listening to them.',
+        notes: ['Tip: take away the words a phrase leans on. If it still seems to read right, it never depended on them.',
           'Approve the text only when nothing is left in it that could still be wrong, in the long version too.'] } }),
 
     // 5. A last proof of clean copy that looks wrong: every line that can be switched on has to be read.
@@ -119,7 +119,7 @@
         p('wire', 3, 1, 'is up;', [2]), p('load', 4, 2, 'First reader', [5]), p('switch', 4, 1, 'a number', [5], { on: 0 }), p('wire', 5, 1, 'of routes', [7]), p('wire', 6, 1, 'are late.', [8]), p('load', 7, 1, 'End reader', [9])],
       fault: null, inspect: 1, limit: { min: 32 },
       manual: {
-        system: 'The opening tells the council how ridership is doing. A phrase about the season can be switched on, and it hangs on the subject. A second clause can be switched on after the first, and it tells them about the routes. Each verb follows its own subject. With a line switched off, its reader sees nothing, whether the line is sound or not.',
+        system: 'The opening tells the council how ridership is doing. A phrase about the season can be switched on, and it hangs on the subject. A second clause can be switched on after the first, and it tells them about the routes. Each verb follows its own subject. With a line switched off, its reader sees nothing, whether the line is right or wrong.',
         parts: { 0: 'Meaning: what the writer means to tell the council.', 1: 'The number: the subject of the first clause.', 2: 'of riders: says what is being counted.', 3: 'this spring: the season, off until it is needed.', 4: 'Board reader: reads the phrase about the season.',
           5: 'is up;: the verb of the first clause, and the mark that ends it.', 6: 'First reader: a reader at the end of the first clause.', 7: 'a number: opens the second clause, off until it is needed.', 8: 'of routes: says which things the second clause is about.',
           9: 'are late.: the verb of the second clause.', 10: 'End reader: a reader at the end of the second clause.' },
@@ -135,7 +135,7 @@
       manual: {
         system: 'The card opens with a few words that three duties share. Each duty hangs on that opening on its own, side by side with the other two. The closing words say when all of them have to be done, so they need every duty to read right. A reader at the end notices whether the card reads smooth or stumbling.',
         parts: { 0: 'Meaning: what the office wants done.', 1: 'You need: the opening all three duties share.', 2: 'to type,: the first duty.', 3: 'to file,: the second duty.', 4: 'and greet: the third duty.', 5: 'the guests,: who the third duty is for.',
-          6: 'all before: opens the closing words, and needs the first two duties.', 7: 'the doors: needs the third duty as well.', 8: 'open.: the end of the sentence.', 9: 'End reader: a reader at the end of the card.' },
+          6: 'all before: opens the closing words, and needs the first two duties.', 7: 'the doors: what will open. It needs the third duty too.', 8: 'open.: the end of the sentence.', 9: 'End reader: a reader at the end of the card.' },
         notes: ['Tip: things in a list are built alike, so each one is a test of the others. Read them against one another.',
           'Symptom: the sense arrives and the reader stumbles. One of several matching word groups may be out of step.'] } })
   ] });

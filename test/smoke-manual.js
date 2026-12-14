@@ -24,7 +24,7 @@ function open(x) { T.hash('#jobs-' + x.s.id); T.click('sig-job', { set: x.s.id, 
 open(big);
 let h = T.html();
 T.expect(/class="man-tabs"/.test(h) && /data-tab="overview" aria-pressed="true"/.test(h), 'the manual opens on its overview page');
-T.expect(/Theory of operation/.test(h) && !/Part reference/.test(h) && !/<tr data-tp=/.test(h), 'one page at a time');
+T.expect(/How this system works/.test(h) && !/Part reference/.test(h) && !/<tr data-tp=/.test(h), 'one page at a time');
 T.sane('manual overview');
 T.click('man-tab', { tab: 'parts' }); h = T.html();
 const nParts = S.manual(big.C).parts.length;

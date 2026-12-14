@@ -453,7 +453,7 @@ ACT['shop-set'] = function (el) {
 HOME_ROWS.push({ section: 'learn', group: 'Reference', order: 20, html: function () { return rowButton('service-guide', 'How to troubleshoot', 'Meters, scopes, covers and swaps.', 'Guide'); } });
 LEVELS.forEach(function (l, i) {
   HOME_ROWS.push({ section: 'work', group: 'Random', order: 10 + i, html: function () {
-    return '<button class="row" data-act="sig-random" data-level="' + i + '"><span class="row-title">' + l + ' job</span><span class="row-desc">A generated system, new every time.</span><span class="row-meta">Random</span><svg class="row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5zM9 9v.1M15 9v.1M12 12v.1M9 15v.1M15 15v.1"/></svg></button>';
+    return '<button class="row" data-act="sig-random" data-level="' + i + '"><span class="row-title">' + l + ' job</span><span class="row-desc">A made-up system, new every time.</span><span class="row-meta">Random</span><svg class="row-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v14H5zM9 9v.1M15 9v.1M12 12v.1M9 15v.1M15 15v.1"/></svg></button>';
   } });
 });
 // Service-job medals come from another file (src/ext/achieve.js, SCREENS.achievements); the card shows once it is there.

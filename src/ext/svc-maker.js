@@ -8,7 +8,7 @@ function bmCheckHTML(st, A, v) {
   v = v || KS.validate(A.rig, 200000);
   if (!v.ok) return '<ul class="bm-errors">' + v.errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
   var notes = [];
-  if (v.par <= 1) notes.push('<li class="warn"><b>Too easy.</b> The readings anyone can see nearly give it away (par ' + v.par + '). Hide the symptom behind a switch, or break a part further from the loads.</li>');
+  if (v.par <= 1) notes.push('<li class="warn"><b>Too easy.</b> The readings anyone can see nearly give it away (par ' + v.par + '). Hide the symptom behind a switch, or break a part further from the devices at the end.</li>');
   if (v.par > 10) notes.push('<li class="warn"><b>Too tedious.</b> Par is ' + v.par + ' tests. Put some parts in a box, or pick a fault nearer the outputs.</li>');
   if (!st.story) notes.push('<li class="warn"><b>No complaint yet.</b> Write what the customer says, or draft it.</li>');
   return '<dl class="sig-kv bm-check"><div><dt>Fair</dt><dd>Yes: every suspect can be told apart.</dd></div><div><dt>Par</dt><dd>' + plural(v.par, 'test', 'tests') + '</dd></div>' +

@@ -88,7 +88,7 @@
       { id: 'memory', name: 'Read the record', on: ['nurse'], dur: 1, cost: 0, line: 'The same thermometer keeps the lowest and highest of the night. The nurse knows the buttons.', reads: { '': 'Lowest overnight 37, highest 42.', ice: 'Lowest overnight 27, highest 42.' } },
       { id: 'desk', name: 'Ask the front desk', dur: 0, cost: 0, line: 'They collected the forms.', reads: { '': 'All twenty are in the folder, filled in and signed.', pens: 'All twenty are in the folder. Some people did theirs in a hurry.' } }
     ],
-    how: ['The fridge at eight is not the fridge at three', 'Vaccine lives in a narrow band, about 36 to 46 degrees. Warmth wears it down slowly, but one dip under freezing ruins many kinds at once, and the vial looks fine after it thaws. So the number on the door in the morning answers the wrong question. A thermometer that remembers its lowest and highest answers the right one. Then the work runs backward from the chairs: forms read before the box comes out, and each group sits as the next is served.']
+    how: ['The fridge at eight is not the fridge at three', 'Vaccine lives in a narrow band, about 36 to 46 degrees. Warmth wears it down slowly, but one dip under freezing ruins many kinds at once, and the vial looks fine after it thaws. So the number on the door in the morning answers the wrong question. A thermometer that remembers its lowest and highest answers the right one. Then plan the work backward from the chairs: forms read before the box comes out, and each group sits as the next is served.']
   });
 
   // Real procedure: a diabetes check-up visit: vitals, a fasting draw for sugar and the three-month average, a urine
@@ -145,7 +145,7 @@
   R.add({
     id: 'fj-cl-breath', shop: 'clinical', grade: 5,
     title: 'Two sets of blows, one clear answer',
-    story: 'Mr. Okafor, 58, is here for a breathing test before and after his reliever. He skipped it this morning, as agreed, and he needs to be out by 11:15.',
+    story: 'Mr. Okafor, 58, is here for a breathing test before and after his reliever inhaler. He skipped it this morning, as agreed, and he needs to be out by 11:15.',
     scene: 'A practice case, not medical advice. The breathing test machine spent the night in the van after a visit to another town. Its flow sensor has done a busy month, and the mouthpiece filters are from a carton that got squashed under a seat. The medical assistant, who has healthy lungs, blows into it every morning before the first patient and writes the number on the wall chart.',
     goal: { name: 'Patient', max: 10 },
     time: { step: 15, unit: 'min', start: 510 }, ticks: 13,
@@ -230,7 +230,7 @@
       { id: 'calc', name: 'Ask the lab for calcium', on: ['lab'], dur: 1, cost: 15, line: 'Calcium measured on the tube left over from the second draw.',
         reads: { '': 'Calcium normal for his age.', tube: 'Calcium so low it would not fit a baby playing on the floor.' } }
     ],
-    how: ['When a number does not fit the patient', 'A lab number describes the tube, not always the child. A hard draw, a tourniquet left on, or a few drops from the wrong tube can push potassium up in the sample alone. Two highs from the same kind of draw only show the draw repeats. Ask whether the number fits the patient, then test the same thing a different way, and look for what else the tube would show if it were spoiled.']
+    how: ['When a number does not fit the patient', 'A lab number describes the tube, not always the child. A hard draw, a tourniquet left on, or a few drops from the wrong tube can push potassium up in the sample alone. Two high results from the same kind of draw prove no more than one. Ask whether the number fits the patient, then test the same thing a different way, and look for what else the tube would show if it were spoiled.']
   });
 
   // Master class. Real case (docs/research/master-class/precision.md, case C2, frontiersin.org fcvm.2022.839853): an

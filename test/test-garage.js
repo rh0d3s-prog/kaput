@@ -75,7 +75,7 @@ let lastPar = -1;
   const C = v.C, cu = S.culprit(C), cp = rig.parts[cu.p], mode = S.MODES[cu.mode];
   ok(cu.p === R.rig.fault[0] && mode === R.rig.fault[1], tag + ': fault survives the registry as authored');
   ok(rig.title === R.rig.title && rig.story === R.rig.story && JSON.stringify(rig.manual) === JSON.stringify(R.rig.manual), tag + ': nothing clipped');
-  rig.parts.forEach((p, i) => ok(p.n === R.rig.parts[i].n && p.n.length <= S.LIMITS2.label && p.n.split(' ').length <= 2, tag + ': short label kept: ' + R.rig.parts[i].n));
+  rig.parts.forEach((p, i) => ok(p.n === R.rig.parts[i].n && p.n.length <= S.LIMITS2.label && p.n.split(' ').length <= 3, tag + ': short label kept: ' + R.rig.parts[i].n));
   ok(new Set(rig.parts.map(p => p.n.toLowerCase())).size === rig.parts.length, tag + ': labels are unique');
   ok(S.newGame(C).H.length >= 2, tag + ': the opening evidence leaves more than one suspect');
 

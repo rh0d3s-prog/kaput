@@ -25,7 +25,7 @@
       { id: 'pads', name: 'Put in the new pads', on: ['stand', 'you'], dur: 1, uses: ['pads'], line: 'Old pads out, new pads in, spring clip back.' },
       { id: 'bleed', name: 'Bleed the rear brake', on: ['stand', 'you'], dur: 2, uses: ['fluid'], line: 'A syringe at the caliper and one at the lever, a bleed block where the pads go.' },
       { id: 'refit', name: 'Refit cassette and chain', on: ['stand', 'you'], dur: 2, after: ['soak', 'strip'], uses: ['chain'], line: 'Rinse, dry, torque the lockring, size and join the chain.' },
-      { id: 'ride', name: 'Index and test ride', on: ['you'], dur: 1, after: ['refit', 'bleed', 'pads'], line: 'Barrel adjuster, then a lap of the lot with hard stops.' }
+      { id: 'ride', name: 'Index and test ride', on: ['you'], dur: 1, after: ['refit', 'bleed', 'pads'], line: 'Set the gears with the barrel adjuster, then a lap of the lot with hard stops.' }
     ],
     rules: [
       { k: 'first', a: 'bleed', b: 'pads', loss: 3, why: 'You bleed with a block in the caliper, not the pads. Fluid that drips on new pads soaks in, and an oily pad never bites again.' },
@@ -129,7 +129,7 @@
       { id: 'stretch', name: 'Stretch a tire on a spare rim', on: ['you'], dur: 1, cost: 0, line: 'Work it onto a dry rim, pump it hard, leave it a while and look along the seam.', reads: { '': 'The tape lies flat along the seam.', tape: 'The tape stands off the seam in one place.' } },
       { id: 'hygro', name: 'Read the wall gauge', dur: 0, cost: 0, line: 'The temperature and humidity dial by the door.', reads: { '': 'Room warm, the air dry.', damp: 'Room cold, the air heavy and damp.' } }
     ],
-    how: ['How a tubular stays on', 'A tubular tire has no bead: glue holds it to the rim. The glue is built in coats, and the last coat must be tacky, not dry, when the tire goes on, so it bonds to the base tape. Old glue and a peeling base tape both look fine until the tire rolls in a corner. Cold, damp air slows every coat. Shops like days for the whole job; with one day, a wet one can push it past the van.']
+    how: ['How a tubular stays on', 'A tubular tire has no bead: glue holds it to the rim. The glue is built in coats, and the last coat must be tacky, not dry, when the tire goes on, so it bonds to the base tape. Old glue and a peeling base tape both look fine until the tire rolls in a corner. Cold, damp air slows every coat. Shops like days for the whole job; with only one, damp weather can make you miss the van.']
   });
 
   // Real procedure: a lower-leg service on an air fork (air out, lowers off, cleaned, new wipers and oil-soaked foam rings,
@@ -159,7 +159,7 @@
     ],
     rules: [
       { k: 'gap', a: 'soak', b: 'seals', max: 0, loss: 3, why: 'The foam rings oil the tubes for the whole next season. Left standing on the bench they drain and pick up dust, and the fork is sticky again by the second run.' },
-      { k: 'first', a: 'air', b: 'ride', loss: 3, why: 'The fork has a second air chamber that fills only as the fork moves. Pump it all in at once and the fork sucks itself down and rides short.' },
+      { k: 'first', a: 'air', b: 'ride', loss: 3, why: 'The fork has a second air chamber that fills only as the fork moves. Pump it all in at once and the fork sucks itself down and sits too low.' },
       { k: 'by', a: 'ride', t: 12, loss: 3, why: 'The bike goes into the locked race park at 9:30, and it stays there until the start.' }
     ],
     faults: [
@@ -191,7 +191,7 @@
     time: { step: 10, unit: 'min', start: 590 }, ticks: 10,
     words: { card: 'Work order', stock: 'Parts bin', checks: 'Tests' },
     lanes: [{ id: 'you', name: 'Your hands' }],
-    conds: [{ id: 'axle', name: 'Wheel in, axle tight' }, { id: 'load', name: 'Pedalling hard' }],
+    conds: [{ id: 'axle', name: 'Wheel in, axle tight' }, { id: 'load', name: 'Pedaling hard' }],
     stock: [],
     steps: [
       { id: 'reset', name: 'Reset hanger, axle in', on: ['you'], dur: 1, opt: true, cost: 15, line: 'Hanger bolt loosened, wheel in and the axle tightened, then the hanger bolt done up, as the maker asks.' },
@@ -269,6 +269,6 @@
       { id: 'dial', name: 'Heat it, dial on the rotor', dur: 1, cost: 10, adds: ['hot'], line: 'A dial gauge on the fork, its tip on the rotor, while it heats and while it cools.',
         reads: { '': 'The needle stays within a hair.', lean: 'It leans half a millimeter hot, and straightens as it cools.' } }
     ],
-    how: ['Why a brake can pass every test in the stand', 'A disc brake on a long descent gets hotter than any oven. Fluid swells, seals soften and metal moves, and none of that happens in a stand. So a firm cold lever is true and says little. Heat it first, then ask what is holding the pads out. If pressure is trapped, opening the bleeder lets it out and the pads let go. If one piston is dragging, you can see it lag behind its twin. A dial shows a rotor that leans. And one clean run is not a pardon: heat it again before you believe it.']
+    how: ['Why a brake can pass every test in the stand', 'A disc brake on a long descent gets hotter than any oven. Fluid swells, seals soften and metal moves, and none of that happens in a stand. So a firm cold lever is true and says little. Heat it first, then ask what is holding the pads out. If pressure is trapped, opening the bleeder lets it out and the pads let go. If one piston is dragging, you can see it lag behind its twin. A dial shows a rotor that leans. And one clean run proves little: heat it again before you believe it.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

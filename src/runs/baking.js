@@ -97,7 +97,7 @@
     id: 'fj-bk-cafe', shop: 'baking', grade: 5,
     title: 'Loaves and croissants for the cafe',
     story: 'One deck oven, two bakes: croissants by 6:40 for the cafe, sandwich loaves by 8:00 for the deli.',
-    scene: 'A bakery at 4:00 am. The croissant dough was mixed last night and rests in the cooler; the butter to laminate it and the flour for the bread both came yesterday from a new supplier. The night baker made one test croissant from the delivery. The proof box has a dial that sticks.',
+    scene: 'A bakery at 4:00 am. The croissant dough was mixed last night and rests in the cooler; the butter to fold into it and the flour for the bread both came yesterday from a new supplier. The night baker made one test croissant from the delivery. The proof box has a dial that sticks.',
     goal: { name: 'Taste', max: 10 },
     time: { step: 20, unit: 'min', start: 240 }, ticks: 12,
     words: { card: 'Bake sheet', stock: 'Pantry', checks: 'Look and test' },
@@ -107,7 +107,7 @@
       { id: 'butter', name: 'Laminating butter', cost: 18, fresh: 24, line: 'The new supplier\'s sheets, in the cooler.' }
     ],
     steps: [
-      { id: 'scale', name: 'Scale the morning\'s bakes', on: ['you'], dur: 1, line: 'Weigh out the flour, water, salt and yeast, and set the butter out to temper.' },
+      { id: 'scale', name: 'Scale the morning\'s bakes', on: ['you'], dur: 1, line: 'Weigh out the flour, water, salt and yeast, and set the butter out to soften a little.' },
       { id: 'mix', name: 'Mix the bread dough', on: ['mixer', 'you'], dur: 1, after: ['scale'], uses: ['flour'], line: 'You add the water a bit at a time and judge the dough by feel.' },
       { id: 'bulk', name: 'Bulk rise', on: [], dur: 3, after: ['mix'], line: 'In a tub on the bench for an hour.' },
       { id: 'shapel', name: 'Shape the loaves', on: ['you'], dur: 1, after: ['bulk'] },
@@ -135,7 +135,7 @@
       { id: 'melt', name: 'Melt a pat of butter', on: [], dur: 1, cost: 0, line: 'Melt it in a glass on the oven top and let it settle.', reads: { '': 'Clear gold fat, a thin white layer at the bottom.', wet: 'A third of the glass is cloudy water.' } },
       { id: 'therm', name: 'Proof box thermometer', on: [], dur: 1, cost: 0, line: 'Hang it in the proof box for twenty minutes.', reads: { '': 'Right where the dial says.', cool: 'Ten degrees under the dial.' } }
     ],
-    how: ['Two bakes, one oven', 'A bakery morning is planned backwards from the oven. Proofed dough cannot wait, so each bake has to land on a free oven the moment its proof ends. Anything that slows one proof pushes its bake into the other\'s slot, so the slow one goes first. With new stock, a pro tests it before it goes into a dough: a test bake shows that something is off, and melting the butter shows whether the water is in it. If the butter is clean, it is the flour.']
+    how: ['Two bakes, one oven', 'A bakery morning is planned backwards from the oven. Proofed dough cannot wait, so each bake has to find the oven free the moment its proof ends. Anything that slows one proof pushes its bake into the other\'s slot, so the slow one goes first. With new stock, a pro tests it before it goes into a dough: a test bake shows that something is off, and melting the butter shows whether there is extra water in it. If the butter is clean, it is the flour.']
   });
 
   // Real procedure: hearth loaves in a wood-fired oven: burn a fire in the oven, rake out the coals and let the heat even
@@ -168,7 +168,7 @@
     rules: [
       { k: 'gap', a: 'rake', b: 'bake', max: 1, loss: 2, why: 'With the coals gone, the bricks only lose heat. An hour later the floor is too cool to lift a loaf.' },
       { k: 'gap', a: 'rise', b: 'shape', max: 0, loss: 1, why: 'Dough left past its rise turns slack and will not hold a round.' },
-      { k: 'gap', a: 'proof', b: 'bake', max: 0, loss: 2, why: 'Loaves at full proof cannot wait for an oven. They sag in the baskets and bake flat.' },
+      { k: 'gap', a: 'proof', b: 'bake', max: 0, loss: 2, why: 'Fully risen loaves cannot wait for an oven. They sag in the baskets and bake flat.' },
       { k: 'by', a: 'cool', t: 12, loss: 3, why: 'The stand opened at 10:00 and the first cars had left without bread.' }
     ],
     faults: [
@@ -194,7 +194,7 @@
   R.add({
     id: 'fj-bk-rope', shop: 'baking', grade: 6,
     title: 'Bread goes stringy two days later',
-    story: 'Customers bring loaves back: fine on the day, then sticky inside with threads and a smell of overripe melon. Only since the hot weather. A new wholemeal flour came in June.',
+    story: 'Customers bring loaves back: fine at first, then sticky inside with threads and a smell of overripe melon. Only since the hot weather. New whole wheat flour came in June.',
     scene: 'A small bakery with one deck oven, a spiral mixer and wooden cooling racks by the back door. The loaves look perfect when they leave. The shop is air-conditioned, and a loaf kept on its shelf for two days was fine. The night baker says nothing about the bake has changed. The market stall reopens in two weeks.',
     goal: { name: 'Taste', max: 10 },
     time: { unit: 'day' }, ticks: 14,
@@ -203,8 +203,8 @@
     conds: [{ id: 'warm', name: 'Kept warm, like summer' }],
     stock: [],
     steps: [
-      { id: 'lot', name: 'Change the flour lot', on: ['you'], dur: 1, opt: true, cost: 400, line: 'The pallet of wholemeal written off, and a new one bought from another mill, with its spore count on the spec sheet.' },
-      { id: 'clean', name: 'Strip and clean the line', on: ['you'], dur: 2, opt: true, cost: 350, line: 'A cleaning firm strips the mixer, dough tubs and racks, scrubs and sanitises them: two nights.' },
+      { id: 'lot', name: 'Change the flour lot', on: ['you'], dur: 1, opt: true, cost: 400, line: 'The pallet of whole wheat flour written off, and a new one bought from another mill, with its spore count on the spec sheet.' },
+      { id: 'clean', name: 'Strip and clean the line', on: ['you'], dur: 2, opt: true, cost: 350, line: 'A cleaning firm strips the mixer, dough tubs and racks, scrubs and sanitizes them: two nights.' },
       { id: 'bake', name: 'Bake longer, cool apart', on: ['you'], dur: 1, opt: true, cost: 60, line: 'Ten more minutes in the oven, and loaves cooled apart on racks, never stacked warm.' },
       { id: 'back', name: 'Back to normal bakes', on: ['you'], dur: 1, line: 'The bread goes out to the shop and the stall again. The job ends here.' }
     ],
@@ -230,7 +230,7 @@
       { id: 'lab', name: 'Send flour to the lab', on: [], dur: 5, cost: 120, watch: true, adds: ['warm'], line: 'The lab heat-shocks a sample and keeps bread slices at 30 C for days. Slow and costly, but it misses nothing.',
         reads: { '': 'Rope spore count: low, slices clean after five days.', flour: 'Rope spore count: high, slices sticky by day three.' } }
     ],
-    how: ['Why good bread can go stringy later', 'Rope is a bacterium that lives in flour and on bakery kit as spores. Baking does not kill a spore. In a warm kitchen, a day or two later, it wakes up in the crumb and turns it sticky, with threads and a melon smell. So a perfect loaf proves nothing. Keep one warm and wait, change one thing at a time (the flour, the kit, the bake), and probe the middle: below about 90 C it stays damp enough to grow.']
+    how: ['Why good bread can go stringy later', 'Rope is a bacterium that lives in flour and on bakery equipment as spores. Baking does not kill a spore. In a warm kitchen, a day or two later, it wakes up in the crumb and turns it sticky, with threads and a melon smell. So a perfect loaf proves nothing. Keep one warm and wait, change one thing at a time (the flour, the equipment, the bake), and probe the middle: below about 90 C it stays damp enough to grow.']
   });
 
   // Master class. Real case pattern: pastry cream that is thick in the pot and thin the next day (baking forums such as
@@ -241,8 +241,8 @@
   R.add({
     id: 'fj-bk-cream', shop: 'baking', grade: 6,
     title: 'Cream pies run by morning',
-    story: 'My cream pies are firm when I lock up, and some mornings they pour off the server. It started in October, when we went from six pies a day to twenty.',
-    scene: 'A pie shop on a main road. In October the cook moved to one big pot for the filling. He cools it, beats it smooth in the mixer and then fills the shells. The walk-in cooler got its dial turned down in the same week, for all the extra cream. The cook keeps a log, and every batch says the same: thick, 180 F off the stove. The holiday orders go out in two weeks.',
+    story: 'My cream pies are firm when I lock up, and some mornings they run off the pie server. It started in October, when we went from six pies a day to twenty.',
+    scene: 'A pie shop on a main road. In October the cook moved to one big pot for the filling. He cools it, beats it smooth in the mixer and then fills the shells. The dial on the walk-in cooler was turned down the same week, to chill all the extra cream. The cook keeps a log, and every batch says the same: thick, 180 F off the stove. The holiday orders go out in two weeks.',
     goal: { name: 'Taste', max: 10 },
     time: { unit: 'day' }, ticks: 14,
     words: { card: 'Bake sheet', stock: 'Pantry', checks: 'Look and test' },
@@ -262,7 +262,7 @@
       { id: 'yolk', name: 'The filling never really boiled', k: 'cause', when: ['night'], tries: 2, fix: ['boil'], loss: 8,
         why: 'Egg yolk carries an enzyme that eats starch. Only a real boil stops it. The big pot thickened at 180 F and came off the stove, and on some batches enough enzyme lived to thin the filling overnight. Until it boils, it comes back.' },
       { id: 'ice', name: 'The cooler freezes at night', k: 'cause', when: ['night'], fix: ['fridge'], loss: 8,
-        why: 'By day the door opens every few minutes and the cooler stays at 38 F. With the door shut all night it ran on down below freezing. Frozen starch lets go of its water when it thaws. Until the cooler is put right, the pies weep.' },
+        why: 'By day the door opens every few minutes and the cooler stays at 38 F. With the door shut all night it kept cooling to below freezing. Frozen starch lets go of its water when it thaws. Until the cooler is put right, the pies weep.' },
       { id: 'beat', name: 'The set filling is beaten', k: 'cause', when: ['night'], fix: ['pour'], loss: 8,
         why: 'Starch sets as it cools. Beat it after that and the set is broken. It looks smooth and holds for a few hours, then goes loose and lets out water. Until the shells are filled hot, it comes back.' }
     ],
@@ -271,7 +271,7 @@
       { id: 'air', name: 'Read the cooler at noon', dur: 1, cost: 0, again: 2, line: 'A thermometer on the pie shelf, in the middle of the working day.',
         reads: { '': '38 F.', ice: '24 F.' } },
       { id: 'pie', name: 'Keep a pie overnight', on: [], dur: 1, cost: 8, again: 2, adds: ['night'], line: 'One pie made just as the cook makes it, on the cooler shelf until morning.',
-        reads: { '': 'Cuts clean and stands up.', yolk: 'Slumps off the server. The crust is wet.', ice: 'Slumps off the server. The crust is wet.', beat: 'Slumps off the server. The crust is wet.' } },
+        reads: { '': 'Cuts clean and stands up.', yolk: 'Slumps off the pie server. The crust is wet.', ice: 'Slumps off the pie server. The crust is wet.', beat: 'Slumps off the pie server. The crust is wet.' } },
       { id: 'cup', name: 'A cup from the mixer', on: ['cold'], dur: 1, cost: 3, again: 2, adds: ['night'], line: 'A cup of filling out of the mixer bowl, overnight in the small kitchen fridge at a steady 38 F.',
         reads: { '': 'Holds its shape on a spoon.', yolk: 'Runs off the spoon.', beat: 'Runs off the spoon.' } },
       { id: 'pot', name: 'A cup from the pot', on: ['cold'], dur: 1, cost: 3, again: 3, adds: ['night'], line: 'A cup straight from the pot, not touched again, overnight in the same small fridge.',

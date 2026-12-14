@@ -40,11 +40,11 @@ var IC_G = {
 // What each button is, by its act (and data-d for the drawers, which share one act): [picture, what the tip adds].
 var IC_MAP = {
   'sig-drawer:brief': ['brief', 'The complaint, the scene and what you can see.'],
-  'sig-drawer:sus': ['sus', 'Cross a suspect off by naming the step that clears it.'],
+  'sig-drawer:sus': ['sus', 'Cross off a suspect by picking the step that rules it out.'],
   'sig-drawer:log': ['log', 'Every step you have taken, in order.'],
   'sig-manual': ['manual', 'How it works, and what each point reads when it is healthy.'],
   'sig-layer': ['layers', 'Shows every wire, only the signal path, or only what parts need to work.'],
-  'sig-hint': ['hint', 'Points at the sharpest test right now.'],
+  'sig-hint': ['hint', 'Shows you the best next step.'],
   'sig-meter': ['meter', 'Reads the level at this point.'],
   'sig-scope': ['scope', 'Reads the level and the pattern at this point.'],
   'sig-flip': ['flip', 'Then watch what changes.'],
@@ -120,7 +120,7 @@ function icDecorate(h, caps) {
   });
   // The counters: shorter names, and each cell's explanation as its tip.
   h = h.replace(/<div class="hud sig-hud[\s\S]*?<\/div><\/div>/, function (hud) {
-    return hud.replace('<span>wrong fixes</span>', '<span>wrong</span>').replace('<span>bill · ', '<span>').replace('<span>proof budget</span>', '<span>budget</span>').replace('<span>fair bill</span>', '<span>fair</span>').replace(/<span>(portions?|samples?) left<\/span>/, '<span>$1</span>').replace(/<div( class="[a-z -]+")? title="([^"]*)">/g, function (m, c, t) { return '<div' + (c || '') + ' data-tip="' + t + '.">'; });
+    return hud.replace('<span>wrong fixes</span>', '<span>wrong</span>').replace('<span>bill · ', '<span>').replace('<span>test budget</span>', '<span>budget</span>').replace('<span>fair bill</span>', '<span>fair</span>').replace(/<span>(portions?|samples?) left<\/span>/, '<span>$1</span>').replace(/<div( class="[a-z -]+")? title="([^"]*)">/g, function (m, c, t) { return '<div' + (c || '') + ' data-tip="' + t + '.">'; });
   });
   // Call your shot and Coach: the same checkboxes, drawn as toggles.
   h = h.replace(/<label class="coach" for="(sig-call|sig-coach)" title="([^"]*)">(<input[^>]*>) ([^<]*)<\/label>/g, function (all, id, title, input, name) {

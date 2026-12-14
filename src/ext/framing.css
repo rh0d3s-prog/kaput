@@ -1,6 +1,8 @@
 /* framing: the customer's question, the suspects drawer, skills and the field manual (src/ext/framing.js) */
 .fr-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.fr-q { margin: .2rem 0 .1rem; }
+.fr-q { margin: .35rem 0 .15rem; font-size: 1.2rem; line-height: 1.25; }
+.fr-found { margin: 0; line-height: 1.35; }
+.fr-said { display: block; font-size: .85em; color: var(--ink-2); }
 .fr-sub { margin: .1rem 0; }
 .fr-opts { display: grid; gap: .4rem; margin: .5rem 0; }
 .fr-opt { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; text-align: left; white-space: normal; line-height: 1.35; padding: .5rem .6rem;
@@ -30,7 +32,9 @@
   .fr-opts { gap: .25rem; margin: .3rem 0; }
   .fr-opt { padding: .3rem .45rem; font-size: .82rem; line-height: 1.3; gap: .35rem; }
   .fr-sub { font-size: .8rem; line-height: 1.3; }
-  .fr-q { font-size: 1.05rem; }
+  .fr-q { font-size: 1rem; }
+  .fr-found { font-size: .85rem; }
+  .fr-head .btn { font-size: .75rem; max-width: 7.5rem; }
 
 }
 

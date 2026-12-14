@@ -228,9 +228,9 @@
   var PARTS2 = {
     supply: { name: 'Supply', ins: 0, line: 'Puts out a normal, steady signal.' },
     clock: { name: 'Clock', ins: 0, line: 'Puts out a normal clock: clean square pulses.' },
-    wire: { name: 'Wire', ins: 1, line: 'Passes its input on unchanged.' },
+    wire: { name: 'Wire', ins: 1, line: 'Passes on what it gets, unchanged.' },
     'switch': { name: 'Switch', ins: 1, line: 'ON passes its input on; OFF gives none.' },
-    fuse: { name: 'Fuse', ins: 1, line: 'Passes its input on unchanged. When it blows, it gives none.' },
+    fuse: { name: 'Fuse', ins: 1, line: 'Passes on what it gets, unchanged. When it blows, it gives none.' },
     regulator: { name: 'Regulator', ins: 1, line: 'Any input but none comes out at normal level with the same shape, except noisy comes out steady. It hides a weak or high feed.' },
     buffer: { name: 'Driver', ins: 1, line: 'Restores the level: weak or high comes out normal, with the same shape. None stays none.' },
     filter: { name: 'Filter', ins: 1, line: 'Noisy comes out steady at the same level, a clock comes out rounded; anything else passes.' },
@@ -1513,16 +1513,16 @@
     electric: {
       unit: 'power', meter: 'meter', scope: 'scope', outs: 'devices and gauges', steady: 'steady', flicker: 'flickering',
       levels: ['no voltage', 'low voltage', 'normal voltage', 'high voltage'], chip: ['none', 'low', 'normal', 'high'],
-      shapes: ['DC', 'clock', 'rounded edges', 'ripple', 'dropouts', 'slow clock'],
-      glow: ['dark', 'dim', 'bright', 'very bright'],
+      shapes: ['steady', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
+      glow: ['off', 'weak', 'working', 'too strong'],   // a drum, a heater or a lamp, so no word for light
       modes: {
         dead: ['Dead', 'Gives no voltage, whatever comes in.', 'was dead'],
-        stuck: ['Stuck', 'Gives normal voltage, DC, whatever comes in.', 'was stuck'],
+        stuck: ['Stuck on', 'Gives normal, steady voltage, whatever comes in.', 'was stuck on'],
         weak: ['Weak', 'Its output drops one step: high to normal, normal to low. Low stays low.', 'had gone weak'],
-        noisy: ['Noisy', 'Ripple rides on its output. The level stays the same.', 'was noisy'],
-        gappy: ['Bad connection', 'A contact keeps breaking, so its output has dropouts.', 'had a bad connection'],
-        rounded: ['Soft edges', 'A clock comes out with rounded edges. DC passes as it is.', 'had gone soft'],
-        slow: ['Slow', 'Runs at a lower frequency, so its clock comes out slow.', 'was running slow'],
+        noisy: ['Noisy', 'What comes out of it is rough instead of smooth, which shows as ripple. The level stays the same.', 'was giving rough power'],
+        gappy: ['Bad connection', 'A contact keeps breaking for a moment, so what comes out of it has gaps, called dropouts.', 'had a bad connection'],
+        rounded: ['Soft pulses', 'Pulses come out soft, with rounded edges. Steady power passes as it is.', 'was softening the pulses'],
+        slow: ['Slow', 'Runs too slowly, so its pulses come out slow.', 'was running slow'],
         'short': ['Shorted', 'Gives no voltage and pulls down the line that feeds it. Everything else on that line reads one step lower.', 'had shorted'],
         high: ['Running high', 'Its output rises one step: low to normal, normal to high. High stays high.', 'was running high'],
         trips: ['Trips early', 'Cuts out one step below its setting, so it keeps tripping and resetting.', 'was tripping early'],
@@ -1530,9 +1530,9 @@
       },
       types: { supply: 'Supply', clock: 'Clock', wire: 'Wire', 'switch': 'Switch', fuse: 'Fuse', regulator: 'Regulator', buffer: 'Driver', filter: 'Filter',
         divider: 'Divider', and: 'AND gate', or: 'OR gate', not: 'Inverter', load: 'Load', meter: 'Gauge', limit: 'Limit switch', sensor: 'Sensor' },
-      lines: { fuse: 'A safety part. While it is good it passes its input on unchanged, and when it blows it gives {none}.',
-        load: 'A motor, heater or lamp: what the circuit is there to run. You can see roughly what reaches it for free: the level, and steady or flickering.',
-        meter: 'A panel gauge. You can see roughly what reaches it for free: the level, and steady or flickering.' }
+      lines: { fuse: 'A safety part. While it is good it passes on what it gets, unchanged, and when it blows it gives {none}.',
+        load: 'A motor, heater or lamp: what the circuit is there to run. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.',
+        meter: 'A panel gauge. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.' }
     },
     plumbing: {
       unit: 'flow', meter: 'pressure gauge', scope: 'flow recorder', outs: 'outlets and gauges', steady: 'steady', flicker: 'unsteady',
@@ -1542,43 +1542,43 @@
       modes: {
         dead: ['Blocked', 'Passes no flow, whatever comes in.', 'was blocked'],
         stuck: ['Stuck open', 'Gives normal, steady flow, whatever comes in.', 'was stuck open'],
-        weak: ['Restricted', 'Something narrows the way through. Its flow drops one step: high to normal, normal to low. Low stays low.', 'was restricted'],
+        weak: ['Partly blocked', 'Something narrows the way through. Its flow drops one step: high to normal, normal to low. Low stays low.', 'was partly blocked'],
         noisy: ['Surging', 'The flow out of it surges. The amount stays the same.', 'was surging'],
         gappy: ['Leaking joint', 'A joint draws air and lets go, so the flow out of it sputters.', 'had a leaking joint'],
-        rounded: ['Damped', 'Pulses come out damped. A steady flow passes as it is.', 'was damping the pulses'],
-        slow: ['Slow', 'Pulses at a lower rate, so its pulses come out slow.', 'was pulsing slow'],
+        rounded: ['Damped', 'Pulses come out softened and spread out. A steady flow passes as it is.', 'was damping the pulses'],
+        slow: ['Slow', 'Runs too slowly, so its pulses come out slow.', 'was pulsing too slowly'],
         'short': ['Burst', 'Gives no flow and drains the line that feeds it. Everything else on that line gets one step less.', 'had burst'],
-        high: ['Overpressure', 'Its flow rises one step: low to normal, normal to high. High stays high.', 'was over pressure'],
+        high: ['Overpressure', 'Its flow rises one step: low to normal, normal to high. High stays high.', 'had too much pressure'],
         trips: ['Lifts early', 'Opens one step below its setting, so it keeps lifting and closing.', 'was lifting early'],
         drift: ['Drifted', 'Reads one step low: high reads normal, normal reads low, low reads nothing.', 'had drifted']
       },
       types: { supply: 'Source', clock: 'Pulser', wire: 'Pipe', 'switch': 'Valve', fuse: 'Safety valve', regulator: 'Pressure regulator', buffer: 'Booster pump',
         filter: 'Surge tank', divider: 'Pulse divider', and: 'Interlock', or: 'Check tee', not: 'Bypass', load: 'Outlet', meter: 'Gauge', limit: 'Relief valve', sensor: 'Flow sensor' },
-      lines: { load: 'A tap, vent or outlet: where the water is wanted. You can see roughly what reaches it for free: how much, and steady or unsteady.',
-        meter: 'A panel gauge. You can see roughly what reaches it for free: how much, and steady or unsteady.' }
+      lines: { load: 'A tap, vent or outlet: where the water is wanted. Looking is free: you see roughly how much there is, and whether it is steady or unsteady.',
+        meter: 'A panel gauge. Looking is free: you see roughly how much there is, and whether it is steady or unsteady.' }
     },
     network: {
       unit: 'traffic', meter: 'link check', scope: 'packet capture', outs: 'endpoints and monitors', steady: 'stable', flicker: 'unstable',
-      levels: ['down', 'slow', 'normal', 'fast'], chip: ['down', 'slow', 'normal', 'fast'],
+      levels: ['down', 'slow', 'normal', 'fast'], say: ['no traffic', 'slow traffic', 'normal traffic', 'fast traffic'], chip: ['down', 'slow', 'normal', 'fast'],
       shapes: ['steady', 'heartbeat', 'delayed heartbeat', 'jitter', 'packet loss', 'slow heartbeat'],
       glow: ['offline', 'sluggish', 'responsive', 'very fast'],
       modes: {
         dead: ['Down', 'Passes no traffic, whatever comes in.', 'was down'],
         stuck: ['Stuck', 'Sends normal, steady traffic, whatever comes in.', 'was stuck'],
-        weak: ['Degraded', 'Its traffic drops one step: fast to normal, normal to slow. Slow stays slow.', 'was degraded'],
+        weak: ['Degraded', 'Its traffic drops one step: fast to normal, normal to slow. Slow stays slow.', 'was slowed down'],
         noisy: ['Jittery', 'Its timing wobbles, so the traffic out of it has jitter.', 'was jittery'],
         gappy: ['Dropping packets', 'It loses packets, so the traffic out of it shows packet loss.', 'was dropping packets'],
         rounded: ['Laggy', 'A heartbeat comes out delayed. Steady traffic passes as it is.', 'was laggy'],
-        slow: ['Slow', 'Beats at a lower rate, so its heartbeat comes out slow.', 'was beating slow'],
+        slow: ['Slow', 'Runs too slowly, so its heartbeat comes out slow.', 'was running slow'],
         'short': ['Flooding', 'Sends nothing on and swamps the link that feeds it. Everything else on that link gets one step less.', 'was flooding'],
-        high: ['Overspeed', 'Its traffic rises one step: slow to normal, normal to fast. Fast stays fast.', 'was over speed'],
+        high: ['Too fast', 'Its traffic rises one step: slow to normal, normal to fast. Fast stays fast.', 'was running too fast'],
         trips: ['Throttles early', 'Cuts in one step below its limit, so traffic keeps stopping and starting.', 'was throttling early'],
         drift: ['Drifted', 'Reads one step low: fast reads normal, normal reads slow, slow reads down.', 'had drifted']
       },
       types: { supply: 'Source', clock: 'Heartbeat', wire: 'Link', 'switch': 'Toggle', fuse: 'Failsafe', regulator: 'Traffic shaper', buffer: 'Repeater',
         filter: 'Jitter buffer', divider: 'Rate divider', and: 'Join', or: 'Failover', not: 'Standby', load: 'Endpoint', meter: 'Monitor', limit: 'Rate limiter', sensor: 'Probe' },
-      lines: { load: 'A user or a service at the end of the line. You can see roughly what reaches it for free: how fast, and stable or unstable.',
-        meter: 'A monitor. You can see roughly what reaches it for free: how fast, and stable or unstable.' }
+      lines: { load: 'A user or a service at the end of the line. Looking is free: you see roughly how fast it is, and whether it is stable or unstable.',
+        meter: 'A monitor. Looking is free: you see roughly how fast it is, and whether it is stable or unstable.' }
     },
     process: {
       unit: 'work', meter: 'count check', scope: 'flow trace', outs: 'outputs and tallies', steady: 'steady', flicker: 'uneven',
@@ -1587,36 +1587,36 @@
       glow: ['idle', 'behind', 'on time', 'swamped'],
       modes: {
         dead: ['Stopped', 'Passes nothing on, whatever comes in.', 'had stopped'],
-        stuck: ['Rubber-stamping', 'Sends the normal amount on, steady, whatever comes in.', 'was rubber-stamping'],
+        stuck: ['Rubber-stamping', 'Lets everything through without checking: it sends on a normal, steady amount, whatever comes in.', 'was passing everything without checking'],
         weak: ['Slow', 'What it passes on drops one step: more than normal to normal, normal to less. Less than normal stays as it is.', 'had slowed down'],
         noisy: ['Erratic', 'Work leaves it at an erratic pace. The amount stays the same.', 'was erratic'],
         gappy: ['Losing items', 'Items go missing on the way through.', 'was losing items'],
         rounded: ['Delayed', 'Batches come out late. Steady work passes as it is.', 'was delaying batches'],
-        slow: ['Slow cycle', 'Runs its cycle less often, so its batches come out on a slow cycle.', 'was on a slow cycle'],
-        'short': ['Overloading', 'Passes nothing on and drags down the shared queue that feeds it. Everything else on that queue gets one step less.', 'was overloading'],
+        slow: ['Slow cycle', 'Runs its cycle less often, so its batches come out on a slow cycle.', 'was running too seldom'],
+        'short': ['Clogging', 'Passes nothing on and clogs the shared queue that feeds it. Everything else on that queue gets one step less.', 'was clogging the queue'],
         high: ['Surging', 'What it passes on rises one step: less than normal to normal, normal to more. More than normal stays as it is.', 'was surging'],
-        trips: ['Caps early', 'Stops work one step below its cap, so work keeps stopping and starting.', 'was capping early'],
+        trips: ['Limit too low', 'Stops work one step below its limit, so work keeps stopping and starting.', 'was stopping work too early'],
         drift: ['Miscounting', 'Counts one step low: more than normal counts as normal, normal as less, less as nothing.', 'was miscounting']
       },
       types: { supply: 'Intake', clock: 'Scheduler', wire: 'Handoff', 'switch': 'Hold', fuse: 'Checkpoint', regulator: 'Leveler', buffer: 'Expediter',
         filter: 'Smoothing queue', divider: 'Batcher', and: 'Sign-off', or: 'Either route', not: 'Backup step', load: 'Output', meter: 'Tally', limit: 'Approval cap', sensor: 'Counter' },
-      lines: { load: 'The finished work, where the process delivers. You can see roughly what reaches it for free: how much, and steady or uneven.',
-        meter: 'A tally board. You can see roughly what reaches it for free: how much, and steady or uneven.' }
+      lines: { load: 'The finished work, where the process delivers. Looking is free: you see roughly how much there is, and whether it is steady or uneven.',
+        meter: 'A tally board. Looking is free: you see roughly how much there is, and whether it is steady or uneven.' }
     },
     // A car is electrical, so its words are electrical too, in a mechanic's terms. Wording only, like the others.
     car: {
       unit: 'power', meter: 'multimeter', scope: 'scope', outs: 'lights, gauges and motors', steady: 'steady', flicker: 'stuttering',
       levels: ['no voltage', 'low voltage', 'normal voltage', 'high voltage'], chip: ['none', 'low', 'normal', 'high'],
-      shapes: ['DC', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
+      shapes: ['steady', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
       glow: ['off', 'weak', 'working', 'too strong'],
       modes: {
-        dead: ['Open circuit', 'Passes no voltage, whatever comes in: a broken wire, a blown part, a contact gone.', 'had an open circuit'],
-        stuck: ['Stuck on', 'Gives normal voltage, DC, whatever comes in: a relay welded shut, a switch that will not release.', 'was stuck on'],
-        weak: ['Voltage drop', 'Loses one step on the way through: high to normal, normal to low. Corrosion and loose terminals do this.', 'was dropping voltage'],
-        noisy: ['Electrical noise', 'Ripple rides on its output. The level stays the same.', 'was putting out noise'],
-        gappy: ['Bad connection', 'A contact keeps breaking, so its output has dropouts.', 'had a bad connection'],
-        rounded: ['Soft pulses', 'Pulses come out with rounded edges. DC passes as it is.', 'was rounding the pulses'],
-        slow: ['Slow', 'Pulses at a lower rate, so its pulses come out slow.', 'was pulsing slow'],
+        dead: ['Open circuit', 'Passes no voltage, whatever comes in: a broken wire, a blown part, a contact gone.', 'had a break in it'],
+        stuck: ['Stuck on', 'Gives normal, steady voltage, whatever comes in: a relay welded shut, a switch that will not release.', 'was stuck on'],
+        weak: ['Voltage drop', 'Loses one step on the way through: high to normal, normal to low. Corrosion and loose terminals do this.', 'was losing voltage'],
+        noisy: ['Electrical noise', 'What comes out of it is rough instead of smooth, which shows as ripple. The level stays the same.', 'was giving rough power'],
+        gappy: ['Bad connection', 'A contact keeps breaking for a moment, so what comes out of it has gaps, called dropouts.', 'had a bad connection'],
+        rounded: ['Soft pulses', 'Pulses come out soft, with rounded edges. Steady power passes as it is.', 'was softening the pulses'],
+        slow: ['Slow', 'Runs too slowly, so its pulses come out slow.', 'was pulsing too slowly'],
         'short': ['Short to ground', 'Gives no voltage and pulls down the line that feeds it. Everything else on that line reads one step lower.', 'had shorted to ground'],
         high: ['Overcharging', 'Its output rises one step: low to normal, normal to high. High stays high.', 'was overcharging'],
         trips: ['Trips early', 'Cuts out one step below its rating, so it keeps tripping and resetting.', 'was tripping early'],
@@ -1626,25 +1626,25 @@
         filter: 'Suppressor', divider: 'Pulse divider', and: 'Interlock relay', or: 'Either-side feed', not: 'Inverting relay', load: 'Motor or lamp', meter: 'Gauge',
         limit: 'Circuit breaker', sensor: 'Sensor' },
       lines: { buffer: 'A small feed switches a full-strength one, so whatever level comes in, {normal} goes out with the same pattern. {none} in still gives {none}, but a {weak} feed before it looks fine after it.',
-        load: 'A starter, a fan, a lamp or a radio: what the wiring is there to run. You can see roughly what reaches it for free: the level, and steady or stuttering.',
-        meter: 'A dash gauge or warning light. You can see roughly what reaches it for free: the level, and steady or stuttering.' }
+        load: 'A starter, a fan, a lamp or a radio: what the wiring is there to run. Looking is free: you see roughly how strong it is, and whether it is steady or stuttering.',
+        meter: 'A dash gauge or warning light. Looking is free: you see roughly how strong it is, and whether it is steady or stuttering.' }
     },
     // A light aircraft: mostly electrical, so electrical words, in an aircraft mechanic's terms. Wording only.
     aircraft: {
       unit: 'power', meter: 'multimeter', scope: 'scope', outs: 'instruments and lights', steady: 'steady', flicker: 'flickering',
       levels: ['no voltage', 'low voltage', 'normal voltage', 'high voltage'], chip: ['none', 'low', 'normal', 'high'],
-      shapes: ['DC', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
+      shapes: ['steady', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
       glow: ['off', 'weak', 'normal', 'too strong'],
       modes: {
-        dead: ['Open circuit', 'Passes no voltage, whatever comes in: a broken wire, a failed part, a contact gone.', 'had an open circuit'],
-        stuck: ['Stuck on', 'Gives normal voltage, DC, whatever comes in: a relay welded shut, a switch that will not release.', 'was stuck on'],
-        weak: ['Voltage drop', 'Loses one step on the way through: high to normal, normal to low. Corroded or loose connections do this.', 'was dropping voltage'],
-        noisy: ['Electrical noise', 'Ripple rides on its output. The level stays the same.', 'was putting out noise'],
-        gappy: ['Intermittent', 'A connection keeps breaking, so its output has dropouts.', 'was intermittent'],
-        rounded: ['Soft pulses', 'Pulses come out with rounded edges. DC passes as it is.', 'was rounding the pulses'],
-        slow: ['Slow', 'Pulses at a lower rate, so its pulses come out slow.', 'was pulsing slow'],
+        dead: ['Open circuit', 'Passes no voltage, whatever comes in: a broken wire, a failed part, a contact gone.', 'had a break in it'],
+        stuck: ['Stuck on', 'Gives normal, steady voltage, whatever comes in: a relay welded shut, a switch that will not release.', 'was stuck on'],
+        weak: ['Voltage drop', 'Loses one step on the way through: high to normal, normal to low. Corroded or loose connections do this.', 'was losing voltage'],
+        noisy: ['Electrical noise', 'What comes out of it is rough instead of smooth, which shows as ripple. The level stays the same.', 'was giving rough power'],
+        gappy: ['Intermittent', 'A connection keeps breaking for a moment, so what comes out of it has gaps, called dropouts.', 'kept cutting out'],
+        rounded: ['Soft pulses', 'Pulses come out soft, with rounded edges. Steady power passes as it is.', 'was softening the pulses'],
+        slow: ['Slow', 'Runs too slowly, so its pulses come out slow.', 'was pulsing too slowly'],
         'short': ['Short to ground', 'Gives no voltage and pulls down the bus that feeds it. Everything else on that bus reads one step lower.', 'had shorted to ground'],
-        high: ['Overvoltage', 'Its output rises one step: low to normal, normal to high. High stays high.', 'was over voltage'],
+        high: ['Overvoltage', 'Its output rises one step: low to normal, normal to high. High stays high.', 'was putting out too much voltage'],
         trips: ['Pops early', 'Opens one step below its rating, so it keeps popping and resetting.', 'was popping early'],
         drift: ['Reads low', 'Reports one step low: high reads normal, normal reads low, low reads nothing.', 'was reading low']
       },
@@ -1652,39 +1652,39 @@
         filter: 'Noise filter', divider: 'Pulse divider', and: 'Interlock', or: 'Bus tie', not: 'Low-voltage warning', load: 'Light or motor', meter: 'Instrument',
         limit: 'Overvoltage relay', sensor: 'Sender' },
       lines: { buffer: 'A small feed switches a full-strength one, so whatever level comes in, {normal} goes out with the same pattern. {none} in still gives {none}, but a {weak} feed before it looks fine after it.',
-        load: 'A light, a motor or a pump: what the bus is there to run. You can see roughly what reaches it for free: the level, and steady or flickering.',
-        meter: 'A panel instrument or annunciator. You can see roughly what reaches it for free: the level, and steady or flickering.' }
+        load: 'A light, a motor or a pump: what the bus is there to run. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.',
+        meter: 'A panel instrument or annunciator. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.' }
     },
     // Phones, laptops and home Wi-Fi gear on a repair bench: electrical, in a repair tech's terms. Wording only.
     phone: {
       unit: 'power', meter: 'multimeter', scope: 'scope', outs: 'screens, lights and speakers', steady: 'steady', flicker: 'flickering',
       levels: ['no power', 'low power', 'normal power', 'too much power'], chip: ['none', 'low', 'normal', 'high'],
-      shapes: ['DC', 'clock', 'rounded edges', 'ripple', 'dropouts', 'slow clock'],
+      shapes: ['steady', 'pulses', 'soft pulses', 'ripple', 'dropouts', 'slow pulses'],
       glow: ['off', 'dim', 'working', 'too hot'],
       modes: {
-        dead: ['Open', 'Passes no power, whatever comes in: a cracked trace, a dead chip, a connector off its pad.', 'was open'],
-        stuck: ['Stuck on', 'Gives normal power, DC, whatever comes in: a button that will not release, a chip latched on.', 'was stuck on'],
+        dead: ['Open', 'Passes no power, whatever comes in: a cracked trace, a dead chip, a connector off its pad.', 'was broken'],
+        stuck: ['Stuck on', 'Gives normal, steady power, whatever comes in: a button that will not release, a chip latched on.', 'was stuck on'],
         weak: ['Weak', 'Its output drops one step: too much to normal, normal to low. Low stays low.', 'had gone weak'],
-        noisy: ['Noisy', 'Ripple rides on its output. The level stays the same.', 'was noisy'],
-        gappy: ['Intermittent', 'A cracked joint keeps losing contact, so its output has dropouts.', 'was intermittent'],
-        rounded: ['Soft edges', 'A clock comes out with rounded edges. DC passes as it is.', 'had gone soft'],
-        slow: ['Slow', 'Runs at a lower frequency, so its clock comes out slow.', 'was running slow'],
+        noisy: ['Noisy', 'What comes out of it is rough instead of smooth, which shows as ripple. The level stays the same.', 'was giving rough power'],
+        gappy: ['Intermittent', 'A cracked joint keeps losing contact, so what comes out of it has gaps, called dropouts.', 'kept cutting out'],
+        rounded: ['Soft pulses', 'Pulses come out soft, with rounded edges. Steady power passes as it is.', 'was softening the pulses'],
+        slow: ['Slow', 'Runs too slowly, so its pulses come out slow.', 'was running slow'],
         'short': ['Shorted', 'Gives no power and pulls down the rail that feeds it. Everything else on that rail reads one step lower.', 'had shorted'],
-        high: ['Overvoltage', 'Its output rises one step: low to normal, normal to too much. Too much stays too much.', 'was over voltage'],
+        high: ['Overvoltage', 'Its output rises one step: low to normal, normal to too much. Too much stays too much.', 'was putting out too much voltage'],
         trips: ['Cuts out early', 'Cuts out one step below its rating, so it keeps cutting out and coming back.', 'was cutting out early'],
         drift: ['Reads low', 'Reports one step low: too much reads normal, normal reads low, low reads nothing.', 'was reading low']
       },
       types: { supply: 'Charger', clock: 'Clock crystal', wire: 'Trace', 'switch': 'Button', fuse: 'Fuse', regulator: 'Power chip', buffer: 'Driver chip',
         filter: 'Filter', divider: 'Divider', and: 'Logic gate', or: 'Either-source', not: 'Inverter', load: 'Screen, speaker or radio', meter: 'Indicator',
         limit: 'Thermal cutoff', sensor: 'Sensor' },
-      lines: { fuse: 'A safety part. While it is good it passes its input on unchanged, and when it blows it gives {none}.',
-        load: 'A screen, a speaker or a radio: what the device is for. You can see roughly what reaches it for free: the level, and steady or flickering.',
-        meter: 'A charge light or an on-screen indicator. You can see roughly what reaches it for free: the level, and steady or flickering.' }
+      lines: { fuse: 'A safety part. While it is good it passes on what it gets, unchanged, and when it blows it gives {none}.',
+        load: 'A screen, a speaker or a radio: what the device is for. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.',
+        meter: 'A charge light or an on-screen indicator. Looking is free: you see roughly how strong it is, and whether it is steady or flickering.' }
     },
     // A recipe as a process chain: the signal is how a dish is coming along. Not electrical: no electric word here.
     kitchen: {
       unit: 'cooking', meter: 'taste', scope: 'close look', outs: 'dishes and timers', steady: 'even', flicker: 'uneven',
-      levels: ['nothing', 'underdone', 'just right', 'overdone'], chip: ['none', 'under', 'right', 'over'],
+      levels: ['nothing', 'underdone', 'just right', 'overdone'], say: ['nothing', 'underdone food', 'food done just right', 'overdone food'], chip: ['none', 'under', 'right', 'over'],
       shapes: ['even', 'in batches', 'late', 'lumpy', 'patchy', 'slow to set'],
       glow: ['raw', 'pale', 'just right', 'burnt'],
       modes: {
@@ -1705,15 +1705,15 @@
       // The rhythm shape is written out here ('in batches'): the kitchen's table must not hold the word clock at all.
       lines: { filter: 'Smooths what goes through it: {noisy} comes out {steady}, and food done in batches comes out {rounded}, just as done as before. Anything else passes unchanged.',
         divider: 'Spaces the work out: food done in batches or coming out {rounded} ends up {slow}, just as done as before. Anything else passes unchanged.',
-        load: 'A dish going out to the table. You can see roughly what reaches it for free: how done it is, and even or uneven.',
-        meter: 'A thermometer on the pass. You can see roughly what reaches it for free: how done, and even or uneven.' }
+        load: 'A dish going out to the table. Looking is free: you see roughly how it turned out, and whether it is even or uneven.',
+        meter: 'A thermometer on the pass. Looking is free: you see roughly how done it is, and whether it is even or uneven.' }
     }
     ,
     // Heating and cooling: the signal is how much heating or cooling arrives. Electrical controls, so electrical
     // words are allowed too. Wording only.
     hvac: {
       unit: 'heat', meter: 'gauge set', scope: 'data logger', outs: 'vents, coils and thermostats', steady: 'steady', flicker: 'cycling',
-      levels: ['nothing', 'falling short', 'on target', 'overshooting'], chip: ['none', 'short', 'target', 'over'],
+      levels: ['nothing', 'falling short', 'on target', 'overshooting'], say: ['nothing', 'too little', 'the right amount', 'too much'], chip: ['none', 'short', 'target', 'over'],
       shapes: ['steady', 'on and off', 'slow to respond', 'hunting', 'dropping out', 'long cycles'],
       glow: ['nothing', 'weak', 'full', 'strong'],
       modes: {
@@ -1722,7 +1722,7 @@
         weak: ['Weak', 'Loses one step on the way through: overshooting to on target, on target to falling short. Dirt, low charge and worn parts do this.', 'had gone weak'],
         noisy: ['Hunting', 'Its output wanders up and down. The amount stays the same.', 'was hunting'],
         gappy: ['Cutting out', 'A contact or a flame keeps dropping out, so its output has gaps.', 'kept cutting out'],
-        rounded: ['Sluggish', 'Responds slowly, so on and off comes out slow to respond. A steady output passes as it is.', 'was sluggish'],
+        rounded: ['Sluggish', 'Reacts slowly, so something switched on and off comes out late. A steady output passes as it is.', 'was sluggish'],
         slow: ['Long-cycling', 'Runs its cycle less often, so its cycles come out long.', 'was long-cycling'],
         'short': ['Shorted', 'Gives nothing and pulls down the circuit that feeds it. Everything else on that circuit gets one step less.', 'had shorted'],
         high: ['Running high', 'Its output rises one step: falling short to on target, on target to overshooting. Overshooting stays overshooting.', 'was running high'],
@@ -1732,14 +1732,14 @@
       types: { supply: 'Supply', clock: 'Thermostat call', wire: 'Line', 'switch': 'Switch', fuse: 'Safety limit', regulator: 'Metering valve', buffer: 'Contactor',
         filter: 'Damper', divider: 'Staging', and: 'Interlock', or: 'Either stage', not: 'Backup heat', load: 'Vent or coil', meter: 'Thermostat display',
         limit: 'High limit', sensor: 'Sensor' },
-      lines: { load: 'A supply vent, a coil or a room: where the heating or cooling is wanted. You can see roughly what reaches it for free: how much, and steady or cycling.',
-        meter: 'A thermostat or a panel display. You can see roughly what reaches it for free: how much, and steady or cycling.' }
+      lines: { load: 'A supply vent, a coil or a room: where the heating or cooling is wanted. Looking is free: you see roughly how much there is, and whether it is steady or cycling.',
+        meter: 'A thermostat or a panel display. Looking is free: you see roughly how much there is, and whether it is steady or cycling.' }
     },
     // A patient as a system of body systems: the signal is how well each one is doing its job. Made-up patients
     // for practice, not medical advice. Not electrical. Wording only.
     clinic: {
-      unit: 'function', meter: 'lab test', scope: 'monitor trace', outs: 'signs and vital signs', steady: 'steady', flicker: 'irregular',
-      levels: ['absent', 'low', 'normal', 'high'], chip: ['absent', 'low', 'normal', 'high'],
+      unit: 'supply', meter: 'lab test', scope: 'monitor trace', outs: 'signs and vital signs', steady: 'steady', flicker: 'irregular',
+      levels: ['absent', 'low', 'normal', 'high'], say: ['nothing', 'a low level', 'a normal level', 'a high level'], chip: ['absent', 'low', 'normal', 'high'],
       shapes: ['steady', 'regular rhythm', 'damped rhythm', 'erratic', 'dropping out', 'slow rhythm'],
       glow: ['absent', 'weak', 'present', 'strong'],
       modes: {
@@ -1747,7 +1747,7 @@
         stuck: ['Stuck on', 'Gives a normal, steady output whatever comes in, as if nothing before it mattered.', 'was stuck on'],
         weak: ['Underactive', 'Its output drops one step: high to normal, normal to low. Low stays low.', 'was underactive'],
         noisy: ['Erratic', 'Its output swings up and down. The amount stays the same.', 'was erratic'],
-        gappy: ['Intermittent', 'It keeps failing for a moment, so its output drops out.', 'was intermittent'],
+        gappy: ['Intermittent', 'It keeps failing for a moment, so its output drops out.', 'kept cutting out'],
         rounded: ['Sluggish', 'A rhythm comes out damped. A steady output passes as it is.', 'was sluggish'],
         slow: ['Slowed', 'Its rhythm runs slow, so what it sets comes out slow.', 'had slowed'],
         'short': ['Draining', 'Passes nothing on and drains the supply that feeds it. Everything else fed from there gets one step less.', 'was draining the supply'],
@@ -1757,8 +1757,8 @@
       },
       types: { supply: 'Intake', clock: 'Rhythm', wire: 'Pathway', 'switch': 'Trigger', fuse: 'Safeguard', regulator: 'Regulator', buffer: 'Booster',
         filter: 'Filter', divider: 'Divider', and: 'Needs both', or: 'Either route', not: 'Backup', load: 'Sign', meter: 'Vital sign', limit: 'Threshold', sensor: 'Receptor' },
-      lines: { load: 'A sign anyone can see: color, breathing, swelling, how the patient feels. You can see roughly what reaches it for free: how much, and steady or irregular.',
-        meter: 'A vital sign on the chart: pulse, pressure, temperature. You can see roughly what reaches it for free: how much, and steady or irregular.' }
+      lines: { load: 'A sign anyone can see: color, breathing, swelling, how the patient feels. Looking is free: you see roughly how much there is, and whether it is steady or irregular.',
+        meter: 'A vital sign on the chart: pulse, pressure, temperature. Looking is free: you see roughly how much there is, and whether it is steady or irregular.' }
     },
     // A yard and garden: the signal is how well each plant gets what it needs (water, light, food). Not electrical.
     garden: {
@@ -1775,68 +1775,68 @@
         rounded: ['Lagging', 'Cycles come out late. A steady supply passes as it is.', 'was lagging'],
         slow: ['Slow', 'Its cycle runs less often, so what it sets comes out on slow cycles.', 'was running slow'],
         'short': ['Leaking', 'Passes nothing on and drains the line that feeds it. Everything else on that line gets one step less.', 'was leaking'],
-        high: ['Overdoing it', 'Passes one step more: too little to enough, enough to too much. Too much stays too much.', 'was overdoing it'],
+        high: ['Giving too much', 'Passes one step more: too little to enough, enough to too much. Too much stays too much.', 'was giving too much'],
         trips: ['Shuts off early', 'Shuts off one step below its setting, so it keeps stopping and starting.', 'was shutting off early'],
         drift: ['Reads low', 'Reads one step low: too much reads enough, enough reads too little, too little reads nothing.', 'was reading low']
       },
       types: { supply: 'Source', clock: 'Timer', wire: 'Line', 'switch': 'Valve', fuse: 'Backflow guard', regulator: 'Pressure regulator', buffer: 'Booster',
         filter: 'Mulch', divider: 'Zone splitter', and: 'Needs both', or: 'Either source', not: 'Backup', load: 'Plant', meter: 'Gauge', limit: 'Rain shutoff', sensor: 'Moisture probe' },
-      lines: { load: 'A plant or a bed: what the garden is for. You can see roughly what reaches it for free: how much, and steady or patchy.',
-        meter: 'A rain gauge or a meter on the line. You can see roughly what reaches it for free: how much, and steady or patchy.' }
+      lines: { load: 'A plant or a bed: what the garden is for. Looking is free: you see roughly how much there is, and whether it is steady or patchy.',
+        meter: 'A rain gauge or a meter on the line. Looking is free: you see roughly how much there is, and whether it is steady or patchy.' }
     },
     // Bicycles and motorcycles, the mechanical side: the signal is the force or motion that gets through. Not
     // electrical (a motorcycle's wiring uses the car skin). Wording only.
     bike: {
       unit: 'motion', meter: 'gauge', scope: 'slow turn', outs: 'wheels, brakes and levers', steady: 'smooth', flicker: 'rough',
-      levels: ['nothing', 'too little', 'right', 'too much'], chip: ['none', 'little', 'right', 'much'],
+      levels: ['nothing', 'too little', 'normal', 'too much'], say: ['nothing', 'too little', 'a normal amount', 'too much'], chip: ['none', 'little', 'normal', 'much'],
       shapes: ['smooth', 'clicking in time', 'soft clicks', 'grinding', 'skipping', 'slow clicks'],
-      glow: ['dead', 'dragging', 'moving', 'grabbing'],
+      glow: ['nothing', 'weak', 'working', 'too strong'],
       modes: {
         dead: ['Broken', 'Passes nothing on, whatever comes in: a snapped cable, a stripped part, a link gone.', 'was broken'],
-        stuck: ['Seized', 'Passes a steady, right amount whatever comes in, as if the control did nothing.', 'had seized'],
-        weak: ['Slack', 'Loses one step on the way through: too much to right, right to too little. Stretch and wear do this.', 'had gone slack'],
+        stuck: ['Seized', 'Passes a normal, steady amount whatever comes in, as if the control did nothing.', 'had seized'],
+        weak: ['Slack', 'Loses one step on the way through: too much to normal, normal to too little. Stretch and wear do this.', 'had gone slack'],
         noisy: ['Grinding', 'Grit or wear makes it grind. The amount stays the same.', 'was grinding'],
         gappy: ['Skipping', 'It keeps slipping for a moment, so what comes out skips.', 'was skipping'],
         rounded: ['Worn', 'Clicks come out soft. Smooth motion passes as it is.', 'was worn'],
         slow: ['Slow', 'Its rhythm runs slow, so what it sets clicks slowly.', 'was running slow'],
         'short': ['Binding', 'Passes nothing on and drags down the drive that feeds it. Everything else on that drive gets one step less.', 'was binding'],
-        high: ['Over-tight', 'Passes one step more: too little to right, right to too much. Too much stays too much.', 'was over-tight'],
+        high: ['Too tight', 'Passes one step more: too little to normal, normal to too much. Too much stays too much.', 'was too tight'],
         trips: ['Slips early', 'Lets go one step below its setting, so it keeps slipping and catching.', 'was slipping early'],
-        drift: ['Reads low', 'Reads one step low: too much reads right, right reads too little, too little reads nothing.', 'was reading low']
+        drift: ['Reads low', 'Reads one step low: too much reads normal, normal reads too little, too little reads nothing.', 'was reading low']
       },
       types: { supply: 'Drive', clock: 'Cadence', wire: 'Cable', 'switch': 'Lever', fuse: 'Shear pin', regulator: 'Tensioner', buffer: 'Booster',
         filter: 'Damper', divider: 'Reduction', and: 'Needs both', or: 'Either side', not: 'Return spring', load: 'Wheel or brake', meter: 'Indicator', limit: 'Limit screw', sensor: 'Sensor' },
-      lines: { load: 'A wheel, a brake or a shifter: what the rider feels. You can see roughly what reaches it for free: how much, and smooth or rough.',
-        meter: 'An indicator: a gear number, a pressure dial. You can see roughly what reaches it for free: how much, and smooth or rough.' }
+      lines: { load: 'A wheel, a brake or a shifter: what the rider feels. Looking is free: you see roughly how much there is, and whether it is smooth or rough.',
+        meter: 'An indicator: a gear number, a pressure dial. Looking is free: you see roughly how much there is, and whether it is smooth or rough.' }
     }
     ,
     // A sentence as a system: each word group passes the sense on to the next, and a reader at the end of a clause
     // notices whether it reads right. The text bench (src/ext/signal-board.js sigTextBoard) shows the parts as the
     // sentence itself. Not electrical. Wording only.
     text: {
-      unit: 'sense', meter: 'read up to here', scope: 'close reading', outs: 'readers', steady: 'smooth', flicker: 'stumbling',
-      levels: ['missing', 'off', 'reads right', 'overdone'], chip: ['missing', 'off', 'right', 'over'],
+      unit: 'meaning', meter: 'read up to here', scope: 'close reading', outs: 'readers', steady: 'smooth', flicker: 'stumbling',
+      levels: ['missing', 'reads wrong', 'reads right', 'overdone'], say: ['nothing', 'text that reads wrong', 'good text', 'overdone text'], chip: ['missing', 'wrong', 'right', 'over'],
       shapes: ['plain', 'in rhythm', 'stiff rhythm', 'choppy', 'gaps', 'slow rhythm'],
       glow: ['lost', 'unsure', 'following', 'overloaded'],
       modes: {
         dead: ['Missing', 'Passes nothing on: a word left out, a clause cut short.', 'was missing'],
-        stuck: ['Boilerplate', 'Reads right whatever comes before it, as if the words around it did not matter.', 'was boilerplate'],
-        weak: ['Wrong form', 'Reads one step worse than what it gets: right to off, overdone to right. The wrong number, case or spelling of a word does this.', 'was in the wrong form'],
-        noisy: ['Choppy', 'Punctuation breaks the flow, so it reads choppy. The sense stays the same.', 'was choppy'],
-        gappy: ['Dropped word', 'A small word is missing, so what follows has gaps.', 'had a dropped word'],
+        stuck: ['Stock phrase', 'Reads right whatever comes before it, as if the words around it did not matter.', 'was a stock phrase'],
+        weak: ['Wrong form', 'Reads one step worse than what it gets: right to wrong, overdone to right. The wrong number, case or spelling of a word does this.', 'was the wrong word'],
+        noisy: ['Choppy', 'Punctuation breaks the flow, so it reads choppy. The sense stays the same.', 'had the wrong punctuation'],
+        gappy: ['Dropped word', 'A small word is missing, so what follows has gaps.', 'was missing a word'],
         rounded: ['Stiff', 'A rhythm comes out stiff. Plain text passes as it is.', 'was stiff'],
-        slow: ['Plodding', 'Slows the rhythm, so a list or a beat comes out slow.', 'was plodding'],
+        slow: ['Dragging', 'Slows the rhythm, so a list or a beat comes out slow.', 'was dragging'],
         'short': ['Dangling', 'Attaches to nothing of its own, so it gives nothing and drags down the word it hangs on. Everything else fed from there reads one step worse.', 'was dangling'],
-        high: ['Overdone', 'Says more than it should: off to right, right to overdone. Overdone stays overdone.', 'was overdone'],
+        high: ['Overdone', 'Says more than it should: wrong to right, right to overdone. Overdone stays overdone.', 'was overdone'],
         trips: ['Runs on', 'Breaks one step below its limit, so the sentence keeps running on and stopping.', 'was running on'],
-        drift: ['Misleads', 'Reports one step worse: overdone reads right, right reads off, off reads missing.', 'was misleading']
+        drift: ['Misleads', 'Reports one step worse: overdone reads right, right reads wrong, wrong reads missing.', 'was misleading']
       },
       types: { supply: 'What the writer means', clock: 'Rhythm', wire: 'Word group', 'switch': 'Optional phrase', fuse: 'Must-have word', regulator: 'Set phrase',
         buffer: 'Emphasis', filter: 'Comma pair', divider: 'List', and: 'Agreement', or: 'Either reading', not: 'Contrast word', load: 'Reader', meter: 'Proofreader',
         limit: 'Length limit', sensor: 'Spell check' },
       lines: { wire: 'A group of words that passes the sense on to the next. What comes out is exactly what went in.',
-        load: 'A reader at the end of a clause: where a problem is noticed. You can see roughly what reaches it for free: whether it reads right, and smooth or stumbling.',
-        meter: 'A proofreader\'s mark in the margin. You can see roughly what reaches it for free: whether it reads right, and smooth or stumbling.' }
+        load: 'A reader at the end of a clause: where a problem is noticed. Looking is free: you see roughly whether it reads right, and whether it is smooth or stumbling.',
+        meter: 'A proofreader\'s mark in the margin. Looking is free: you see roughly whether it reads right, and whether it is smooth or stumbling.' }
     }
   };
   // Inspection words (see INSPECTIONS), kept in each skin's table as signoff (the action) and verdicts: for each new
@@ -2023,20 +2023,20 @@
   // What each part does, in plain words first, then what that means for the readings. Every claim here is checked
   // against xfer() for every input in test/test-signal-words.js; a skin's own lines must say the same.
   var TYPE_LINES = {
-    supply: 'Where everything starts. It puts out {normal}, {steady} for the parts after it to use.',
-    clock: 'Sets the rhythm. It puts out {normal}, {clock} for the parts after it to follow.',
+    supply: 'Where everything starts. It puts out {normal}, {steady}, for the parts after it to use.',
+    clock: 'Sets the rhythm for the parts after it. It puts out {normal} in this pattern: {clock}.',
     wire: 'Carries what it gets to the next part. What comes out is exactly what went in.',
-    'switch': 'A control you can turn on and off. On, it passes its input on unchanged; off, it gives {none}.',
-    fuse: 'A safety part. While it is good it passes its input on unchanged, and when it fails it gives {none}.',
-    regulator: 'Holds its output at {normal} whatever level comes in, and turns {noisy} into {steady}. Other patterns pass, and {none} in still gives {none}, so the parts after it can look fine while its feed is {weak} or {high}.',
-    buffer: 'Brings what it gets back to {normal}, keeping the pattern. {none} in still gives {none}, but a {weak} or {high} feed before it looks fine after it.',
-    filter: 'Smooths what passes through: {noisy} comes out {steady}, and {clock} comes out {rounded}, at the same level. Anything else passes unchanged.',
+    'switch': 'A control you can turn on and off. On, it passes on what it gets, unchanged; off, it gives {none}.',
+    fuse: 'A safety part. While it is good it passes on what it gets, unchanged, and when it fails it gives {none}.',
+    regulator: 'Holds its output at {normal} whatever level comes in, and turns {noisy} into {steady}. Other patterns pass, and {none} in still gives {none}. The parts after it can look fine while its feed is {weak} or {high}.',
+    buffer: 'Gives {normal} even from {weak} or {high}, with the same pattern. So a bad feed before it can look fine after it. {none} in still gives {none}.',
+    filter: 'Smooths the pattern and keeps it at the same level: {noisy} becomes {steady}, {clock} becomes {rounded}. Anything else passes unchanged.',
     divider: 'Slows a rhythm down: {clock} or {rounded} comes out {slow}, at the same level. Anything else passes unchanged.',
-    and: 'Needs both inputs: if either has {none}, it gives {none}. Otherwise it gives the lower level of the two; for the pattern, a {steady} input lets the other one\'s through, and two patterns give the worse one.',
-    or: 'Runs from whichever input is stronger: it gives {none} only when both inputs have {none}. Otherwise it passes the input with the higher level, and on a tie it takes the worse pattern of the two.',
+    and: 'Needs both of its inputs: if either has {none}, it gives {none}. Otherwise it gives the lower level of the two. If one input is {steady}, the other one\'s pattern gets through; two patterns give the worse one.',
+    or: 'Runs from whichever input is stronger: it gives {none} only when both inputs have {none}. Otherwise it passes on the input with the higher level. On a tie it gives the worse pattern of the two.',
     not: 'A standby that takes over when its input goes away. {none} in gives {normal}, {steady} out, and anything else in gives {none}.',
-    limit: 'A cutoff with a setting. At or below the setting it passes its input on unchanged; above it, it trips and resets over and over, so what comes out is {gappy} at the same level.',
-    sensor: 'Reports how much it picks up as a {steady} reading, so the pattern never gets through. {none} in gives {none}.',
+    limit: 'A cutoff with a setting. At or below the setting it passes on what it gets, unchanged. Above it, it trips and resets over and over, so its output keeps the same level but with this pattern: {gappy}.',
+    sensor: 'Reports how much it picks up, always {steady}, so the pattern never gets through. {none} in gives {none}.',
     nand: 'Gives {none} only while every one of its inputs has something. If any input has {none}, it gives {normal}, {steady}.',
     nor: 'Gives {normal}, {steady} only while every one of its inputs has {none}. If any input has something, it gives {none}.',
     xor: 'Gives {normal}, {steady} while exactly one of its two inputs has something. When both do, or neither does, it gives {none}.',
@@ -2076,7 +2076,8 @@
   function typeLine(skin, t, nIns) {
     var W = skinWords(skin), tpl = (nIns > 2 && Object.prototype.hasOwnProperty.call(TYPE_LINES_WIDE, t) ? TYPE_LINES_WIDE[t] : W.lines[t] || TYPE_LINES[t]) || '', i;
     var fill = {};
-    for (i = 0; i < 4; i++) fill[LEVELS[i]] = W.levels[i];
+    // A level as a thing a part can have or give: 'no traffic', where the reading alone says 'down'.
+    for (i = 0; i < 4; i++) fill[LEVELS[i]] = (W.say || W.levels)[i];
     for (i = 0; i < 6; i++) fill[SHAPES[i]] = W.shapes[i];
     var s = tpl.replace(/\{(\w+)\}/g, function (m, k) { return fill[k] || m; });
     return s.replace(/(^|[.] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
@@ -2335,11 +2336,11 @@
       seen[key] = 1;
       if (hasP) {
         if (k.p === f) return nm(rig, f) + ' is the broken part itself: replacing it fixes the job, so it cannot come back.';
-        if (!((down >> k.p) & 1)) return nm(rig, k.p) + ' is not downstream of the fault, so the fault cannot kill its replacement.';
+        if (!((down >> k.p) & 1)) return nm(rig, k.p) + ' does not come after the fault, so the fault cannot kill its replacement.';
       } else {
         var mn = M[k.m].name || ('Module ' + (k.m + 1));
         if ((MI.mods[k.m].mask >> f) & 1) return mn + ' holds the broken part: swapping it fixes the job, so it cannot come back.';
-        if (!(MI.mods[k.m].mask & down)) return mn + ' is not downstream of the fault, so the fault cannot kill its replacement.';
+        if (!(MI.mods[k.m].mask & down)) return mn + ' does not come after the fault, so the fault cannot kill its replacement.';
       }
     }
     return null;

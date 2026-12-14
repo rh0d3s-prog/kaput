@@ -90,7 +90,7 @@ function open(rig) {
   T.click('sig-layer');
   T.expect(/Wires: all/.test(T.html()) && !/ ly-s/.test(T.html()), 'a third shows everything again');
   T.click('sig-sel', { s: 'p8' });
-  T.expect(/It also needs power from Disconnect and an enable from Permit lead to work/.test(T.html()), 'the drive says what it needs, by name');
+  T.expect(/It also needs power from Disconnect and an enable from Permit wire to work/.test(T.html()), 'the drive says what it needs, by name');
   T.sane('drive bench');
   T.click('go', { to: 'jobs-logic' });
   T.click('sig-job', { set: 'logic', id: 'lg-start' });

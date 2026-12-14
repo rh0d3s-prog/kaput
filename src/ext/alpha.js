@@ -2,7 +2,8 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
-    ['v82', 'Harder jobs in every shop, 171 in all. Each shop has a new hard set of six: second and third visits, parts already replaced for nothing, two faults that look alike. Each shop also has three more full jobs, one of them Master class. Master class now opens with three stars on one grade 4 and one grade 5 full job. Handing back a full job no longer freezes the game for some seconds, and the job card shows the whole story.'],
+    ['v83', 'Plain words. Every written job has its own “So what was it?” now: a question a customer would ask, three answers in everyday English, and a reason when you pick a wrong one. About 60 parts have the names people really use, and what you see on the bench is said plainly: a lamp is dim, a motor runs slow, soup is bland, a sauce has split.'],
+  ['v82', 'Harder jobs in every shop, 171 in all. Each shop has a new hard set of six: second and third visits, parts already replaced for nothing, two faults that look alike. Each shop also has three more full jobs, one of them Master class. Master class now opens with three stars on one grade 4 and one grade 5 full job. Handing back a full job no longer freezes the game for some seconds, and the job card shows the whole story.'],
   ['v81', 'A hundred checks of the game in the hand. On a whole machine, the names on a small phone are nearly twice as large, and the board stays where you slid it when you tap a part; it used to jump back to its corner. The links at the foot of You can be pressed again: on many phones they sat under the tabs. Play, Your shop, Sprint and full jobs fit the taller phones without a scroll, and folding phones and small tablets too. A message no longer blocks the buttons under it. Playing by keyboard, closing a panel takes you back to the part. A job code opened as a scenario says what the text could not hold.'],
   ['v80', 'The first lesson is easier to follow on a phone. The part the guide tells you to tap now stays in view when a panel opens; it used to slide under the top of the screen. The guide stays open until you close it with its x: a tap beside it no longer sends it away. The first briefing is two lines and a Start button.'],
   ['v79', 'Two hundred more small checks. The daily job, the random job and every shop’s made-up jobs now use real part names and plain sentences: a fuel pump, not Device 2. On a phone, the question after Swap now shows at once; it used to open below the edge of the panel. Full jobs fit on the smallest phones at every step. The names on an opened unit no longer print over each other. Turn your phone on its side and the menus use the width. American spelling all through, and shorter sentences in the long stories.'],
@@ -50,7 +51,7 @@ var AL_CHANGES = [
   ['v37', 'Pick your shop: Work, Today’s next job and the list of jobs follow the shop you choose, instead of opening on cars.'],
   ['v36','Home cooking (12 jobs) and Quick jobs in the garage (7). A grade on every written job. Suspects on deep systems: cross off parts and whole units on the board you are on. These notes.'],
   ['v35', 'Skills, the field manual (a card for each job you solve), Home plumbing and Home electrical, the playtest report.'],
-  ['v34', '“So what was it?” after a fix: explain the chain of cause and effect for the third star.'],
+  ['v34', '“So what was it?” after a fix: explain how the fault caused the trouble, for the third star.'],
   ['v33', 'Guides and details open as popups instead of text that pushes the page down.'],
   ['v32', 'Made by players: browse, rate and play jobs other people built.'],
   ['v30', 'Smell and look became a free quick look. Listen and feel still cost a test.'],
@@ -65,7 +66,7 @@ function alTopics() {
   return [
     ['what', 'What Kaput is',
       '<p>Every job is something broken: a car, a house, a phone, a kitchen, an office. You read what you can see for free, then spend tests to rule causes out.</p>' +
-      '<p>Fix a part when the evidence leaves one explanation. Proof at or under par (in a shop, a bill at or under the fair bill), no wrong fix and a right explanation give three stars.</p>'],
+      '<p>Fix a part when your readings leave only one explanation. Three stars take proof at or under par (in a shop, the fair bill or less), no wrong fix, and the right answer to the question at the end.</p>'],
     ['try', 'What to try',
       '<ol><li>The Academy: fourteen short lessons, one idea each.</li><li>Today’s job, the same for everyone.</li>' +
       '<li>Pick your shop on Play, then its jobs. They climb from grade 1 to grade 4. Automotive adds the Garage daily.</li><li>After a fix, answer the customer: “So what was it?”</li>' +

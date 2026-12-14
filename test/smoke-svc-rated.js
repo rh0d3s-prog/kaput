@@ -48,7 +48,7 @@ const openTo = (U, j) => j.chain.forEach(m => doAct(U, { k: 'open', m }));
   T.sane('work');
   T.click('go', { to: 'svc-rated' });
   T.expect(/<h1>Rated<\/h1>/.test(T.html()) && /rated-num">Unrated</.test(T.html()) && /data-act="srated-play">Play a rated job</.test(T.html()), 'the screen: Unrated, and a Play button');
-  T.expect((T.html().match(/data-act="fit-tab" data-view="svc-rated"/g) || []).length === 2 && /provisional for your first 10 jobs/.test(T.html()), 'two tabs and the provisional note');
+  T.expect((T.html().match(/data-act="fit-tab" data-view="svc-rated"/g) || []).length === 2 && /moves faster over your first 10 jobs/.test(T.html()), 'two tabs and the note on the first ten jobs');
   T.sane('svc-rated, empty');
   T.click('fit-tab', { view: 'svc-rated', tab: 'last' });
   T.expect(/No rated jobs yet/.test(T.html()) && /id="fp-svc-rated-last" data-panel="last">/.test(T.html()), 'Last results tab');
@@ -133,7 +133,7 @@ for (const how of Object.keys(WANT)) {
     T.expect(srated(T).hist.length === 1, 'par: drawing again records nothing more');
     T.click('sig-leave');
     T.expect(app(T).screen === 'svc-rated' && srated(T).hist.length === 1 && srated(T).n === 1, 'par: Leave goes to Rated and records nothing more');
-    T.expect(new RegExp('rated-num">' + e.r + '<').test(T.html()) && /provisional/.test(T.html()) && /Proven at par, \d+ vs par \d+/.test(T.html()), 'par: the screen shows the rating and the result');
+    T.expect(new RegExp('rated-num">' + e.r + '<').test(T.html()) && /not settled yet/.test(T.html()) && /Proven at par, \d+ vs par \d+/.test(T.html()), 'par: the screen shows the rating and the result');
     T.sane('svc-rated after a job');
     T.expect(new RegExp('data-to="svc-rated"[\\s\\S]*?row-meta">' + e.r + '<').test(T.index()), 'par: the Work row shows the rating');
     // The next rated job, from the result button.

@@ -64,7 +64,7 @@ function fix(T, b, p, mode) {
     T.expect(!/class="tray live"/.test(T.html()) && here(T) === 'PC', 'the tray closes by ' + how + ' and nothing else happens');
   }
   T.click('tree-sel', { s: 'p3' });
-  T.expect(/Its ports on this board: CPU start, Slot power and Fan power/.test(tray(T)) && /Look inside · 1 test<span class="sig-price"> · \d+ min<\/span>/.test(tray(T)), 'the unit lists its ports and the price of a first look inside');
+  T.expect(/You can test what leaves it on this board: CPU start, Slot power and Fan power/.test(tray(T)) && /Look inside · 1 test<span class="sig-price"> · \d+ min<\/span>/.test(tray(T)), 'the unit lists its ports and the price of a first look inside');
   T.expect(!/tree-meter|tree-scope|tree-fix"/.test(tray(T)), 'a unit has no reading of its own and cannot be fixed, only looked into or swapped');
   // A reading outside, then inside: it is carried.
   pick(T, 'p1'); T.click('tree-meter');
@@ -126,7 +126,7 @@ function fix(T, b, p, mode) {
     T.expect(/class="stamp proven[^"]*">Proven</.test(T.html()) && /aria-label="3 of 3 stars"/.test(T.html()), j.id + ': the par line and the right fix are stamped Proven with three stars');
     const rec = (T.saved().x.signal.jobs || {})[j.id];
     T.expect(rec && rec.verdict === 'proven' && rec.stars === 3 && rec.total === spent && rec.par === v.par, j.id + ': the result is recorded with the service jobs');
-    T.expect(/It sits in PC/.test(T.html()) && /class="sig-bill"/.test(T.html()) && /A perfect line on this job/.test(T.html()), j.id + ': the result says where the fault sat, shows the bill and the perfect line');
+    T.expect(/It sits in PC/.test(T.html()) && /class="sig-bill"/.test(T.html()) && /The shortest sure way to solve this job/.test(T.html()), j.id + ': the result says where the fault sat, shows the bill and the perfect line');
     T.expect(/sig-culprit fixed/.test(T.html()), j.id + ': the board marks the culprit, or the unit that leads to it');
     // After the job every board can be looked at, opened or not.
     T.click('tree-go', { b: 2 });

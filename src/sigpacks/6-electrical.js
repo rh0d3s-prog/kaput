@@ -49,21 +49,21 @@
       'A GFCI outlet compares the current going out on the hot wire with the current coming back on the neutral. If they differ by about 5 milliamps, some current is leaking to ground, perhaps through water or a person, and it cuts the power in a fraction of a second. It protects itself and every outlet wired after it.\n\n' +
       'The outlet by the sink had tripped, so both things plugged into it went dead, while the mirror light, wired before it on the same breaker, stayed on. A meter at the feed into the outlet showed power arriving and none leaving. An electrician presses reset, and if it trips again at once, unplugs everything and looks for water or a damaged cord before blaming the outlet.\n\n' +
       'Press the test button once a month. If it does not cut the power, the outlet needs replacing.'],
-    'el-lamp': ['How a switch leg feeds a light',
-      'A wall switch interrupts the hot wire on its way to a light. Power comes from the breaker to the switch box, through the switch, and up the switch leg to the fixture. The neutral goes straight to the fixture and never passes through the switch.\n\n' +
-      'Here the outlets on the same breaker worked, and a new bulb did nothing, so the trouble was between the breaker and the lamp. A meter showed power going into the switch and none coming out with the switch on. Switches wear out: the contacts pit and stop closing after years of use. An electrician turns the breaker off before pulling the switch, then checks it for continuity.\n\n' +
+    'el-lamp': ['How a wall switch feeds a light',
+      'A wall switch interrupts the hot wire on its way to a light. Power comes from the breaker to the switch box, through the switch, and up the light cable to the fixture. The neutral goes straight to the fixture and never passes through the switch.\n\n' +
+      'Here the outlets on the same breaker worked, and a new bulb did nothing, so the trouble was between the breaker and the lamp. A meter showed power going into the switch and none coming out with the switch on. Switches wear out: after years of use the metal contacts inside no longer touch. An electrician turns the breaker off before pulling the switch, then tests whether it still connects.\n\n' +
       'Always confirm with a tester that the power is off before you touch the wires in a switch box.'],
     'el-fan': ['Fan and light on one ceiling box',
       'A ceiling fan with a light kit gets one feed from the wall switch. Inside the housing the feed splits: one side goes through the fan pull chain to the motor, the other through the light pull chain and a plug to the light kit. Each pull chain switch clicks through its settings.\n\n' +
-      'Turning the fan on was the cheap test. When the motor ran, the breaker, the wall switch and the box wiring were all cleared at once, and only the light side was left. A meter showed power reaching the light pull chain and none leaving it. Pull chain switches are small and wear out, and they are a common part to replace on a fan.\n\n' +
+      'Turning the fan on was the cheap test. When the motor ran, the breaker, the wall switch and the box wiring were all shown to be good at once, and only the light side was left. A meter showed power reaching the light pull chain and none leaving it. Pull chain switches are small and wear out, and they are a common part to replace on a fan.\n\n' +
       'Turn the breaker off before you open a fan housing, since the wall switch may not cut every wire in the box.'],
     'el-chime': ['How a doorbell circuit works',
       'A doorbell runs on low voltage, usually 10 to 24 volts, from a small transformer on a junction box or in the panel. The bell wire runs from the transformer to the chime and to the button. Pressing the button closes the circuit, and a coil in the chime pulls a plunger that strikes the tone bars.\n\n' +
-      'A transformer that hums has power going in, but that says nothing about what comes out, so the guess had to be tested. A meter showed low voltage leaving the transformer and reaching the front door, and nothing coming out of the button while it was held down: its contacts were not closing. Buttons sit outdoors in the weather and are the most common doorbell part to wear out. A real electrician checks this by touching the two button wires together. If the chime sounds, the button is the part to replace.\n\n' +
+      'A transformer that hums has power going in, but that says nothing about what comes out, so the guess had to be tested. A meter showed power leaving the transformer and reaching the front door, and nothing coming out of the button while it was held down: its contacts were not closing. Buttons sit outdoors in the weather and are the most common doorbell part to wear out. A real electrician checks this by touching the two button wires together. If the chime sounds, the button is the part to replace.\n\n' +
       'The transformer itself is wired to 120 volts, so turn off its breaker before you touch it.'],
     'el-range': ['Why a range needs both legs',
       'A US home gets two hot legs of 120 volts each, and 240 volts between them. A range uses a double breaker to take both legs. The burners and the oven elements run on 240 volts, so each needs both legs at once. The clock, the oven light and the controls run on 120 volts, from one leg and the neutral.\n\n' +
-      'The clock working proved leg A all the way to the range. Every heating element was cold, so the trouble was in what they all share: leg B. The breaker was fine. The meter found leg B live through the wall cable and the outlet, and missing at the terminal block on the back of the range. Pulling a range out can strain the cord where it joins the terminal block, and a lug that loosens there can open the leg or burn.\n\n' +
+      'The clock worked, so leg A was good all the way to the range. Every heating element was cold, so the trouble was in what they all share: leg B. The breaker was fine. The meter found leg B live through the wall cable and the outlet, and missing at the terminal block on the back of the range. Pulling a range out can strain the cord where it joins the terminal block, and a screw that loosens there can cut off the leg or burn.\n\n' +
       'A real electrician checks 240 volts between the hots and 120 from each hot to neutral at the outlet. Panel and range wiring is work for a licensed electrician.'],
     'el-ups': ['What a battery backup hides',
       'Many battery backups for computers watch the wall voltage. When it sags, they boost it back to normal without using the battery, and they click as they switch. So the computer sees normal power even while the outlet is low.\n\n' +
@@ -71,31 +71,31 @@
       'A warm outlet cover or plug is a warning sign. Stop using that outlet until it is checked.'],
     'el-garage': ['How a feeder serves an outbuilding',
       'A detached garage is usually fed by a feeder, a heavy cable from a breaker in the house panel to a subpanel in the garage. It is buried in the yard at a depth set by code. Everything in the garage depends on that one cable, so trouble in it shows on every garage circuit at once.\n\n' +
-      'The house was fine and everything in the garage was low, so the trouble lay between the house breaker and the garage loads. Testing the middle of that path split it in half, and the low reading started in the buried section, where the new trench had crossed it. A nicked cable lets in water and corrodes, which adds resistance and drops the voltage. A real electrician also checks the subpanel lugs, since a poor connection there looks the same from the lights.\n\n' +
+      'The house was fine and everything in the garage had weak power, so the trouble lay between the house breaker and the garage loads. Testing the middle of that path split it in half, and the low reading started in the buried section, where a new trench had crossed it. A nicked cable lets in water and corrodes, which adds resistance and drops the voltage. A real electrician also checks the terminals in the subpanel, since a poor connection there would dim the lights in the same way.\n\n' +
       'Call 811 before anyone digs, so buried cables are marked. Feeder work is for a licensed electrician.'],
     'el-yard': ['How low voltage landscape lighting works',
       'Landscape lights run on about 12 volts. A transformer box plugs into an outdoor outlet, usually through a timer or a light sensor, and steps 120 volts down. A low voltage cable runs along the beds, just under the mulch, to each light.\n\n' +
-      'The string lights on the same outlet worked, so the outlet was fine. Reading the output of the closed box told the rest: it put out normal voltage, so the box was cleared. Nothing reached the lights at the far end of the buried cable. The new shrubs had been planted right along its path, and a shovel cut it. A real electrician checks the box output first, then walks the cable, often finding the break where the soil was disturbed.\n\n' +
+      'The string lights on the same outlet worked, so the outlet was fine. A reading at the output of the closed box told the rest: it put out normal voltage, so the box was fine. Nothing reached the lights at the far end of the buried cable. The new shrubs had been planted right along its path, and a shovel cut it. A real electrician checks the box output first, then walks the cable, often finding the break where the soil was disturbed.\n\n' +
       'Low voltage cable can be spliced with outdoor connectors. The outlet and the box plug are 120 volts, so keep them on a GFCI.'],
     'el-chain': ['Daisy-chained outlets and backstabs',
-      'Outlets on one circuit are usually wired in a chain: power arrives at the first, and wires carry it on to the next. Many outlets have push-in holes on the back, called backstabs, that grip the wire with a small spring. Over the years they can lose their grip, and the wire makes an on and off contact.\n\n' +
-      'The lamp at the first outlet was steady and the lamp at the last one flickered, so the poor contact sat somewhere between them. Watching the power over time, outlet by outlet, found the first one with dropouts, well before the switch on the lamp cord. Everything after a poor contact gets its dropouts too, which is why the far lamp suffered. A loose contact also heats up under load, and that is how outlets scorch.\n\n' +
-      'A real electrician moves the wires to the side screws or uses pigtails. Turn the breaker off and test before pulling any outlet.'],
+      'Outlets on one circuit are usually wired in a chain: power arrives at the first, and wires carry it on to the next. Many outlets have push-in holes on the back, called backstabs, that grip the wire with a small spring. Over the years they can lose their grip, and the wire touches one moment and not the next.\n\n' +
+      'The lamp at the first outlet was steady and the lamp at the last one flickered, so the poor contact sat somewhere between them. Watching the power over time, outlet by outlet, found the first one where it cut out, well before the switch on the lamp cord. Everything after a poor contact cuts out with it, which is why the far lamp suffered. A loose contact also heats up under load, and that is how outlets scorch.\n\n' +
+      'A real electrician moves the wires to the side screws or adds short joining wires (pigtails). Turn the breaker off and test before pulling any outlet.'],
     'el-dimmer': ['How a dimmer controls a light',
       'A dimmer cuts off part of each wave of the alternating current, very quickly, to lower the power to a light. Old dimmers were made for incandescent bulbs. LED bulbs draw very little current, and a dimmer that was not made for them can flicker, buzz or never settle.\n\n' +
       'The hall light on the same breaker was steady, so the supply was clean, and the chandelier flickered. Watching the power over time showed the ripple starting at the dimmer output, not in the cable before it or the old one after it. A real electrician checks that the dimmer is rated for LED loads and that the total wattage is within its range, then replaces it with an LED-rated dimmer.\n\n' +
       'A dimmer that buzzes loudly or feels hot to the touch needs attention soon.'],
     'el-service': ['Losing one leg of the service',
       'Power comes to a US house on two hot legs and a neutral. Each leg carries 120 volts to neutral, and the two together give 240. Half the circuits in the panel are on each leg, and 240 volt loads such as central air use both.\n\n' +
-      'The kitchen still worked, so the utility and leg A were fine. The bedrooms were dark and the air conditioner would not run, so leg B was missing. The storm made the line from the pole the first thing to check, but a meter found leg B live at the meter socket and missing after the main breaker. One pole of the main had a burned contact and no longer passed power, though its handle had not moved. A real electrician measures each leg above and below the main breaker.\n\n' +
+      'The kitchen still worked, so the utility and leg A were fine. The bedrooms were dark and the air conditioner would not run, so leg B was missing. The storm made the line from the pole the first thing to check, but a meter found leg B live at the meter socket and missing after the main breaker. One half of the main breaker had a burned contact and no longer passed power, though its handle had not moved. A real electrician measures each leg above and below the main breaker.\n\n' +
       'Never touch a fallen line or the service drop. Replacing a main breaker is for a licensed electrician, with the utility cutting the power first.'],
     'el-porch': ['Why a porch light eats bulbs',
       'A lamp holder has a brass tab at its base that presses against the bottom of the bulb. Outdoors, heat, damp and years of use flatten and scorch that tab, and the bulb ends up riding on a weak contact that sparks. Every spark heats the base of the bulb and shortens its life.\n\n' +
       'Here the light flickered and new bulbs kept failing, so a new bulb only hid the trouble for a few weeks. A recorder at each point found where the steady power turned uneven: inside the lantern, at the lamp holder. An electrician turns the breaker off, looks for a flattened or scorched tab, and replaces the holder.\n\n' +
       'When one fixture keeps eating bulbs, look at what holds them before buying better bulbs.'],
     'el-can': ['Why recessed lights cycle off and on',
-      'A recessed can light has a thermal protector, a small heat switch inside the can. If the can gets too hot, it opens and the light goes out. When it cools, it closes and the light comes back. Too big a bulb, or insulation packed against a can not rated for it, can make it trip correctly.\n\n' +
-      'Here the power reaching the can was steady, with no dropouts before the protector and dropouts after it. So it was opening at a temperature it was meant to handle. These protectors can grow sensitive with age and heat. A real electrician checks the bulb against the wattage on the can label and looks in the attic for insulation against a can that is not rated for contact. Only then do they replace the protector or the can.\n\n' +
+      'A recessed can light has a thermal protector, a small heat switch inside the can. If the can gets too hot, it opens and the light goes out. When it cools, it closes and the light comes back. Too big a bulb, or insulation packed against a can not rated for it, can make it trip as it should.\n\n' +
+      'Here the power reaching the can was steady, right up to the protector, and kept cutting out after it. So it was opening at a temperature it was meant to handle. These protectors can grow sensitive with age and heat. A real electrician checks the bulb against the wattage on the can label and looks in the attic for insulation against a can that is not rated for contact. Only then do they replace the protector or the can.\n\n' +
       'Never bypass a thermal protector. It is there to prevent a fire.']
   };
   function job(id, skin, says, rig, more) {
@@ -120,26 +120,26 @@
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 12: protects the bathroom circuit.', 2: 'Vanity light: the light over the mirror, wired before the outlet.',
           3: 'Bath feed: the cable from the vanity light box to the outlet.', 4: 'Bath GFCI: the outlet by the sink, with test and reset buttons.',
           5: 'Hair dryer: plugged into the outlet by the sink.', 6: 'Toothbrush: the toothbrush charger, plugged into the same outlet.' },
-        notes: ['Tip: read what is free first. A device that works clears everything it shares with the ones that stopped.',
-          'Symptom: everything at one outlet out, a light on the same breaker fine. Check from the point where they split.'] } },
+        notes: ['Tip: look before you test. If a device works, everything it shares with the ones that stopped is good.',
+          'Symptom: everything at one outlet is out, a light on the same breaker is fine. Check from the point where they split.'] } },
       { herring: 'Hair dryer' }),
 
     // 2. Walk from the breaker through the switch to the lamp.
     job('el-lamp', 'electric', [['Ceiling light', 'dark'], ['Clock radio', 'steady']], { title: 'Bedroom light out',
       story: 'The ceiling light in the bedroom will not come on, even with a new bulb. The clock radio on the same breaker works. Maybe the ceiling light fixture is shot.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 1, 'Breaker 5', [0]), p('load', 2, 0, 'Clock radio', [1]), p('switch', 2, 1, 'Wall switch', [1], { on: 1 }),
-        p('wire', 3, 1, 'Switch leg', [3]), p('load', 4, 1, 'Ceiling light', [4])],
+        p('wire', 3, 1, 'Light cable', [3]), p('load', 4, 1, 'Ceiling light', [4])],
       modules: [], fault: [3, 'dead'],
       manual: {
-        system: 'Breaker 5 feeds the bedroom outlets and the switch box by the door. The switch by the door passes power up the switch leg to the ceiling light while it is on. The neutral goes straight to the light. Each device shows what reaches it.',
+        system: 'Breaker 5 feeds the bedroom outlets and the switch box by the door. The switch by the door passes power up the light cable to the ceiling light while it is on. The neutral goes straight to the light. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 5: protects the bedroom circuit.', 2: 'Clock radio: plugged into a bedroom outlet.',
-          3: 'Wall switch: the switch by the door, on.', 4: 'Switch leg: the cable from the switch box up to the fixture.', 5: 'Ceiling light: the fixture and its new bulb.' },
+          3: 'Wall switch: the switch by the door, on.', 4: 'Light cable: the cable from the switch box up to the fixture.', 5: 'Ceiling light: the fixture and its new bulb.' },
         notes: ['Tip: walk the path in the order the power travels. The trouble sits between the last point with power and the first point without.',
-          'Symptom: one light out, the outlets on its breaker fine. Check from the switch box to the light.'] } },
+          'Symptom: one light is out, the outlets on its breaker are fine. Check from the switch box to the light.'] } },
       { herring: 'Ceiling light' }),
 
-    // 3. Turn the fan on: if it runs, the switch and the box wiring are cleared.
+    // 3. Turn the fan on: if it runs, the switch and the box wiring are fine.
     job('el-fan', 'electric', [['Light kit', 'dark']], { title: 'Fan light will not come on',
       story: 'The light kit on the ceiling fan will not come on, even with new bulbs. We have not run the fan for weeks. I think the light kit is done for.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 1, 'Breaker 7', [0]), p('switch', 2, 1, 'Wall switch', [1], { on: 1 }), p('wire', 3, 1, 'Fan box', [2], { b: 1 }),
@@ -150,10 +150,10 @@
         system: 'Breaker 7 feeds the wall switch by the door, and the switch feeds the fan box in the ceiling. Inside the fan housing the feed splits. One side runs through the fan pull chain to the motor. The other runs through the light pull chain and a plug to the light kit.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 7: protects the living room circuit.', 2: 'Wall switch: the switch by the door, on.',
-          3: 'Fan box: the wiring in the ceiling box, above the fan. Buried: probing it costs one more.', 4: 'Fan chain: the pull chain switch for the motor, off.', 5: 'Fan motor: turns the blades.',
+          3: 'Fan box: the wiring in the ceiling box, above the fan. Buried: testing it costs one extra test.', 4: 'Fan chain: the pull chain switch for the motor, off.', 5: 'Fan motor: turns the blades.',
           6: 'Light chain: the pull chain switch for the light, on.', 7: 'Kit plug: the plug between the housing and the light kit.', 8: 'Light kit: the lights under the fan.' },
-        notes: ['Tip: when two things share a feed, turn the other one on. If it works, everything they share is cleared.',
-          'Symptom: the light kit dark, the fan untried. Causes: anything from the breaker to the light kit.'] } },
+        notes: ['Tip: when two things share a feed, turn the other one on. If it works, everything they share is good.',
+          'Symptom: the light kit is dark, and nobody has tried the fan. Causes: anything from the breaker to the light kit.'] } },
       { herring: 'Light kit' }),
 
     // 4. The owner blames the transformer: test the guess first, then walk on to the chime.
@@ -180,10 +180,10 @@
         p('load', 5, 0, 'Clock', [7]), p('and', 5, 2, 'Bake element', [7, 8]), p('and', 5, 4, 'Burner', [7, 8]), p('load', 6, 2, 'Oven heat', [10]), p('load', 6, 4, 'Burner heat', [11])],
       modules: [], fault: [8, 'dead'],
       manual: {
-        system: 'The range takes both legs of the house supply through a double breaker, leg A and leg B. Each leg runs through the cable in the wall to the range outlet, then through the plug and cord to its screw on the terminal block behind the range. The clock runs on leg A and the neutral. Every heating element needs both legs at once.',
+        system: 'House power comes on two live wires, called legs. The range takes both, A and B, through a double breaker. Each leg runs through the cable in the wall to the range outlet, then through the plug and cord to its screw on the terminal block behind the range. The clock runs on leg A and the neutral. Every heating element needs both legs at once.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker A: leg A, one half of the double breaker.', 2: 'Breaker B: leg B, the other half of the double breaker.',
-          3: 'Cable A: leg A in the wall cable to the outlet. Buried: probing it costs one more.', 4: 'Cable B: leg B in the wall cable to the outlet. Buried: probing it costs one more.',
+          3: 'Cable A: leg A in the wall cable to the outlet. Buried: testing it costs one extra test.', 4: 'Cable B: leg B in the wall cable to the outlet. Buried: testing it costs one extra test.',
           5: 'Outlet A: the leg A slot of the range outlet, and the plug blade in it.', 6: 'Outlet B: the leg B slot of the range outlet, and the plug blade in it.',
           7: 'Terminal A: the leg A screw on the terminal block, where the cord joins the range.', 8: 'Terminal B: the leg B screw on the terminal block, where the cord joins the range.',
           9: 'Clock: the range clock and oven light, on leg A.', 10: 'Bake element: heats only with both legs live.', 11: 'Burner: heats only with both legs live.',
@@ -200,11 +200,11 @@
         p('buffer', 4, 3, 'Battery backup', [5]), p('load', 5, 3, 'Computer', [8])],
       modules: [], fault: [5, 'weak'],
       manual: {
-        system: 'Breaker 11 feeds the hall outlets and, through a run inside the wall, the outlet by the office desk. The desk lamp plugs into that outlet through its cord. The computer plugs into a battery backup on the same outlet. The backup brings any live feed up to normal voltage, so the computer sees normal power whatever the backup is fed.',
+        system: 'Breaker 11 feeds the hall outlets and, through a run inside the wall, the outlet by the office desk. The desk lamp plugs into that outlet through its cord. The computer plugs into a battery backup on the same outlet. The backup brings low voltage up to normal, so the computer gets normal power even when the outlet does not.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 11: protects the hall and office circuit.', 2: 'Hall outlets: the outlets along the hall.', 3: 'Hall lamp: plugged in along the hall.',
-          4: 'Office run: the cable inside the wall to the office. Buried: probing it costs one more.', 5: 'Office outlet: the outlet by the desk.',
-          6: 'Lamp cord: the desk lamp cord and plug.', 7: 'Desk lamp: the lamp on the desk.', 8: 'Battery backup: the box under the desk, which brings any live feed up to normal.',
+          4: 'Office run: the cable inside the wall to the office. Buried: testing it costs one extra test.', 5: 'Office outlet: the outlet by the desk.',
+          6: 'Lamp cord: the desk lamp cord and plug.', 7: 'Desk lamp: the lamp on the desk.', 8: 'Battery backup: the box under the desk, which brings low voltage up to normal.',
           9: 'Computer: plugged into the battery backup.' },
         notes: ['Tip: a backup or a regulator makes everything after it look normal. A good reading there says nothing about its feed.',
           'Symptom table: one lamp dim, a computer on a backup fine. Causes: anything between the breaker and the lamp that the hall lamp does not share.'] } },
@@ -221,11 +221,11 @@
         system: 'The house panel feeds the kitchen and, through the garage breaker, the feeder to the garage. The feeder leaves the house in a length of conduit, runs buried across the yard, and comes up into the garage wall. It ends at the subpanel, which feeds the shop lights and the heater. Each device shows what reaches it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Kitchen light: on a house circuit.', 2: 'Garage breaker: the double breaker for the feeder.',
-          3: 'Conduit: the feeder in its conduit where it leaves the house.', 4: 'Buried run: the feeder under the yard. Buried: probing it costs one more.',
-          5: 'Garage riser: the feeder where it comes up into the garage.', 6: 'Subpanel: the garage panel, its lugs and its breakers.',
+          3: 'Conduit: the feeder in its conduit where it leaves the house.', 4: 'Buried run: the feeder under the yard. Buried: testing it costs one extra test.',
+          5: 'Garage riser: the feeder where it comes up into the garage.', 6: 'Subpanel: the garage panel, its terminals and its breakers.',
           7: 'Shop lights: the garage ceiling lights.', 8: 'Heater: the garage space heater.' },
-        notes: ['Tip: on a long path with nothing to see along it, test near the middle. Each test clears half of what is left.',
-          'Symptom table: everything in the garage low, the house fine. Causes: anything from the garage breaker to the subpanel.'] } },
+        notes: ['Tip: on a long path with nothing to see along it, test near the middle. Each test rules out half of what is left.',
+          'Symptom table: everything in the garage runs low, the house is fine. Causes: anything from the garage breaker to the subpanel.'] } },
       { herring: 'Subpanel' }),
 
     // 8. The working leg clears the utility; everything leg B shares is left.
@@ -236,14 +236,14 @@
         p('load', 5, 0, 'Kitchen', [7]), p('and', 5, 2, 'AC unit', [7, 8]), p('load', 5, 4, 'Bedrooms', [8]), p('load', 6, 2, 'Cool air', [10])],
       modules: [], fault: [6, 'dead'],
       manual: {
-        system: 'The utility brings two hot legs and a neutral down the service drop to the meter. From the meter each leg passes through one pole of the main breaker to its bus bar in the panel. The kitchen circuits sit on leg A and the bedroom circuits on leg B. The central air takes both legs and runs only when both are live.',
+        system: 'The power company brings two live wires, called legs, and a neutral down the overhead line to the meter. From there each leg goes through its own half of the main breaker to a metal bus bar in the panel. The kitchen circuits sit on leg A and the bedroom circuits on leg B. The central air takes both legs and runs only when both are live.',
         modules: {},
-        parts: { 0: 'Utility: the power company supply from the pole.', 1: 'Drop A: leg A of the overhead line from the pole. Hard to reach: probing it costs one more.',
-          2: 'Drop B: leg B of the overhead line from the pole. Hard to reach: probing it costs one more.', 3: 'Meter A: the leg A jaw in the meter socket.',
-          4: 'Meter B: the leg B jaw in the meter socket.', 5: 'Main A: the leg A pole of the main breaker.', 6: 'Main B: the leg B pole of the main breaker.',
+        parts: { 0: 'Utility: the power company supply from the pole.', 1: 'Drop A: leg A of the overhead line from the pole. Hard to reach: testing it costs one extra test.',
+          2: 'Drop B: leg B of the overhead line from the pole. Hard to reach: testing it costs one extra test.', 3: 'Meter A: the leg A clip in the meter socket.',
+          4: 'Meter B: the leg B clip in the meter socket.', 5: 'Main A: the leg A half of the main breaker.', 6: 'Main B: the leg B half of the main breaker.',
           7: 'Bus A: the leg A bus bar in the panel.', 8: 'Bus B: the leg B bus bar in the panel.', 9: 'Kitchen: the kitchen circuits, on leg A.',
           10: 'AC unit: the central air, on both legs.', 11: 'Bedrooms: the bedroom circuits, on leg B.', 12: 'Cool air: the air from the vents.' },
-        notes: ['Tip: when one of two matching paths works, everything they share is cleared. Look only at what the one that is out has to itself.',
+        notes: ['Tip: when one of two matching paths works, everything they share is good. Look only at the parts the other one has to itself.',
           'Symptom table: half the circuits out and the 240 volt loads off. Causes: anything on one leg, from the pole to the bus.'] } },
       { herring: 'AC unit' }),
 
@@ -252,7 +252,7 @@
       story: 'All the path lights along the walk are dark. The string lights on the patio work. I think the timer in the box on the wall has lost its settings.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 1, 'Breaker 14', [0]), p('fuse', 2, 1, 'Patio GFCI', [1]), p('load', 3, 0, 'String lights', [2]),
         p('wire', 3, 1, 'Box cord', [2]), p('switch', 4, 1, 'Timer', [4], { on: 1 }), p('regulator', 5, 1, 'Transformer', [5]),
-        p('wire', 6, 1, 'LV cable', [6], { b: 1 }), p('load', 7, 1, 'Path lights', [7])],
+        p('wire', 6, 1, 'Light cable', [6], { b: 1 }), p('load', 7, 1, 'Path lights', [7])],
       modules: [{ id: 'box', name: 'Transformer box', line: 'The gray box on the house wall with the timer and the transformer. Its output can be checked without opening it.', parts: [5, 6] }],
       fault: [7, 'dead'],
       manual: {
@@ -260,9 +260,9 @@
         modules: { box: 'Transformer box: the timer and the transformer. Its output terminals can be checked from outside; open it to reach the timer.' },
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 14: protects the outdoor circuit.', 2: 'Patio GFCI: the outdoor outlet with test and reset buttons.',
           3: 'String lights: plugged into the patio outlet.', 4: 'Box cord: the plug and cord from the outlet to the box.', 5: 'Timer: turns the transformer on at dusk, on now.',
-          6: 'Transformer: steps house power down to low voltage for the lights.', 7: 'LV cable: the low voltage cable under the mulch along the walk. Buried: probing it costs one more.',
+          6: 'Transformer: steps house power down to low voltage for the lights.', 7: 'Light cable: the low voltage cable under the mulch along the walk. Buried: testing it costs one extra test.',
           8: 'Path lights: the lights along the walk.' },
-        notes: ['Tip: read the box before you open or swap it. If its output is good, the box is cleared.',
+        notes: ['Tip: read the box before you open or swap it. If its output is good, so is the box.',
           'Symptom: every path light dark, the patio outlet fine. Causes: the box, its feed, or the cable to the lights.'] } },
       { herring: 'Timer' }),
 
@@ -279,7 +279,7 @@
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 9: protects the living room circuit.', 2: 'Outlet 1: the outlet by the door, first on the chain.',
           3: 'Table lamp: plugged into outlet 1.', 4: 'Outlet 2: second on the chain.', 5: 'Outlet 3: third on the chain.', 6: 'Outlet 4: the outlet at the far end.',
           7: 'Cord switch: the rocker switch on the floor lamp cord, on.', 8: 'Floor lamp: plugged into outlet 4 through its cord switch.' },
-        notes: ['Tip: when the level is right and the light still flickers, a quick reading says nothing. Watch the power over time, point by point.',
+        notes: ['Tip: when the voltage is right and the light still flickers, a quick reading tells you nothing. Watch the power over time, point by point.',
           'Symptom: flicker at the far end of a chain, steady at the start. Causes: anything between the two lamps.'] } },
       { herring: 'Cord switch' }),
 
@@ -295,7 +295,7 @@
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 4: protects the hall and dining room circuit.', 2: 'Hall light: on the same breaker.',
           3: 'Switch feed: the cable to the switch box by the door.', 4: 'Wall dimmer: sets the brightness of the chandelier.', 5: 'Fixture feed: the cable from the switch box to the chandelier.',
           6: 'Chandelier: the light over the table.' },
-        notes: ['Tip: when the amount is right and it still flickers, a quick reading says nothing. Watch the pattern on each side of each part.',
+        notes: ['Tip: when the voltage is right and it still flickers, a quick reading tells you nothing. Watch the pattern on each side of each part.',
           'Symptom table: one light flickering, the rest of the breaker steady. Causes: the switch feed, the dimmer, or the fixture feed.'] } },
       { herring: 'Fixture feed' }),
 
@@ -306,14 +306,14 @@
         p('wire', 3, 1, 'Can feed', [3]), p('wire', 4, 1, 'Junction box', [4]), p('limit', 5, 1, 'Heat cutoff', [5]), p('load', 6, 1, 'Sink light', [6])],
       modules: [], fault: [6, 'trips'],
       manual: {
-        system: 'Breaker 6 feeds the hall light and the dimmer for the kitchen can. The dimmer sets the power. The can feed runs across the ceiling to a small junction box on the side of the can over the sink. From there a thermal protector inside the can passes the power to the lamp while the can stays cool enough, and cuts it until the can cools when it gets too hot.',
+        system: 'Breaker 6 feeds the hall light and the dimmer for the kitchen can. The dimmer sets the power. The can feed runs across the ceiling to a small junction box on the side of the can over the sink. From there a small heat switch inside the can, the thermal protector, feeds the lamp. When the can gets too hot it cuts the power until the can has cooled.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker 6: protects the hall and kitchen lights.', 2: 'Hall light: on the same breaker.',
           3: 'Dimmer: sets the brightness of the kitchen can. Installed last year.', 4: 'Can feed: the cable across the ceiling to the can.',
-          5: 'Junction box: the small box on the side of the can, where the feed is spliced to the can leads.', 6: 'Heat cutoff: the thermal protector inside the can.',
+          5: 'Junction box: the small box on the side of the can, where the feed is joined to the wires of the can.', 6: 'Heat cutoff: the thermal protector inside the can.',
           7: 'Sink light: the can light over the sink.' },
         notes: ['Tip: the customer\'s guess is a lead, not a fact. Find where the dropouts start before you replace anything.',
-          'Symptom table: one light going off and on, the others steady. Causes: the dimmer, the feed to the can, the splices at the can, or the protector in the can.'] } },
+          'Symptom table: one light going off and on, the others steady. Causes: the dimmer, the feed to the can, the joints at the can, or the protector in the can.'] } },
       { herring: 'Dimmer' }),
 
     // 13. A comeback: the bulb is the victim. New bulbs die again until the part that holds them is found.

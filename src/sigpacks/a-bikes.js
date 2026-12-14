@@ -40,7 +40,7 @@
   var HOW = {
     'bk-coast': ['How a freehub drives the wheel',
       'A freehub is the part of the rear hub the cogs sit on. Inside, a few small pawls on springs catch on a ring of teeth when you pedal forward, so the cogs turn the wheel. When you stop pedaling, the teeth slide past the pawls, and that is the ticking you hear as you coast.\n\n' +
-      'Here the chain and the cogs turned, so everything up to the cogs was cleared for free. The gauge on the freehub showed no motion reaching the wheel: the pawls were not catching. Thick grease that goes stiff in the cold, or a tired pawl spring, holds the pawls down. A mechanic cleans the freehub and uses a light grease made for pawls, or replaces the freehub body.\n\n' +
+      'Here the chain and the cogs turned, so everything up to the cogs was working. The gauge on the freehub showed no motion reaching the wheel: the pawls were not catching. Thick grease that goes stiff in the cold, or a tired pawl spring, holds the pawls down. A mechanic cleans the freehub and uses a light grease made for pawls, or replaces the freehub body.\n\n' +
       'If the pedals ever spin with no push, stop before you stand on them.'],
     'bk-index': ['Why new shift cables need a tune',
       'Index shifting works on a fixed length of cable pull for every click. The shifter pulls the inner cable, and the derailleur moves the chain one cog toward the bigger cogs. A spring in the derailleur pulls it back when the cable is let out.\n\n' +
@@ -52,11 +52,11 @@
       'Use only the fluid the brake is made for: mineral oil and DOT fluid ruin each other\'s seals.'],
     'bk-hub': ['How a gear hub picks its gear',
       'A gear hub keeps its gears sealed inside the rear hub. A cable from the shifter runs to a joint on the axle, and the length of cable pulled there tells the hub which gear to use. Planet gears inside give a different ratio in each position, and pawls pass the drive to the hub shell.\n\n' +
-      'Here the drive from the chain arrived right and the pull at the joint came up short, so the hub was cleared before anyone opened it. The strap on the car rack had pulled the joint out of place, and second gear sat half engaged. Most gear hubs have marks at the joint that line up when the cable is set right. A mechanic puts the shifter in the middle gear and turns the barrel adjuster until the marks line up.\n\n' +
+      'Here the drive from the chain arrived right and the pull at the joint came up short, so the hub was fine, and nobody had to open it. The strap on the car rack had pulled the joint out of place, and second gear sat half engaged. Most gear hubs have marks at the joint that line up when the cable is set right. A mechanic puts the shifter in the middle gear and turns the barrel adjuster until the marks line up.\n\n' +
       'A new hub would have slipped the same way, because the cable sets every hub.'],
     'bk-coaster': ['How a coaster brake works',
       'A coaster brake hub drives the wheel when you pedal forward and brakes when you pedal backward. Backpedaling spreads brake shoes inside the hub against the shell. The brake arm on the hub must be clamped to the frame, so the braking force has something to push against.\n\n' +
-      'Pedaling forward was the cheap test: the wheel was driven, so the cranks, the chain and the driver were all cleared at once. The gauge found the shoes spreading and nothing held at the arm. When the wheel came off for the flat, the arm strap was never refitted, so the arm swung round with the hub and held nothing. A loose arm can also jam on the frame and lock the wheel. A mechanic refits the strap and its bolt every time the wheel goes back on.\n\n' +
+      'Pedaling forward was the cheap test: the wheel was driven, so the cranks, the chain and the driver were all fine. The gauge found the shoes spreading and nothing held at the arm. When the wheel came off for the flat, the arm strap was never refitted, so the arm swung round with the hub and held nothing. A loose arm can also jam on the frame and lock the wheel. A mechanic refits the strap and its bolt every time the wheel goes back on.\n\n' +
       'Always test the brake before the first ride after any wheel work.'],
     'bk-housing': ['Why brake cables lose their pull',
       'A cable brake works by pulling a steel inner cable through a housing. The housing holds its length while the cable slides, so the pull at the lever arrives at the caliper. Friction, or a housing that gives, loses part of that pull on the way.\n\n' +
@@ -68,11 +68,11 @@
       'A chain that skips only in the gears you use most is a strong sign the cogs are worn.'],
     'bk-drag': ['Why a brake drags with the lever let go',
       'A cable disc caliper has an arm that the cable pulls to push the pad onto the rotor. A return spring brings the arm back when the lever is let go, and the arm turns on a pivot that needs to move freely.\n\n' +
-      'With the lever let go, nothing should reach the pads. The gauge found no pull coming out of the housing, so the lever, the cable the owner tightened and the housing were cleared, and the caliper arm was still pressing. Salt and water had dried out the pivot, so the arm turned stiffly and its spring could not bring it back. A mechanic cleans and greases the pivot, or replaces the caliper, then sets the pads clear of the rotor.\n\n' +
+      'With the lever let go, nothing should reach the pads. The gauge found no pull coming out of the housing, so the lever, the cable the owner tightened and the housing were fine, but the caliper arm was still pressing. Salt and water had dried out the pivot, so the arm turned stiffly and its spring could not bring it back. A mechanic cleans and greases the pivot, or replaces the caliper, then sets the pads clear of the rotor.\n\n' +
       'A brake that drags wears its pads and heats the rotor, and can fade on a long descent.'],
     'bk-creak': ['How to find a creak',
       'A creak is two parts moving against each other under load: a dry seatpost in the frame, saddle rails in their clamp, pedal threads, or the bottom bracket. Sound travels through a frame, so a creak seems to come from wherever you are looking.\n\n' +
-      'Standing to pedal was the test: the creak stopped, so the pedals, the cranks and the bottom bracket were all cleared, and the new bottom bracket had never been the problem. Watching the motion at the saddle side showed the rough grip start at the seatpost, which had dried out in the frame after the wet ride. A mechanic cleans the post and the frame, uses carbon assembly paste, and sets the clamp to the right torque.\n\n' +
+      'Standing to pedal was the test: the creak stopped, so the pedals, the cranks and the bottom bracket were all fine, and the new bottom bracket had never been the problem. Watching the motion at the saddle side showed the roughness start at the seatpost, which had dried out in the frame after the wet ride. A mechanic cleans the post and the frame, uses carbon assembly paste, and sets the clamp to the right torque.\n\n' +
       'Before replacing a bearing for a creak, take the weight off it and listen again.']
   };
   // What a part and a reading stand for on a bike, the same note on every job.
@@ -87,19 +87,19 @@
 
   SC.addSet({ id: 'bikes', shop: 'bikes', area: 'Vehicles', title: 'Bikes on the stand', blurb: 'Bicycle drives, shifting, brakes and creaks. Find where the motion stops before you buy the obvious part. Brakes keep you alive: have a trained mechanic check your own.', jobs: [
 
-    // 1. The cogs turn, so everything before them is cleared for free; only the hub and the wheel are left.
+    // 1. The cogs turn, so everything before them is fine; only the hub and the wheel are left.
     job('bk-coast', [['Rear wheel', 'dark'], ['Cogs', 'steady']], { title: 'Pedals spin, bike will not go',
       story: 'The pedals turn and the cogs spin with the chain, but the rear wheel just sits there. I think the chain is slipping.',
       parts: [p('supply', 0, 1, 'Rider'), p('wire', 1, 1, 'Cranks', [0]), p('wire', 2, 1, 'Chain', [1]), p('load', 3, 0, 'Cogs', [2]),
         p('wire', 3, 1, 'Freehub', [2]), p('load', 4, 1, 'Rear wheel', [4])],
       modules: [], fault: [4, 'dead'],
       manual: {
-        system: 'The rider pushes the pedals, and the cranks turn the chainring. The chain carries the motion back to the cogs on the rear hub. Inside the hub, small pawls on springs catch a ratchet when you pedal forward and let the wheel roll on when you stop. The cogs and the rear wheel each show what reaches them.',
+        system: 'The rider pushes the pedals, and the cranks turn the chainring. The chain carries the motion back to the cogs on the rear hub. Inside the hub, small spring catches called pawls grab the wheel when you pedal forward and let it roll on when you stop. The cogs and the rear wheel each show how much motion gets to them.',
         modules: {},
         parts: { 0: 'Rider: the push on the pedals.', 1: 'Cranks: the crank arms and the chainring.', 2: 'Chain: carries the motion from the chainring to the cogs.',
           3: 'Cogs: the cogs on the back, seen turning.', 4: 'Freehub: the body the cogs sit on, with pawls that catch the hub when you pedal.',
           5: 'Rear wheel: the wheel that moves the bike.' },
-        notes: [READ_NOTE, 'Tip: read what is free first. Anything you can see moving clears everything before it.',
+        notes: [READ_NOTE, 'Tip: read what is free first. If you can see a part moving, everything before it works.',
           'Symptom: the cogs turn and the wheel does not. Causes: anything from the pedals to the wheel.'] } },
       { herring: 'Chain' }),
 
@@ -169,7 +169,7 @@
       modules: [{ id: 'hub', name: 'Gear hub', line: 'The sealed hub shell with its gears and pawls. What goes in and what comes out can be read without opening it.', parts: [5, 6] }],
       fault: [4, 'weak'],
       manual: {
-        system: 'The chain drives a sprocket on the gear hub, and the gears and pawls inside carry the drive to the rear wheel. The twist shifter pulls a cable that runs back to a joint on the hub axle, where the pull sets which gear the hub uses. The gears pass on the drive only as well as the cable sets them. The rear wheel shows what reaches it.',
+        system: 'The chain drives a sprocket on the gear hub, and the gears and pawls inside carry the drive to the rear wheel. The twist shifter pulls a cable that runs back to a joint on the hub axle, where the pull sets which gear the hub uses. The gears pass on the drive only as well as the cable sets them. The rear wheel shows how much drive gets to it.',
         modules: { hub: 'Gear hub: the gears and pawls inside the hub shell. What goes in and what comes out can be read from outside; open it to reach the gears.' },
         parts: { 0: 'Rider: the push on the pedals and the hand on the shifter.', 1: 'Chain: carries the drive to the hub sprocket.',
           2: 'Grip shifter: the twist shifter on the bar, set to second.', 3: 'Shift cable: runs from the shifter back to the hub.',
@@ -179,7 +179,7 @@
           'Symptom: the wheel barely pulls in one gear. Causes: the drive, the cable to the hub, or the hub itself.'] } },
       { herring: 'Gear hub', decoy: 'hub' }),
 
-    // 6. Pedal forward: if the wheel drives, everything the drive and the brake share is cleared.
+    // 6. Pedal forward: if the wheel drives, everything the drive and the brake share is fine.
     job('bk-coaster', [['Coaster brake', 'dark']], { title: 'Coaster brake will not stop',
       story: 'The coaster brake does nothing when I pedal backward. The brake shoes inside the hub must be worn out.',
       parts: [p('supply', 0, 2, 'Rider'), p('wire', 1, 2, 'Cranks', [0]), p('wire', 2, 2, 'Chain', [1]), p('wire', 3, 2, 'Hub driver', [2], { b: 1 }),
@@ -187,22 +187,22 @@
         p('switch', 4, 3, 'Backpedal', [3], { on: 1 }), p('wire', 5, 3, 'Brake shoes', [7], { b: 1 }), p('wire', 6, 3, 'Brake arm', [8]), p('load', 7, 3, 'Coaster brake', [9])],
       modules: [], fault: [9, 'dead'],
       manual: {
-        system: 'The cranks turn the chain, and the chain turns the driver of the coaster hub. Pedaling forward, the driver pushes a clutch inside the hub against the shell, and the wheel is driven. Pedaling backward, the driver spreads brake shoes against the inside of the shell. A strap clamped to the frame holds the brake side still, so the shoes can slow the wheel. The wheel and the brake each show what reaches them.',
+        system: 'The cranks turn the chain, and the chain turns the driver of the coaster hub. Pedaling forward, the driver pushes a clutch inside the hub against the shell, and the wheel is driven. Pedaling backward, the driver spreads brake shoes against the inside of the shell. A strap clamped to the frame holds the brake side still, so the shoes can slow the wheel. The wheel and the brake each show how much gets to them.',
         modules: {},
         parts: { 0: 'Rider: the push on the pedals.', 1: 'Cranks: the crank arms and the chainring.', 2: 'Chain: carries the motion to the hub.',
-          3: 'Hub driver: the sprocket and driver at the hub. Inside the hub: probing it costs one more.', 4: 'Pedal forward: pedaling forward, not now.',
-          5: 'Drive clutch: locks the driver to the hub shell when pedaling forward. Inside the hub: probing it costs one more.', 6: 'Rear wheel: the wheel, driven forward.',
-          7: 'Backpedal: pedaling backward, now.', 8: 'Brake shoes: spread against the hub shell to brake. Inside the hub: probing it costs one more.',
+          3: 'Hub driver: the sprocket and driver at the hub. Inside the hub: testing it costs one extra test.', 4: 'Pedal forward: pedaling forward, not now.',
+          5: 'Drive clutch: locks the driver to the hub shell when pedaling forward. Inside the hub: testing it costs one extra test.', 6: 'Rear wheel: the wheel, driven forward.',
+          7: 'Backpedal: pedaling backward, now.', 8: 'Brake shoes: spread against the hub shell to brake. Inside the hub: testing it costs one extra test.',
           9: 'Brake arm: the arm on the left of the hub, held to the frame by a strap and bolt.', 10: 'Coaster brake: how hard the wheel is slowed.' },
-        notes: [READ_NOTE, 'Tip: when two things share a drive, try the other one. If it works, everything they share is cleared.',
+        notes: [READ_NOTE, 'Tip: when two things share a drive, try the other one. If it works, everything they share is fine.',
           'Symptom: no braking when pedaling backward. Causes: anything from the pedals to the brake.'] } },
       { herring: 'Brake shoes' }),
 
     // 7. A long cable run with its middle inside the frame: split it.
     job('bk-housing', [['Rear brake', 'dim'], ['Front brake', 'steady']], { title: 'Heavy lever, poor rear brake',
-      story: 'The rear brake lever is heavy and gritty, and the rear brake barely slows me. The front brake is fine. I bought new brake pads, since they must be done.',
+      story: 'The rear brake lever is heavy and gritty, and the rear brake barely slows me. The front brake is fine. I bought new brake pads, since the old ones must be worn out.',
       parts: [p('supply', 0, 2, 'Rider'), p('switch', 1, 1, 'Front lever', [0], { on: 1 }), p('load', 2, 1, 'Front brake', [1]),
-        p('switch', 1, 3, 'Rear lever', [0], { on: 1 }), p('wire', 2, 3, 'Bar housing', [3]), p('wire', 3, 3, 'Frame run', [4], { b: 1 }), p('wire', 4, 3, 'Stay housing', [5]),
+        p('switch', 1, 3, 'Rear lever', [0], { on: 1 }), p('wire', 2, 3, 'Bar housing', [3]), p('wire', 3, 3, 'Frame cable', [4], { b: 1 }), p('wire', 4, 3, 'Rear housing', [5]),
         p('wire', 5, 3, 'Caliper', [6]), p('wire', 6, 3, 'Brake pads', [7]), p('load', 7, 3, 'Rear brake', [8])],
       modules: [], fault: [5, 'weak'],
       manual: {
@@ -210,20 +210,20 @@
         modules: {},
         parts: { 0: 'Rider: the hands on the levers.', 1: 'Front lever: the front brake lever, squeezed.', 2: 'Front brake: how hard the front wheel is slowed.',
           3: 'Rear lever: the rear brake lever, squeezed.', 4: 'Bar housing: the housing from the lever to the frame.',
-          5: 'Frame run: the cable run inside the frame. Inside the frame: probing it costs one more.', 6: 'Stay housing: the housing from the frame to the caliper.',
+          5: 'Frame cable: the cable run inside the frame. Inside the frame: testing it costs one extra test.', 6: 'Rear housing: the housing from the frame to the caliper.',
           7: 'Caliper: the cable disc caliper at the back.', 8: 'Brake pads: the pads that press on the rotor.', 9: 'Rear brake: how hard the rear wheel is slowed.' },
-        notes: [READ_NOTE, 'Tip: on a long path with nothing to see along it, test near the middle. Each test clears about half of what is left.',
+        notes: [READ_NOTE, 'Tip: on a long path with nothing to see along it, test near the middle. Each test rules out about half of what is left.',
           'Symptom: a heavy rear lever and a brake that barely grips. Causes: anything from the rear lever to the pads.'] } },
       { herring: 'Brake pads' }),
 
     // 8. The rider blames the new chain; watch where the rough motion starts.
     job('bk-chain', [['Rear wheel', 'flickering']], { title: 'Pedals jump after a new chain',
-      story: 'Since I put a new chain on, the pedals jump forward when I push hard, and the drive comes through to the rear wheel in jerks. The new chain must be a dud.',
+      story: 'Since I put a new chain on, the pedals jump forward when I push hard, and the push gets to the rear wheel in jerks. The new chain must be a dud.',
       parts: [p('supply', 0, 1, 'Rider'), p('wire', 1, 1, 'Cranks', [0]), p('wire', 2, 1, 'Chainring', [1]), p('wire', 3, 1, 'Chain', [2]),
         p('wire', 4, 1, 'Cassette', [3]), p('wire', 5, 1, 'Freehub', [4]), p('load', 6, 1, 'Rear wheel', [5])],
       modules: [], fault: [4, 'gappy'],
       manual: {
-        system: 'The cranks turn the chainring, and the chain carries the motion back to the cogs on the rear hub. The rollers of the chain sit in the valleys between the teeth of each cog. The cogs turn the freehub, and the freehub drives the rear wheel. The rear wheel shows what reaches it, and a slow turn shows whether the motion is smooth at each point.',
+        system: 'The cranks turn the chainring, and the chain carries the motion back to the cogs on the rear hub. The rollers of the chain sit in the valleys between the teeth of each cog. The cogs turn the freehub, and the freehub drives the rear wheel. The rear wheel shows how much drive gets to it, and a slow turn shows whether the motion is smooth at each point.',
         modules: {},
         parts: { 0: 'Rider: the push on the pedals.', 1: 'Cranks: the crank arms.', 2: 'Chainring: the toothed ring on the cranks.', 3: 'Chain: new last week.',
           4: 'Cassette: the stack of cogs on the rear hub.', 5: 'Freehub: the body the cogs sit on, with its pawls.', 6: 'Rear wheel: the wheel that moves the bike.' },
@@ -231,9 +231,9 @@
           'Symptom: rough drive at the wheel under a hard push. Causes: anything from the pedals to the hub.'] } },
       { herring: 'Chain' }),
 
-    // 9. Stand up to pedal: if the creak stops, the whole pedal side is cleared without reaching the pressed-in bottom bracket; then sit and watch the shape on the saddle side.
+    // 9. Stand up to pedal: if the creak stops, the whole pedal side is fine without reaching the pressed-in bottom bracket; then sit and watch the shape on the saddle side.
     job('bk-creak', [['Ride feel', 'flickering']], { title: 'Creak on every pedal stroke',
-      story: 'A sharp creak comes with every pedal stroke, and it spoils the ride feel. A new bottom bracket did not fix it, so the other one must have been a dud. Put in the better bottom bracket.',
+      story: 'A sharp creak comes with every pedal stroke, and it spoils the ride feel. A new bottom bracket did not fix it, so that one must have been a dud. I brought a better one. Put it in.',
       parts: [p('supply', 0, 2, 'Rider'), p('switch', 1, 1, 'Seated', [0], { on: 1 }), p('wire', 2, 1, 'Saddle rails', [1]), p('wire', 3, 1, 'Seatpost', [2]),
         p('wire', 1, 3, 'Pedals', [0]), p('wire', 2, 3, 'Cranks', [4]), p('wire', 3, 3, 'Bottom bracket', [5], { b: 1 }), p('or', 4, 2, 'Frame', [3, 6]),
         p('load', 5, 2, 'Ride feel', [7])],
@@ -243,7 +243,7 @@
         modules: {},
         parts: { 0: 'Rider: the push of the rider.', 1: 'Seated: sitting on the saddle now. Standing takes the weight off the saddle.',
           2: 'Saddle rails: the saddle rails and their clamp.', 3: 'Seatpost: the post that holds the saddle, clamped in the frame.',
-          4: 'Pedals: the pedals and their threads in the cranks.', 5: 'Cranks: the crank arms and their bolts.', 6: 'Bottom bracket: the bearings the cranks turn in. Pressed into the frame: probing it costs one more.',
+          4: 'Pedals: the pedals and their threads in the cranks.', 5: 'Cranks: the crank arms and their bolts.', 6: 'Bottom bracket: the bearings the cranks turn in. Pressed into the frame: testing it costs one extra test.',
           7: 'Frame: carries the load from the saddle and the pedals.', 8: 'Ride feel: how the bike feels and sounds under a hard push.' },
         notes: [READ_NOTE, 'Tip: sound travels through a frame. Change one thing first, then watch the motion where the trouble is left.',
           'Symptom: a rough feel and a creak every stroke. Causes: anything that carries the rider\'s weight.'] } },

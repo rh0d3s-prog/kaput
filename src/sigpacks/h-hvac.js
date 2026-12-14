@@ -19,13 +19,13 @@
   SC.addSet({ id: 'hard-hvac', shop: 'hvac', area: 'Around the house', title: 'The coldest night', blurb: 'Systems that run fine in the afternoon and quit when it matters.', jobs: [
 
     // 1. The bedroom has heat whenever the den does. Alone, its call never reaches the boiler.
-    job({ id: 'hhv-zones', grade: 3, move: 'flip', says: [['Bed radiator', 'dark']], herring: 'Bed stat',
+    job({ id: 'hhv-zones', grade: 3, move: 'flip', says: [['Bed radiator', 'dark']], herring: 'Bed thermostat',
       scene: 'A brick house from the 1920s with hot water heat and two zones, the den and the bedroom. It is three in the morning and the couple are awake in coats. The den is set back at night, so its thermostat is not calling. The bedroom thermostat is, and its little flame symbol is lit. In the cellar the boiler sits silent.',
       questions: [{ q: 'Is it ever warm up there?', a: 'All evening, while we watch television in the den. Then it goes cold a few hours after we go up.' }, { q: 'Has anybody worked on it?', a: 'Our son put in a new bedroom thermostat. It made no difference.' }],
       rig: { title: 'Cold bedroom at 3 am',
         story: 'The bed radiator goes stone cold every night, and it is warm again the next evening. We have a new thermostat up there and it is calling right now.',
-        parts: [p('supply', 0, 2, 'Transformer'), p('switch', 1, 1, 'Bed stat', [0], { on: 1 }), p('wire', 2, 1, 'Bed valve', [1]), p('fuse', 3, 1, 'Bed end-switch', [2]), p('wire', 4, 1, 'Bed call', [3]),
-          p('switch', 1, 3, 'Den stat', [0], { on: 0 }), p('wire', 2, 3, 'Den valve', [5]), p('fuse', 3, 3, 'Den end-switch', [6]), p('wire', 4, 3, 'Den call', [7]),
+        parts: [p('supply', 0, 2, 'Transformer'), p('switch', 1, 1, 'Bed thermostat', [0], { on: 1 }), p('wire', 2, 1, 'Bed valve', [1]), p('fuse', 3, 1, 'Bed end-switch', [2]), p('wire', 4, 1, 'Bed call', [3]),
+          p('switch', 1, 3, 'Den thermostat', [0], { on: 0 }), p('wire', 2, 3, 'Den valve', [5]), p('fuse', 3, 3, 'Den end-switch', [6]), p('wire', 4, 3, 'Den call', [7]),
           p('or', 5, 2, 'Boiler', [4, 8]), p('and', 6, 0, 'Bed pipe', [2, 9]), p('load', 7, 0, 'Bed radiator', [10]), p('and', 6, 4, 'Den pipe', [6, 9]), p('load', 7, 4, 'Den radiator', [12])],
         modules: [], fault: [3, 'dead'],
         manual: {
@@ -53,8 +53,8 @@
         manual: {
           system: 'Propane leaves the tank through a first regulator, which brings it down to a pressure for the yard. One buried line carries it to a tee. The house side goes through a second regulator, which sets the low pressure that the stove and the furnace want. The barn side runs on to the brooders at yard pressure, through a shutoff and a strainer.',
           modules: {},
-          parts: ['the tank behind the barn, 60 percent full.', 'on the tank. It brings tank pressure down for the yard.', 'the buried line to the tee. Buried: probing it costs one more.', 'on the back wall of the house. It sets the low pressure for the house.', 'the pipe inside the house.', 'the kitchen stove.', 'the furnace in the cellar.',
-            'the buried line from the tee to the barn. Buried: probing it costs one more.', 'the shutoff on the barn wall, open all the way.', 'a fine screen that keeps grit out of the brooders.', 'the pipe along the barn that feeds every brooder.', 'twelve gas heaters hung over the chicks.'],
+          parts: ['the tank behind the barn, 60 percent full.', 'on the tank. It brings tank pressure down for the yard.', 'the buried line to the tee. Buried: testing it costs one extra test.', 'on the back wall of the house. It sets the low pressure for the house.', 'the pipe inside the house.', 'the kitchen stove.', 'the furnace in the cellar.',
+            'the buried line from the tee to the barn. Buried: testing it costs one extra test.', 'the shutoff on the barn wall, open all the way.', 'a fine screen that keeps grit out of the brooders.', 'the pipe along the barn that feeds every brooder.', 'twelve gas heaters hung over the chicks.'],
           notes: ['Tip: a regulator gives out the same pressure whether its own feed is strong or only just enough. Ask what a good reading is taken after.',
             'Symptom: one building low, the other fine. Causes: anything the low one has to itself, and anything the good one would not notice.'] } },
       how: { h: 'Why the house did not feel it', b: 'A propane system often steps its pressure down twice. The regulator on the tank sets a middle pressure for the yard. A second one at the house brings that down to the few ounces a stove needs, and it can do that from a strong yard line or a tired one.\n\n' +
@@ -73,30 +73,30 @@
         fault: [5, 'noisy'],
         manual: {
           system: 'The boiler makes water at 160 degrees, and the main pump sends it to the office baseboards and to the floor cabinet. A floor wants about 100 degrees, so a valve in the cabinet blends the hot water with cooler water coming back. It senses what it sends out and moves to hold that even, whatever the hot side does. The floor pump pushes the blend through the loop header and around the two loops.',
-          modules: { cab: 'Floor cabinet: the mixing valve, the floor pump and the loop header. Port: the loop header, where the two loops leave.' },
+          modules: { cab: 'Floor cabinet: the mixing valve, the floor pump and the loop header. Test from outside: the loop header, where the two loops leave.' },
           parts: ['makes hot water for the whole building.', 'circulates the boiler water.', 'the pipe to the office.', 'the heaters along the office wall.', 'the hot pipe into the cabinet.', 'blends hot water with returning water to one even temperature.',
             'pushes the blended water out to the floor.', 'the row of ports that the loops connect to.', 'the tubing under the studio.', 'the wooden floor of the studio.', 'the tubing under the lobby.', 'the tiles in the lobby.'],
           notes: ['Tip: when the average is right and the comfort is wrong, one reading will not show it. Log each point for a few swings.',
             'Symptom: both floors swinging together, the baseboards even. Causes: anything the two floors share and the office does not.'] } },
-      how: { h: 'How a valve ends up chasing itself', b: 'A heated floor runs on lukewarm water, blended from hot boiler water and the cool water coming back. The valve that does the blending has a sensor downstream. It sees the result, and opens or closes a little to keep it even.\n\n' +
+      how: { h: 'How a valve ends up chasing itself', b: 'A heated floor runs on lukewarm water, blended from hot boiler water and the cool water coming back. The valve that does the blending has a sensor just after it. It sees the result, and opens or closes a little to keep it even.\n\n' +
         'The sensor had slipped out of its pocket on the pipe and hung in the air of the cabinet. It found out about each change minutes late. So the valve kept opening until the water was far too hot, then kept closing until it was far too cold. Technicians call it hunting. In mild weather the valve hardly had to move, and nobody felt it.\n\n' +
         'A single reading at the loop header would have said 100 degrees and sent you home. The log, point by point, showed an even supply going in and a swing coming out.' } }),
 
     // 4. The ice needs two things to clear: the time has come, and the coil is cold. One of them never reports.
     job({ id: 'hhv-defrost', grade: 4, move: 'twoneeds', says: [['Melt cycle', 'dark'], ['Compressor', 'steady']], herring: 'Melt board',
       scene: 'A ski cabin with a heat pump on a stand behind it. The outdoor unit is a solid block of ice from top to bottom, with the fan ticking against it. The owner chips it free every morning, and by midnight it is buried again. A cousin who does refrigerators replaced a small part in there in November. He has quoted 480 dollars for the circuit board next.',
-      questions: [{ q: 'Did it ever clear itself?', a: 'Two winters without trouble. You would hear a whoosh and see steam, every hour or so.' }, { q: 'What did your cousin change?', a: 'A little thing with a clip and two wires. It came in a bag of five, for all makes.' }],
+      questions: [{ q: 'Did it ever clear itself?', a: 'Two winters without trouble. You would hear a whoosh and see steam, every hour or so.' }, { q: 'What did your cousin change?', a: 'A little thing with a clip and two wires. It came in a bag of five, for all brands.' }],
       rig: { title: 'A heat pump buried in ice',
         story: 'The compressor outside runs all night, and the melt cycle never comes on, so the whole unit turns into a block of ice. My cousin says it is the board.',
-        parts: [p('supply', 0, 1, 'Outdoor power'), p('load', 1, 0, 'Compressor', [0]), p('buffer', 1, 1, 'Run timer', [0]), p('fuse', 1, 3, 'Coil switch', [0]), p('wire', 2, 3, 'Clip lead', [3]),
+        parts: [p('supply', 0, 1, 'Outdoor power'), p('load', 1, 0, 'Compressor', [0]), p('buffer', 1, 1, 'Run timer', [0]), p('fuse', 1, 3, 'Coil switch', [0]), p('wire', 2, 3, 'Clip wire', [3]),
           p('and', 3, 2, 'Melt board', [2, 4]), p('switch', 3, 0, 'Test pins', [0], { on: 0 }), p('or', 4, 1, 'Melt call', [6, 5]), p('buffer', 5, 1, 'Reversing relay', [7]), p('wire', 6, 1, 'Reversing valve', [8]), p('load', 7, 1, 'Melt cycle', [9])],
         modules: [{ id: 'unit', name: 'Control corner', line: 'Behind the side panel of the outdoor unit: the board, its timer and the relay.', parts: [2, 5, 7, 8] }],
         fault: [3, 'dead'],
         manual: {
           system: 'In heating, a heat pump takes heat from the outdoor air, and frost builds on its outdoor coil. To clear it, the unit runs backward for a few minutes and warms its own coil. The board starts that only when two things are true: the run timer has counted its time, and a small switch on the coil has closed because the tube under it is at freezing. Then a relay powers the reversing valve. Touching the two test pins together calls for the melt without asking either one.',
-          modules: { unit: 'Control corner: the board, its timer and the relay. Port: the relay, where the wire to the valve leaves.' },
+          modules: { unit: 'Control corner: the board, its timer and the relay. Test from outside: the relay, where the wire to the valve leaves.' },
           parts: ['the power to the outdoor unit.', 'runs and hums under the ice.', 'counts running time, and has counted enough.', 'clipped to a tube on the outdoor coil. It closes when the tube is at freezing.', 'two thin wires from the clip to the board.',
-            'needs the timer and the coil before it calls for a melt.', 'two bare pins on the board, not touching now. Touching them is the technician\'s way to start a melt.', 'takes the pins or the board.', 'a small call switches full power to the valve.', 'turns the flow around, so the outdoor coil gets warm.', 'the steam and the whoosh that clear the ice.'],
+            'needs the timer and the coil before it calls for a melt.', 'two bare pins on the board, not touching now. Touching them is the technician\'s way to start a melt.', 'goes out when the pins or the board ask for it.', 'a small call switches full power to the valve.', 'turns the flow around, so the outdoor coil gets warm.', 'the steam and the whoosh that clear the ice.'],
           notes: ['Tip: when a part needs two things, find out which one it is not getting before you replace the part.',
             'New is not the same as good. A part that was just changed is tested like any other.'] } },
       how: { h: 'What a heat pump does about its own ice', b: 'Frost on the outdoor coil is normal in winter. Every so often the unit turns itself around, warms the coil for a few minutes and melts it. The board waits for two signals, so it does not waste heat on a clean coil: enough running time, and a coil at freezing.\n\n' +
@@ -108,7 +108,7 @@
       scene: 'A row house on a street that got natural gas last summer. Before that the furnace ran on propane from a tank in the yard, and a handyman changed it over in September. On mild days it heats the house with hardly a pause. On cold nights it cuts out and comes back all night long. Two limit switches have been replaced since Thanksgiving, and the filter is new.',
       questions: [{ q: 'What happens after a new limit switch?', a: 'It runs better for two weeks, then it is cutting out again, and one morning there is no heat at all.' }, { q: 'Did the handyman leave any paperwork?', a: 'No. He was in a hurry. He changed over three more on the street the same day.' }],
       rig: { title: 'Two limit switches since fall',
-        story: 'The supply air blows hot, then stops, then comes back, all night. The return air is pulling fine and the filter is new. This is the second limit switch, so maybe you have a better make.',
+        story: 'The supply air blows hot, then stops, then comes back, all night. The return air is pulling fine and the filter is new. This is the second limit switch, so maybe you have a better brand.',
         parts: [p('supply', 0, 1, 'Street gas'), p('supply', 0, 3, '24V supply'), p('switch', 1, 3, 'Thermostat', [1], { on: 1 }), p('and', 2, 2, 'Gas valve', [0, 2]), p('regulator', 3, 2, 'Valve regulator', [3]),
           p('wire', 4, 2, 'Burner row', [4]), p('limit', 5, 2, 'Limit switch', [5]),
           p('supply', 2, 4, 'House air'), p('wire', 3, 4, 'Air filter', [7]), p('wire', 4, 4, 'Blower', [8]), p('load', 5, 4, 'Return air', [9]), p('and', 6, 3, 'Plenum', [6, 9]), p('load', 7, 3, 'Supply air', [11])],

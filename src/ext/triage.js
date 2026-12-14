@@ -126,7 +126,7 @@ function triNext(r) {
   r.b = triBoard(r.seed, r.i, r.step, r.type, triShopAt(r));
   r.at = triNow();
   r.lock = false;
-  if (!r.b) { triEnd(); toast('No fair board came up. The run is banked.'); return false; }
+  if (!r.b) { triEnd(); toast('The game ran out of boards. Your score so far is kept.'); return false; }
   return true;
 }
 function triEnd() {

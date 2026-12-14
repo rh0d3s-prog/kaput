@@ -24,7 +24,7 @@
     job('hpc-signin', 3, 'network', 'twoneeds', [['Sign-in', 'dark'], ['Door badges', 'steady']], { title: 'Right password, no sign-in',
       story: 'Sign-in is refused for the whole office this morning. Door badges still open the doors. Support reset all forty passwords and nothing changed.',
       parts: [p('supply', 0, 1, 'User list'), p('wire', 1, 1, 'Password server', [0]), p('load', 2, 0, 'Door badges', [1]),
-        p('supply', 0, 3, 'Outside time'), p('wire', 1, 3, 'Time rule', [3]), p('wire', 2, 3, 'Time server', [4]), p('wire', 3, 3, 'Code checker', [5]),
+        p('supply', 0, 3, 'Outside time'), p('wire', 1, 3, 'Firewall rule', [3]), p('wire', 2, 3, 'Time server', [4]), p('wire', 3, 3, 'Code checker', [5]),
         p('wire', 2, 1, 'Login link', [1]), p('and', 4, 2, 'Login server', [7, 6]), p('wire', 5, 2, 'Office switch', [8]), p('load', 6, 2, 'Sign-in', [9])],
       modules: [], fault: [4, 'dead'],
       manual: {
@@ -32,7 +32,7 @@
         modules: {},
         parts: { 0: 'User list: the names and passwords of everyone in the office.', 1: 'Password server: checks a password or a badge against the user list.',
           2: 'Door badges: the card readers on the doors.', 3: 'Outside time: a public time source on the internet.',
-          4: 'Time rule: the firewall entry that lets time requests out and the answers in.', 5: 'Time server: keeps the time of day for every machine in the office.',
+          4: 'Firewall rule: the firewall entry that lets time requests out and the answers in.', 5: 'Time server: keeps the time of day for every machine in the office.',
           6: 'Code checker: works out the six-digit code for this moment and compares it with yours.', 7: 'Login link: carries the password answer to the login server.',
           8: 'Login server: opens your account when the password and the code are both accepted.', 9: 'Office switch: the network switch the desks plug into.',
           10: 'Sign-in: the login screen on the office PCs.' },
@@ -48,7 +48,7 @@
 
     // 2. The backup link is carrying the office while the main line is perfect: the check itself lost what it checks.
     job('hpc-failover', 3, 'network', 'upstream', [['Cell light', 'steady'], ['Office PCs', 'steady']], { title: 'Running on the backup link',
-      story: 'The Office PCs are online, but the Cell light on the router has been lit for nine days and the cell bill is huge. The fiber company tested its line twice and found nothing.',
+      story: 'The office PCs are online, but the cell light on the router has been lit for nine days and the cell bill is huge. The fiber company tested its line twice and found nothing.',
       parts: [p('supply', 0, 1, 'Fiber line'), p('wire', 1, 1, 'Fiber modem', [0]), p('wire', 2, 1, 'Fiber port', [1]), p('supply', 0, 3, 'Test address'), p('wire', 1, 3, 'Test route', [3]),
         p('and', 3, 2, 'Line check', [2, 4]), p('not', 4, 2, 'Line alarm', [5]), p('supply', 3, 4, 'Cell service'), p('wire', 4, 4, 'Cell modem', [7]),
         p('sel', 5, 1, 'Office router', [2, 8, 6]), p('wire', 6, 1, 'Office switch', [9]), p('load', 7, 1, 'Office PCs', [10]), p('meter', 5, 3, 'Cell light', [6])],
@@ -97,7 +97,7 @@
 
     // 4. A comeback: each new drive is ruined in turn. The processor has its own regulator, so the PC seems healthy.
     job('hpc-drives', 4, 'electric', 'shape', [['Drive light', 'flickering'], ['Display', 'steady']], { title: 'The third drive this year',
-      story: 'This PC has ruined two drives and now the third one drops out. The Drive light flickers. The Display is perfect and the PC never crashes. Did I buy a bad brand?',
+      story: 'This PC has ruined two drives and now the third one drops out. The drive light flickers. The display is perfect and the PC never crashes. Did I buy a bad brand?',
       parts: [p('supply', 0, 1, 'Wall outlet'), p('filter', 1, 1, 'Surge strip', [0]), p('regulator', 2, 1, 'Power supply', [1]), p('wire', 3, 0, 'Board cable', [2]), p('regulator', 4, 0, 'VRM', [3]), p('buffer', 5, 0, 'CPU', [4]), p('load', 6, 0, 'Display', [5]),
         p('wire', 3, 2, 'Drive cable', [2]), p('wire', 4, 2, 'Power splitter', [7]), p('wire', 5, 2, 'Drive', [8]), p('load', 6, 2, 'Drive light', [9]),
         p('switch', 5, 3, 'Burner button', [8], { on: 0 }), p('load', 6, 3, 'Disc burner', [11])],
@@ -109,30 +109,30 @@
           3: 'Board cable: carries the DC to the motherboard.', 4: 'VRM: makes the processor voltage, smooth whatever its input looks like.', 5: 'CPU: the processor.', 6: 'Display: the picture on the monitor.',
           7: 'Drive cable: carries the DC to the drive bays.', 8: 'Power splitter: shares the drive cable between two bays.', 9: 'Drive: the hard drive, the third one in this bay.',
           10: 'Drive light: the light on the case front that shows the drive at work.', 11: 'Burner button: turns the disc burner on.', 12: 'Disc burner: the disc burner in the next bay.' },
-        notes: ['Tip: when new parts keep going the same way, stop testing the part and test what it lives on.',
-          'A meter shows the level of a DC line. A scope shows what rides on it.',
+        notes: ['Tip: when new parts keep going the same way, stop testing the part and test what it runs on.',
+          'A meter shows the level of a DC line. A scope shows how smooth it is.',
           'Symptom: one bay in trouble, the rest of the PC fine. Check what the bay gets before another drive goes in.'] } },
       { herring: 'Drive',
         scene: 'A wedding photographer works at a tall desktop PC that runs all day and most nights. Drive one lasted five months and drive two lasted three. They were different brands from different stores. The last repair shop put a meter on the plug, read a good voltage and sold the photographer another drive. Nothing else on this PC has ever given trouble.',
         ask: [['How old is the PC?', 'Eight years. I have only ever changed the drives.'], ['Does the PC crash or freeze?', 'Never. Only the drive drops out.']],
         how: ['How a tired supply can ruin only the drives',
-          'A power supply chops wall power into pulses and smooths them into DC with capacitors. As the capacitors dry out, ripple gets through. The average level stays the same, so a meter reads a good voltage.\n\n' +
-          'The processor never noticed, because the VRM on the motherboard makes its own clean voltage. The drives take the raw line, and each new one lived on ripple until it quit. Only a scope on the drive line showed it.\n\n' +
+          'A power supply chops wall power into pulses and smooths them into DC with capacitors. As those dry out, some of the pulsing, called ripple, gets through. The average level stays the same, so a meter reads a good voltage.\n\n' +
+          'The processor never noticed, because the VRM on the motherboard makes its own clean voltage. The drives run straight from the supply, and each new one lived on ripple until it quit. Only a scope on the drive line showed it.\n\n' +
           'When a replacement goes the same way as the old part, measure what feeds it, with a tool that can see ripple.'] }),
 
-    // 5. The card was replaced and the new one does the same. The unit it sits on hides a lead nobody thinks about.
+    // 5. The card was replaced and the new one does the same. The unit it sits on hides a wire nobody thinks about.
     job('hpc-riser', 4, 'electric', 'hidden', [['Main screen', 'flickering'], ['Side screen', 'steady']], { title: 'The new card does it too',
-      story: 'The Main screen cuts out in games. The Side screen never does. The seller replaced the graphics card once already, and the new card does the same.',
+      story: 'The main screen cuts out in games. The side screen never does. The seller replaced the graphics card once already, and the new card does the same.',
       parts: [p('supply', 0, 2, 'Power supply'), p('wire', 1, 2, 'Motherboard', [0]), p('buffer', 2, 1, 'Processor', [1]), p('wire', 3, 0, 'Side cable', [2]), p('load', 4, 0, 'Side screen', [3]),
         p('wire', 3, 2, 'Card slot', [2]), p('wire', 4, 2, 'Riser cable', [5]), p('wire', 2, 4, 'Card power', [0]), p('and', 5, 3, 'Graphics card', [6, 7]), p('wire', 6, 3, 'Video cable', [8]), p('load', 7, 3, 'Main screen', [9])],
       modules: [{ id: 'mount', name: 'Upright mount', line: 'The bracket that stands the card up behind the glass, with everything on it. Four screws and a cover plate.', parts: [6, 8] }],
       fault: [6, 'gappy'],
       manual: {
         system: 'This PC has two ways to make a picture. The processor draws the side screen by itself, through the plug on the motherboard. The main screen is drawn by the graphics card, which needs a steady link to the card slot and its own power from the power supply. The card does not sit in the slot here: it stands upright on a mount, so the window in the case shows it off.',
-        modules: { mount: 'Upright mount: the bracket, the card and the lead behind it. Take off the cover plate to get at them.' },
+        modules: { mount: 'Upright mount: the bracket, the card and the wire behind it. Take off the cover plate to get at them.' },
         parts: { 0: 'Power supply: powers the whole PC.', 1: 'Motherboard: the main board.', 2: 'Processor: runs the PC and draws the side screen.', 3: 'Side cable: motherboard to the side screen.',
-          4: 'Side screen: the small monitor for chat.', 5: 'Card slot: the slot on the motherboard meant for a graphics card.', 6: 'Riser cable: a flat ribbon lead, folded behind the bracket, from the slot up to the card.',
-          7: 'Card power: the power leads from the power supply to the card.', 8: 'Graphics card: draws the main screen when it has both its link and its power.', 9: 'Video cable: card to the main screen.',
+          4: 'Side screen: the small monitor for chat.', 5: 'Card slot: the slot on the motherboard meant for a graphics card.', 6: 'Riser cable: a flat ribbon wire, folded behind the bracket, from the slot up to the card.',
+          7: 'Card power: the power wires from the power supply to the card.', 8: 'Graphics card: draws the main screen when it has both its link and its power.', 9: 'Video cable: card to the main screen.',
           10: 'Main screen: the big monitor for games.' },
         notes: ['Tip: when a new part does the same thing as the old one, list what was not changed with it.',
           'Symptom: one screen cuts out and the other does not. Check the link, the power and the cable of the one that does.'] } },
@@ -140,13 +140,13 @@
         scene: 'A teenager built this PC over the summer and it is the best-looking thing in the bedroom. The card stands upright behind a glass panel, lit in blue. The picture on the big monitor drops out for a second, comes back, and drops out again. The seller swapped the card without a question. The second card went onto the same bracket with the same four screws.',
         ask: [['What was changed?', 'Only the card. The seller sent a new one.'], ['Has the PC been moved?', 'I carry it to a friend\'s house most weekends.']],
         how: ['Why a new graphics card can act like the old one',
-          'A graphics card talks to the motherboard over many fast pairs of contacts. An upright mount moves the card away from the slot, so a flat ribbon lead has to carry all of that. Fold it hard, or carry the PC around, and a contact starts to come and go. The picture drops with it.\n\n' +
+          'A graphics card talks to the motherboard over many fast pairs of contacts. An upright mount moves the card away from the slot, so a flat ribbon wire has to carry all of that. Fold it hard, or carry the PC around, and a contact starts to come and go. The picture drops with it.\n\n' +
           'The side screen cleared the power supply, the motherboard and the processor. Reading the slot and then the far end of the ribbon showed where the link went wrong.\n\n' +
           'The quick test on a real bench is to put the card straight into the slot. If the trouble stops, the card was never the cause.'] }),
 
     // 6. An inspection: two supplies share the work, so one can be gone for months without a sign. Only losing a feed shows it.
     job('hpc-feeds', 4, 'electric', 'flip', [['Server', 'steady']], { title: 'Two supplies, on paper',
-      story: 'The electrician will shut off one of our two panels on Monday. The Server has two power supplies for exactly that. Check it can live on either one. You have tonight\'s service window.',
+      story: 'The electrician will shut off one of our two panels on Monday. The server has two power supplies for exactly that. Check that it can run on either one. You have tonight\'s service window.',
       parts: [p('supply', 0, 0, 'Panel A'), p('switch', 1, 0, 'Feed A', [0], { on: 1 }), p('regulator', 2, 0, 'Supply A', [1]),
         p('supply', 0, 2, 'Panel B'), p('switch', 1, 2, 'Feed B', [3], { on: 1 }), p('regulator', 2, 2, 'Supply B', [4]), p('or', 3, 1, 'Power board', [2, 5]), p('wire', 4, 1, 'Main board', [6]), p('load', 5, 1, 'Server', [7])],
       modules: [], inspect: 1, limit: { min: 40 }, fault: [5, 'dead'],

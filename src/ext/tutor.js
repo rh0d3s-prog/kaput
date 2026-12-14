@@ -141,7 +141,7 @@ function viewHow() {
   var R = {};
   R.read = '<section class="section"><h2>Levels and patterns</h2><ol class="rules">' +
     '<li><span>A signal has a level (none, low, normal or high) and a pattern: steady, regular pulses, soft pulses, ripple, dropouts or slow pulses. Each kind of system names them in its own words.</span></li>' +
-    '<li><span>Lamps, motors and gauges show what reaches them for free, roughly: dark, dim, bright or very bright, and steady or flickering (each kind of system has its own words). Read every one before you spend a test.</span></li>' +
+    '<li><span>Lamps, motors and gauges are free to look at. They show roughly what they are getting: dark, dim, bright or very bright, and steady or flickering (each kind of system has its own words). Read every one before you spend a test.</span></li>' +
     '<li><span>The meter reads the level at one point for one test. The scope reads the level and the pattern for two. A sealed part cannot be measured, and a buried one costs more.</span></li>' +
     '<li><span>A switch can be flipped for one test. Every reading you have taken is read again after a flip.</span></li></ol></section>';
   R.covers = '<section class="section"><h2>Modules and covers</h2><ol class="rules">' +
@@ -158,22 +158,22 @@ function viewHow() {
       ['failed', 'three wrong fixes.']].map(function (v) { return '<li><b>' + esc(SIG_VERDICT[v[0]]) + '</b>: ' + v[1] + '</li>'; }).join('') + '</ul></section>';
   R.think = '<section class="section"><h2>Thinking it through</h2><ol class="rules">' +
     '<li><span>What stands out to the eye or the nose you notice for free. Listening and feeling each cost a test.</span></li>' +
-    '<li><span>Suspects lists the parts that could explain what you saw. Cross one off only by naming the step that cleared it.</span></li>' +
-    '<li><span>After a fix the customer asks: So what was it? Pick the chain of cause and effect. On a job proven at or under par, the third star waits for the right answer.</span></li>' +
+    '<li><span>Suspects lists the parts that could explain what you saw. To cross one off, pick the step that rules it out.</span></li>' +
+    '<li><span>After a fix the customer asks: So what was it? Pick the answer that explains how the part you fixed caused the trouble. On a job proven at or under par, the right answer earns your third star.</span></li>' +
     '<li><span>Written jobs have a grade from 1 to 5. Skills grow with every job, in any shop. In Grammar the sentence is the board: each word group is a part.</span></li></ol></section>';
   R.manual = '<section class="section"><h2>The manual</h2><ol class="rules">' +
     '<li><span>Nothing on the bench says what a reading ought to be. The manual does: how the system works, a line for every part, and a test point table with the reading a working system gives at each point.</span></li>' +
     '<li><span>Comparing what you read with the table is the job. Coach, if you turn it on, dims what your readings have cleared.</span></li>' +
     '<li><span>Call your shot: before each reading, say what you expect. Prove a job at or under par with every call right for a fourth mark.</span></li></ol></section>';
   R.bill = '<section class="section"><h2>Par and the bill</h2><ol class="rules">' +
-    '<li><span>Par is the number of tests that guarantees proof however the readings fall. Your total is your tests, plus three for each wrong fix, plus the cost of any swap, comeback or missed fault. Shop jobs are scored by the bill instead, against a fair bill.</span></li>' +
+    '<li><span>Par is the number of tests that is always enough to be sure, whatever the readings turn out to be. Your total is your tests, plus three for each wrong fix, plus the cost of any swap, comeback or missed fault. Shop jobs are scored by the bill instead, against a fair bill.</span></li>' +
     '<li><span>The bill counts labor minutes and parts. A part you fit is charged, right or wrong. The par bill is the cheapest that still guarantees proof.</span></li>' +
-    '<li><span>Comebacks: a new part where the trouble shows can die the same way. Then the customer comes back, and you look upstream.</span></li>' +
+    '<li><span>Comebacks: a new part where the trouble shows can die the same way. Then the customer comes back, and you look for the part before it that is killing it.</span></li>' +
     '<li><span>Inspections: sometimes nothing is wrong. Check enough to be sure, then sign it off, before the time runs out.</span></li></ol></section>';
   R.play = fitTopics('how-play', [['Academy', 'Fourteen short lessons, one idea each, with a guide the first time and a field note at the end.'],
       ['Today’s job', 'One service job a day, the same for everyone, on Play. Every shop has a daily of its own too.'],
       ['Shops', 'Pick your shop on Play: ' + countWord(SHELL_SHOPS.length).toLowerCase() + ' of them, from Automotive and Home plumbing to Clinical diagnosis and Grammar. Every shop holds sets of written jobs, easy to hard. A set marks the job you are up to, and Next job on a result goes straight on.'],
-      ['Random jobs', 'A generated system at the level you pick, Easy, Medium or Hard, new every time.'],
+      ['Random jobs', 'A made-up system at the level you pick, Easy, Medium or Hard, new every time.'],
       ['Community', 'What players make. Play: boards other players built, by shop, rating and length, and series of them played in a row. Build: a job of your own; put parts on a board, break one, and the game checks it is fair, or remix a job you solved. Share it with players, or copy it as a code. Every shop page has the boards players made for it.'],
       ['Rated and Sprint', 'Under More ways to play: jobs matched to your rating, and Sprint, where the readings are taken and you tap the part that failed, against the clock.'],
       ['Deep systems', 'A whole machine, such as a car, a PC or a furnace, as boards inside boards. Read the ports of a unit, then look inside where they point.'],
@@ -281,8 +281,8 @@ function acadCmpSeen(g, p) {
   g.acadCmp[p] = 1;
   var x = acadData(); x.cmp++; save.x.academy = x; persist();
 }
-// From the lesson Spill-over on, a part further along can pull a reading down, and the guide says so.
-function acadSpillTaught(g) { var js = acadJobs(), at = stAcadIdx(g), k = -1; js.forEach(function (j, i) { if (j.idea === 'Spill-over') k = i; }); return k >= 0 && at >= k; }
+// From the lesson Bad neighbors on, a part further along can pull a reading down, and the guide says so.
+function acadSpillTaught(g) { var js = acadJobs(), at = stAcadIdx(g), k = -1; js.forEach(function (j, i) { if (j.idea === 'Bad neighbors') k = i; }); return k >= 0 && at >= k; }
 // The latest meter or scope reading on a part the player has not yet looked up in the manual during this play.
 function acadUnchecked(g) {
   var S = g.G.steps, i;
@@ -424,7 +424,7 @@ AFTER_RENDER.push(function () {
   }
   // "So what was it?": what the question asks, for the first two the player answers.
   if (g.G.solved && typeof frAsking === 'function' && frAsking(g) && acadData().ex < ACAD_EX_FADE) {
-    $app.innerHTML = $app.innerHTML.replace('<div class="fr-opts"', acadCard('Guide · one last question', 'It costs no tests. Start at the part you fixed and follow the wires to what the customer noticed. Did the trouble reach it straight, or change on the way through other parts? Pick the story that fits what you read.', 'acad-ex') + '<div class="fr-opts"');
+    $app.innerHTML = $app.innerHTML.replace('<div class="fr-opts"', acadCard('Guide · one last question', 'It costs no tests. Start at the part you fixed and follow the wires to what the customer noticed. Pick the answer that fits what you read on the way.', 'acad-ex') + '<div class="fr-opts"');
     return;
   }
   var st = acadGuideStep(g, j);

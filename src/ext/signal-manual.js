@@ -43,9 +43,9 @@ function sigManualHTML(rig, C, cfg, opts) {
   var ov = '', says = '';
   if (man.story) says += sec('The customer says', '<p class="lede sig-says">' + esc(man.story) + '</p>', 'sig-man-says');
   var srcs = [], outs = [];
-  P.forEach(function (p) { if (p.t === 'supply' || p.t === 'clock') srcs.push(esc(p.n) + ' (' + sigTypeName(sk, p.t, p).toLowerCase() + ')'); if (sigIsOut(p.t)) outs.push(esc(p.n)); });
-  ov += sec('Theory of operation', (X.system ? '<p>' + esc(X.system) + '</p>' : '') +
-    '<p>' + sigCap(W.unit) + ' starts at ' + sigAnd(srcs) + ' and moves part by part to ' + sigAnd(outs) + '. ' +
+  P.forEach(function (p) { if (p.t === 'supply' || p.t === 'clock') { var ty = sigTypeName(sk, p.t, p).toLowerCase(); srcs.push(esc(p.n) + (ty === p.n.toLowerCase() ? '' : ' (' + ty + ')')); } if (sigIsOut(p.t)) outs.push(esc(p.n)); });
+  ov += sec('How this system works', (X.system ? '<p>' + esc(X.system) + '</p>' : '') +
+    '<p>' + sigCap(W.unit) + (/ and /.test(W.unit) ? ' start at ' : ' starts at ') + sigAnd(srcs) + (/ and /.test(W.unit) ? ' and move' : ' and moves') + ' part by part to ' + sigAnd(outs) + '. ' +
     (M.length ? 'The system is built from ' + plural(M.length, 'module', 'modules') + '. Each comes with its cover on. ' : '') + sigSwitchLine(rig, C, C.cfg0).replace('Switch setting:', 'As delivered, the switches are set:') + '</p>', 'sig-man-theory');
   if (X.notes.length) says += sec('Notes', '<ul class="sig-notes">' + X.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>', 'sig-man-notes');
   // Paged, the story and the notes are a page of their own, so no page runs long; whole, they come first as before.
@@ -59,7 +59,7 @@ function sigManualHTML(rig, C, cfg, opts) {
       bd += '<div class="sig-block"><h3>' + esc(m.name) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '') +
         '<dl class="sig-kv"><div><dt>Fed by</dt><dd>' + (fed.length ? fed.join(', ') : 'nothing outside it') + '</dd></div>' +
         '<div><dt>Feeds</dt><dd>' + (feeds.length ? feeds.join(', ') : 'nothing outside it') + '</dd></div>' +
-        '<div><dt>Ports</dt><dd>' + (ports.length ? ports.join(', ') : 'none') + '</dd></div></dl></div>';
+        '<div><dt>Test from outside</dt><dd>' + (ports.length ? ports.join(', ') : 'none') + '</dd></div></dl></div>';
     });
     var loose = [];
     P.forEach(function (p, i) { if (C.modOf[i] < 0) loose.push(esc(p.n)); });
@@ -91,14 +91,14 @@ function sigManualHTML(rig, C, cfg, opts) {
     }
     if (mi >= 0 && !((C.mods[mi].ports >> i) & 1) && !sigIsOut(P[i].t)) notes.push('Behind the cover.');
     if (P[i].b) notes.push('Buried: each tool costs one more.');
-    var words = sigWords('scope', code, sk, P[i]) + (sigIsOut(P[i].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk, P[i]) + ', ' + W.glow[code >> 3] : '');
+    var words = sigWords('scope', code, sk, P[i]) + (sigIsOut(P[i].t) ? '. On the bench: “' + sigDevWord(sk, P[i], KS.coarse(code)) + '”' : '');
     rows.push('<tr data-tp="' + i + '"><th scope="row">' + esc(P[i].n) + '</th><td>' + (mi >= 0 ? esc(M[mi].name) : 'none') + '</td>' +
       '<td class="sig-exp">' + sigChipSVG('scope', code, 'Expected at ' + P[i].n + ': ' + sigWords('scope', code, sk, P[i]), 'chip-exp', sk) + ' <span>' + words + '</span></td><td>' + (notes.join(' ') || '') + '</td></tr>');
   });
   var NR = sigManRows(), tpN = Math.max(1, Math.ceil(rows.length / NR)), tp = ST ? Math.min(Math.max(0, ST.tp | 0), tpN - 1) : 0, shown = ST ? rows.slice(tp * NR, tp * NR + NR) : rows;
   var pager = ST && tpN > 1 ? '<div class="man-pager"><button class="btn small" data-act="man-tp" data-p="' + (tp - 1) + '"' + (tp ? '' : ' disabled') + '>Previous</button><span class="muted">Rows ' + (tp * NR + 1) + ' to ' +
     Math.min(rows.length, tp * NR + NR) + ' of ' + rows.length + '</span><button class="btn small" data-act="man-tp" data-p="' + (tp + 1) + '"' + (tp < tpN - 1 ? '' : ' disabled') + '>Next</button></div>' : '';
-  page('tp', 'Test points', sec('Test point table', '<p>' + sigSwitchLine(rig, C, cfg) + '<span class="man-aside"> A healthy system reads like this at every test point. A reading only holds at its switch setting.</span></p>' +
+  page('tp', 'Test points', sec('Test point table', '<p>' + sigSwitchLine(rig, C, cfg) + '<span class="man-aside"> What every test point reads when nothing is wrong' + (C.sw.length ? ', with the switches set like this' : '') + '.</span></p>' +
     '<div class="sig-tablewrap"><table class="sig-tp"><thead><tr><th scope="col">Test point</th><th scope="col">Module</th><th scope="col">Healthy reading</th><th scope="col">Note</th></tr></thead><tbody>' + shown.join('') + '</tbody></table></div>' + pager, 'sig-man-tp'));
   // A sense rig: what a healthy system sounds, feels, smells and looks like at every sense point (the manual is where
   // healthy readings live; the bench never shows them).
@@ -146,28 +146,28 @@ function viewSigManual() {
   return h + '<div class="sig-manual">' + sigManualHTML(g.rig, g.G.C, g.G.cfg, { state: sigManState(g) }) + '</div>';
 }
 function viewSigGuide() {
-  var h = topBar() + '<header class="section"><h1>How to troubleshoot</h1><p class="lede">Real technicians work a loop: look at the symptom, guess a cause, predict what a reading should show, measure, and update the guess. The manual supplies the prediction. Your instruments supply the measurement.</p></header>';
+  var h = topBar() + '<header class="section"><h1>How to troubleshoot</h1><p class="lede">Real technicians go around a loop: look at what is wrong, guess a cause, work out what a reading would show if the guess were right, measure, and update the guess. The manual says what a working system reads. Your instruments say what this one reads.</p></header>';
   // One screen: the ideas as topics, one reading panel of fixed size (src/ui2.js fitTopics).
   var topics = [];
   function part(t, body) { topics.push(['t' + topics.length, t, body]); }
   // With a job on the bench, the examples speak that job's kind of system.
   var sk = app.sig ? app.sig.rig.skin : 'electric', W = sigW(sk), mt = app.sig ? sigToolWords(app.sig.rig, 'meter') : W.meter, sc = app.sig ? sigToolWords(app.sig.rig, 'scope') : W.scope;
   part('Start with the complaint', '<p class="lede">The customer tells you where the symptom shows, not where the cause is. Look at the ' + W.outs + ' first. They are free. Then read the manual and decide which readings disagree with it.</p>');
-  part(sigCap(mt) + ' or ' + sc, '<p class="lede">A ' + mt + ' costs one test and gives the level: ' + sigAnd(W.levels.slice()).replace(' and ', ' or ') + '. A ' + sc + ' costs two and gives the level and the pattern: ' +
+  part(sigCap(mt) + ' or ' + sc, '<p class="lede">' + sigCap(sigArt(mt)) + ' costs one test and gives the level: ' + sigAnd(W.levels.slice()).replace(' and ', ' or ') + '. ' + sigCap(sigArt(sc)) + ' costs two and gives the level and the pattern: ' +
     W.shapes.slice(0, 5).join(', ') + ' or ' + W.shapes[5] + '. Use the ' + mt + ' when only the level is in doubt. Use the ' + sc + ' when the pattern could have changed: ' +
     W.shapes[2] + ', ' + W.shapes[5] + ', ' + W.shapes[4] + ' or ' + W.shapes[3] + '. A buried point costs one more with either tool. A sealed one cannot be measured at all.</p>' +
     '<p class="sig-shapes">' + [8, 16, 17, 18, 19, 20, 21].map(function (c) { return '<span>' + sigChipSVG('scope', c, KS.sayCode(sk, c), 'chip-key', sk) + esc(KS.sayCode(sk, c)) + '</span>'; }).join('') + '</p>');
-  part('Compare with the manual', '<p class="lede">A reading means nothing without a healthy value to hold it against. The test point table gives that value at the current switch setting. Flip a switch and the healthy values change with it, so read the table again.</p>');
-  part('Split the system in half', '<p class="lede">In a long chain, measure near the middle. If the middle reads right, the fault is downstream. If it reads wrong, it is upstream. Each test halves what is left. It works badly where paths share a feed, so mind the junctions.</p>');
+  part('Compare with the manual', '<p class="lede">A reading means nothing until you know what it reads when nothing is wrong. The test point table gives that value at the current switch setting. Flip a switch and the healthy values change with it, so read the table again.</p>');
+  part('Split the system in half', '<p class="lede">In a long chain, measure near the middle. If the middle reads right, the fault is after it. If it reads wrong, the fault is that part or one before it. Each test halves what is left. It works badly where paths share a feed, so watch for branches.</p>');
   part('Trace the ' + W.unit, '<p class="lede">Follow the ' + W.unit + ' from where it starts toward the ' + W.outs.split(' and ')[0] + ' and find the first point where it stops, weakens or changes pattern. The fault is in the part just before that point, or in that part itself.</p>');
-  part('Open the cover', '<p class="lede">A closed module only lets you reach its ports. Opening the cover costs one test, shows nothing by itself, and gives you every test point inside. Do it when the evidence points into the module.</p>');
+  part('Open the cover', '<p class="lede">A closed module only lets you reach its ports. Opening the cover costs one test, shows nothing by itself, and gives you every test point inside. Do it when your readings point into the module.</p>');
   part('Swap the module, or find the part', '<p class="lede">Swapping a whole module is fast and fixes the system if the fault is inside it. It counts as four tests (fewer for a module nested inside another), you never learn which part failed, and if the fault is outside, it counts as a wrong fix. Finding the part costs readings but tells you exactly what broke. That is what earns PROVEN.</p>');
   var shortName = sigModeName(sk, 'short').toLowerCase();
-  part((sk === 'electric' ? 'A short' : sigCap(shortName) === 'Burst' ? 'A burst' : sigCap(shortName)) + ' drags its neighbors down', '<p class="lede">A part that is ' + shortName + ' gives nothing and pulls down the point that feeds it. Every other part fed from that point then sees one level less. So a healthy neighbor can read ' + W.levels[1] + ' while the culprit sits next to it. When two of the ' + W.outs.split(' and ')[0] + ' on one feed both look low, suspect something on that feed, not the ' + W.outs.split(' and ')[0] + '.</p>');
+  part((sk === 'electric' ? 'A short' : sigCap(shortName) === 'Burst' ? 'A burst' : sigCap(shortName)) + ' drags its neighbors down', '<p class="lede">A part that is ' + shortName + ' gives nothing and pulls down the point that feeds it. Every other part fed from that point then sees one level less. So a healthy neighbor can read ' + W.levels[1] + ' while the bad part sits next to it. When two of the ' + W.outs.split(' and ')[0] + ' on one feed both look low, suspect something on that feed, not the ' + W.outs.split(' and ')[0] + '.</p>');
   part('Call your shot', '<p class="lede">Say what you expect before you measure. A reading you did not predict is only data. With Call your shot on, each ' + mt + ' or ' + sc + ' reading first asks what you expect there. If you expect a fault to show there, call the faulty reading, not the one in the manual. Calls change no tests and no stars. Prove a job at or under par with every call right and it earns a fourth mark: Every call right.</p>');
   part('Proven or hunch', '<p class="lede">When you fix a part, you also name what is wrong with it. If only that fault still fits everything you measured, the job is stamped Proven. If others still fit, it is a Hunch, even when you are right. Name the wrong fault on the right part and it is a Wrong diagnosis.</p>');
-  part('Rule things out', '<p class="lede">Suspects, on the bench, lists every part that could explain what you saw at the start. Cross one off by naming the step that cleared it: the reading that no fault on that part could have given. A guess does not count. Working this way keeps you honest about what you know.</p>');
-  part('So what was it?', '<p class="lede">After the fix, the customer asks what happened. Pick the chain of cause and effect: what failed, what that did to the next part, and why the symptom looked the way it did. On a job proven at or under par, the third star waits for the right answer. Then the job’s card opens in your field manual.</p>');
+  part('Rule things out', '<p class="lede">Suspects, on the bench, lists every part that could explain what you saw at the start. To cross one off, pick the step that rules it out: a reading you could not have got if that part were the bad one. A guess does not count.</p>');
+  part('So what was it?', '<p class="lede">After the fix, the customer asks what happened. Pick the answer that explains how the part you fixed caused the trouble they noticed. You get one try. On a job proven at or under par, the right answer earns your third star. Then the job’s card opens in your field manual.</p>');
   return h + fitTopics('svc-guide', topics, 'Ideas') + '<div class="actions"><button class="btn tool" data-act="go" data-to="home">Play</button>' + (app.sig ? '<button class="btn" data-act="sig-back">Back to the job</button>' : '') + '</div>';
 }
 SCREENS.manual = viewSigManual;

@@ -154,9 +154,9 @@ const T = boot({ icons: 'icons' });
   // Crossing off from the dock.
   const p = /data-act="fr-sus-pick" data-p="([^"]+)"/.exec(U.html())[1];
   U.click('fr-sus-pick', { p });
-  U.expect(dock() && /Which step clears/.test(U.html()) && /data-act="fr-sus-ev" data-n="1"/.test(U.html()), 'Cross off asks for the step, in the dock');
+  U.expect(dock() && /Which step rules out/.test(U.html()) && /data-act="fr-sus-ev" data-n="1"/.test(U.html()), 'Cross off asks for the step, in the dock');
   U.click('fr-sus-back');
-  U.expect(dock() && !/Which step clears/.test(U.html()), 'Back returns to the list');
+  U.expect(dock() && !/Which step rules out/.test(U.html()), 'Back returns to the list');
   U.sane('dock used');
   // Narrow, words, or over: no dock.
   const N = boot({ icons: 'icons' }); start(N, 'hv-lineset');

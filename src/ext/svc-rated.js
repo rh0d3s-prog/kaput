@@ -269,11 +269,11 @@ function viewSvcRated() {
   if (notice) h += '<p class="rated-notice" role="status">' + esc(notice) + '</p>';
   h += fitTabs('svc-rated', [['now', 'Rating'], ['last', 'Last results']], cur, 'Rated');
   var now = '<section class="section rated-head"><div class="rated-big"><span class="rated-num">' + (unrated ? 'Unrated' : st.r) + '</span>' +
-    '<span class="rated-tier">' + (unrated ? 'Play a rated job to get a rating' : ratedTier(st.r) + (st.n < RATED_PROVISIONAL ? ' · provisional' : '')) + '</span></div>' +
+    '<span class="rated-tier">' + (unrated ? 'Play a rated job to get a rating' : ratedTier(st.r) + (st.n < RATED_PROVISIONAL ? ' · not settled yet' : '')) + '</span></div>' +
     (st.hist.length ? ratedSpark(st.hist) : '') + '</section>';
   now += '<section class="section"><dl class="rated-figs">' + ratedFig('Peak', unrated ? '-' : st.peak) + ratedFig('Jobs played', st.n) + ratedFig('Tier', unrated ? '-' : ratedTier(st.r)) + '</dl>' +
     '<div class="actions"><button class="btn tool" data-act="srated-play">Play a rated job</button></div>' +
-    '<p class="muted">' + (st.n < RATED_PROVISIONAL ? 'Your rating is provisional for your first ' + RATED_PROVISIONAL + ' jobs, so it moves faster. ' : '') +
+    '<p class="muted">' + (st.n < RATED_PROVISIONAL ? 'Your rating moves faster over your first ' + RATED_PROVISIONAL + ' jobs, then settles. ' : '') +
     'Rated jobs are played without Coach. Hints still cost a test.</p></section>';
   var past = '<section class="section"><h2>Last results</h2>', last = st.hist.slice(-RATED_SHOWN).reverse();
   if (!last.length) past += '<p class="muted">No rated jobs yet.</p>';

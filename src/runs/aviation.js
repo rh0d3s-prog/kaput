@@ -22,7 +22,7 @@
       { id: 'preheat', name: 'Preheat the engine', on: ['heat'], dur: 3, line: 'Warm air ducted into the cowling. It looks after itself.' },
       { id: 'fuel', name: 'Fuel the wing tanks', on: ['truck', 'you'], dur: 2, uses: ['fuel'], line: 'You on the ladder with the nozzle, the truck pumping.' },
       { id: 'settle', name: 'Let the fuel settle', on: [], dur: 2, after: ['fuel'], opt: true, line: 'Give any water time to sink to the drains.' },
-      { id: 'sump', name: 'Sump the drains', on: ['you'], dur: 1, after: ['fuel'], line: 'A clear cup under each drain.' },
+      { id: 'sump', name: 'Sump the drains', on: ['you'], dur: 1, after: ['fuel'], line: 'A little fuel from each tank drain into a clear cup.' },
       { id: 'walk', name: 'Walkaround and oil', on: ['you'], dur: 2, uses: ['oil'], line: 'Frost off, controls free, oil topped up.' },
       { id: 'start', name: 'Start and run-up', on: ['you'], dur: 1, after: ['preheat', 'sump', 'walk'], line: 'Start, warm up, check both magnetos.' }
     ],
@@ -79,7 +79,7 @@
     faults: [
       { id: 'hard', name: 'The filter gasket had gone hard', k: 'bad', stock: 'filter', loss: 6, why: 'After years on a warm shelf the rubber no longer gave. It sealed on the first run and let go on the first long climb.' },
       { id: 'mineral', name: 'The oil was the wrong kind', k: 'bad', stock: 'oil', loss: 4, why: 'The case was plain mineral oil, which is for breaking in a new engine. This one has run for years on oil that carries dirt to the filter. The plain kind lets it settle inside.' },
-      { id: 'slow', name: 'The drain hose ran slow', k: 'slow', lane: 'pan', add: 1, why: 'A long thin hose with a loop in it holds the oil back, so the drain took half as long again.' }
+      { id: 'slow', name: 'The drain hose ran slow', k: 'slow', lane: 'pan', add: 1, why: 'A long thin hose with a loop in it holds the oil back, so draining took one and a half times as long.' }
     ],
     checks: [
       { id: 'box', name: 'Look at the filter box', dur: 0, cost: 0, line: 'The part number against the one in the logbook.', reads: { '': 'The right part number, and the box is sealed.', hard: 'The right part number, and the box is sealed.' } },
@@ -108,7 +108,7 @@
       { id: 'preheat', name: 'Preheat the engines', on: ['heat'], dur: 3, line: 'Warm air into both cowlings. It looks after itself.' },
       { id: 'walk', name: 'Walkaround, brush snow', on: ['you'], dur: 2, line: 'Snow off the tail and the props, controls free.' },
       { id: 'deice', name: 'De-ice the wings', on: ['crew', 'you'], dur: 1, after: ['walk'], uses: ['fluid'], line: 'The crew sprays, you watch the edges from the cart.' },
-      { id: 'start', name: 'Start and run-up', on: ['you'], dur: 1, after: ['preheat', 'walk'], uses: ['fuel'], line: 'Both engines, warm up, mags and props.' },
+      { id: 'start', name: 'Start and run-up', on: ['you'], dur: 1, after: ['preheat', 'walk'], uses: ['fuel'], line: 'Both engines: warm them up, then check the magnetos and propellers.' },
       { id: 'go', name: 'Taxi and take off', on: ['you'], dur: 1, after: ['start', 'deice'], line: 'Short taxi, last look at the wings, go.' }
     ],
     rules: [
@@ -198,7 +198,7 @@
     steps: [
       { id: 'harness', name: 'Put in a new harness', on: ['you', 'plane'], dur: 2, opt: true, cost: 900, line: 'Every plug lead new and the magnetos retimed: six hours of work once the part arrives.' },
       { id: 'mag', name: 'Overhaul the left mag', on: ['you', 'plane'], dur: 3, opt: true, cost: 600, line: 'Off the engine and out to the magneto shop, back in three days.' },
-      { id: 'inj', name: 'Clean 5\'s injector', on: ['you', 'plane'], dur: 1, opt: true, cost: 80, line: 'The nozzle out, soaked, blown through and flow-checked against the others.' },
+      { id: 'inj', name: 'Clean 5\'s injector', on: ['you', 'plane'], dur: 1, opt: true, cost: 80, line: 'The nozzle out, soaked, blown through and its flow compared with the others.' },
       { id: 'back', name: 'Sign off and hand back', on: ['you'], dur: 1, line: 'A logbook entry for the work done, and the keys back to the owner. The job ends here.' }
     ],
     rules: [

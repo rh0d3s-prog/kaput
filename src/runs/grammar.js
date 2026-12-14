@@ -65,7 +65,7 @@
       { id: 'print', name: 'Print and trim', on: ['copy'], dur: 2, after: ['read', 'marks', 'fish'], line: 'Sixty menus on heavy paper, cut to size.' }
     ],
     rules: [
-      { k: 'by', a: 'read', t: 4, loss: 2, why: 'The chef is at the stove from noon. Lines nobody in the kitchen has heard go out with a dish described the way it was made last year.' },
+      { k: 'by', a: 'read', t: 4, loss: 2, why: 'The chef is at the stove from noon. If nobody in the kitchen has heard the lines, a dish goes out described the way it was made last year.' },
       { k: 'gap', a: 'fish', b: 'print', max: 1, loss: 2, why: 'The dock price moves all day. Set early, it is wrong by dinner, and every table hears the server explain it.' },
       { k: 'by', a: 'print', t: 8, loss: 3, why: 'The staff meets at 4 to learn the new menu. Without the printed copies they describe dishes they have never seen.' }
     ],
@@ -119,7 +119,7 @@
       { id: 'folder', name: 'Look at the file dates', dur: 0, cost: 0, line: 'The folder, sorted by date saved.', reads: { '': 'Every file was saved this month.', oldmap: 'One file was saved last year.', oldstyle: 'One file was saved last year.' } },
       { id: 'county', name: 'Lay the map over the county\'s', on: ['you'], dur: 1, cost: 0, line: 'The district lines, street by street.', reads: { '': 'The lines match.', oldmap: 'A line near Elm Street sits a block off.' } }
     ],
-    how: ['Old files in a new guide', 'A guide built from last year\'s folder carries last year\'s facts: district lines, school names, sites. A file\'s date tells you something is old, not what is wrong in it; only a check against the source does. On a tight day, start whatever has a hard window first (calls that must be made by noon), and move the writer\'s work earlier if the writer is short of time.']
+    how: ['Old files in a new guide', 'A guide built from last year\'s folder carries last year\'s facts: district lines, school names, sites. A file\'s date tells you something is old, not what is wrong in it; only a check against the source does. On a tight day, start whatever has a fixed deadline first (calls that must be made by noon), and move the writer\'s work earlier if the writer is short of time.']
   });
 
   // Real procedure: a museum audio guide. Cut the script to time, mark up the names for saying aloud, read through with the
@@ -163,7 +163,7 @@
       { id: 'rooms', name: 'Walk the rooms with it', on: ['you'], dur: 1, cost: 0, line: 'Script in hand, from stop to stop, reading the first line at each.', reads: { '': 'At every stop the first line fits what is in front of you.', draft: 'At stop 9 the first line is about an anchor. You are looking at a lamp.' } },
       { id: 'hello', name: 'Talk to the narrator', dur: 0, cost: 0, line: 'Five minutes on the phone while she is on her way.', reads: { '': 'She chats the whole five minutes.', voice: 'She answers in a whisper and asks whether there is honey.' } }
     ],
-    how: ['Two files that disagree', 'When two files that belong together do not match, one of them is out of date, and the mismatch does not say which. Take the one you can hold against the real thing, here the script against the rooms, and you know about the other. A script meant for the ear has its own rules: short sentences, names marked the way they sound, a read-through just before the recording, and somebody listening back with the page in hand.']
+    how: ['Two files that disagree', 'When two files that belong together do not match, one of them is out of date, and the mismatch does not say which. Take the one you can hold against the real thing, here the script against the rooms, and the answer tells you about the other. A script meant for the ear has its own rules: short sentences, names marked the way they sound, a read-through just before the recording, and somebody listening back with the page in hand.']
   });
 
   // Master class. Real cases (docs/research/master-class/precision.md): G1, Maine's overtime law, whose list
@@ -190,7 +190,7 @@
       { id: 'print', name: 'Send it to the printer', on: ['you'], dur: 1, line: 'The final file to the print shop. The job ends here.' }
     ],
     rules: [
-      { k: 'by', a: 'print', t: 7, loss: 2, why: 'The printer needs the file by 4 pm to have the rule printed and posted by 6. Later, it goes out unchecked by the printer\'s proofer.' }
+      { k: 'by', a: 'print', t: 7, loss: 2, why: 'The printer needs the file by 4 pm to have the rule printed and posted by 6. Any later, and nobody at the print shop has time to check it.' }
     ],
     faults: [
       { id: 'list', name: 'The drafter\'s list reads two ways', k: 'cause', when: ['other'], tries: 2, fix: ['rewrite'], loss: 8,

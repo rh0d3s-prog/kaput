@@ -53,7 +53,7 @@
     id: 'fj-mc-brakes', shop: 'motorcycles', grade: 4,
     title: 'New front brakes before the pass',
     story: 'A sport bike with sticky front calipers and old rubber hoses. New seals, braided hoses, bled and ridden by 12:30. The rider heads over the mountains after lunch.',
-    scene: 'A small shop with a vacuum bleeder on the air line. The seal kit came from an online seller, and the bag says it fits many models. The copper washers for the hose bolts live in a jar on the shelf, with no lid and no label. The bleeder has been slow to pull down since the cold weather.',
+    scene: 'A small shop with a vacuum bleeder on the air line. The seal kit came from an online seller, and the bag says it fits many models. The copper washers for the hose bolts live in a jar on the shelf, with no lid and no label. The bleeder has been slow to pull a vacuum since the cold weather.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 15, unit: 'min', start: 540 }, ticks: 17,
     words: { card: 'Job card', stock: 'Parts', checks: 'Look and test' },
@@ -126,7 +126,7 @@
     ],
     faults: [
       { id: 'cell', name: 'The new battery was cracked', k: 'bad', stock: 'batt', loss: 4, why: 'A crack from the crushed box seeps acid. It fails within days, and the acid eats the frame under it.' },
-      { id: 'cem', name: 'The cement had thickened', k: 'bad', stock: 'kit', loss: 4, why: 'Old cement does not vulcanize the patch to the tire. It holds in the shop and peels at highway speed.' },
+      { id: 'cem', name: 'The cement had thickened', k: 'bad', stock: 'kit', loss: 4, why: 'Old cement does not bond the patch to the tire. It holds in the shop and peels at highway speed.' },
       { id: 'slow', name: 'The old charger was slow', k: 'slow', lane: 'chg', add: 2, why: 'An old charger with no boost puts in a trickle: the charge runs long.' }
     ],
     cases: [[], ['cell'], ['cem'], ['slow'], ['cell', 'slow'], ['cem', 'slow']],
@@ -202,8 +202,8 @@
     steps: [
       { id: 'wire', name: 'Remake the kit wiring', on: ['you'], dur: 3, opt: true, cost: 30, line: 'Every crimp in the new ignition loom cut out, soldered and sleeved.' },
       { id: 'pickup', name: 'Put in a new pickup coil', on: ['you'], dur: 3, opt: true, cost: 150, line: 'The trigger behind the timing cover, then the timing set again.' },
-      { id: 'vent', name: 'Clear the tank vent', on: ['you'], dur: 2, opt: true, cost: 10, line: 'The tank drained and off, the cap stripped, the vent drilling blown through, a new seal.' },
-      { id: 'back', name: 'Ride it and hand back', on: ['you'], dur: 1, line: 'Round the block and the keys back to the owner. The job ends here.' }
+      { id: 'vent', name: 'Clear the tank vent', on: ['you'], dur: 2, opt: true, cost: 10, line: 'The tank drained and off, the cap stripped, the vent hole blown through, a new seal.' },
+      { id: 'back', name: 'Ride it and hand back', on: ['you'], dur: 1, line: 'Around the block, then the keys back to the owner. The job ends here.' }
     ],
     rules: [
       { k: 'by', a: 'back', t: 8, loss: 2, why: 'The owner was promised the bike at 5:00 to ride home.' }
@@ -220,7 +220,7 @@
     checks: [
       { id: 'cold', name: 'Meter the pickup coil, cold', dur: 1, cost: 0, line: 'Engine cold, the pickup unplugged, a meter across its two wires.',
         reads: { '': '190 ohms: inside the book\'s 150 to 250.', pick: '190 ohms: inside the book\'s 150 to 250.' } },
-      { id: 'ride', name: 'Ride till it quits, test spark', dur: 2, cost: 10, again: 3, adds: ['hot'], line: 'Twenty minutes round the block, a spark tester in your pocket for the moment it stops.',
+      { id: 'ride', name: 'Ride till it quits, test spark', dur: 2, cost: 10, again: 3, adds: ['hot'], line: 'Twenty minutes around the block, a spark tester in your pocket for the moment it stops.',
         reads: { '': 'Ran the whole twenty minutes. A strong spark at the end.', crimp: 'Sputtered and died at eleven minutes. No spark at the plug.', pick: 'Sputtered and died at eleven minutes. No spark at the plug.', vent: 'Sputtered and died at eleven minutes. A strong spark at the plug.' } },
       { id: 'hot', name: 'Meter the pickup hot', dur: 2, cost: 10, again: 2, adds: ['hot'], line: 'Ride it twenty minutes, pull over, unplug the pickup and meter it right at its own plug.',
         reads: { '': '205 ohms: inside the book\'s 150 to 250.', pick: 'Open circuit: the meter shows nothing at all.' } },
@@ -266,7 +266,7 @@
     checks: [
       { id: 'bucket', name: 'Run the pump in a bucket', dur: 1, cost: 10, line: 'Pump out, hung in a bucket of fuel, wired straight to a battery with an ammeter.',
         reads: { '': 'It hums along at 4 A.', drag: 'It hums along at 4 A.' } },
-      { id: 'tee', name: 'Run it with a gauge teed in', dur: 1, cost: 10, again: 3, adds: ['load'], line: 'Twenty minutes at a fast idle with hard blips, a pressure gauge in the fuel line.',
+      { id: 'tee', name: 'Run it with a gauge teed in', dur: 1, cost: 10, again: 3, adds: ['load'], line: 'Twenty minutes at a fast idle with hard twists of the throttle, a pressure gauge in the fuel line.',
         reads: { '': 'Holds 50 psi the whole time.', drag: 'Holds 50 psi, then drops to nothing and the engine dies.', early: 'Holds 50 psi, then drops to nothing and the engine dies.' } },
       { id: 'amps', name: 'Same run, pump on a bypass', dur: 1, cost: 10, again: 2, adds: ['load'], line: 'A fused lead from the battery feeds the pump around its controller, with an ammeter in it.',
         reads: { '': 'Holds 50 psi. The ammeter sits at 5 A.', drag: 'Holds 50 psi. The ammeter climbs from 5 A to 12 A.' } },

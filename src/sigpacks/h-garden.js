@@ -55,7 +55,7 @@
         manual: {
           system: 'One spigot feeds three waterings, each on its own hand valve. The dawn soak runs through the drip line and waters both the squash and the trellis row. The evening soak reaches the same squash bed through a soaker hose, for the hottest weeks. The weekly soak sends a long, slow drink to the corn. In the bed, the roots take water up and the stem carries it to the leaves.',
           modules: {},
-          parts: { 0: 'Spigot: the hose bib on the house.', 1: 'Dawn soak: the hand valve for the morning watering, open now.', 2: 'Drip line: the drip tubing along the bed and the trellis.', 3: 'Evening soak: the hand valve for the evening watering, closed now.',
+          parts: { 0: 'Spigot: the outside faucet on the house.', 1: 'Dawn soak: the hand valve for the morning watering, open now.', 2: 'Drip line: the drip tubing along the bed and the trellis.', 3: 'Evening soak: the hand valve for the evening watering, closed now.',
             4: 'Soaker hose: the hose that sweats water along the squash row.', 5: 'Bed soil: the soil in the squash bed. Either watering can fill it.', 6: 'Squash roots: shallow and wide, in the top foot of soil.', 7: 'Vine stem: the thick stem at the base of each plant.',
             8: 'Squash: how the leaves stand when you look at them.', 9: 'Trellis row: the drip tubing at the foot of the trellis.', 10: 'Cucumbers: how the leaves on the trellis stand.', 11: 'Weekly soak: the hand valve for the corn, closed now.', 12: 'Deep line: the pipe out to the corn.', 13: 'Corn: how the corn does when its water is on.' },
           notes: ['Tip: a closed valve hides everything after it. Open each one and look before you say a bed is right or wrong.',
@@ -63,7 +63,7 @@
       [['How do the leaves look first thing in the morning?', 'Perfect. That is what drives me crazy.'], ['What is the soil like a finger deep?', 'Damp. It is always damp.']],
       ['A leaf that sags in the sun and rises at dusk',
         'Big squash leaves can lose water faster than the roots lift it, even from damp soil. In the worst of the afternoon they go limp, which turns them out of the sun and slows the loss. By evening the roots have caught up and the leaves stand again. It looks alarming and does no harm.\n\n' +
-        'Here the bed was right. Each watering worked on its own when the others were closed, the roots and stem carried it, and the plant stood straight every morning.\n\n' +
+        'Here nothing was wrong with the bed. Each watering worked on its own when the others were closed, the roots and stem carried it, and the plant stood straight every morning.\n\n' +
         'A plant that is still limp at breakfast is a different story: dry soil, rotted roots, a borer in the stem or a wilt disease. More water on damp soil would have brought on one of those.'],
       { herring: 'Vine stem' }),
 
@@ -77,7 +77,7 @@
           p('and', 4, 2, 'Root uptake', [3, 8]), p('wire', 5, 2, 'Bush stems', [9]), p('wire', 6, 2, 'New leaves', [10]), p('load', 7, 2, 'Blueberries', [11])],
         modules: [], fault: [6, 'weak'],
         manual: {
-          system: 'Blueberries need iron in the soil, and they need that soil to be sour. In sour soil the iron stays dissolved and the roots can drink it. As the soil turns sweeter, the same iron locks up into grains that the roots cannot use. So the uptake follows whichever of the two is worse. The soil under this yard began sour on every side of the house, and what is spread and mulched around the bed has been working on it since.',
+          system: 'Blueberries need iron in the soil, and they need that soil to be sour. In sour soil the iron stays dissolved and the roots can drink it. As the soil turns sweeter, the same iron locks up into grains that the roots cannot use. So the roots do only as well as the worse of the two. The soil under this yard began sour on every side of the house, and what is spread and mulched around the bed has been changing it ever since.',
           modules: {},
           parts: { 0: 'Iron feed: the bag of iron from the garden center.', 1: 'Soil iron: how much iron is in the bed, from a lab test.', 2: 'Clover: grows between the bushes and is not fussy about soil.', 3: 'Root iron: the part of the iron that washes down to the roots.',
             4: 'Native soil: the soil the house was built on, sour on all sides.', 5: 'Azaleas: the bushes by the front door. They like it sour too.', 6: 'Lawn lime: what is spread on the grass each fall, up to the bushes.', 7: 'Pine mulch: needles and bark around the bushes.',
@@ -87,7 +87,7 @@
       [['How do you keep the lawn so good?', 'I do what my father did. Feed in spring, and the white powder every October, right up to the bushes.'], ['Did you test the soil?', 'For iron. The lab said there is plenty. I did not ask for anything else.']],
       ['Plenty of iron, and none to drink',
         'Blueberries want soil with a pH of roughly 4.5 to 5.5, much more sour than most plants. At that level iron stays dissolved. As the pH climbs, iron turns into forms the roots cannot take up, and new leaves go yellow between green veins. The lab can find plenty of iron in soil like that.\n\n' +
-        'The azaleas showed that the native soil was still sour on the side nobody had treated. By the blueberries it lost its sourness right after the lawn was limed. Lime makes soil sweeter, which suits grass, and rain and feet carry it over the line.\n\n' +
+        'The azaleas showed that the native soil was still sour on the side nobody had treated. Next to the blueberries, the lime on the lawn had taken the sourness out of it. Lime makes soil sweeter, which suits grass, and rain and feet carry it over the line.\n\n' +
         'Keep lime away from the bushes and test the pH before adding anything. Elemental sulfur can bring it down again, over months and by the label.'],
       { herring: 'Iron feed' }),
 
@@ -124,7 +124,7 @@
           p('supply', 0, 4, 'Porch pot'), p('wire', 1, 4, 'Pot seed', [9]), p('load', 2, 4, 'Test pot', [10])],
         modules: [], fault: [3, 'dead'], kills: [{ p: 6 }],
         manual: {
-          system: 'Seed needs damp soil pressed against it, some warmth, and a clear run for its first root. The sprinkler keeps the topsoil damp for the old lawn and the patch alike. Grass that is already grown has deep roots and puts up with a lot. Seed lives in the top half inch, so it meets whatever has been spread, raked or laid there first. The flowerpot has store soil and was watered by hand.',
+          system: 'Seed needs damp soil pressed against it, some warmth, and nothing in the way of its first root. The sprinkler keeps the topsoil damp for the old lawn and the patch alike. Grass that is already grown has deep roots and puts up with a lot. Seed lives in the top half inch, so it meets whatever has been spread, raked or laid there first. The flowerpot has store soil and was watered by hand.',
           modules: {},
           parts: { 0: 'Sprinkler: runs twice a day on the patch.', 1: 'Topsoil: the top few inches of the yard.', 2: 'Old lawn: the grown grass all around the patch.', 3: 'Spring feed: the granules his father-in-law spread over the whole yard in April, washed in by now.' + BURIED,
             4: 'Raked ground: the top half inch, loosened with a rake.', 5: 'Straw cover: a thin layer that keeps the seed damp.', 6: 'Grass seed: the seed lying in the patch, bag number three.', 7: 'First roots: the first thread out of each seed.' + BURIED, 8: 'New grass: blades showing in the patch.',
@@ -149,7 +149,7 @@
         modules: [{ id: 'box', name: 'Pump box', line: 'A wooden box by the pond with the lid screwed down. What comes out of it can be read outside; take the lid off to reach what is in it.', parts: [3, 4] }],
         fault: [3, 'gappy'],
         manual: {
-          system: 'The pump lifts water in two halves. On the pond side it pulls: the hose from the pond is under suction, lower than the air around it. On the garden side it pushes: everything uphill is under pressure. The tank takes the pulse out of the flow, so a wavering flow leaves it smooth, but it cannot fill in a gap. Both gardens hang on one line from the tank, and the patio has house water.',
+          system: 'The pump has two sides. On the pond side it pulls: the pressure in the hose from the pond is lower than in the air around it. On the garden side it pushes: everything uphill is under pressure. The tank takes the pulse out of the flow, so a wavering flow leaves it smooth, but it cannot fill in a gap. Both gardens run off one line from the tank, and the patio has house water.',
           modules: { box: 'Pump box: the pump and what feeds it, under one lid. A clear tube on the outlet shows how the water leaves.' },
           parts: { 0: 'Pond: full to the bank this spring.', 1: 'Intake screen: the strainer on the end of the hose, two feet under.', 2: 'Intake hose: the stiff hose from the pond to the box, on the side that pulls.', 3: 'Intake joint: where the hose screws onto the pump, on the side that pulls.', 4: 'Pump: pulls on one side and pushes on the other.',
             5: 'Pressure tank: smooths a wavering flow. It does not fill in gaps.', 6: 'Garden line: the pipe uphill to both gardens.', 7: 'Flower beds: how the sprinklers run there.', 8: 'Berry rows: how the sprinklers run there.', 9: 'House water: the line from the house.', 10: 'Patio hose: the hose to the pots.', 11: 'Patio pots: how their drip runs.' },

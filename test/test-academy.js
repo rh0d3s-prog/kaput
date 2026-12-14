@@ -19,7 +19,7 @@ function ok(cond, msg) { checks++; if (!cond) { fails++; if (fails <= 60) consol
 const IDS = ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'L08', 'L09', 'L10', 'L11', 'L12', 'L13', 'L14'];
 const ALIAS = { L02: 'b-meter', L05: 'b-scope', L07: 'b-cover', L08: 'b-regulator', L09: 'b-short', L10: 'b-swap' };
 const PARS = { L01: 1, L02: 1, L03: 3, L04: 2, L05: 2, L06: 1, L07: 3, L08: 3, L09: 3, L10: 3, L11: 3, L12: 1, L13: 3, L14: 2 };
-const IDEAS = ['Read before you test', 'The meter', 'Half-split', 'Name the fault', 'The scope', 'Switches', 'Covers', 'Masking', 'Spill-over',
+const IDEAS = ['Read before you test', 'The meter', 'Half-split', 'Name the fault', 'The scope', 'Switches', 'Covers', 'Hidden trouble', 'Bad neighbors',
   'Swap or find', 'The bill', 'Comebacks', 'Inspections', 'Call your shot'];
 const MOVES = ['free', 'walk', 'split', 'compare', 'shape', 'ports', 'hidden', 'neighbor', 'flip', 'upstream', 'twoneeds', 'every', 'guess'];
 const FAULT_WORDS = /\b(broken|break|breaks|dead|died|dies|short|shorted|shorts|shorting|weak|weakened|noisy|gappy|stuck|fail|failed|fails|failing|faulty|fault|bad|blown|worn|clogged|clog|leak|leaks|leaking|cracked|burnt|burned|loose|dirty|damaged|defective|culprit|guilty|corroded|chafed)\b/i;

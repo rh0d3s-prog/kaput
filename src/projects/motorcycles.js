@@ -8,7 +8,7 @@
     title: 'Barn find',
     story: 'A bike that has stood for years. Open up what you must, put it right your way, and sell it before the show.',
     machines: [
-      { name: '1972 British twin', value: 11000, line: 'Thirty years under a tarp in a barn. The tags on it ran out in 1994.' },
+      { name: '1972 British twin', value: 11000, line: 'Thirty years under a tarp in a barn. The tags on the plate ran out in 1994.' },
       { name: '1978 Japanese four', value: 8000, line: 'Parked in a garage when the owner moved away. Four of everything.' },
       { name: '1965 Italian scooter', value: 6000, line: 'Bought in pieces at a farm sale. The panels are there; the rest is a guess.' },
       { name: '1984 trail bike', value: 4500, line: 'Left out behind a shed. The rider says it ran when parked.' }
@@ -27,11 +27,11 @@
           ['The battery is flat and the terminals have white crust.', 'A stator wire is brittle where it leaves the case.'],
           ['The battery has burst.', 'The rectifier has a burn mark and the wires are melted.']] },
       { id: 'light', name: 'Lights and switches', weight: 1, part: 120, devices: ['Headlamp', 'Tail lamp', 'Turn signals', 'Horn'],
-        looks: [['The switches click crisp.', 'The headlamp reflector is bright.'],
-          ['The switches are stiff and one bulb is black.', 'A bullet connector is green.'],
+        looks: [['The switches click crisply.', 'The headlamp reflector is bright.'],
+          ['The switches are stiff and one bulb is black.', 'A wire connector has gone green with corrosion.'],
           ['The wiring harness has been chewed.', 'Water stands in the headlamp shell.']] },
       { id: 'brake', name: 'Brakes', weight: 3, part: 180, devices: ['Front brake', 'Rear brake', 'Brake light', 'Brake switch'],
-        looks: [['The lever is firm and comes back sharp.', 'The shoes have plenty left.'],
+        looks: [['The lever is firm and snaps back.', 'The shoes have plenty left.'],
           ['The lever goes soft and is slow to come back.', 'The rear shoe is glazed.'],
           ['The front brake is seized solid.', 'The brake arm is rusted to its pivot.']] }
     ]

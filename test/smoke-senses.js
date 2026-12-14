@@ -72,7 +72,7 @@ for (const jb of garage.jobs) {
   pick('p' + relay); T.click('sig-fix'); T.click('sig-mode', { mode: S.MODES.indexOf('dead') }); T.click('sig-fix-yes');
   T.expect(/<div class="stamp [^"]*">Proven<\/div>/.test(T.html()), 'listening at the relay, opening the cluster and fixing it is a proven repair');
   const res = (/<section class="result sig-result">[\s\S]*<\/section>/.exec(T.html()) || [''])[0], front = res.split('<p class="sig-more">')[0];
-  T.expect(/<h2>Blower relay [^<]*\.<\/h2>/.test(front) && front.includes('sig-billline') && front.includes('data-act="sig-again"') && front.includes('data-act="sig-leave"'), 'the result first view: verdict line, bill line, buttons');
+  T.expect(/<h2>The blower relay [^<]*\.<\/h2>/.test(front) && front.includes('sig-billline') && front.includes('data-act="sig-again"') && front.includes('data-act="sig-leave"'), 'the result first view: verdict line, bill line, buttons');
   T.expect(!front.includes('sig-faultline') && !front.includes('class="sig-move"') && !front.includes('class="sig-bill"') && !front.includes('sig-why') && !front.includes('That is proof'), 'meaning, move, bill card and why are behind Details');
   T.expect(res.includes('data-act="sig-details">Details<') && /<div class="fit-sheet-back" hidden>/.test(res) && res.includes('sig-faultline') && res.includes('class="sig-bill"'), 'Details holds the rest');
   T.sane('senses result');

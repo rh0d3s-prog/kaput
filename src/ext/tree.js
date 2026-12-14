@@ -36,7 +36,7 @@ function treeStart(job, src) {
   if (typeof sigSettle === 'function') sigSettle();            // a comeback pending on the flat bench is recorded first
   if (KL.oneLevel(tree)) return sigStart(KL.toRig(tree), src);        // one board: the ordinary job screen plays it
   try { v = KL.validate(tree, 200000); } catch (e) { v = null; }
-  if (!v || !v.ok || !v.T) { toast('That system does not hold together. ' + ((v && v.errors && v.errors[0]) || '')); return false; }
+  if (!v || !v.ok || !v.T) { toast('That system is broken and cannot be opened. ' + ((v && v.errors && v.errors[0]) || '')); return false; }
   var T = v.T, skin = typeof tree.skin === 'string' && SKIN_LABEL.hasOwnProperty(tree.skin) && /^[a-z]+$/.test(tree.skin) ? tree.skin : 'electric';
   app.tree = { job: job, tree: tree, src: src, T: T, G: KL.newGame(T), par: v.par, parKind: v.kind || 'exact', line: v.line || [], parBill: v.parBill || null, swapBill: v.swapBill || null,
     cul: KL.culprit(T), depth: Math.max.apply(null, T.depth), rig: { title: String(tree.title || ''), story: String(tree.story || ''), skin: skin }, calls: {},
@@ -291,8 +291,8 @@ function treeHintTip(g, sel) {
   if (!a || !sel || a.b !== g.G.cur) return '';
   var at = a.k === 'open' ? (sel.k === 'm' && sel.i === a.m) : (sel.k === 'p' && sel.i === (a.k === 'enter' ? a.box : a.p));
   if (!at) return '';
-  var what = a.k === 'flip' ? 'flip this switch' : a.k === 'open' ? 'open this cover' : a.k === 'enter' ? 'look inside this unit' : esc(sigTool(g.rig.skin, a.k, g.T.B[a.b] && g.T.B[a.b].parts[a.p])) + ' here';
-  return '<p class="tip">Hint: ' + what + '. It is the sharpest test right now.</p>';
+  var what = a.k === 'flip' ? 'flip this switch' : a.k === 'open' ? 'open this cover' : a.k === 'enter' ? 'look inside this unit' : esc(sigTool(g.rig.skin, a.k, g.T.B[a.b] && g.T.B[a.b].parts[a.p])) + ' is the test to do here';
+  return '<p class="tip">Hint: ' + what + '. No other step tells you more right now.</p>';
 }
 // The reading at part i of board b, in words. Never what it should be: that is in the manual.
 function treeReadingHTML(g, b, i, R) {
@@ -303,7 +303,7 @@ function treeReadingHTML(g, b, i, R) {
   else if (sealed) t = 'Sealed. It cannot be measured, so test around it.';
   else t = 'Not measured yet.';
   if (has && R.carried[i]) t += ' Read at ' + esc(T.B[R.carried[i].b].parts[R.carried[i].p].n) + ' on ' + esc(treeBName(g, R.carried[i].b)) + ': it is the same point.';
-  if (R.free[i] !== undefined) t = 'It shows ' + sigWords('free', R.free[i], sk, g.T.B[b].parts[i]) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (has ? t : '');
+  if (R.free[i] !== undefined) t = 'It shows ' + sigWords('free', R.free[i], sk, g.T.B[b].parts[i]) + '. ' + (has ? t : '');
   if (p.t === 'switch' && n >= 0) t = 'It is ' + treeOnOff((g.G.cfg >> T.swBit[n]) & 1) + '. ' + t;
   return '<p class="reading">' + t + '</p>';
 }
@@ -368,17 +368,17 @@ function treeSwapAsk(name, pen, sw, g) { return '<section class="tray live asks"
 function treeTrayHTML(g) {
   var G = g.G, T = g.T, b = G.cur, bd = T.B[b], P = bd.parts, M = bd.modules || [], sel = treeSel(g), sk = g.rig.skin, W = sigW(sk), R = treeReadMap(g, b), S = treeSuspects(g), h;
   var pen = KL.LEVEL_SWAP[T.depth[b] - 1];
-  var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(Object.keys(S.nodes).length, 'part', 'parts') + '. Dimmed parts and units are cleared.</p>' : '';
+  var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(Object.keys(S.nodes).length, 'part', 'parts') + '. Dimmed parts and units are ruled out.</p>' : '';
   if (!sel) {
     return '<section class="tray"><p class="eyebrow">Bench</p><h2>Pick a part, a port or a unit</h2>' + coachLine +
-      '<p>' + sigCap(W.outs) + ' show what they get, roughly, for free. ' + esc(sigCap(sigToolWords({ skin: sk, parts: P }, 'meter'))) + ': the level at one point. ' + esc(sigCap(sigToolWords({ skin: sk, parts: P }, 'scope'))) + ': the level and the pattern. Compare what you read with the manual. Nothing here tells you what is wrong.</p>' +
+      '<p>' + sigCap(W.outs) + ' are free to look at, and show roughly what they are getting. ' + esc(sigCap(sigToolWords({ skin: sk, parts: P }, 'meter'))) + ': the level at one point. ' + esc(sigCap(sigToolWords({ skin: sk, parts: P }, 'scope'))) + ': the level and the pattern. Compare what you read with the manual. Nothing here tells you what is wrong.</p>' +
       '<p>A unit has its own board inside. Read its ports first, and look inside when they point there. What you read outside is still there when you go in.</p>' +
       '<div class="actions"><button class="btn quiet" data-act="tree-hint">Hint · 1 test</button><button class="btn" data-act="tree-manual">' + (g.manual ? 'Close the manual' : 'Manual') + '</button></div></section>';
   }
   if (sel.k === 'm') {
     var m = M[sel.i], isOpen = (G.opn[b] >> sel.i) & 1, ports = Object.keys(T.mports[b][sel.i]).map(function (q) { return esc(P[q].n); }), msw = T.bill.swapMod[b][sel.i];
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(m.name) + '</h2><span class="chip">Module</span><span class="chip">' + (isOpen ? 'Open' : 'Closed') + '</span></div>' + treeHintTip(g, sel) +
-      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured and fixed.' : ports.length ? 'Ports you can test with the cover on: ' + ports.join(', ') + '.' : 'No ports.') + '</p>';
+      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured and fixed.' : ports.length ? 'With the cover on you can test: ' + ports.join(', ') + '.' : 'Nothing in it can be tested with the cover on.') + '</p>';
     if (g.swapArm) return treeSwapAsk(m.name, pen, msw, g);
     h += '<div class="actions">';
     if (!isOpen) h += '<button class="btn tool" data-act="tree-open">Open the cover · 1 test<span class="sig-price"> · ' + T.bill.open[b][sel.i] + ' min</span></button>';
@@ -393,14 +393,14 @@ function treeTrayHTML(g) {
     P.forEach(function (q) { if (q.t === 'port' && q.i[0] === i) portNames.push(esc(q.n)); });
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(p.n) + '</h2><span class="chip">Unit</span><span class="chip">' + (opened ? 'Opened' : 'Not opened') + '</span></div>' + treeHintTip(g, sel) +
       (cb.line ? '<p>' + esc(cb.line) + '</p>' : '') +
-      '<p class="reading">' + (feeds.length ? 'Fed by ' + sigAnd(feeds) + '. ' : '') + (portNames.length ? 'Its ports on this board: ' + sigAnd(portNames) + '.' : 'It has no ports on this board.') + '</p>' + about;
+      '<p class="reading">' + (feeds.length ? 'Fed by ' + sigAnd(feeds) + '. ' : '') + (portNames.length ? 'You can test what leaves it on this board: ' + sigAnd(portNames) + '.' : 'Nothing that leaves it can be tested on this board.') + '</p>' + about;
     if (g.swapArm) return treeSwapAsk(p.n, pen, bsw, g);
     h += '<div class="actions">';
     if (KL.canEnter(G, i, b)) h += '<button class="btn tool" data-act="tree-enter">Look inside' + (opened ? ' · free' : ' · 1 test<span class="sig-price"> · ' + T.bill.enter[p.b] + ' min</span>') + '</button>';
     else if (mi >= 0) h += '<button class="btn" data-act="tree-open">Open ' + esc(M[mi].name) + ' · 1 test</button>';
     h += '<button class="btn" data-act="tree-swap">Swap the unit · counts as ' + pen + '<span class="sig-price"> · ' + sigMoney(bsw.usd) + '</span></button></div>' +
       '<p class="muted">' + (opened ? 'You have been inside. Going back in is free.' : 'Read its ports before you look inside. A new unit fixes the system if the fault is inside it, but you will not know which part it was.') + '</p>';
-    if (g.coach) h += treeBoxSuspect(g, S, p.b) ? '<div class="status sus"><p>Something inside is still a suspect</p></div>' : '<div class="status clr"><p>Everything inside is cleared</p></div>';
+    if (g.coach) h += treeBoxSuspect(g, S, p.b) ? '<div class="status sus"><p>Something inside is still a suspect</p></div>' : '<div class="status clr"><p>Everything inside is ruled out</p></div>';
     return h + '</section>';
   }
   if (p.t === 'port' || p.t === 'in') {
@@ -427,7 +427,7 @@ function treeTrayHTML(g) {
   h += '</div>';
   if (triedFix) h += '<p class="muted">You already replaced this part, and it was not the fault. It is healthy.</p>';
   else if (!fixable && mi >= 0) h += '<p class="muted">It sits inside ' + esc(M[mi].name) + ', which is closed. Open the cover to fix a part in it, or swap the whole module.</p>';
-  if (g.coach) h += S.nodes[n] ? '<div class="status sus"><p>Still a suspect</p></div>' : '<div class="status clr"><p>Cleared by the evidence</p></div>';
+  if (g.coach) h += S.nodes[n] ? '<div class="status sus"><p>Still a suspect</p></div>' : '<div class="status clr"><p>Ruled out by your readings</p></div>';
   return h + '</section>';
 }
 
@@ -460,7 +460,7 @@ function treeActText(g, a) {
   if (a.k === 'open') return 'open the cover of ' + esc(bd.modules[a.m].name) + treeOn(g, b);
   if (a.k === 'swap') return 'swap ' + esc(a.box !== undefined && a.box !== null ? P[a.box].n : bd.modules[a.m].name);
   if (a.k === 'flip') return 'flip ' + esc(P[a.p].n);
-  if (a.k === 'fix') return 'fix ' + esc(P[a.p].n) + ' as ' + esc(sigModeName(sk, a.mode, P[a.p]).toLowerCase());
+  if (a.k === 'fix') return 'fix ' + esc(P[a.p].n) + ' (' + esc(sigModeName(sk, a.mode, P[a.p]).toLowerCase()) + ')';
   return esc(sigTool(sk, a.k, P[a.p])) + ' on ' + esc(P[a.p].n) + treeOn(g, b);
 }
 // How much a step told you: by how far it cut the hypotheses.
@@ -479,15 +479,15 @@ function treeStepText(g, s) {
     case 'flip': return 'Switched ' + nm + ' ' + treeOnOff(s.on) + '.';
     case 'open': return 'Opened <b>' + esc(bd.modules[s.m].name) + '</b>' + treeOn(g, s.b) + '.';
     case 'enter': return 'Looked inside <b>' + esc(P[s.box].n) + '</b>.';
-    case 'hint': return s.a ? 'Bought a hint: ' + treeActText(g, s.a) + '.' : 'Asked for a hint. The evidence already points to one fault.';
+    case 'hint': return s.a ? 'Bought a hint: ' + treeActText(g, s.a) + '.' : 'Asked for a hint. Your readings already point to one fault.';
     case 'swap':
       tgt = s.box !== undefined ? P[s.box].n : bd.modules[s.m].name;
       return 'Swapped <b>' + esc(tgt) + '</b>. ' + (s.ok ? 'The system works again.' : 'The fault is not in it. +' + KS.WRONG_COST + ' tests.');
     case 'fix':
       var mw = esc(sigModeName(sk, s.mode, P[s.p]).toLowerCase());
-      if (!s.ok) return 'Fixed ' + nm + ' as ' + mw + ', but it was not broken. +' + KS.WRONG_COST + ' tests.';
-      if (!s.rightMode) return 'Fixed ' + nm + ' as ' + mw + '. Right part, but it ' + esc(sigModePastFor(sk, s.trueMode, P[s.p])) + '.';
-      return 'Fixed ' + nm + ' as ' + mw + '. ' + (s.verdict === 'proven' ? 'It was the only explanation left.' : 'Other explanations still fit.');
+      if (!s.ok) return 'Fixed ' + nm + ' (' + mw + '), but it was not broken. +' + KS.WRONG_COST + ' tests.';
+      if (!s.rightMode) return 'Fixed ' + nm + ' (' + mw + '). Right part, but it ' + esc(sigModePastFor(sk, s.trueMode, P[s.p])) + '.';
+      return 'Fixed ' + nm + ' (' + mw + '). ' + (s.verdict === 'proven' ? 'It was the only explanation left.' : 'Other explanations still fit.');
   }
   return '';
 }
@@ -495,8 +495,8 @@ function treeStepText(g, s) {
 function treeLogSteps(g) { return g.G.steps.filter(function (s) { return s.k !== 'up' && !(s.k === 'enter' && s.free); }); }
 function treeLogHTML(g, review) {
   var G = g.G, show = review || g.coach, W = sigW(g.rig.skin), h = '<ol class="steps">', n = 0;
-  h += '<li><span class="n">0</span><span>' + (show ? 'Opening evidence: <b>' + G.hyps0 + '</b> possible causes fit what the ' + W.outs + ' show.'
-    : 'The job is on the bench. ' + sigCap(W.outs) + ' show what they get. Read them against the manual before you spend a test.') + '</span><span></span></li>';
+  h += '<li><span class="n">0</span><span>' + (show ? 'At the start: <b>' + G.hyps0 + '</b> possible faults could explain what the ' + W.outs + ' show.'
+    : 'The job is on the bench. ' + sigCap(W.outs) + ' show what they are getting. Compare them with the manual before you spend a test.') + '</span><span></span></li>';
   treeLogSteps(g).forEach(function (s) {
     var tag = '', sub = '';
     if (show) {
@@ -507,7 +507,7 @@ function treeLogHTML(g, review) {
         var q = treeGrade(s);
         tag = '<span class="q ' + q + '">' + QLABEL[q] + '</span>';
         sub = 'Possible causes ' + s.before + ' → ' + s.after + '.';
-        if (q === 'none') sub += ' Every fault still in play predicted this, so it could not tell them apart.';
+        if (q === 'none') sub += ' Every fault still possible gives this same reading, so it could not tell them apart.';
         if (q === 'extra') sub += ' You already had proof before this test.';
         if (q === 'setup') sub += ' No news by itself, but it opened a better test.';
         if ((q === 'none' || q === 'soft') && s.best && review) sub += ' Sharper: ' + treeActText(g, s.best) + '.';
@@ -560,12 +560,12 @@ function treeFinish(g) {
 function treeBrokenHTML(g) {
   var T = g.T, c = g.cul, sk = g.rig.skin;
   if (!c) return '<h2>Nothing was wrong.</h2>';
-  var P = T.B[c.b].parts, mode = KS.MODES[c.mode], t = esc(P[c.p].n) + ' ' + esc(sigModePastFor(sk, mode, P[c.p]));
+  var P = T.B[c.b].parts, mode = KS.MODES[c.mode], t = sigSubject({ skin: sk, parts: P }, P[c.p].n, { written: !!frFieldJob(g), cap: true }) + ' ' + esc(sigCulpritPast(g, mode, P[c.p]));
   if (mode === 'short') { var f = (P[c.p].i || [])[0]; t += ', dragging ' + (f >= 0 && P[f] ? esc(P[f].n) : 'its feed') + ' down'; }
   var sig = T.hyps[T.trueH].sig, base = T.cfg0 * T.nN, sym = [];
   T.freeOf[0].forEach(function (n) {
     var a = KS.coarse(sig[base + n]), h = KS.coarse(T.healthy[base + n]);
-    if (a !== h) sym.push(esc(T.nodes[n].part.n) + ' showed ' + sigWords('free', a, sk, T.nodes[n].part) + ' where a healthy system shows ' + sigWords('free', h, sk, T.nodes[n].part));
+    if (a !== h) sym.push(esc(T.nodes[n].part.n) + ' showed ' + sigWords('free', a, sk, T.nodes[n].part) + '. With nothing wrong: ' + sigWords('free', h, sk, T.nodes[n].part));
   });
   return '<h2>' + t + '.</h2><p class="sig-faultline"><b>' + esc(sigModeName(sk, mode, P[c.p])) + '.</b> ' + esc(sigModeLineFor(sk, mode, P[c.p])) + '</p>' +
     '<p>' + (sym.length ? sym.join('. ') + '. ' : '') + 'It sits in ' + esc(treePathText(g, c.b)) + '.</p>';
@@ -578,8 +578,8 @@ function treeWhyHTML(g) {
   for (var n = 0; n < T.nN; n++) if (n !== cn && sig[base + n] !== T.healthy[base + n]) changed.push(esc(T.nodes[n].part.n));
   if (!changed.length) return '';
   var name = '<b>' + esc(T.B[c.b].parts[c.p].n) + '</b>', more = changed.length > 8 ? ' and ' + (changed.length - 8) + ' more' : '';
-  return '<section class="sig-why"><h3>Why it looked that way</h3><p>' + (KS.MODES[c.mode] === 'short' ? 'The ' + esc(KS.modeName(g.rig.skin, 'short').toLowerCase()) + ' part, ' + name + ', pulled down the line feeding it, so its neighbors on that line changed too: '
-    : 'The change at ' + name + ' carried on to everything it feeds, up through the levels: ') + (more ? changed.slice(0, 8).join(', ') + more : sigAnd(changed)) + '.</p></section>';
+  return '<section class="sig-why"><h3>What else it affected</h3><p>' + (KS.MODES[c.mode] === 'short' ? name + ' dragged down the line that feeds it, and everything else on that line: '
+    : name + ' was the only bad part. These read wrong because of it: ') + (more ? changed.slice(0, 8).join(', ') + more : sigAnd(changed)) + '.</p></section>';
 }
 function treeBillHTML(g) {
   var G = g.G, T = g.T, b = G.bill, pb = g.parBill, sw = g.swapBill, labor = b.total - b.usd, f = sigFace(g);
@@ -621,8 +621,8 @@ function treeResultHTML(g) {
   h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? ' · par bill ' + sigMoney(g.parBill.total) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
   var more = treeWhyHTML(g) + '<dl class="score"><div><dt>Tests</dt><dd>' + G.tests + '</dd></div><div><dt>Wrong fixes</dt><dd>' + G.wrong + '</dd></div><div><dt>Total</dt><dd>' + KL.score(G) + '</dd></div><div><dt>Par</dt><dd>' + g.par + '</dd></div></dl>' + treeBillHTML(g);
   var fix = g.cul ? treeActText(g, { k: 'fix', b: g.cul.b, p: g.cul.p, mode: g.cul.mode }) : '', line = treeCleanLine(g);
-  more += '<p class="muted sig-perfect">A perfect line on this job: ' + (line.length ? line.map(function (a) { return treeActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away') +
-    '. Par is the number of tests that guarantees proof however the readings fall' + (g.parKind === 'exact' ? '' : g.parKind === 'level' ? ', looking inside one unit at a time' : ', as a careful player would') + '.</p>';
+  more += '<p class="muted sig-perfect">The shortest sure way to solve this job: ' + (line.length ? line.map(function (a) { return treeActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away') +
+    '. Par is the number of tests that is always enough to be sure, whatever the readings turn out to be' + (g.parKind === 'exact' ? '' : g.parKind === 'level' ? ', looking inside one unit at a time' : ', as a careful player would') + '.</p>';
   h += '<div class="actions">' + (g.src && g.src.kind === 'player' && typeof plyVoteHTML === 'function' ? plyVoteHTML(g) : '') +
     (typeof sigNextButton === 'function' ? sigNextButton(g.src) : '') + frCardButton(g) + '<button class="btn" data-act="tree-share">Share result</button><button class="btn" data-act="tree-again">Run it again</button>' +
     (g.cul && g.view !== g.cul.b ? '<button class="btn" data-act="tree-show">Show where it was</button>' : '') +
@@ -734,14 +734,14 @@ function treeManualHTML(g, b) {
     if (bh) notes.push('The same point as ' + esc(T.B[bh.b].parts[bh.p].n) + ' on ' + esc(treeBName(g, bh.b)) + '.');
     if (mi >= 0 && !T.mports[b][mi][q] && !sigIsOut(P[q].t)) notes.push('Behind the cover of ' + esc(M[mi].name) + '.');
     if (P[q].b && !treeIsLevelPart(P[q].t)) notes.push('Buried: each tool costs one more.');
-    var words = sigWords('scope', code, sk, P[q]) + (sigIsOut(P[q].t) ? '. Shows ' + sigWords('free', KS.coarse(code), sk, P[q]) + ', ' + W.glow[code >> 3] : '');
+    var words = sigWords('scope', code, sk, P[q]) + (sigIsOut(P[q].t) ? '. On the bench: “' + sigDevWord(sk, P[q], KS.coarse(code)) + '”' : '');
     rows.push('<tr data-tp="' + q + '"><th scope="row">' + esc(P[q].n) + '</th>' +
       '<td class="sig-exp">' + sigChipSVG('scope', code, 'Expected at ' + P[q].n + ': ' + sigWords('scope', code, sk, P[q]), 'chip-exp', sk) + ' <span>' + words + '</span></td><td>' + notes.join(' ') + '</td></tr>');
   });
   var NR = sigManRows(), tpN = Math.max(1, Math.ceil(rows.length / NR)), tp = ST ? Math.min(Math.max(0, ST.tp | 0), tpN - 1) : 0, shown = ST ? rows.slice(tp * NR, tp * NR + NR) : rows;
   var pager = ST && tpN > 1 ? '<div class="man-pager"><button class="btn small" data-act="tree-man-tp" data-p="' + (tp - 1) + '"' + (tp ? '' : ' disabled') + '>Previous</button><span class="muted">Rows ' + (tp * NR + 1) + ' to ' +
     Math.min(rows.length, tp * NR + NR) + ' of ' + rows.length + '</span><button class="btn small" data-act="tree-man-tp" data-p="' + (tp + 1) + '"' + (tp < tpN - 1 ? '' : ' disabled') + '>Next</button></div>' : '';
-  page('tp', 'Test points', sec('Test point table', '<p>' + treeSwitchLine(g, cfg) + '<span class="man-aside"> A healthy system reads like this at every test point of this board. A reading only holds at its switch setting.</span></p>' +
+  page('tp', 'Test points', sec('Test point table', '<p>' + treeSwitchLine(g, cfg) + '<span class="man-aside"> What every test point on this board reads when nothing is wrong' + (g.T.sw.length ? ', with the switches set like this' : '') + '.</span></p>' +
     '<div class="sig-tablewrap"><table class="sig-tp tree-tp"><thead><tr><th scope="col">Test point</th><th scope="col">Healthy reading</th><th scope="col">Note</th></tr></thead><tbody>' + shown.join('') + '</tbody></table></div>' + pager, 'sig-man-tp'));
   if (!ST) return head + pages.map(function (p) { return p.html; }).join('');
   var cur = pages.filter(function (p) { return p.id === ST.tab; })[0] || pages[0];
@@ -783,7 +783,7 @@ function treeNowHTML(g) {
   T.B[0].parts.forEach(function (p, q) {
     var k = R.free[q];
     if (k === undefined) return;
-    var word = p.t === 'meter' ? 'reads ' + W.chip[k >> 1] : W.glow[k >> 1];
+    var word = (p.t === 'meter' ? 'reads ' : '') + sigDevWord(sk, p, k);
     rows += '<li><b>' + esc(p.n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) ? ', ' + esc(W.flicker) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k)) + '</span></li>';
   });
   return rows ? '<section class="sig-now"><h4>On the bench now: what you can see</h4><ul>' + rows + '</ul></section>' : '';
@@ -810,7 +810,7 @@ function viewTreePlay() {
     '<button class="link" data-act="tree-leave">← Leave</button><span>' + treeLabel(g) + '</span>' +
     '<label class="coach" for="tree-coach"><input type="checkbox" id="tree-coach"' + (g.coach ? ' checked' : '') + (over ? ' disabled' : '') + '> Coach</label>' + sndBtn('play-snd') + '</div>' +
     '<h1>' + esc(g.rig.title) + '</h1>' + (g.rig.story ? '<p class="complaint sig-complaint">' + esc(g.rig.story) + '</p>' : '') +
-    '<p class="sig-verdict">' + (over ? 'Verdict: <b>' + esc(SIG_VERDICT[G.verdict] || SIG_VERDICT.failed) + '</b>' : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
+    '<p class="sig-verdict">' + (over ? 'Verdict: <b>' + esc(SIG_VERDICT[G.verdict] || SIG_VERDICT.failed) + '</b>' : 'Not solved yet. When you are sure, fix the part and say what was wrong with it.') + '</p>' +
     '<div class="actions sig-bar">' + (over ? '' : '<button class="btn small" data-act="tree-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + frSusButton(g, 'tree-drawer')) +
     '<button class="btn small" data-act="tree-manual" aria-expanded="' + (g.manual ? 'true' : 'false') + '">Manual</button>' +
     '<button class="btn small" data-act="tree-drawer" data-d="map" aria-expanded="' + (g.drawer === 'map' ? 'true' : 'false') + '">Map</button>' +
@@ -959,7 +959,7 @@ ACT['tree-hint'] = function () {
     g.hint = a;
     g.sel = a.k === 'open' ? 'm' + a.m : 'p' + (a.k === 'enter' ? a.box : a.p);
     sfx.probe();
-  } else toast('The evidence already points to one fault. Fix it.');
+  } else toast('Your readings already point to one fault. Fix it.');
   render();
   treeReveal();
 };
@@ -1086,8 +1086,8 @@ function treeKeys(ev) {
   } else if (k === 'm' || k === 's') {
     if (p.t === 'box') toast('A unit is read at its ports. Pick a port, or look inside.');
     else if (!KL.canProbe(g.G, sel.i, b)) toast(p.s ? p.n + ' is sealed. It cannot be measured.' : p.n + ' is behind a cover.');
-    else if (R.scope[sel.i] !== undefined) toast(p.n + ' already has a ' + sigTool(g.rig.skin, 'scope', p) + ' reading.');
-    else if (k === 'm' && R.meter[sel.i] !== undefined) toast(p.n + ' already has a ' + sigTool(g.rig.skin, 'meter', p) + ' reading. The ' + sigTool(g.rig.skin, 'scope', p) + ' shows its pattern too.');
+    else if (R.scope[sel.i] !== undefined) toast(p.n + ' already has ' + sigArt(sigTool(g.rig.skin, 'scope', p)) + ' reading.');
+    else if (k === 'm' && R.meter[sel.i] !== undefined) toast(p.n + ' already has ' + sigArt(sigTool(g.rig.skin, 'meter', p)) + ' reading. The ' + sigTool(g.rig.skin, 'scope', p) + ' shows its pattern too.');
     else ACT[k === 'm' ? 'tree-meter' : 'tree-scope']();
   } else if (k === 'f') {
     if (p.t !== 'switch') toast(p.n + ' is not a switch.');

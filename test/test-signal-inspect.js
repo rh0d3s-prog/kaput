@@ -351,7 +351,7 @@ ok(eq(vH.C.hyps.slice(0, -1).map(h => [h.p, h.m]), vP.C.hyps.map(h => [h.p, h.m]
   ok(S.validate(Object.assign(clone(base), { fault: [3, 6] })).errors[0] === 'That part cannot fail that way.', 'a fault the part cannot have is refused in an inspection');
   ok(/Remove the comeback links/.test(S.validate(Object.assign(clone(base), { kills: [{ p: 5 }] })).errors[0]), 'a healthy rig takes no comeback links');
   ok(S.validate(Object.assign(clone(base), { fault: [3, 0], kills: [{ p: 5 }] })).ok, 'a faulty inspection rig takes comeback links by the old rules');
-  ok(/not downstream/.test(S.validate(Object.assign(clone(base), { fault: [3, 0], kills: [{ p: 6 }] })).errors[0]), 'and refuses the ones the old rules refuse');
+  ok(/does not come after the fault/.test(S.validate(Object.assign(clone(base), { fault: [3, 0], kills: [{ p: 6 }] })).errors[0]), 'and refuses the ones the old rules refuse');
 }
 
 /* ---------- time limits ---------- */

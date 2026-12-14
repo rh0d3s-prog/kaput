@@ -8,20 +8,20 @@ var SIG_MOVES = {
   walk: { name: 'Walk the meter along the path', line: 'Measure point by point along the way the power or flow travels. The fault sits between the last good reading and the first bad one.',
     works: 'A single path with a level that drops somewhere along it.', trap: 'Start in the middle, not at one end, or a long path costs a test per part.' },
   split: { name: 'Split the problem in half', line: 'Test the middle of what is left. Whichever way it reads, about half the suspects are gone.',
-    works: 'Long chains of parts in a row.', trap: 'It needs a valid midpoint. A branch or a shared feed can send you to the wrong half.' },
-  compare: { name: 'Compare with a working one', line: 'When something identical is working, everything the two share is cleared, and the working one shows what a good reading looks like.',
+    works: 'Long chains of parts in a row.', trap: 'It only works on one unbroken line. A branch or a shared feed can send you to the wrong half.' },
+  compare: { name: 'Compare with a working one', line: 'When something identical is working, everything the two share is fine, and the working one shows what a good reading looks like.',
     works: 'Pairs and copies: left and right, two regions, two servers.', trap: 'The working one may have the same hidden flaw, just not showing yet.' },
   shape: { name: 'When the level is right, look at the pattern', line: 'A quick reading tells you only how much. Watching it over time shows the shape: steady, pulsing, noisy, dropping out.',
     works: 'Flickers, stutters, buzzing and intermittent faults where the average looks fine.', trap: 'Watching the pattern costs more. Use it where the quick reading has stopped telling you anything.' },
-  ports: { name: 'Read the box before you open or swap it', line: 'Measure what goes into a closed box and what comes out. If the input is missing, the box is not the problem; if the output is good, the box is cleared.',
+  ports: { name: 'Read the box before you open or swap it', line: 'Measure what goes into a closed box and what comes out. If the input is missing, the box is not the problem; if the output is good, the box is fine.',
     works: 'Any sealed module, board or department, and every time someone wants to replace the expensive part.', trap: 'A good output only clears the box for what that output carries.' },
   hidden: { name: 'Do not trust a reading after a regulator', line: 'A regulator, a booster or a leveler makes everything after it look normal. A good reading there says nothing about the feed before it.',
     works: 'Systems with something that evens out the supply.', trap: 'It is easy to clear a whole branch by mistake because one display looks fine.' },
-  neighbor: { name: 'On a shared feed, the one that looks bad may be the victim', line: 'When something drags a shared line down, every neighbor on that line suffers, and the one that complains first is often healthy.',
+  neighbor: { name: 'On a shared feed, the one that looks bad may be fine', line: 'When something drags a shared line down, every neighbor on that line suffers, and the one that complains first is often healthy.',
     works: 'Shared power rails, shared queues, shared people.', trap: 'Replacing the part that complained first fixes nothing.' },
   flip: { name: 'Change one thing and watch what follows', line: 'Flip a switch, open a valve, turn something off. What changes, and what does not, tells you which branch the trouble is on.',
     works: 'Systems with branches you can turn on and off.', trap: 'Change only one thing at a time, and put it back.' },
-  upstream: { name: 'When the new part dies too, look upstream', line: 'If a replacement fails the same way as the old one, it was a victim. Something feeding it is killing it.',
+  upstream: { name: 'When the new part dies too, look at what feeds it', line: 'If a replacement fails the same way as the old one, the part was never the trouble. Something that feeds it is killing it.',
     works: 'Repeat failures: blown bulbs, burnt fuses, dead modules.', trap: 'The part that failed really is dead, so replacing it feels right every time.' },
   twoneeds: { name: 'A part that needs two things: find which is missing', line: 'Some parts work only when two things arrive together: power and a command, air and flame, a request and an approval. Check both inputs.',
     works: 'Relays, interlocks, sign-offs.', trap: 'The part in the middle is rarely the problem; one of its inputs usually is.' },
@@ -51,5 +51,5 @@ function sigMoveHTML(g) {
   return '<section class="sig-move" aria-label="The move"><p class="eyebrow">The move this job teaches</p><h3>' + esc(M.name) + '</h3><p>' + esc(M.line) + '</p>' +
     '<dl class="sig-kv"><div><dt>When it works</dt><dd>' + esc(M.works) + '</dd></div><div><dt>The trap</dt><dd>' + esc(M.trap) + '</dd></div></dl>' +
     (herring ? '<p class="muted">Also here: ' + esc(SIG_MOVES.guess.name.toLowerCase()) + '. The customer pointed at ' + esc(herring) + '.</p>' : '') +
-    '<p class="sig-move-count">' + (n ? 'You have proven ' + plural(n, 'job', 'jobs') + ' with this move.' : 'Prove a job with this move and it counts here.') + '</p></section>';
+    '<p class="sig-move-count">' + (n ? 'You have proven ' + plural(n, 'job', 'jobs') + ' with this move.' : 'No jobs yet. Each job you prove with this move is counted here.') + '</p></section>';
 }

@@ -62,7 +62,7 @@
       'Look over every shared request when a shared cost changes. Fixed amounts never move by themselves.'],
     'bd-stub': ['Why the same salary can pay less',
       'Net pay is gross pay minus every deduction on the stub. Some come out before tax, such as retirement and health premiums, and some after. Taxes are worked out on what is left after the pre-tax deductions. So a change in any one line moves the net pay.\n\n' +
-      'At open enrollment her old health plan was closed, and the system moved her to the nearest plan at the family tier, which costs more. She clicked through without reading the summary. The gross pay was right and the tax line had barely moved. A careful employee lays an old stub beside a new one and compares the lines one by one, then checks the benefits confirmation that comes after enrollment.\n\n' +
+      'At open enrollment her old health plan was closed, and the system moved her to the nearest plan at the family price, which is higher. She clicked through without reading the summary. The gross pay was right and the tax line had barely moved. A careful employee lays an old stub beside a new one and compares the lines one by one, then checks the benefits confirmation that comes after enrollment.\n\n' +
       'Benefit choices are usually locked for the year. Many employers allow a fix only within a few weeks.'],
     'bd-card': ['Why autopay can miss a new card',
       'A company that takes autopay by card keeps the card number on file. When a bank sends a replacement card with a new number or a new expiry date, card networks offer an updater service that passes the new details to companies. Not every company uses it, and some get the update late.\n\n' +
@@ -74,7 +74,7 @@
       'Free trials often renew the day they end. The place that took the sign-up is the place that can end it.'],
     'bd-w4': ['How withholding can come up short',
       'Each employer withholds tax from each paycheck based on the withholding form on file. Unless the form says otherwise, each payroll treats its job as the only income in the household, so it uses the lowest tax rates. With two jobs in one household, each payroll withholds too little, and the gap shows up at filing time.\n\n' +
-      'Her form did not check the two-jobs box, so the payroll firm worked out its withholding correctly from a form that left out the second job. The firm sent every payment it withheld, and the tax office posted it. A careful earner checks the year-to-date tax on a stub halfway through the year against an estimate of the tax owed. They file a new form if it is behind.\n\n' +
+      'Her form did not check the two-jobs box, so the payroll firm worked out its withholding correctly from a form that left out the second job. The firm sent every payment it withheld, and the tax office posted it. A careful earner checks the year-to-date tax on a stub halfway through the year against an estimate of the tax owed, and files a new form if it is behind.\n\n' +
       'On the US W-4 this is Step 2, multiple jobs or spouse works. Underpaying can bring a penalty as well as a bill.'],
     'bd-fees': ['How a pending transfer drains an account',
       'Every payment from checking draws on the same available balance. A transfer that goes pending takes its money out of what is available straight away, even before it reaches anyone. If it sits pending for days, everything else that draws on the account that week gets less.\n\n' +
@@ -86,7 +86,7 @@
       'Ask the contractor to return any payment that went through twice, and keep the bank records of each one.'],
     'bd-sync': ['Why a budget app can count a purchase twice',
       'A budget app reads the bank account through a feed and brings in each transaction. Many purchases start as pending and change when they post: a gas pump hold becomes the real fill-up, and a restaurant bill gains the tip. A good import replaces the pending line with the posted one.\n\n' +
-      'This app was bringing pending lines in on one day and their posted versions on another, sometimes in the next month. The totals came in at an erratic pace, so a quick count of the money looked right while the categories swung. A careful budgeter compares the app list with the bank statement line by line for one category, and turns off pending import or deletes the doubles.\n\n' +
+      'This app was bringing pending lines in on one day and their posted versions on another, sometimes in the next month. So a quick count of the money looked right, while the totals for gas and eating out swung up and down. A careful budgeter compares the app list with the bank statement line by line for one category, and turns off pending import or deletes the doubles.\n\n' +
       'Gas and eating out swing most, because their final amounts differ from the first hold.'],
     'bd-away': ['Why a scheduled payment needs a test',
       'Bill pay sends each scheduled payment to the payee details stored for it: a name, an address or account number, and a reference. Payees change banks, and a payment sent to old details is refused or returned, sometimes weeks later.\n\n' +
@@ -116,7 +116,7 @@
         parts: { 0: 'Checking: the everyday account.', 1: 'Bill pay: the bank service that sends each bill.', 2: 'Phone bill: what reaches the phone company.',
           3: 'Power payee: the power company on the bill pay list.', 4: 'Power site: the power company website.',
           5: 'Power account: what the power company has received.' },
-        notes: ['Tip: read what is free first. A bill sent through the same service clears everything the two share.',
+        notes: ['Tip: start with what you can already see. If another bill went through, everything the two share is fine.',
           'Symptom: one bill paid twice, another paid once. Check from the point where they split.'] } },
       { herring: 'Bill pay' }),
 
@@ -127,7 +127,7 @@
         p('wire', 3, 1, 'Available', [3]), p('wire', 4, 1, 'Check clearing', [4]), p('wire', 5, 1, 'Landlord bank', [5]), p('load', 6, 1, 'Bills paid', [6])],
       modules: [], fault: [3, 'weak'],
       manual: {
-        system: 'In Elmport pay lands in checking, and the statement shows the ledger balance. Card purchases that have not settled sit as holds, which take money out of what is available. The available balance is what each payment draws on when it clears. The rent check is the largest: it goes through check clearing to the landlord bank. The bills paid line shows how much of the week\'s payments went through.',
+        system: 'In Elmport pay lands in checking, and the statement shows the ledger balance: all the money in the account. Card purchases that have not settled are holds, which leave less to spend. The available balance is what each payment draws on when it clears. The rent check is the largest: it goes through check clearing to the landlord bank. The bills paid line shows how much of the week\'s payments went through.',
         modules: {},
         parts: { 0: 'Paycheck: the monthly pay.', 1: 'Checking: the everyday account.', 2: 'Statement: the ledger balance on the statement.',
           3: 'Card holds: amounts set aside for card purchases until they settle.', 4: 'Available: the balance a payment can use.',
@@ -138,38 +138,38 @@
 
     // 3. Two roommates pay the same way; Alex's share clears the app and the total, and leaves four steps on Sam's side.
     job('bd-split', [['Alex paid', 'steady'], ['Sam paid', 'dim']], { title: 'One share of the rent comes up low',
-      story: 'Alex paid in full every month, but Sam paid less than normal since the rent went up in June. Sam swears he changed nothing, so Sam bank must be keeping some back.',
-      parts: [p('supply', 0, 1, 'Rent due'), p('wire', 1, 1, 'Split app', [0]), p('wire', 2, 0, 'Alex request', [1]), p('wire', 3, 0, 'Alex autopay', [2]), p('wire', 4, 0, 'Alex bank', [3]),
-        p('wire', 5, 0, 'Alex transfer', [4]), p('load', 6, 0, 'Alex paid', [5]), p('wire', 2, 2, 'Sam request', [1]), p('wire', 3, 2, 'Sam autopay', [7]), p('wire', 4, 2, 'Sam bank', [8]),
+      story: 'Alex paid in full every month, but Sam paid less than normal since the rent went up in June. Sam swears he changed nothing, so Sam\'s bank must be keeping some back.',
+      parts: [p('supply', 0, 1, 'Rent due'), p('wire', 1, 1, 'Split app', [0]), p('wire', 2, 0, 'Alex\'s request', [1]), p('wire', 3, 0, 'Alex autopay', [2]), p('wire', 4, 0, 'Alex\'s bank', [3]),
+        p('wire', 5, 0, 'Alex transfer', [4]), p('load', 6, 0, 'Alex paid', [5]), p('wire', 2, 2, 'Sam\'s request', [1]), p('wire', 3, 2, 'Sam autopay', [7]), p('wire', 4, 2, 'Sam\'s bank', [8]),
         p('wire', 5, 2, 'Sam transfer', [9]), p('load', 6, 2, 'Sam paid', [10])],
       modules: [], fault: [7, 'weak'],
       manual: {
         system: 'In Elmport the rent and the bills due each month are entered in a split app. The app sends each roommate a request for their share. Each roommate has an autopay at their own bank that pays the request, and the bank sends the transfer to the joint account. The two sides work the same way, so the one that arrives in full shows what the shared steps are doing.',
         modules: {},
-        parts: { 0: 'Rent due: the rent and bills for the month.', 1: 'Split app: holds the total and sends the requests.', 2: 'Alex request: the monthly request to Alex.',
-          3: 'Alex autopay: the standing payment Alex set up to pay each request.', 4: 'Alex bank: sends the payment from Alex\'s account.',
-          5: 'Alex transfer: the payment on its way to the joint account.', 6: 'Alex paid: what reaches the joint account from Alex.', 7: 'Sam request: the monthly request to Sam.',
-          8: 'Sam autopay: the standing payment Sam set up to pay each request.', 9: 'Sam bank: sends the payment from Sam\'s account.',
+        parts: { 0: 'Rent due: the rent and bills for the month.', 1: 'Split app: holds the total and sends the requests.', 2: 'Alex\'s request: the monthly request to Alex.',
+          3: 'Alex autopay: the standing payment Alex set up to pay each request.', 4: 'Alex\'s bank: sends the payment from Alex\'s account.',
+          5: 'Alex transfer: the payment on its way to the joint account.', 6: 'Alex paid: what reaches the joint account from Alex.', 7: 'Sam\'s request: the monthly request to Sam.',
+          8: 'Sam autopay: the standing payment Sam set up to pay each request.', 9: 'Sam\'s bank: sends the payment from Sam\'s account.',
           10: 'Sam transfer: the payment on its way to the joint account.', 11: 'Sam paid: what reaches the joint account from Sam.' },
-        notes: ['Tip: when two sides work the same way and one is fine, everything they share is cleared. Look only at what the low side has to itself.',
+        notes: ['Tip: when two sides work the same way and one is fine, everything they share is fine too. Look only at what the low side has to itself.',
           'Symptom: one share low, the other in full. Causes: anything on the low side, from its request to its transfer.'] } },
-      { herring: 'Sam bank' }),
+      { herring: 'Sam\'s bank' }),
 
     // 4. The grace check needs the payment on time and in full; the on-time mark clears one side.
-    job('bd-grace', [['On time', 'steady'], ['Card cleared', 'dim']], { title: 'Interest on a card paid on time',
-      story: 'Every statement is marked on time, but this month the card cleared only in part and interest was charged on all my purchases. The card bank must be late posting my payment.',
-      parts: [p('supply', 0, 0, 'Card bill'), p('wire', 1, 0, 'Paid by', [0]), p('meter', 2, 0, 'On time', [1]),
+    job('bd-grace', [['On time', 'steady'], ['Balance cleared', 'dim']], { title: 'Interest on a card paid on time',
+      story: 'Every statement is marked on time, but this month the balance cleared only in part and interest was charged on all my purchases. The card bank must be late posting my payment.',
+      parts: [p('supply', 0, 0, 'Card bill'), p('wire', 1, 0, 'Payment date', [0]), p('meter', 2, 0, 'On time', [1]),
         p('supply', 0, 2, 'Checking'), p('wire', 1, 2, 'Autopay', [3]), p('wire', 2, 2, 'Pay amount', [4]), p('wire', 3, 2, 'Card bank', [5]),
-        p('and', 4, 1, 'Grace check', [1, 6]), p('wire', 5, 1, 'Statement', [7]), p('load', 6, 1, 'Card cleared', [8])],
+        p('and', 4, 1, 'Grace check', [1, 6]), p('wire', 5, 1, 'Statement', [7]), p('load', 6, 1, 'Balance cleared', [8])],
       modules: [], fault: [5, 'weak'],
       manual: {
         system: 'In Elmport a card statement clears with no interest only when two things arrive together: a payment by the due date, and a payment of the whole statement balance. The card bill sets the day the payment is due, and the on-time mark shows it was met. Autopay takes its payment from checking and sends it to the card bank. The grace check waits for both, and the statement shows whether the card cleared.',
         modules: {},
-        parts: { 0: 'Card bill: the monthly bill, with the day the payment is due.', 1: 'Paid by: the day the payment arrived.', 2: 'On time: the on-time mark on each statement.',
+        parts: { 0: 'Card bill: the monthly bill, with the day the payment is due.', 1: 'Payment date: the day the payment arrived.', 2: 'On time: the on-time mark on each statement.',
           3: 'Checking: the everyday account.', 4: 'Autopay: the monthly card payment from checking.',
           5: 'Pay amount: the autopay setting for how much to send.', 6: 'Card bank: receives the payment for the card.',
-          7: 'Grace check: needs a payment on time and in full.', 8: 'Statement: the monthly card statement.', 9: 'Card cleared: the balance paid off with no interest.' },
-        notes: ['Tip: a step that needs two things comes up partial when either one is. One of them is shown for free, so follow the other.',
+          7: 'Grace check: needs a payment on time and in full.', 8: 'Statement: the monthly card statement.', 9: 'Balance cleared: the balance paid off with no interest.' },
+        notes: ['Tip: when a step needs two things and comes up low, one of the two is low. You can already see one, so follow the other.',
           'Symptom: paid on time, interest charged. Causes: anything on the money side, or the statement after the grace check.'] } },
       {}),
 
@@ -184,13 +184,13 @@
         system: 'In Elmport the employer pay run starts from the gross pay on the stub. Each deduction then takes its share in turn: retirement, the health premium, the dental premium and the tax withheld. What is left goes by direct deposit to checking as net pay. Each line on the stub can be checked against the plan papers.',
         modules: {},
         parts: { 0: 'Salary: the yearly salary, paid monthly.', 1: 'Gross pay: the gross pay line on the stub.', 2: 'Payroll: the employer pay run.',
-          3: 'Retirement: the retirement plan contribution.', 4: 'Health plan: the health insurance premium for the plan and tier on file.', 5: 'Dental plan: the dental premium for the plan and tier on file.',
+          3: 'Retirement: the retirement plan contribution.', 4: 'Health plan: the monthly price of the health insurance plan she is in.', 5: 'Dental plan: the monthly price of the dental plan she is in.',
           6: 'Tax withheld: income tax and the city payroll tax.', 7: 'Direct deposit: sends the net pay to checking.', 8: 'Net pay: what lands in checking.' },
         notes: ['Tip: on a long line of deductions with one good reading at the top, check the middle first. Each check halves what is left.',
           'Symptom: the same gross pay, less net pay. Check each deduction between them.'] } },
       { herring: 'Tax withheld' }),
 
-    // 6. Make a one-time payment: if it posts, the card, the network and the billing are cleared.
+    // 6. Make a one-time payment: if it posts, the card, the network and the billing are fine.
     job('bd-card', [['Internet bill', 'dark']], { title: 'Autopay missed after a new card',
       story: 'Since my new card came, the internet bill shows nothing paid and a late fee, though the card works in shops. The billing desk must have lost my autopay.',
       parts: [p('supply', 0, 1, 'New card'), p('wire', 1, 1, 'Card network', [0]), p('switch', 2, 0, 'One-time', [1], { on: 0 }), p('wire', 2, 2, 'Saved card', [1]),
@@ -202,7 +202,7 @@
         parts: { 0: 'New card: the replacement debit card.', 1: 'Card network: carries card payments.', 2: 'One-time: a payment made by hand with the card typed in, off until used.',
           3: 'Saved card: the card number stored with the internet company for autopay.', 4: 'Autopay: the monthly charge, on.', 5: 'Payments: takes a payment from either route.',
           6: 'Billing desk: posts payments to the account.', 7: 'Internet bill: what the internet company shows as paid.' },
-        notes: ['Tip: when two routes share a path, run the other one. If it works, everything they share is cleared.',
+        notes: ['Tip: when two routes share a path, try the other one. If it works, everything they share is fine.',
           'Symptom: autopay missed after a new card. Causes: anything from the card to the bill.'] } },
       { herring: 'Billing desk' }),
 
@@ -253,12 +253,12 @@
       fault: [3, 'weak'],
       manual: {
         system: 'In Elmport wages are paid in a pay run, and the stub shows the gross pay. The payroll firm reads the withholding form each worker files, works out the tax to take from each check, and sends it to the tax office. The tax office posts each payment to the worker\'s tax account. The tax credited line shows what the tax office has on record for the year.',
-        modules: { payroll: 'Payroll firm: the withholding form on file, the tax calculation and the payments out. Port: the remittance.' },
+        modules: { payroll: 'Payroll firm: the withholding form on file, the tax calculation and the payments out. Test from outside: the remittance.' },
         parts: { 0: 'Wages: what the job pays.', 1: 'Pay run: the employer payroll each payday.', 2: 'Gross pay: the gross pay line on the stub.',
           3: 'Tax form: the withholding form on file.', 4: 'Tax calc: works out the tax to take from each check.',
           5: 'Remittance: sends the withheld tax to the tax office.', 6: 'Tax office: receives the payments.', 7: 'Tax account: the year\'s record for the worker.',
           8: 'Tax credited: the tax on record for the year.' },
-        notes: ['Tip: before you blame a whole office, check what comes out of the closed box ahead of it.',
+        notes: ['Tip: before you blame a whole office, check what was sent to it.',
           'Symptom: gross pay right, little tax on record. Check each step from the payroll firm to the tax account.'] } },
       { herring: 'Tax office' }),
 
@@ -272,7 +272,7 @@
       fault: [3, 'high'], kills: [{ p: 5 }],
       manual: {
         system: 'In Elmport the transfer service sends money from checking to each payee the customer has added in the bank app, on the dates in its schedule. Every transfer leaving checking passes the daily cap, which lets money out while the day\'s total is within the limit. Past the limit, transfers are refused and tried again, so they stop and start. Clearing carries each transfer that gets out to the other bank, one payment at a time. The contractor and the savings each show what reaches them.',
-        modules: { app: 'Bank app: the payee list and the schedule. Port: the schedule, where transfers leave the app.' },
+        modules: { app: 'Bank app: the payee list and the schedule. Test from outside: the schedule, where transfers leave the app.' },
         parts: { 0: 'Checking: the everyday account.', 1: 'Balance: the balance in the bank app.', 2: 'Transfers: the bank service that carries each transfer.',
           3: 'Payee list: the people and companies the account can pay.', 4: 'Schedule: the dates each transfer runs.',
           5: 'Daily cap: the most that can leave checking in a day.', 6: 'Clearing: carries each transfer the cap lets out to the other bank.',
@@ -306,14 +306,14 @@
         p('switch', 2, 3, 'Quarterly tax', [2], { on: 0 }), p('wire', 3, 3, 'Tax payee', [9]), p('load', 4, 3, 'Tax office', [10])],
       modules: [], fault: [10, 'dead'], inspect: 1, limit: { min: 35 },
       manual: {
-        system: 'In Elmport bill pay sends every scheduled payment from checking. Each payment waits on hold until its date, then goes to its payee and on to the company. A test payment can be released early to see it arrive. With a hold in place, nothing after it shows anything, sound or not.',
+        system: 'In Elmport bill pay sends every scheduled payment from checking. Each payment waits on hold until its date, then goes to its payee and on to the company. A test payment can be released early to see it arrive. While a payment is on hold, nothing after it shows anything, right or wrong.',
         modules: {},
         parts: { 0: 'Checking: the everyday account.', 1: 'Balance: the balance in the bank app.', 2: 'Bill pay: the bank service that sends scheduled payments.',
           3: 'Rent: the monthly rent, on hold until its date.', 4: 'Rent payee: the landlord on the payee list.', 5: 'Landlord: what reaches the landlord.',
           6: 'Insurance: the car insurance, on hold until its date.', 7: 'Insurer payee: the insurer on the payee list.', 8: 'Insurer: what reaches the insurer.',
           9: 'Quarterly tax: the quarterly tax payment, on hold until its date.', 10: 'Tax payee: the tax office on the payee list.',
           11: 'Tax office: what reaches the tax office.' },
-        notes: ['Tip: a payment on hold shows nothing, sound or not. Release each one and see it arrive before you sign off.',
+        notes: ['Tip: a payment on hold shows nothing, right or wrong. Release each one and see it arrive before you sign off.',
           'Checklist: rent, insurance and the quarterly tax, each released and seen to arrive.'] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

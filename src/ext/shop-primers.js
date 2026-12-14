@@ -16,7 +16,7 @@ var PRIMERS = {
     parts: [['Battery', 'Stores power for starting and for anything left on with the engine off.'], ['Alternator', 'Makes power while the engine runs. A belt turns it.'],
       ['Fuses and relays', 'A fuse protects a wire. A relay lets a small switch run a big load.'], ['Grounds', 'The way back, through the body and the engine. A bad ground looks like a bad part.'],
       ['Sensors and computer', 'Sensors measure, the computer decides. A wrong reading, a wrong decision.']],
-    fails: 'Most car faults are a supply that never arrives: a blown fuse, a corroded connector, a loose ground, a tired battery. Next come parts that wear: brushes, bearings, belts. Then sensors that read wrong, which make a good computer do the wrong thing. A part that dies twice is often the victim of something before it.',
+    fails: 'Most car faults are a supply that never arrives: a blown fuse, a corroded connector, a loose ground, a tired battery. Next come parts that wear: brushes, bearings, belts. Then sensors that read wrong, which make a good computer do the wrong thing. When the same part dies twice, something before it is often to blame.',
     find: 'Start with what the car shows you for free: the dash lamps, the gauges, whether it cranks. Check the supply before the part: is the battery healthy, is the fuse whole, is there a ground? Then follow the path from the fuse to the load and find where the reading stops being right.',
     rules: ['A warning lamp names a system, not a part.', 'Test a wire with the load working: volts with nothing connected prove little.', 'Ask what changed: a new battery, a jump start, a car wash.']
   },
@@ -178,7 +178,7 @@ var PRIMERS = {
     parts: [['Supply', 'Where it starts: power, water, data, money.'], ['Path', 'The wires, pipes or steps that carry it.'],
       ['Load', 'Where you see the result: a lamp, a tap, a screen, a payslip.'], ['Module', 'A box you can swap, but cannot see inside without opening it.'],
       ['Shared part', 'One part that several others depend on.']],
-    fails: 'The part that shows the trouble is often fine: something before it stopped the supply. A shared part makes several things fail at once. A part that dies again after a new one goes in is the victim of something else.',
+    fails: 'The part that shows the trouble is often fine: something before it stopped the supply. A shared part makes several things fail at once. When a new part dies the same way as the old one, something else is killing it.',
     find: 'Read every device for free first. Find what the failing devices have in common: start there. Test in the middle of the path, then in the middle of the half that is wrong. Stop when one explanation fits every reading.',
     rules: ['Several things failing at once points at what they share.', 'Test the middle of the path, not the end.', 'The customer\'s guess is a lead, not a diagnosis.']
   }

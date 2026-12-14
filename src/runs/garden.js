@@ -176,7 +176,7 @@
       { id: 'weigh', name: 'Weigh the bottle', on: ['you'], dur: 1, cost: 0, line: 'On the bathroom scale, next to the empty weight stamped on its collar.', reads: { '': 'The scale says 33 pounds. The collar says 17.', empty: 'The scale says 18 pounds. The collar says 17.' } },
       { id: 'bucket', name: 'Time a bucket at the spigot', dur: 0, cost: 0, line: 'One five-gallon bucket and a watch.', reads: { '': 'Full in 45 seconds.', well: 'Full in a minute and a half.' } }
     ],
-    how: ['Keep the heat you already have', 'On a clear night the soil is the heater. It soaked up sun all day, and covers put on before sunset keep that warmth around the plants. So the evening runs backward from sunset, with the soak close before the covers. When the well is slow, the jugs get filled first. Last night\'s trial showed that the tunnel lost its heat, but thin cloth and an empty bottle leave the same low number. A scale splits them in minutes, since a bottle weighs little more than its stamp when the gas is gone.']
+    how: ['Keep the heat you already have', 'On a clear night the soil is the heater. It soaked up sun all day, and covers put on before sunset keep that warmth around the plants. So plan the evening backward from sunset, with the soak just before the covers. When the well is slow, the jugs get filled first. Last night\'s trial showed that the tunnel lost its heat, but thin cloth and an empty bottle leave the same low number. A scale splits them in minutes, since a bottle weighs little more than its stamp when the gas is gone.']
   });
 
   // Master class. Real case (docs/research/master-class/food-garden.md, Gardening G2, with G1's clean soil test):
@@ -198,7 +198,7 @@
     stock: [],
     steps: [
       { id: 'dig', name: 'Dig out the manured soil', on: ['you'], dur: 3, opt: true, cost: 260, line: 'The straw raked aside, a spade deep of soil hauled away, a wait for the soil delivery, the bed refilled and the straw laid back.' },
-      { id: 'rake', name: 'Strip straw and top soil', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Bag the straw and the top two inches under it for the tip, top up with clean mix and mulch with bought wood chips.' },
+      { id: 'rake', name: 'Strip straw and top soil', on: ['you'], dur: 1, opt: true, cost: 40, line: 'Bag the straw and the top two inches under it for the dump, top up with clean mix and mulch with bought wood chips.' },
       { id: 'screen', name: 'Screen the fence', on: ['you'], dur: 2, opt: true, cost: 60, line: 'A cloth screen along the fence, and a word next door about spraying on still days.' },
       { id: 'net', name: 'Net the new plants', on: ['you'], dur: 2, opt: true, cost: 150, line: 'Hoops and fine insect netting over the whole bed, so the new plants are kept from the bugs.' },
       { id: 'back', name: 'Replant the tomatoes', on: ['you'], dur: 1, line: 'New plants into the bed, watered in. The job ends here.' }
@@ -224,7 +224,7 @@
         reads: { '': 'Beans in bed soil and in clean mix look the same: flat green leaves.', manure: 'Beans in bed soil come up cupped and twisted. The clean-mix pots are fine.', straw: 'Beans in bed soil come up cupped and twisted. The clean-mix pots are fine.' } },
       { id: 'fence', name: 'Clean-mix pots by the fence', on: [], dur: 2, cost: 4, line: 'Beans in clean mix, out by the fence for two weeks.',
         reads: { '': 'The beans come up flat and green.', drift: 'The beans come up cupped and twisted, though the mix is clean.' } },
-      { id: 'clinic', name: 'Send leaves to the plant clinic', on: [], dur: 3, cost: 90, line: 'Twisted leaves posted to the university plant clinic for a virus test. Three weeks and a fee.',
+      { id: 'clinic', name: 'Send leaves to the plant clinic', on: [], dur: 3, cost: 90, line: 'Twisted leaves mailed to the university plant clinic for a virus test. Three weeks and a fee.',
         reads: { '': 'No virus found in the leaves.', virus: 'Curly top virus found in the leaves.' } }
     ],
     how: ['Why a clean soil test proves nothing here', 'Some weedkillers used on hay last for years and twist tomatoes at a few parts per billion, far below what a soil test looks for. They travel in manure, compost and straw, and lawn spray drift and the curly top virus give the same leaves. The test is a bean test: beans in pots of the suspect soil beside pots of clean mix. The weedkiller sits in patches, so take many cores from deep down, and do not trust one clean set.']
@@ -274,6 +274,6 @@
       { id: 'over', name: 'New wire laid over the grass', on: ['you', 'zone'], dur: 1, cost: 15, again: 3, adds: ['wet'], line: 'The box flooded with the hose, and a loose pair of wires from zone 2\'s terminal straight to the valve, so nothing in the ground is used.',
         reads: { '': 'It waters for the whole ten minutes.', coil: 'A few minutes in it starts to quit: half a minute on, then off, then on.' } }
     ],
-    how: ['Make it rain, then take out one piece at a time', 'A fault that needs water hides on a dry day. The meter was right that morning: the wire and the coil really were good, dry. So bring the conditions back before you test, and do not trust one clean run. Then take pieces out. Another terminal leaves out the timer. A wire over the grass leaves out everything buried. If it still quits with both of those out of the way, only the valve is left.']
+    how: ['Make it rain, then take out one piece at a time', 'A fault that needs wet ground hides on a dry day. The meter was right that morning: the wire and the coil really were good, dry. So bring the conditions back before you test, and do not trust one clean run. Then take pieces out. Another terminal leaves out the timer. A wire over the grass leaves out everything buried. If it still quits with both of those out of the way, only the valve is left.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

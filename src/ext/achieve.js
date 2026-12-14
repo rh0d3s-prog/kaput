@@ -47,7 +47,7 @@ var ACH = [
   { id: 'called-it', fam: 'thinking', title: 'Called it', how: 'Call readings right before you take them, in a row (Call your shot).', tiers: [5, 15, 40], value: function (A) { return A.n.callBest || 0; } },
   { id: 'on-par', fam: 'thinking', title: 'Right on par', how: 'Prove a job using exactly par: no test wasted.', tiers: [1, 10, 40], value: function (A) { return A.n.onPar || 0; } },
   { id: 'spring', fam: 'thinking', title: 'Cheap fix, found', how: 'Prove a job for under a quarter of what swapping the module would have cost.', tiers: [1, 5, 20], value: function (A) { return A.n.spring || 0; } },
-  { id: 'fair-bill', fam: 'craft', title: 'Fair bill', how: 'Prove a job for no more than the par bill.', tiers: [1, 10, 40], value: function (A) { return A.n.fairBill || 0; } },
+  { id: 'fair-bill', fam: 'craft', title: 'Fair bill', how: 'Prove a job for the fair bill or less.', tiers: [1, 10, 40], value: function (A) { return A.n.fairBill || 0; } },
   { id: 'no-comebacks', fam: 'craft', title: 'No comebacks', how: 'Prove jobs in a row without a customer coming back.', tiers: [5, 20, 60], value: function (A) { return A.n.cleanBest || 0; } },
   { id: 'no-cannon', fam: 'craft', title: 'No guesswork swaps', how: 'Solve jobs in a row without swapping a whole module.', tiers: [5, 15, 40], value: function (A) { return A.n.noSwapBest || 0; } },
   { id: 'good-ear', fam: 'senses', title: 'Good ear', how: 'Listen to the machine, then prove the job.', tiers: [1, 10, 30], value: function (A) { return A.n.ear || 0; } },
@@ -68,7 +68,7 @@ var ACH = [
   { id: 'set-money', fam: 'career', title: 'Balanced books', how: 'Prove every job in Money at home.', value: function () { return achSetDone('money'); } },
   { id: 'set-forms', fam: 'career', title: 'Red tape cutter', how: 'Prove every job in Offices and forms.', value: function () { return achSetDone('forms'); } },
   { id: 'came-back', fam: 'surprise', surprise: true, title: 'Back again', hint: 'Some fixes do not last.', how: 'Have a customer come back, then prove the real cause.', value: function (A) { return { n: A.n.cameBack ? 1 : 0, of: 1 }; } },
-  { id: 'lucky-read', fam: 'surprise', surprise: true, title: 'Lucky read', hint: 'Par is a guarantee, not a floor.', how: 'Prove a job in fewer tests than par.', value: function (A) { return { n: A.n.underPar ? 1 : 0, of: 1 }; } },
+  { id: 'lucky-read', fam: 'surprise', surprise: true, title: 'Lucky read', hint: 'Par is always enough. Sometimes fewer will do.', how: 'Prove a job in fewer tests than par.', value: function (A) { return { n: A.n.underPar ? 1 : 0, of: 1 }; } },
   { id: 'night-shift', fam: 'surprise', surprise: true, title: 'Night shift', hint: 'Some repairs happen when the town is asleep.', how: 'Prove a job between midnight and five in the morning.', value: function (A) { return { n: A.n.night ? 1 : 0, of: 1 }; } }
 ];
 // Every other written set gets its career medal too, placed with the others, named from ACH_SET_TITLES (or after the

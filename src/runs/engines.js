@@ -32,11 +32,11 @@
     ],
     rules: [
       { k: 'gap', a: 'soak', b: 'build', max: 0, loss: 2, why: 'Out of the bath, the carburetor gets blown dry and built right away. Cleaner left to dry in the jets leaves a film that narrows them again.' },
-      { k: 'by', a: 'load', t: 11, loss: 3, why: 'The owner collects at 2:50 to beat the storm.' }
+      { k: 'by', a: 'load', t: 11, loss: 3, why: 'The owner picks it up at 2:50 to beat the storm.' }
     ],
     faults: [
-      { id: 'gas', name: 'The owner\'s gas was stale too', k: 'bad', stock: 'gas', loss: 4, why: 'Last year\'s gas has lost its light ends and taken on water. It starts hard and varnishes the clean jets again.' },
-      { id: 'kit', name: 'The kit needle did not fit the seat', k: 'bad', stock: 'kit', loss: 3, why: 'A generic needle that does not match the seat lets the bowl overfill. It runs rich, floods, and comes back.' }
+      { id: 'gas', name: 'The owner\'s gas was stale too', k: 'bad', stock: 'gas', loss: 4, why: 'Last year\'s gas has lost the part that burns easily and taken on water. It starts hard and gums up the clean jets again.' },
+      { id: 'kit', name: 'The kit needle did not fit the seat', k: 'bad', stock: 'kit', loss: 3, why: 'A generic needle that does not match the seat lets the bowl overfill. The engine floods, and it comes back to you.' }
     ],
     checks: [
       { id: 'sniff', name: 'Sniff the owner\'s can', dur: 0, cost: 0, line: 'Open it and smell.', reads: { '': 'A strong smell of gas.', gas: 'A strong smell of gas.' } },
@@ -69,7 +69,7 @@
       { id: 'cover', name: 'Starter and shroud off', on: ['you'], dur: 1, line: 'Four bolts, and the flywheel is in the open.' },
       { id: 'warm', name: 'Warm the flywheel hub', on: ['mow'], dur: 2, after: ['cover'], line: 'A heat gun on a stand, the gas tank off and well away. It looks after itself.' },
       { id: 'pull', name: 'Pull the flywheel', on: ['you', 'mow'], dur: 1, after: ['warm'], line: 'A puller on the hub, turned in evenly until it pops.' },
-      { id: 'key', name: 'New key, wheel back on', on: ['you'], dur: 2, after: ['pull'], uses: ['key'], line: 'Both tapers wiped clean and dry, the key in its slot, the nut to the maker\'s number.' },
+      { id: 'key', name: 'New key, wheel back on', on: ['you'], dur: 2, after: ['pull'], uses: ['key'], line: 'Both tapers wiped clean and dry, the key in its slot, the nut tightened to the maker\'s number.' },
       { id: 'run', name: 'Start it and let it run', on: ['mow'], dur: 1, after: ['key', 'blade'], line: 'Tank and shroud back on, plug wire on, ten minutes at full speed.' },
       { id: 'oil', name: 'Change the oil', on: ['you'], dur: 1, after: ['run'], uses: ['oil'], line: 'Tipped over a pan, then filled to the mark.' }
     ],
@@ -77,7 +77,7 @@
       { k: 'first', a: 'plug', b: 'blade', loss: 3, why: 'Turn the blade by hand and you turn the engine. With the plug wire on, it can fire once, and once is enough to take fingers.' },
       { k: 'gap', a: 'warm', b: 'pull', max: 0, loss: 2, why: 'The hub lets go because it is hotter than the shaft inside it. Leave it ten minutes and both are the same heat, and it grips again.' },
       { k: 'gap', a: 'run', b: 'oil', max: 1, loss: 2, why: 'A hard stop can shake metal and dirt loose inside. Drained hot, the oil carries it out. Let it cool and it settles on the bottom and stays.' },
-      { k: 'by', a: 'oil', t: 12, loss: 3, why: 'The owner collects at noon to finish the yard before rain.' }
+      { k: 'by', a: 'oil', t: 12, loss: 3, why: 'The owner picks it up at noon to finish the yard before rain.' }
     ],
     faults: [
       { id: 'hard', name: 'The key was cut from steel', k: 'bad', stock: 'key', loss: 5, why: 'The maker\'s key is soft on purpose. It gives way when the blade stops dead, so the crankshaft does not have to. With a hard one in there, the next stump bends the crank and the mower is scrap.' },
@@ -126,7 +126,7 @@
       { k: 'by', a: 'run', t: 12, loss: 3, why: 'The guide puts the boat in at 10:00 with a party aboard.' }
     ],
     faults: [
-      { id: 'lean', name: 'The premix was short of oil', k: 'bad', stock: 'fuel', loss: 5, why: 'The deckhand mixed it at half the oil. A two-stroke gets its oil from the fuel: lean on oil, it scores its pistons on the first long run.' },
+      { id: 'lean', name: 'The premix was short of oil', k: 'bad', stock: 'fuel', loss: 5, why: 'The deckhand mixed it at half the oil. A two-stroke gets its oil from the fuel: with too little, it scores its pistons on the first long run.' },
       { id: 'set', name: 'The spare impeller had taken a set', k: 'bad', stock: 'imp', loss: 4, why: 'Rubber vanes that sat bent for seasons stay bent and crack at the root. It pumps at the dock, then a vane breaks off at speed.' },
       { id: 'cold', name: 'The gear oil was cold and thick', k: 'slow', lane: 'pan', add: 4, why: 'In a cold shop, gear oil runs out like honey. The drain took an hour instead of twenty minutes.' }
     ],
@@ -218,18 +218,18 @@
       { id: 'boot', name: 'The intake boot is cracked', k: 'cause', when: ['hot'], tries: 2, fix: ['boot'], loss: 8,
         why: 'A crack in the rubber between carb and cylinder opens as it warms and shakes. It lets in air just like a bad seal. Until the boot is replaced, it comes back.' },
       { id: 'carb', name: 'The new carb meters lean', k: 'cause', when: ['hot'], fix: ['carb'], loss: 8,
-        why: 'A cheap carb with a stiff metering diaphragm feeds too little fuel once warm, whatever the screws say. Until a good carb goes on, it comes back.' }
+        why: 'A cheap carb with a stiff metering diaphragm feeds too little fuel once warm, however the screws are set. Until a good carb goes on, it comes back.' }
     ],
     cases: [['seal'], ['boot'], ['carb']],
     checks: [
       { id: 'vac', name: 'Vacuum test the case, cold', dur: 1, cost: 10, line: 'Carb and muffler blocked off, 0.5 bar pulled on the case, the needle watched for 20 seconds.',
         reads: { '': 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.', seal: 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.', boot: 'Pulled to 0.5 bar; still above 0.45 after 20 seconds.' } },
       { id: 'tach', name: 'Cut warm with a tach on it', dur: 1, cost: 5, again: 2, adds: ['hot'], line: 'Ten minutes cutting a log, then the tach read at idle and in the cut.',
-        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', carb: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } },
+        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and keeps changing; it bogs in the cut.', boot: 'Idle climbs to 4,000 and keeps changing; it bogs in the cut.', carb: 'Idle climbs to 4,000 and keeps changing; it bogs in the cut.' } },
       { id: 'spray', name: 'Mist cleaner round it, warm', dur: 1, cost: 5, again: 2, adds: ['hot'], line: 'Warmed up and idling, carb cleaner misted at each seal and joint in turn, one ear on the revs.',
-        reads: { '': 'The revs never change wherever you mist.', seal: 'The revs jump when you mist behind the flywheel.', boot: 'The revs jump when you mist round the carb mount.' } },
+        reads: { '': 'The revs never change wherever you mist.', seal: 'The revs jump when you mist behind the flywheel.', boot: 'The revs jump when you mist around the carb mount.' } },
       { id: 'swap', name: 'Cut warm on the known-good carb', dur: 2, cost: 10, adds: ['hot'], line: 'The shop saw\'s carb installed and set, then ten minutes of hard cutting and the tach.',
-        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and hunts; it bogs in the cut.', boot: 'Idle climbs to 4,000 and hunts; it bogs in the cut.' } }
+        reads: { '': 'Idles at 2,800 and holds 12,500 in the cut.', seal: 'Idle climbs to 4,000 and keeps changing; it bogs in the cut.', boot: 'Idle climbs to 4,000 and keeps changing; it bogs in the cut.' } }
     ],
     how: ['Why a leak looks like the carb', 'A two-stroke breathes through its crankcase, so the case must be airtight. Air leaking in at a seal or the intake boot leans the mix, and a lean saw races, bogs and will not hold a tune, just like a bad carb. A seal can hold cold and leak only hot, so a cold leak test may pass. Test it warm, mist cleaner at each joint and listen for the revs, or try a carb you know is good. A tune that holds after a warm cut is the proof.']
   });
@@ -260,7 +260,7 @@
       { k: 'by', a: 'back', t: 8, loss: 2, why: 'The owner took the morning off work and has to leave by 10:45.' }
     ],
     faults: [
-      { id: 'coil', name: 'The new coil opens when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['coil'], loss: 8,
+      { id: 'coil', name: 'The new coil cuts out when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['coil'], loss: 8,
         why: 'A cheap coil can be bad from new. The fine wire inside parts as it heats and closes as it cools, so by the time anyone has the tester out, the spark is back.' },
       { id: 'wire', name: 'The stop wire rubs on the shroud', k: 'cause', when: ['hot'], tries: 2, fix: ['wire'], loss: 8,
         why: 'The key stops the engine by grounding this wire. Its cover is worn through under the shroud, and once it is hot and soft the bare copper touches metal. The engine thinks you turned the key off.' },

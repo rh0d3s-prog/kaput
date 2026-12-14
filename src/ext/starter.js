@@ -50,7 +50,7 @@ function stStepsHTML(g) {
 }
 // The goal in one line, above the board. On a phone it is the only how-to on the bench (the empty tray is hidden).
 function stVerdictLine(g) {
-  return 'Tap a part. Looking is free; a ' + sigToolWords(g.rig, 'meter') + ' reading costs one test. Fix the part that failed when you are sure.' +
+  return 'Tap a part. Looking is free; ' + sigArt(sigToolWords(g.rig, 'meter')) + ' reading costs one test. Fix the part that failed when you are sure.' +
     ((g.rig.modules || []).length ? ' A shaded box is a closed unit: tap it for its test points.' : '');
 }
 

@@ -28,7 +28,7 @@ T.hash('#full-cooking');
 T.click('run-start', { id: 'fj-ck-steak' });
 app.run.G = R.newGame(app.run.C, 1);
 T.sane('play');
-T.expect(/Judged on <b>Taste<\/b>/.test(T.html()), 'the ticket says what the job is judged on');
+T.expect(/Scored on <b>taste<\/b>/.test(T.html()), 'the ticket says what the job is judged on');
 T.expect(T.html().includes('data-act="run-hint"'), 'grade 4 has a hint');
 // panels: open each, close by the x act, by Escape, and by a click outside; nothing changes
 for (const s of ['card', 'stock', 'checks']) {

@@ -43,7 +43,7 @@
     'hmn-cutoff': ['Right total, wrong year',
       'Auditors call it cutoff: each sale must be counted in the period it happened. A shop closes its card sales in one batch at the end of the day. If the batch closes after midnight, the card company dates it the next day, and nobody notices, because over a month the totals still match.\n\n' +
       'Here the card machine was set to close its batch at two in the morning. Every day of card sales was counted a day late, and the sales of December 31 landed in January. The cash side was on time, which is why the two had to be followed one at a time.\n\n' +
-      'An amount check asks how much. A cutoff check asks when. An auditor takes a few days on each side of the line and follows them all the way to the bank.']
+      'An amount check asks how much. A cutoff check asks when. An auditor takes a few days on each side of December 31 and follows them all the way to the bank.']
   };
   function job(id, says, rig, more) {
     rig.skin = 'process'; if (!rig.modules) rig.modules = [];
@@ -61,7 +61,7 @@
         p('not', 5, 2, 'Backup card', [4]), p('load', 6, 3, 'Card fees', [5]), p('or', 6, 1, 'Dues desk', [4, 5]), p('load', 7, 1, 'Dues paid', [7])],
       fault: [2, 'dead'],
       manual: {
-        system: 'Each month the club asks the member\'s bank for the dues, using what the family wrote down when they joined. The money comes to the club bank, and the dues desk marks the family paid. If nothing arrives, the card on file is charged in its place, and the card company adds a fee. The dues desk counts the money either way.',
+        system: 'Each month the club draws the dues from the member\'s bank, using what the family wrote down when they joined. The money comes to the club bank, and the dues desk marks the family paid. If nothing arrives, the card on file is charged in its place, and the card company adds a fee. The dues desk counts the money either way.',
         modules: {},
         parts: { 0: 'Member bank: where the family keeps its money.', 1: 'Member form: the account details the family gave when they joined.', 2: 'Routing number: tells the draw which bank to go to.',
           3: 'Draw file: the list of draws the club sends out each month.', 4: 'Club bank: takes in the draws that arrive.', 5: 'Backup card: charged only in a month when no draw arrives.',
@@ -99,12 +99,12 @@
           3: 'Tax estimate: what the loan company expects the next property tax bill to be.', 4: 'Yearly review: sets the monthly share for the year ahead.', 5: 'Escrow account: holds the money until the bills come.',
           6: 'Insurance bill: goes out to the insurance company once a year.', 7: 'Home policy: how much of the insurance got paid.', 8: 'Tax bill: goes out to the town twice a year.', 9: 'Property tax: how much of the tax got paid.',
           10: 'Flood bill: a second insurance bill on the same account.', 11: 'Flood cover: off, the couple do not need it.', 12: 'Flood policy: the flood insurance, if it is in use.' },
-        notes: ['Tip: when the same gap comes back after it was filled, go upstream. Something sets how much goes in.',
+        notes: ['Tip: when the same gap comes back after it was filled, look further back. Something sets how much goes in.',
           'Symptom: two bills come up low and the monthly payment is right. Look at what the two bills share, and at what else draws on it.'] } }),
 
     // 4. The two registers do the same job, so the front one shows what the garden one does differently.
     job('hmn-garden', [['Garden tax', 'flickering'], ['Front tax', 'steady'], ['Garden sales', 'steady']], { title: 'The register she replaced',
-      story: 'Garden sales tie out every night, but Garden tax is patchy and never adds up. Front tax is perfect. I bought a new register for the garden center and it does the same thing.',
+      story: 'Garden sales add up every night, but Garden tax is patchy and never adds up. Front tax is perfect. I bought a new register for the garden center and it does the same thing.',
       parts: [p('supply', 0, 1, 'Price list'), p('wire', 1, 1, 'Store server', [0]), p('wire', 2, 0, 'Front items', [1]), p('wire', 3, 0, 'Front rate', [2]), p('wire', 4, 0, 'Front close', [3]), p('load', 5, 0, 'Front tax', [4]),
         p('wire', 2, 2, 'Garden register', [1]), p('meter', 3, 3, 'Garden sales', [6]), p('wire', 3, 2, 'Garden items', [6]), p('wire', 4, 2, 'Garden rate', [8]), p('wire', 5, 2, 'Garden close', [9]), p('load', 6, 2, 'Garden tax', [10])],
       fault: [8, 'gappy'], compare: 1,
@@ -114,7 +114,7 @@
         parts: { 0: 'Price list: every price in the store, kept by the owner.', 1: 'Store server: sends the prices to both registers.', 2: 'Front items: the front register\'s list of what kind of goods each thing is.', 3: 'Front rate: the tax rate in the front register.',
           4: 'Front close: totals the front register at night.', 5: 'Front tax: the tax the front register says it collected.', 6: 'Garden register: rings up plants, soil and pots.', 7: 'Garden sales: the day\'s sales out there, before tax.',
           8: 'Garden items: the garden register\'s list of what kind of goods each thing is.', 9: 'Garden rate: the tax rate in the garden register.', 10: 'Garden close: totals the garden register at night.', 11: 'Garden tax: the tax the garden register says it collected.' },
-        notes: ['Tip: two machines that do the same work are a test you already own. Set a point on one against the same point on the other.',
+        notes: ['Tip: two machines that do the same work are a test you already own. Check the same step on both and compare.',
           'Symptom: the sales are steady and the tax on them is patchy. A quick count will look fine, so follow the flow closely.'] } }),
 
     // 5. Paid once, counted twice: the entry sits in the closing file, which has to be opened.
@@ -132,7 +132,7 @@
           8: 'Report file: pulls the month\'s figures for the vets.', 9: 'Lab expense: what the report says the lab cost in April.' },
         notes: ['Tip: the bank shows what was paid and the report shows what was counted. Read what leaves a closed file before you unlock it.',
           'Symptom: the payments are right and the cost is far too large. Look at the side of the books that never touches the bank.'] } },
-      { questions: [['Did the lab raise its prices?', 'No. I have the April invoices here and they look like any other month.'], ['Who closed the books?', 'A temp. She was quick, and she left a note that everything tied to the bank.']] }),
+      { questions: [['Did the lab raise its prices?', 'No. I have the April invoices here and they look like any other month.'], ['Who closed the books?', 'A temp. She was quick, and she left a note that everything matched the bank.']] }),
 
     // 6. A yearly check with no complaint: every amount is right, and only a close look at the timing can tell.
     job('hmn-cutoff', [['Cash deposits', 'flickering'], ['Card deposits', 'flickering']], { title: 'Year end at the gift shop',

@@ -241,8 +241,8 @@
   R.add({
     id: 'fj-ec-flicker', shop: 'electronics', grade: 6,
     title: 'A gray bar, and a new screen already',
-    story: 'A big phone shows a gray bar along the top now and then, and it stops taking taps. Another counter put in a new screen. It came back in three days. The owner is here at 5:00.',
-    scene: 'The owner carries the phone in a back pocket and has sat on it more than once. On your counter it works perfectly. The other counter\'s note says "Screen replaced, all touch tests passed." You have a screen you know is good, a hot-air station, a microscope and the afternoon.',
+    story: 'A big phone shows a gray bar along the top now and then, and it stops taking taps. Another shop put in a new screen. It came back in three days. The owner is here at 5:00.',
+    scene: 'The owner carries the phone in a back pocket and has sat on it more than once. On your counter it works perfectly. The other shop\'s note says "Screen replaced, all touch tests passed." You have a screen you know is good, a hot-air station, a microscope and the afternoon.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 840 }, ticks: 14,
     words: { card: 'Job card', stock: 'Parts drawer', checks: 'Tests' },
@@ -264,7 +264,7 @@
       { id: 'worn', name: 'A damaged screen socket', k: 'cause', when: ['flex'], fix: ['sock'], loss: 8,
         why: 'The socket on the board was bent when the last screen went in. Lying flat, its pins touch. When the frame bends, two of them let go, and the screen loses its picture and its touch.' },
       { id: 'dud', name: 'The new screen bad from new', k: 'cause', when: ['flex'], tries: 2, fix: ['glass'], loss: 8,
-        why: 'The other counter\'s screen has a cracked lead in its flat cable. It passes a test on the counter and quits when the cable moves.' }
+        why: 'The other shop\'s screen has a cracked lead in its flat cable. It passes a test on the counter and quits when the cable moves.' }
     ],
     cases: [['crack'], ['worn'], ['dud']],
     checks: [
@@ -277,6 +277,6 @@
       { id: 'loan', name: 'Twist it with your own screen', on: ['you', 'phone'], dur: 1, cost: 10, again: 2, adds: ['flex'], line: 'The screen you know is good, plugged in loose, and the same twist.',
         reads: { '': 'No bar, and every tap lands.', crack: 'A gray bar flickers along the top and taps stop landing.', worn: 'A gray bar flickers along the top and taps stop landing.' } }
     ],
-    how: ['Why a phone can pass every test on the counter', 'A counter is flat and a pocket is not. Solder joints that have cracked still touch while the phone lies still, so every test passes, and the trouble comes back with the first bend. So twist the phone gently while you test. Then change one thing at a time: if a screen you trust does it too, the trouble is on the board. Pressing on a chip that goes quiet points under that chip. It is a test and not a repair: the joint lets go again as soon as you do.']
+    how: ['Why a phone can pass every test on the counter', 'A counter is flat and a pocket is not. Solder joints that have cracked still touch while the phone lies still, so every test passes, and the trouble comes back with the first bend. So twist the phone gently while you test. Then change one thing at a time: if a screen you trust does it too, the trouble is on the board. If pressing on a chip stops the trouble, look under that chip. Pressing is a test and not a repair: the joint lets go again as soon as you do.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

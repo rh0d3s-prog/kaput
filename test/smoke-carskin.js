@@ -8,7 +8,7 @@ const dir = path.join(__dirname, '..', 'src', 'sigpacks');
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(path.join(dir, f));
 const H = require('./harness.js'), boot = o => H.boot(Object.assign({ manAll: true }, o || {}));
 // A reading in the part's own words (src/ext/signal-tools.js: a fuel pump reads fuel pressure, not voltage).
-const WB = require('./harness.js').boot({ ext: 'window.__w = sigWords; window.__tl = sigTypeLineFor;' }).sandbox, WORDS = WB.__w, TYPELINE = WB.__tl;
+const WB = require('./harness.js').boot({ ext: 'window.__w = sigWords; window.__tl = sigTypeLineFor; window.__dw = sigDevWord;' }).sandbox, WORDS = WB.__w, TYPELINE = WB.__tl, LOOK = WB.__dw;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const money = n => '$' + n.toLocaleString('en-US');
 
@@ -51,7 +51,7 @@ for (const jb of garage.jobs) {
   T.expect(stamp() === 'Proven', jb.id + ': the line proves it, got ' + stamp());
   const b = S.billOf(jb.rig, line);
   T.expect(h.includes('<tr class="sum"><td>Total</td><td>' + money(b.total) + '</td></tr>'), jb.id + ': the bill card total is ' + money(b.total));
-  T.expect(h.includes('Fair bill: the proof budget and this repair</td><td>' + money(v.parBill.fair.total) + '<') && h.includes('Proof budget: the most that proving it can cost</td><td>' + money(v.parBill.diag.total) + '<'), jb.id + ': the fair bill is ' + money(v.parBill.fair.total));
+  T.expect(h.includes('Fair bill: the test budget plus this repair</td><td>' + money(v.parBill.fair.total) + '<') && h.includes('Test budget: the most you need to spend to be sure</td><td>' + money(v.parBill.diag.total) + '<'), jb.id + ': the fair bill is ' + money(v.parBill.fair.total));
   if (v.swapBill) T.expect(h.includes('Swapping ' + esc(jb.rig.modules[v.swapBill.m].name) + ' instead</td><td>' + money(v.swapBill.total) + '<'), jb.id + ': the swap bill is shown');
   else T.expect(!h.includes(' instead</td>'), jb.id + ': no swap line when no module holds the fault');
   T.expect(/class="sig-face"/.test(h) && /Delighted|Happy|Grumbling|Furious/.test(h), jb.id + ': the customer has a face');
@@ -67,7 +67,7 @@ for (const jb of garage.jobs) {
   T.expect(h.includes('<p class="sig-scene">' + esc(jb.scene) + '</p>'), jb.id + ': the scene is on the ticket');
   const now = (/<section class="sig-now">[\s\S]*?<\/section>/.exec(h) || [''])[0];
   const rd = S.readings(S.newGame(C));
-  rd.free.forEach(x => T.expect(now.includes('<b>' + esc(P[x.p].n) + '</b> <span class="chip">' + esc(P[x.p].t === 'meter' ? 'reads ' + W.chip[x.coarse >> 1] : W.glow[x.coarse >> 1])), jb.id + ': On the bench now says what ' + P[x.p].n + ' shows'));
+  rd.free.forEach(x => T.expect(now.includes('<b>' + esc(P[x.p].n) + '</b> <span class="chip">' + esc((P[x.p].t === 'meter' ? 'reads ' : '') + LOOK(jb.rig.skin, P[x.p], x.coarse))), jb.id + ': On the bench now says what ' + P[x.p].n + ' shows'));
   T.expect(!/should|healthy|expected|suspect|cleared/i.test(now.replace(/<[^>]*>/g, ' ')), jb.id + ': On the bench now never compares with a healthy system');
   // A load picked on the bench says what its reading tells you.
   const load = rd.free.find(x => P[x.p].t === 'load');
@@ -76,7 +76,7 @@ for (const jb of garage.jobs) {
   // After the job: why it looked that way.
   v.line.concat([{ k: 'fix', p: cul.p, mode: cul.mode }]).forEach(doAct);
   h = T.html();
-  T.expect(h.includes('<h3>Why it looked that way</h3>') && h.includes(esc(P[cul.p].n) + '</b>'), jb.id + ': the result explains why it looked that way, from the fault');
+  T.expect(h.includes('<h3>What else it affected</h3>') && h.includes(esc(P[cul.p].n) + '</b>'), jb.id + ': the result says what else the fault affected');
   T.expect(!h.includes('class="sig-now"'), jb.id + ': On the bench now is gone once the job is over');
   T.expect(/<section class="sig-move" aria-label="The move"><p class="eyebrow">The move this job teaches<\/p><h3>[^<]+<\/h3>/.test(h) && /You have proven \d+ jobs? with this move/.test(h), jb.id + ': the result names the move and counts it');
   T.sane('explain ' + jb.id);

@@ -18,7 +18,7 @@
     jobs: [
       // A pressure-balancing shower valve gives only as much as its weaker side, so a cold-side stop starves a hot shower.
       job({ id: 'hpl-shower', grade: 3, move: 'ports', says: [['Shower', 'dim'], ['Sink hot', 'steady'], ['Sink cold', 'steady']],
-        scene: 'An apartment on the second floor of a four-unit building. The bathroom was tiled again in the spring, and the same shower valve went back in the wall behind the new tile. The shower has been feeble ever since, at every setting of the handle, though it gets plenty hot. The tenants in the other three units have no complaint. The handle and the round plate behind it come off with two screws.',
+        scene: 'An apartment on the second floor of a four-unit building. The bathroom was retiled in the spring, and the same shower valve went back in the wall behind the new tile. The shower has been feeble ever since, at every setting of the handle, though it gets plenty hot. The tenants in the other three units have no complaint. The handle and the round plate behind it come off with two screws.',
         rig: { title: 'The feeble shower in 2B',
           story: 'The shower only dribbles, hot or cold. The sink hot and the sink cold beside it are strong. I put a new head on and nothing changed, so the pipe in the wall must be full of scale.',
           parts: [p('supply', 0, 2, 'House main'), p('wire', 1, 1, 'Water heater', [0]), p('wire', 2, 1, 'Hot riser', [1]), p('wire', 2, 3, 'Cold riser', [0]),
@@ -34,38 +34,38 @@
               9: 'Shower pipe: from the valve up the wall to the head.', 10: 'Shower: flow at the head.' },
             notes: ['Tip: a part that evens out two sides is only as good as the side with less. Read both sides before you blame it.',
               'The round plate behind the handle hides the whole valve. Nothing in the tile has to come off to reach it.'] } },
-        questions: [{ q: 'What was done in the spring?', a: 'New tile. They had the valve apart for a day so the tile would go around it.' }, { q: 'Is it poor on cold alone?', a: 'Poor everywhere on the dial, and it still gets hot.' }],
+        questions: [{ q: 'What was done in the spring?', a: 'New tile. They had the valve apart for a day so the tile would go around it.' }, { q: 'Is it any better on cold alone?', a: 'No, the same at every setting. It still gets hot.' }],
         how: { h: 'Why a cold-side screw can starve a hot shower',
           b: 'Many shower valves have two small stops inside, one for hot and one for cold. They let a plumber service the valve without shutting off the whole unit. Behind them a balancing part keeps hot and cold even, so a flushed toilet does not scald anyone. It does that by holding the stronger side down to the weaker.\n\n' +
-            'The tile crew had turned both stops in and opened only one all the way. The cold side came in weak, so the valve held the hot back too, and the whole shower was feeble at every setting. The strong sink cleared both risers.\n\n' +
-            'Before you cut tile, take the handle off and back both stops out fully. It costs two screws and five minutes.' } }),
+            'The tile crew had closed both stops and later opened only one all the way. The cold side came in weak, so the valve held the hot back too, and the whole shower was feeble at every setting. The strong sink showed that both risers were fine.\n\n' +
+            'Before you cut tile, take the handle off and open both stops fully. It costs two screws and five minutes.' } }),
 
       // Resin beads from a softener: the one branch before it runs clean.
-      job({ id: 'hpl-specks', grade: 3, move: 'shape', says: [['Kitchen tap', 'flickering'], ['Bath tap', 'flickering'], ['Hose bib', 'steady']],
-        scene: 'A farmhouse on its own well, with all the equipment lined up along one basement wall. The inside taps cough and spit, and the faucet screens plug up every two weeks with hard little specks. The hose bib by the basement door fills a bucket without a hiccup. A salesman has left a quote for a deeper well. The softener is fourteen years old and takes a bag of salt a month.',
+      job({ id: 'hpl-specks', grade: 3, move: 'shape', says: [['Kitchen tap', 'flickering'], ['Bath tap', 'flickering'], ['Outside faucet', 'steady']],
+        scene: 'A farmhouse on its own well, with all the equipment lined up along one basement wall. The inside taps cough and spit, and the faucet screens plug up every two weeks with hard little specks. The outside faucet by the basement door fills a bucket without a hiccup. A salesman has left a quote for a deeper well. The softener is fourteen years old and takes a bag of salt a month.',
         rig: { title: 'Specks in every faucet',
-          story: 'The kitchen tap and the bath tap sputter, and there are specks in the screens every time I clean them. The hose bib runs fine. The well is pulling sand, so I guess we drill deeper.',
-          parts: [p('supply', 0, 2, 'Well pump'), p('wire', 1, 2, 'Pressure tank', [0]), p('load', 2, 0, 'Hose bib', [1]), p('wire', 2, 2, 'Filter housing', [1]), p('wire', 3, 2, 'Water softener', [3]),
+          story: 'The kitchen tap and the bath tap sputter, and there are specks in the screens every time I clean them. The outside faucet runs fine. The well is pulling sand, so I guess we drill deeper.',
+          parts: [p('supply', 0, 2, 'Well pump'), p('wire', 1, 2, 'Pressure tank', [0]), p('load', 2, 0, 'Outside faucet', [1]), p('wire', 2, 2, 'Filter housing', [1]), p('wire', 3, 2, 'Water softener', [3]),
             p('wire', 4, 2, 'House line', [4]), p('load', 5, 1, 'Kitchen tap', [5]), p('wire', 5, 3, 'Bath line', [5]), p('load', 6, 3, 'Bath tap', [7])],
           modules: [], fault: [4, 'noisy'],
           manual: {
-            system: 'The well pump fills the pressure tank, and the tank feeds the house between pump runs. The hose bib tees off right after the tank, so the garden gets raw well water. Everything for the house goes through a filter, then a tank of resin that takes out the hardness, then the house line.',
+            system: 'The well pump fills the pressure tank, and the tank feeds the house between pump runs. The outside faucet tees off right after the tank, so the garden gets raw well water. Everything for the house goes through a filter, then a tank of resin that takes out the hardness, then the house line.',
             modules: {},
-            parts: { 0: 'Well pump: the pump down the well.', 1: 'Pressure tank: holds water under pressure between pump runs.', 2: 'Hose bib: the outside tap, ahead of all the treatment.', 3: 'Filter housing: a sediment filter in a clear bowl.',
+            parts: { 0: 'Well pump: the pump down the well.', 1: 'Pressure tank: holds water under pressure between pump runs.', 2: 'Outside faucet: on the outside wall, ahead of all the treatment.', 3: 'Filter housing: a sediment filter in a clear bowl.',
               4: 'Water softener: a tall tank of tiny resin beads that take the hardness out of the water.', 5: 'House line: the main pipe to the rooms.', 6: 'Kitchen tap: flow at the kitchen faucet.', 7: 'Bath line: up to the bathroom.', 8: 'Bath tap: flow at the bathroom faucet.' },
-            notes: ['Tip: two outlets with the same trouble share something. One outlet without it tells you where the trouble has not got to yet.',
+            notes: ['Tip: two outlets with the same trouble share something. One outlet without it tells you where the water is still good.',
               'A flow recorder shows how the water comes, not only how much. Air and grit do not look the same on it.'] } },
         questions: [{ q: 'What do the specks look like?', a: 'Like sand, I guess. I rinse them down the sink.' }, { q: 'Is the hose ever bad?', a: 'Never. We fill the stock tank with it.' }],
         how: { h: 'When the grit comes from the equipment',
           b: 'A water softener is a tank of small plastic resin beads. Water goes down through them, gives up its hardness and leaves by a tube with a fine basket at the bottom. The basket is the only thing that keeps the beads in the tank.\n\n' +
-            'Old baskets crack. Then beads leave with the water, pack the faucet screens and make the taps spit. The hose bib, before the softener, ran clean, so the well was not sending sand. Rub a speck between two fingers: resin beads are round and amber and crush like fish eggs, while sand is hard and gritty.\n\n' +
+            'Old baskets crack. Then beads leave with the water, pack the faucet screens and make the taps spit. The outside faucet, before the softener, ran clean, so the well was not sending sand. Rub a speck between two fingers: resin beads are round and amber and crush like fish eggs, while sand is hard and gritty.\n\n' +
             'The usual cure is a new basket and fresh resin, or a new softener at this age. Put the softener on bypass meanwhile and flush every faucet.' } }),
 
       // Two pumps feed one header. The stronger one hides the other until the night schedule leaves it alone.
       job({ id: 'hpl-condo', grade: 4, move: 'flip', says: [['Sixth floor', 'dim'], ['Gym showers', 'dim'], ['Lobby sink', 'steady']],
         scene: 'The pump room of a six-story condo building, a little after eleven at night. Two booster pumps stand side by side, and a schedule shares the work: both run by day, and pump 2 runs alone at night. The complaints all come from people who get home late. The day engineer has tested the system three afternoons in a row and signed it off each time. Pump 2 was rebuilt in January.',
         rig: { title: 'No pressure after eleven',
-          story: 'After eleven at night the sixth floor and the gym showers barely run. The lobby sink, right off the street, is fine. Days are perfect. The engineer says the city drops its pressure at night.',
+          story: 'After eleven at night the sixth floor and the gym showers barely run. The lobby sink, right off the street, is fine. By day it is perfect. The engineer says the city drops its pressure at night.',
           parts: [p('supply', 0, 2, 'City main'), p('load', 1, 5, 'Lobby sink', [0]), p('switch', 1, 1, 'Selector 1', [0], { on: 0 }), p('switch', 1, 3, 'Selector 2', [0], { on: 1 }),
             p('buffer', 2, 1, 'Pump 1', [2]), p('buffer', 2, 3, 'Pump 2', [3]), p('wire', 3, 1, 'Check 1', [4]), p('wire', 3, 3, 'Check 2', [5]), p('wire', 4, 1, 'Shutoff 1', [6]), p('wire', 4, 3, 'Shutoff 2', [7]),
             p('or', 5, 2, 'Header', [8, 9]), p('wire', 6, 2, 'House riser', [10]), p('load', 7, 1, 'Sixth floor', [11]), p('load', 7, 3, 'Gym showers', [11])],
@@ -73,7 +73,7 @@
           manual: {
             system: 'City water feeds both pumps, and the lobby sink tees off before them. Each pump lifts the pressure and pushes through its own check valve and shutoff into a shared header, so water never runs backward through a resting pump. The header takes whichever side is stronger. One riser carries it up to the floors.',
             modules: { skid: 'Pump skid: the two pumps and their check valves on one steel base.' },
-            parts: { 0: 'City main: street water.', 1: 'Lobby sink: on street pressure, ahead of the pumps.', 2: 'Selector 1: the run selector for pump 1.', 3: 'Selector 2: the run selector for pump 2.',
+            parts: { 0: 'City main: street water.', 1: 'Lobby sink: on street pressure, ahead of the pumps.', 2: 'Selector 1: the on and off switch for pump 1.', 3: 'Selector 2: the on and off switch for pump 2.',
               4: 'Pump 1: lifts the water to building pressure.', 5: 'Pump 2: lifts the water to building pressure. Rebuilt in January.', 6: 'Check 1: one-way valve after pump 1.', 7: 'Check 2: one-way valve after pump 2.',
               8: 'Shutoff 1: hand valve between pump 1 and the header.', 9: 'Shutoff 2: hand valve between pump 2 and the header.',
               10: 'Header: the wide pipe both pumps feed.', 11: 'House riser: up through the floors.', 12: 'Sixth floor: flow at the top taps.', 13: 'Gym showers: flow in the gym.' },
@@ -81,7 +81,7 @@
         questions: [{ q: 'When was it tested?', a: 'Three times this week, always after lunch. It was perfect each time.' }, { q: 'What did the city say?', a: 'They say nothing changes at night.' }],
         how: { h: 'How a spare hides a problem',
           b: 'Buildings with two booster pumps usually rotate them, so neither wears out first. Both push into one header, each through a check valve, a flap that stops water from running back through a resting pump. With both pumps on, the good side does the work and nobody notices the other.\n\n' +
-            'The flap in the second check valve was hanging part way, with a piece of old gasket from the January rebuild caught in it. Pump 2 made full pressure, and little of it got to the header. By day pump 1 covered for it. At night there was no cover. The lobby sink proved the street.\n\n' +
+            'The flap in the second check valve was hanging part way, with a piece of old gasket from the January rebuild caught in it. Pump 2 made full pressure, and little of it got to the header. By day pump 1 covered for it. At night there was no cover. The lobby sink showed the street pressure was fine.\n\n' +
             'Test each pump alone, at the hour people complain. A gauge on both sides of the check valve tells a tired pump from a blocked way out.' } }),
 
       // A tankless heater that blames its flame, starved of air by its intake.
@@ -100,11 +100,11 @@
               4: 'Outside air: the air at the side wall.', 5: 'Intake duct: the plastic pipe from the side wall to the heater.', 6: 'Blower: pushes the air into the burner.', 7: 'Burner: mixes gas and air. It makes the heat the scarcer one allows.',
               8: 'House main: cold water for the house.', 9: 'Cold tap: flow at the cold handle.', 10: 'Inlet screen: a small strainer where cold water enters the heater.', 11: 'Heating coil: the copper coil over the flame. It needs heat and water.',
               12: 'Hot outlet: the pipe to the bathroom.', 13: 'Bath water: how warm the tub gets.' },
-            notes: ['Tip: a code names what the machine noticed. It does not name what caused it. List everything a flame needs.', 'The meter on a closed cabinet can still read every pipe that enters or leaves it.'] } },
+            notes: ['Tip: a code names what the machine noticed. It does not name what caused it. List everything a flame needs.', 'Even with the cabinet closed, you can test every pipe that enters or leaves it.'] } },
         questions: [{ q: 'What has been replaced?', a: 'The flame sensor. It worked for a day, then the same code came back.' }, { q: 'Has anything changed outside?', a: 'The landscaper was here two weeks ago. I have not been behind the house.' }],
         how: { h: 'A flame needs air as much as gas',
           b: 'A sealed tankless heater burns only outdoor air, drawn in through its own pipe. The control watches the flame through a sensor. When the flame is poor it cuts back or tries again, and it shows a flame code. It cannot tell you why the flame was poor.\n\n' +
-            'Here the intake pipe was half packed with hedge clippings and a nest. Too little air meant a poor flame, so the bath ran lukewarm. The gas side was proved by the range and by a gauge at the gas valve. The water side was proved at the inlet screen. Only the air was left.\n\n' +
+            'Here the intake pipe was half packed with hedge clippings and a nest. Too little air meant a poor flame, so the bath ran lukewarm. The range and a gauge at the gas valve showed that the gas was fine. A reading at the inlet screen showed the same for the water. Only the air was left.\n\n' +
             'Look at both pipes outside before you order parts. Keep plants a foot or more away, and have the heater checked for safe burning after a blockage.' } }),
 
       // Drain direction: the pump is the victim of the pipe it pushes into.
@@ -127,8 +127,8 @@
         questions: [{ q: 'What happened to the last pump?', a: 'It overheated, they said. It ran and ran.' }, { q: 'Does anything come back into the pit?', a: 'Not that I hear. It just takes forever to go down.' }],
         how: { h: 'What burns out a good pump',
           b: 'An ejector pump is built to run for seconds at a time. It stands in the waste it moves, and the waste keeps it cool. When the pit takes minutes to empty, the pump runs hot and wears out early.\n\n' +
-            'The pipe across the basement ceiling was hung almost flat. Solids had settled in it for six years until only a narrow way was left. Each new pump pushed against it, ran long and cooked itself. The kitchen sink cleared the main stack and the sewer. A camera or a flow test above the lid finds it without lifting the pump.\n\n' +
-            'Clear or re-pitch that run before a third pump goes in. Only waste and toilet paper belong in that pit: wipes, even the flushable kind, are what settles first.' } }),
+            'The pipe across the basement ceiling was hung almost flat. Solids had settled in it for six years until only a narrow way was left. Each new pump pushed against it, ran long and cooked itself. The kitchen sink showed that the main stack and the sewer were fine. A camera or a flow test above the lid finds it without lifting the pump.\n\n' +
+            'Clean out that pipe, or hang it with more slope, before a third pump goes in. Only waste and toilet paper belong in that pit: wipes, even the flushable kind, are what settles first.' } }),
 
       // A pressure test of a new shower wall before the tile: every outlet has to be run.
       job({ id: 'hpl-tile', grade: 4, move: 'every', says: [['Test gauge', 'steady']],

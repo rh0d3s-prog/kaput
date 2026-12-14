@@ -20,7 +20,7 @@ var SIG_FUEL = {
   levels: ['no fuel', 'low fuel pressure', 'normal fuel pressure', 'high fuel pressure'],
   modes: {
     dead: ['Blocked', 'Lets nothing through, whatever comes in: a clogged jet, a pinched line, a stuck float.', 'was blocked'],
-    weak: ['Restricted', 'Lets one step less through: varnish, dirt or a kink narrows the way.', 'was restricted'],
+    weak: ['Partly blocked', 'Lets one step less through: varnish, dirt or a kink narrows the way.', 'was partly blocked'],
     gappy: ['Air leak', 'Draws air now and then, so the flow has gaps.', 'had an air leak'],
     noisy: ['Surging', 'The flow surges and falls back. The amount stays the same.', 'was surging'],
     short: ['Leaking', 'Passes nothing on and drains the line that feeds it. Everything else on that line gets one step less.', 'was leaking'],
@@ -29,7 +29,7 @@ var SIG_FUEL = {
   types: {
     supply: ['Fuel tank', 'Where the fuel starts. It feeds a normal, steady supply to the parts after it.'],
     wire: ['Fuel path', sigCarry('fuel')],
-    switch: ['Fuel valve', 'A valve you open and shut. Open, it passes its input on unchanged; shut, it gives nothing.'] }
+    switch: ['Fuel valve', 'A valve you open and shut. Open, it passes on what it gets, unchanged; shut, it gives nothing.'] }
 };
 var SIG_PART_KINDS = {
   car: [
@@ -50,7 +50,7 @@ var SIG_PART_KINDS = {
       levels: ['no air', 'too little air', 'normal air', 'too much air'],
       modes: {
         dead: ['Blocked', 'Lets no air through, whatever comes in.', 'was blocked'],
-        weak: ['Restricted', 'Lets one step less air through.', 'was restricted'],
+        weak: ['Partly blocked', 'Lets one step less air through.', 'was partly blocked'],
         gappy: ['Vacuum leak', 'Draws stray air now and then, so the mix has gaps.', 'had a vacuum leak'] },
       types: { wire: ['Air path', sigCarry('air')] } }],
     [/\b(fuel tank|fuel line|fuel filter|fuel pump|fuel pressure|fuel valve|cap vent|carburetor|float bowl|float needle|inlet needle|inlet seat|main jet|metering|pickup filter|main pickup|reserve pickup|tap on|tap reserve|fuel tap|injectors?|governor|pump side|carb pump|fuel inlet|on setting|reserve setting)\b/i, SIG_FUEL],
@@ -84,7 +84,7 @@ var SIG_PART_KINDS = {
     [/\b(airframe ground|left contact|right contact|p-lead)$/i, {
       tool: ['ohmmeter', 'wiggle test'],
       levels: ['no path to ground', 'a poor path to ground', 'a good path to ground', 'a solid path to ground'],
-      modes: { dead: ['Open circuit', 'Passes no ground, whatever comes in: a broken wire or a contact that never closes.', 'had an open circuit'] },
+      modes: { dead: ['Open circuit', 'Passes no ground, whatever comes in: a broken wire or a contact that never closes.', 'had a break in it'] },
       types: { supply: ['Ground', 'The metal of the aircraft. It gives a good, steady ground to the parts after it.'], wire: ['Grounding wire', sigCarry('ground')] } }],
     [/\bmag$/i, {
       tool: ['spark tester', 'ignition scope'],
@@ -114,10 +114,10 @@ var SIG_PART_KINDS = {
         dead: ['Stalled', 'Does nothing, whatever comes in.', 'had stalled'],
         weak: ['Slipping', 'Works one step less than it should.', 'was slipping'],
         gappy: ['Catching', 'Catches now and then and misses, so what comes out has gaps.', 'kept catching'],
-        noisy: ['Juddering', 'Judders as it runs. How much it does stays the same.', 'was juddering'] },
+        noisy: ['Shaking', 'Shakes as it runs. How much it does stays the same.', 'was shaking'] },
       types: {
         wire: ['Drive', sigCarry('turning')],
-        limit: ['Overload cutout', 'A cutout with a setting. At or below it, it passes its input on unchanged; above it, it stops and restarts over and over, so what comes out is patchy at the same level.'] } }],
+        limit: ['Overload cutout', 'A cutout with a setting. At or below it, it passes on what it gets, unchanged; above it, it stops and restarts over and over, so what comes out is patchy. The level stays the same.'] } }],
     [/\bdissolve\b/i, { tool: ['finger rub', 'close look'], modes: { noisy: ['Grainy', 'Leaves sugar grains in what it passes on. The amount stays the same.', 'was left grainy'] } }],
     // Heat equipment, not the food in it: a pot of pasta is still tasted.
     [/\b(burner|knob|flame|gas|hob|pipe|governor|oven|dial|thermostat|element|heat|preheat|griddle|stone|proof box|door box|spare box|power|coil|kettle|water bath|freezer|valve)\b/i, {
@@ -143,10 +143,10 @@ var SIG_PART_KINDS = {
       tool: ['pressure gauge', 'week of readings'],
       levels: ['no water', 'too little water', 'enough water', 'too much water'],
       modes: {
-        weak: ['Restricted', 'Passes one step less water: grit, roots or a kink narrow the way.', 'was restricted'],
+        weak: ['Partly blocked', 'Passes one step less water: grit, roots or a kink narrow the way.', 'was partly blocked'],
         gappy: ['Leaking joint', 'A joint lets go now and then, so the flow has gaps.', 'had a leaking joint'],
         noisy: ['Surging', 'The flow surges up and down. The amount stays the same.', 'was surging'],
-        high: ['Overpressure', 'Passes one step more water than it gets.', 'was over pressure'] } }]
+        high: ['Overpressure', 'Passes one step more water than it gets.', 'had too much pressure'] } }]
   ],
   hvac: [
     [/\b(compressor|condenser coil|outdoor coil|a-coil|cooling coil|coil box|evaporator|line set|piston|discharge|filter drier|hose)\b/i, { tool: ['gauge set', 'data logger'] }],
@@ -175,7 +175,7 @@ var SIG_PART_KINDS = {
     [/\b(canal|middle|inner|hearing|sound)\b/i, { tool: ['hearing test', 'ear exam'] }],
     [/\b(throat|tonsils|swallowing)\b/i, { tool: ['throat swab', 'throat exam'] }],
     [/\b(air|airway|airways|airflow|lungs|breath|breathing|breath drive|peak flow|nose|night oxygen)\b/i, { tool: ['breathing test', 'overnight trace'] }],
-    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck root|elbow|wrist|shoulder|upper arm|fingers|hands?|feet)\b/i, { tool: ['nerve test', 'nerve conduction trace'] }],
+    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck nerve|elbow|wrist|shoulder|upper arm|fingers|hands?|feet)\b/i, { tool: ['nerve test', 'nerve conduction trace'] }],
     [/\b(diet|meals|food|fluid|fluids|intake|appetite|thirst|stomach|gut|digestion)\b/i, { tool: ['food diary', 'week of notes'] }],
     [/\b(skin|soap)\b/i, { tool: ['skin check', 'patch test'] }]
   ],
@@ -191,11 +191,11 @@ var SIG_PART_KINDS = {
         short: ['Leaking', 'Passes nothing on and drains the line that feeds it. Everything else on that line gets one step less.', 'was leaking'] },
       types: { wire: ['Hydraulic line', sigCarry('pressure')] } }],
     [/\b(caliper|pads|brake pads|shoes|brake shoes|brake arm|pad clamp)\b/i, { tool: ['pressure check', 'slow squeeze'], types: { wire: ['Brake part', sigCarry('force')] } }],
-    [/\b(cable|shift cable|housing|bar housing|stay housing|cable joint|hanger|derailleur)\b/i, { tool: ['tension gauge', 'slow shift'] }],
+    [/\b(cable|shift cable|housing|bar housing|rear housing|frame cable|cable joint|hanger|derailleur)\b/i, { tool: ['tension gauge', 'slow shift'] }],
     [/\b(seatpost|saddle rails|pedals|bottom bracket)\b/i, { tool: ['torque check', 'slow turn'], modes: { noisy: ['Creaking', 'Creaks under load. The amount it carries stays the same.', 'was creaking'] }, types: { wire: ['Contact point', sigCarry('load')] } }],
     [/\bseated\b/i, { tool: ['load check', 'slow turn'], types: { switch: ['Position', 'Where the rider\'s weight goes: seated passes it on through the saddle, standing takes it off.'] } }],
     [/\bride feel\b/i, { types: { load: ['Feel', 'What the rider feels and hears for free: how much gets through, and smooth or rough.'] } }],
-    [/\b(clutch plates)\b/i, { tool: ['drive check', 'slow turn'], types: { limit: ['Clutch', 'A slip limit with a setting. At or below it, it passes the drive on unchanged; above it, it slips and grabs over and over, so what comes out is skipping at the same level.'] } }],
+    [/\b(clutch plates)\b/i, { tool: ['drive check', 'slow turn'], types: { limit: ['Clutch', 'A slip limit with a setting. At or below it, it passes the drive on unchanged; above it, it slips and grabs over and over, so what comes out skips. The level stays the same.'] } }],
     [/\b(chain|pulley cage|rear hub|cassette|cranks|freehub|chainring|front sprocket|rear sprocket|hub pawls|hub driver|gearbox|primary|drive clutch)\b/i, { tool: ['drive check', 'slow turn'], types: { wire: ['Drive part', sigCarry('drive')] } }],
     [/./, { tool: ['drive check', 'slow turn'] }]
   ],
@@ -205,13 +205,13 @@ var SIG_PART_KINDS = {
       dead: ['Blocked', 'Lets nothing through, whatever comes in.', 'was blocked'],
       weak: ['Narrowed', 'Lets one step less through: swelling, wax or a narrowing.', 'was narrowed'],
       gappy: ['Blocking off and on', 'Closes now and then, so what gets through has gaps.', 'kept blocking off and on'] } }],
-    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck root|elbow|wrist|shoulder|upper arm)\b/i, { modes: {
+    [/\b(nerves|spinal cord|nerve|synapse|spinal path|brain signal|brain stem|reflex center|balance center|rhythm center|light touch|cold test|tap test|muscle|either side|rest reflex|neck nerve|elbow|wrist|shoulder|upper arm)\b/i, { modes: {
       dead: ['Cut off', 'Passes no signal on, whatever comes in.', 'was cut off'],
       weak: ['Pinched', 'Passes one step less signal: something presses on it.', 'was pinched'],
       gappy: ['Pinched now and then', 'Passes the signal with gaps, as a position or a movement presses on it.', 'was pinched now and then'] } }],
     [/\b(diet|meals|food|food b12|fluid intake|fluids)\b/i, { modes: {
       dead: ['Missing', 'Gives nothing: none of it is taken in.', 'was missing'],
-      weak: ['Lacking', 'Gives one step less than the body needs.', 'was lacking'] } }]
+      weak: ['Too little', 'Gives one step less than the body needs.', 'was too low'] } }]
   ]
 };
 
@@ -228,7 +228,7 @@ var SIG_MORE_KINDS = {
     [/\b(entry|exit) reader\b/i, { types: { wire: ['Ticket reader', 'Passes its signal on for a good ticket.'] } }],
     [/\bcharge board\b/i, { types: { wire: ['Circuit board', sigWire('power')] } }],
     // What an appliance does is read as how it runs, not as a voltage.
-    [/\bmain [ab]\b/i, { modes: { dead: ['Failed open', 'Passes nothing on: one pole of the main breaker no longer makes contact.', 'had failed open'] } }, ['fuse']],
+    [/\bmain [ab]\b/i, { modes: { dead: ['Failed open', 'Passes nothing on: one pole of the main breaker no longer makes contact.', 'no longer made contact'] } }, ['fuse']],
     [/\b(grinding|filling|draining|washing|drying|spinning|cooling|heating|heat|drum|turntable|tumbling|defrost|ice)\b/i, { levels: ['not running', 'running weak', 'running normally', 'running too hard'] }, ['load']],
     [/\bsensor plug\b/i, { modes: { high: ['Reading hot', 'A film on its pins adds resistance, so the signal after it reads one step too hot.', 'was making the sensor read hot'] } }],
     [/\bneutral\b/i, { modes: { high: ['Loose neutral', 'A loose neutral lets the voltage on this side rise one step.', 'had come loose'] } }],
@@ -237,10 +237,10 @@ var SIG_MORE_KINDS = {
       gappy: ['Worn contacts', 'Its contacts make and break, so the output has dropouts.', 'had worn contacts'] } }],
     [/./, { modes: { dead: ['Blown', 'Passes nothing on: the link inside has melted.', 'had blown'] } }, ['fuse']],
     [/\bbattery\b/i, { modes: { weak: ['Run down', 'Gives one step less than a full charge.', 'was run down'] } }, ['supply']],
-    [/\bdiode\b/i, { modes: { dead: ['Failed open', 'Passes nothing on.', 'had failed open'] } }],
+    [/\bdiode\b/i, { modes: { dead: ['Failed open', 'Passes nothing on.', 'had stopped passing power'] } }],
     [/\brelay\b/i, { modes: { dead: ['Failed', 'Passes nothing on: its contacts no longer close.', 'had failed'] } }],
     [/\bfirmware\b/i, { tool: ['POST code reader', 'boot log'], modes: { dead: ['Corrupted', 'Passes nothing on: the code will not run.', 'was corrupted'] } }],
-    [/\bcapacitors?\b/i, { modes: { noisy: ['Failing', 'Lets ripple through: the capacitors have bulged or dried out.', 'were failing'], dead: ['Failed open', 'Passes nothing on: it has gone open inside.', 'had failed open'] } }],
+    [/\bcapacitors?\b/i, { modes: { noisy: ['Failing', 'Lets ripple through: the capacitors have bulged or dried out.', 'were failing'], dead: ['Failed open', 'Passes nothing on: it has gone open inside.', 'had stopped passing power'] } }],
     [/\b(element|bake element|broil element|burner|ac unit|compressor)\b/i, { types: { and: ['Two-leg load', 'Needs both legs of the supply: if either is missing it gives nothing. Otherwise it gives the weaker of the two.'] } }, ['and']],
     [/\bmotor\b/i, { types: { and: ['Interlocked motor', 'Runs only with both its power and its go-ahead: if either is missing it does nothing. Otherwise it runs at the weaker of the two.'] } }, ['and']],
     [/\b(motor|drum motor|wash motor|fan motor|drain pump|pump)\b/i, { types: { wire: ['Motor', sigWire('power')] }, modes: { dead: ['Burned out', 'Passes nothing on: the winding is open.', 'had burned out'] } }, ['wire']],
@@ -258,16 +258,16 @@ var SIG_MORE_KINDS = {
     [/\b(dimmer|wall dimmer)\b/i, { types: { regulator: ['Dimmer', 'Sets the power to the light, and smooths ripple coming in. No power in still gives none.'], wire: ['Dimmer', 'Passes the power on to the light at the level it is set to.'] } }],
     [/\b(board supply|power supply|dc converter)\b/i, { types: { regulator: ['Power supply', 'Holds its output at the voltage the board needs, whatever comes in above it. No power in still gives none.'] } }],
     [/\b(switch|button|chain|contact|latch|lock)\b/i, { modes: {
-      dead: ['Failed open', 'Passes nothing on, whichever way it is set: its contacts no longer close.', 'had failed open'],
+      dead: ['Failed open', 'Passes nothing on, whichever way it is set: its contacts no longer close.', 'no longer made contact'],
       stuck: ['Stuck closed', 'Passes power on whichever way it is set.', 'was stuck closed'] } }, ['switch']],
     [/\brelay\b/i, { types: { buffer: ['Relay', 'A small current switches a full one, so a weak feed before it can look fine after it. No feed still gives nothing.'] } }],
     [/\bbattery (pack|backup)\b/i, { types: { buffer: ['Backup battery', 'Holds the power steady for what it feeds, so a weak feed before it can look fine after it.'] } }],
     [SIG_ELEC_WIRING, { tool: ['meter', 'voltage logger'],
       modes: {
         dead: ['Broken inside', 'Passes no voltage: a break somewhere along it.', 'had a break in it'],
-        weak: ['Voltage drop', 'Loses one step on the way through: a long run, a thin cord, a loose or corroded contact.', 'was dropping voltage'] } }],
+        weak: ['Voltage drop', 'Loses one step on the way through: a long run, a thin cord, a loose or corroded contact.', 'was losing voltage'] } }],
     [/\bcontactor\b/i, { modes: { stuck: ['Welded shut', 'Its contacts have welded together, so it stays pulled in whatever it is told.', 'had welded shut'] } }, ['switch']],
-    [/\bmonitor\b/i, { types: { limit: ['Voltage monitor', 'A guard with a setting. At or below the setting it passes its input on unchanged; above it, it cuts out and back in over and over, so what comes out has dropouts at the same level.'] } }, ['limit']]
+    [/\bmonitor\b/i, { types: { limit: ['Voltage monitor', 'A guard with a setting. At or below the setting it passes on what it gets, unchanged; above it, it cuts out and back in over and over, so what comes out has dropouts. The level stays the same.'] } }, ['limit']]
   ],
   car: [
     // Second opinion (src/sigpacks/h-auto.js): the pedal's position tracks, the air side of the engine, a fuse you pull.
@@ -282,7 +282,7 @@ var SIG_MORE_KINDS = {
       levels: ['no air', 'too little air', 'normal air', 'too much air'],
       modes: {
         dead: ['Blocked', 'Lets no air through, whatever comes in.', 'was blocked'],
-        weak: ['Restricted', 'Lets one step less air through.', 'was restricted'],
+        weak: ['Partly blocked', 'Lets one step less air through.', 'was partly blocked'],
         gappy: ['Drawing stray air', 'Lets stray air in now and then, so the flow has gaps.', 'was drawing stray air'],
         noisy: ['Unsteady', 'The flow wavers. The amount stays the same.', 'was unsteady'],
         rounded: ['Sluggish', 'Softens the pulses in the flow. A steady flow passes as it is.', 'was sluggish'],
@@ -298,7 +298,7 @@ var SIG_MORE_KINDS = {
     [/^(diaphragm|tap outlet|prime setting)$/i, { tool: ['fuel pressure gauge', 'flow check'],
       modes: { dead: ['Blocked', 'Passes no fuel.', 'was blocked'], stuck: ['Stuck open', 'Passes fuel whatever it is told.', 'was stuck open'] },
       types: { and: ['Vacuum valve', 'Passes fuel only as far as both the fuel and the vacuum allow: the lesser of the two.'], or: ['Tap outlet', 'Passes fuel from whichever way it arrives.'], switch: ['Tap setting', 'A setting on the tap. On, it passes fuel on unchanged; off, it gives none this way.'] } }],
-    [/^leg (one|two|three)$/i, { modes: { weak: ['Low output', 'Gives one step less than its twins.', 'was low on output'] }, types: { wire: ['Stator winding', 'One of the windings that make the charging power. It gives what the magnet puts into it.'] } }, ['wire']],
+    [/^leg (one|two|three)$/i, { modes: { weak: ['Low output', 'Gives one step less than its twins.', 'was making too little power'] }, types: { wire: ['Stator winding', 'One of the windings that make the charging power. It gives what the magnet puts into it.'] } }, ['wire']],
     [/^pin (one|two|three)$/i, { types: { wire: ['Connector pin', sigWire('power')] } }, ['wire']],
     [/^(diode bridge|regulator)$/i, { modes: { dead: ['Burned out', 'Passes nothing on, whatever comes in.', 'had burned out'] }, types: { and: ['Rectifier', 'Blends what comes in. It gives as much as the weaker side allows.'] } }, ['and']],
     [/^rotor$/i, { types: { supply: ['Rotor', 'The spinning magnet. The charging power starts here, normal and steady.'] } }, ['supply']],
@@ -312,14 +312,14 @@ var SIG_MORE_KINDS = {
       types: { supply: SIG_FUEL.types.supply, wire: SIG_FUEL.types.wire, switch: SIG_FUEL.types.switch, or: ['Fuel tee', 'Joins two fuel lines: passes on the stronger flow of the two.'], and: ['Fuel shutoff', 'An electric valve: it lets fuel by only while it has power.'] } }],
     [/\b(water tank|tank valve|suction hose|inlet screen|pressure pump|unloader|spray gun|spray)\b/i, { tool: ['water gauge', 'flow trace'], levels: ['no water', 'too little water', 'normal water', 'too much water'],
       modes: { dead: ['Blocked', 'Lets no water through, whatever comes in.', 'was blocked'],
-        weak: ['Restricted', 'Lets one step less water through.', 'was restricted'],
+        weak: ['Partly blocked', 'Lets one step less water through.', 'was partly blocked'],
         gappy: ['Drawing air', 'Takes in air now and then, so the water after it comes in pieces.', 'was drawing air'],
         noisy: ['Pulsing', 'The flow rises and falls. The amount stays the same.', 'was pulsing'],
         short: ['Leaking', 'Passes nothing on and drains what feeds it. Everything else on that line gets one step less.', 'was leaking'] },
       types: { supply: ['Water tank', 'Where the water starts. It feeds a normal, steady supply to the parts after it.'], wire: ['Water path', sigCarry('water')],
-        switch: ['Water valve', 'A valve you open and shut. Open, it passes its input on unchanged; shut, it gives nothing.'],
+        switch: ['Water valve', 'A valve you open and shut. Open, it passes on what it gets, unchanged; shut, it gives nothing.'],
         load: ['Spray', 'What the water is for: you can see roughly how strong and how smooth it is, for free.'] } }],
-    [/\brelay click\b/i, { types: { meter: ['Sound', 'The click of the relay pulling in: you can hear roughly what reaches it, for free.'] } }],
+    [/\brelay click\b/i, { types: { meter: ['Sound', 'The click of the relay pulling in. Hearing it is free.'] } }],
     [/\b(sense wire|sense lead|ground strap|battery cable|output plug)\b/i, { modes: { high: ['Poor connection', 'A poor joint here makes the charging voltage after it one step too high.', 'had a poor connection'] } }],
     [/\bengine\b/i, { tool: ['tachometer', 'rev trace'], levels: ['not running', 'running rough and slow', 'running normally', 'racing'],
       modes: { dead: ['Seized', 'Will not turn, whatever reaches it.', 'had seized'],
@@ -336,11 +336,11 @@ var SIG_MORE_KINDS = {
     [/./, { modes: { dead: ['Blown', 'Passes nothing on: the link inside has melted.', 'had blown'] } }, ['fuse']],
     [/\bbattery\b/i, { modes: { weak: ['Run down', 'Gives one step less than a full charge.', 'was run down'] } }, ['supply']],
     [/\b(tap on|tap reserve|on setting|reserve setting|fuel tap)\b/i, { modes: { dead: ['Blocked', 'Passes no fuel, whichever way it is set.', 'was blocked'] }, types: { or: ['Fuel tap', 'Passes fuel from whichever pickup it is set to.'] } }],
-    [/./, { modes: { dead: ['Failed open', 'Passes nothing on, whichever way it is set: its contacts no longer close.', 'had failed open'] } }, ['switch']],
+    [/./, { modes: { dead: ['Failed open', 'Passes nothing on, whichever way it is set: its contacts no longer close.', 'no longer made contact'] } }, ['switch']],
     [/\b(relay|solenoid)\b/i, { modes: { dead: ['Failed', 'Passes nothing on: its contacts no longer close.', 'had failed'] }, types: { wire: ['Relay', 'Passes power on while it is switched on. What comes out is what went in.'] } }],
     [/\b(ignition box|cdi)\b/i, { types: { wire: ['Ignition box', 'Times the spark from the feed it gets and passes it on.'] } }],
     [/\brectifier\b/i, { types: { regulator: ['Regulator rectifier', 'Turns the stator power into steady power and holds it at a normal voltage, whatever comes in.'] } }],
-    [/\b(headstock plug|stator plug|output plug)\b/i, { types: { wire: ['Plug', 'Joins two looms. What comes out is what went in.'] } }],
+    [/\b(steering plug|stator plug|output plug)\b/i, { types: { wire: ['Plug', 'Joins two bundles of wires. What comes out is what went in.'] } }],
     [/\bbattery\b/i, { types: { wire: ['Battery', 'Stores the charge it gets and passes it on to the bike.'] } }, ['wire']],
     [/^(coil|left coil|right coil|ignition coil)$/i, {
       tool: ['spark tester', 'ignition scope'],
@@ -352,15 +352,15 @@ var SIG_MORE_KINDS = {
       levels: ['stopped', 'too slow', 'the right speed', 'racing'],
       modes: {
         weak: ['Sticking', 'Holds the engine one step slower than it should.', 'was sticking'],
-        noisy: ['Hunting', 'Hunts up and down around the set speed. The average stays the same.', 'was hunting'],
+        noisy: ['Hunting', 'Lets the speed swing up and down around its setting. The average stays the same.', 'kept speeding up and slowing down'],
         high: ['Racing', 'Lets the engine run one step too fast.', 'was racing'] },
       types: { wire: ['Governor', 'Sets the engine speed from what it gets and passes it on.'] } }],
     [/\b(alternator|stator)\b(?! plug)/i, { types: { supply: ['Alternator', 'Where the charge starts: it makes normal, steady power while the engine runs.'], wire: ['Winding', sigWire('power')] } }],
     [/\bengine\b/i, { types: { supply: ['Engine', 'Where the power starts: it turns at a normal, steady speed for the parts after it.'] } }],
     [/\brotor\b/i, { types: { wire: ['Winding', sigWire('power')] } }],
-    [/\b(lamp|lamps|light|lights|headlights?|headlamps|beam|brake)\b/i, { types: { load: ['Lamp', 'A lamp: you can see roughly what reaches it for free, how bright and steady or flickering.'] } }, ['load']],
-    [/\b(starter|fan|motor|wipers?|window|blower|saw|locks|pump|cranking)\b/i, { types: { load: ['Motor', 'A motor: you can see and hear roughly what reaches it for free, how fast and steady or stuttering.'] } }, ['load']],
-    [/\bhorn\b/i, { types: { load: ['Horn', 'You can hear roughly what reaches it for free.'] } }, ['load']]
+    [/\b(lamp|lamps|light|lights|headlights?|headlamps|beam|brake)\b/i, { types: { load: ['Lamp', 'A lamp. Looking is free: you see roughly how bright it is, and whether it is steady or flickering.'] } }, ['load']],
+    [/\b(starter|fan|motor|wipers?|window|blower|saw|locks|pump|cranking)\b/i, { types: { load: ['Motor', 'A motor. Watching it is free: you see roughly how fast it runs, and whether it is steady or stuttering.'] } }, ['load']],
+    [/\bhorn\b/i, { types: { load: ['Horn', 'Listening to it is free: you hear roughly how loud it is.'] } }, ['load']]
   ],
   aircraft: [
     [/\bregulator\b/i, { modes: { weak: ['Undercharging', 'Puts out one step less than it should.', 'was undercharging'] } }],
@@ -383,13 +383,13 @@ var SIG_MORE_KINDS = {
     [/\bcheck [12]\b/i, { modes: { weak: ['Hanging part way', 'Its flap does not swing all the way, so one step less gets through.', 'was hanging part way'] }, types: { wire: ['Check valve', sigWire('water')] } }],
     [/\bselector [12]\b/i, { types: { 'switch': ['Run selector', 'Puts its pump to work or leaves it resting.'] } }, ['switch']],
     [/^(pit|lift pipe|ceiling run|check flap|ejector pump)$/i, { tool: ['flow test', 'drain camera'], types: { wire: ['Drain part', sigWire('waste water')], and: ['Pump pit', 'Empties only as well as both its way up and its vent allow.'] } }],
-    [/\b(transformer|thermostat|call light|limit switch|pump power|pressure switch)\b/i, { tool: ['multimeter', 'power log'] }],
+    [/\b(transformer|thermostat|call light|limit switch|pump power|pressure switch)\b/i, { tool: ['multimeter', 'power log'], levels: ['no power', 'low power', 'normal power', 'too much power'] }],
     [/\btransformer\b/i, { modes: { dead: ['Burned out', 'Gives no control power at all.', 'had burned out'] }, types: { supply: ['Transformer', 'Where the control power starts: steady power for the thermostats and valves after it.'] } }],
     [/\bthermostat\b/i, { modes: { dead: ['Not calling', 'Passes no call on, whichever way it is set.', 'was not calling'] }, types: { switch: ['Thermostat', 'Calling for heat, it passes the control power on; satisfied, it passes none.'], supply: ['Thermostat', 'Where the call for heat starts: a steady call for the parts after it.'] } }],
-    [/\bcall light\b/i, { types: { meter: ['Light', 'A small light on the control: you can see roughly what reaches it, for free.'] } }],
+    [/\bcall light\b/i, { types: { meter: ['Light', 'A small light on the control. Looking is free: you see roughly how bright it is.'] } }],
     [/\blimit switch\b/i, { modes: { dead: ['Open', 'Has opened and stays open: it passes nothing on.', 'had opened'], weak: ['Opening early', 'Passes one step less: it opens before the heat is too high.', 'was opening early'], gappy: ['Opening early', 'Opens now and then before the heat is too high, so what it passes has gaps.', 'kept opening early'] }, types: { wire: ['Safety switch', 'Passes the call on while the heat is safe, and opens when it is not.'] } }],
     [/\bpump power\b/i, { modes: { dead: ['No power', 'Gives no power at all.', 'had no power'] }, types: { supply: ['Power supply', 'Where the power for the pump starts: normal and steady.'] } }],
-    [/\bpressure switch\b/i, { modes: { dead: ['Failed open', 'Passes nothing on, whichever way it is set.', 'had failed open'], gappy: ['Chattering contacts', 'Its contacts make and break, so what it passes has gaps.', 'had chattering contacts'] }, types: { switch: ['Pressure switch', 'Turns the pump on when the pressure falls and off when it is back up.'] } }],
+    [/\bpressure switch\b/i, { modes: { dead: ['Failed open', 'Passes nothing on, whichever way it is set.', 'no longer made contact'], gappy: ['Chattering contacts', 'Its contacts make and break, so what it passes has gaps.', 'had chattering contacts'] }, types: { switch: ['Pressure switch', 'Turns the pump on when the pressure falls and off when it is back up.'] } }],
     [/\b(upstairs valve|downstairs valve|zone valve)\b/i, { types: { and: ['Zone valve', 'Opens only with both hot water and a call from its thermostat: if either is missing it lets nothing through. Otherwise it passes the weaker of the two.'] } }, ['and']],
     [/\b(upstairs pipe|downstairs pipe)\b/i, { modes: { dead: ['Blocked', 'Lets no hot water through.', 'was blocked'] } }],
     [/\bexpansion tank\b/i, { modes: { high: ['Waterlogged', 'Has lost its air cushion, so the pressure after it rises one step as the water heats.', 'was waterlogged'] } }],
@@ -402,7 +402,7 @@ var SIG_MORE_KINDS = {
     [/\bpressure tank\b/i, { modes: { noisy: ['Waterlogged', 'Has lost its air cushion, so the flow out of it surges. The amount stays the same.', 'was waterlogged'] } }],
     [/\b(reducing valve|reducer)\b/i, { modes: { high: ['Failing high', 'Lets one step more pressure through than its setting.', 'was letting too much pressure through'] } }],
     [/\b(sewer|street sewer)\b/i, { types: { supply: ['Sewer connection', 'The far end of the drains: everything before it drains only as freely as it carries the water away.'] } }],
-    [/\b(arm|kitchen arm)\b/i, { tool: ['flow test', 'drain camera'], types: { wire: ['Drain pipe', sigWire('waste water')] } }],
+    [/\b(arm|kitchen arm|kitchen drain|yard pipe)\b/i, { tool: ['flow test', 'drain camera'], types: { wire: ['Drain pipe', sigWire('waste water')] } }],
     [/\b(boiler|flow main|up valve|down valve|up pipe|down pipe|radiators?|zone valve|upstairs|downstairs)\b/i, {
       tool: ['pipe thermometer', 'temperature log'],
       levels: ['cold', 'lukewarm', 'hot', 'too hot'],
@@ -411,7 +411,7 @@ var SIG_MORE_KINDS = {
   hvac: [
     // The hard heating set: gas regulators, propane piping, hot water zones, and the small switches on a valve and a coil.
     [/\b(tank|house|valve) regulator\b/i, { tool: ['manometer', 'gas pressure log'], levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],
-      modes: { weak: ['Low output', 'Lets out one step less gas than it is set for.', 'had a low output'], high: ['Set too high', 'Lets out one step more gas than the burners are made for.', 'was set too high'] },
+      modes: { weak: ['Low output', 'Lets out one step less gas than it is set for.', 'was giving too little gas'], high: ['Set too high', 'Lets out one step more gas than the burners are made for.', 'was set too high'] },
       types: { regulator: ['Gas regulator', 'Holds the gas after it at one pressure, whatever comes in above it. No gas in still gives none.'] } }, ['regulator']],
     [/\b(burner row|lead burner|second burner)\b/i, { tool: ['manometer', 'gas pressure log'], levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],
       modes: { weak: ['Partly blocked', 'Gives one step less fire than the gas it gets.', 'was partly blocked'] },
@@ -433,13 +433,13 @@ var SIG_MORE_KINDS = {
       levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],
       modes: { dead: ['Blocked', 'Lets no gas through.', 'was blocked'], weak: ['Low pressure', 'Passes one step less gas: a partly shut cock or a dirty line.', 'had low pressure'] },
       types: { supply: ['Gas supply', 'Where the gas starts: a normal, steady pressure for the parts after it.'], wire: ['Gas line', sigCarry('gas')],
-        meter: ['Gas gauge', 'A pressure gauge on the gas line: you can read roughly what reaches it, for free.'],
+        meter: ['Gas gauge', 'A pressure gauge on the gas line. Reading it is free: it shows roughly how much pressure there is.'],
         and: ['Gas valve', 'Needs both gas and power from the board: if either is missing it passes no gas. Otherwise it passes the weaker of the two.'] } }],
     [/\b(hose)\b/i, { tool: ['manometer', 'draft log'], modes: { dead: ['Blocked', 'Carries no suction: blocked, split or full of water.', 'was blocked'] }, types: { wire: ['Pressure hose', sigWire('suction')] } }],
     [/\b(burners|flame rod|flame sensor)\b/i, {
       tool: ['flame signal meter', 'flame log'],
       modes: { gappy: ['Losing flame signal', 'The flame signal keeps dropping out, so the board shuts the gas.', 'kept losing flame signal'] },
-      types: { wire: ['Flame sensor', sigWire('flame signal')], load: ['Burners', 'The flame: you can see roughly what reaches it for free.'] } }],
+      types: { wire: ['Flame sensor', sigWire('flame signal')], load: ['Burners', 'The flame. Looking is free: you see roughly how strong it is.'] } }],
     [/\bmotor\b/i, { types: { and: ['Motor', 'Runs only with both its power and its switch signal: if either is missing it does nothing. Otherwise it runs at the weaker of the two.'] } }, ['and']],
     [/\brelay\b/i, { types: { and: ['Relay', 'Closes only with both its power and its call: if either is missing it passes nothing. Otherwise it passes the weaker of the two.'] } }, ['and']],
     [/\bpressure switch\b/i, { types: { and: ['Pressure switch', 'Closes only with both the call and the draft it senses: if either is missing it passes nothing. Otherwise it passes the weaker of the two.'] } }, ['and']],
@@ -449,17 +449,17 @@ var SIG_MORE_KINDS = {
     [/\bboard fuse\b/i, { modes: { dead: ['Blown', 'Passes nothing on: the fuse has blown.', 'had blown'] }, types: { fuse: ['Fuse', 'Passes power on until it blows.'] } }],
     [/\bbreaker\b/i, { modes: { dead: ['Tripped', 'Passes nothing on until it is reset.', 'had tripped'] }, types: { fuse: ['Breaker', 'Passes power on until it trips.'] } }],
     [/\bdamper\b/i, { modes: { dead: ['Stuck shut', 'Lets no air through, whatever the zone asks.', 'was stuck shut'] }, types: { and: ['Zone damper', 'Opens only with both air and its zone call: if either is missing it lets nothing through.'] } }],
-    [/\b(filter drier|piston|line set)\b/i, { modes: { weak: ['Restricted', 'Passes one step less refrigerant: a blockage or a kink.', 'was restricted'] } }],
+    [/\b(filter drier|piston|line set)\b/i, { modes: { weak: ['Partly blocked', 'Passes one step less refrigerant: a blockage or a kink.', 'was partly blocked'] } }],
     [/\b(a-coil|cooling coil|outdoor coil|condenser coil|evaporator|filter)\b/i, { modes: { weak: ['Clogged', 'Passes one step less: dirt or ice blocks the way through.', 'was clogged'] } }],
     [/\b(run capacitor|fan capacitor|capacitor)\b/i, { types: { wire: ['Capacitor', sigWire('power')] } }],
     [/\btransformer\b/i, { types: { regulator: ['Transformer', 'Steps line power down to 24 volts for the controls, whatever comes in above it. No power in still gives none.'], supply: ['Transformer', 'Where the control power starts: a steady 24 volts for the parts after it.'] } }],
     [/\b(delay board|board)\b/i, { types: { buffer: ['Control board', 'Takes a call and switches a full output on, so a weak call before it can look fine after it.'] } }],
     [/\brelay\b/i, { types: { buffer: ['Relay', 'A small current switches a full one, so a weak call before it can look fine after it.'] } }],
     [/\bbooster fan\b/i, { types: { buffer: ['Inline fan', 'Boosts the air in its duct back to full, so a weak feed before it can look fine after it.'] } }],
-    [/\b(fan|blower|inducer|condenser fan)\b/i, { types: { load: ['Fan', 'You can hear and feel roughly what reaches it for free.'] } }, ['load']],
-    [/\b(lamp|light|screen)\b/i, { types: { load: ['Lamp', 'You can see roughly what reaches it for free.'] } }, ['load']],
-    [/\bcondenser\b/i, { types: { load: ['Outdoor unit', 'You can hear and see roughly what reaches it for free.'] } }, ['load']],
-    [/\b(air|vents?|upstairs|downstairs)\b/i, { types: { load: ['Air at the vents', 'You can feel roughly what reaches it for free.'] } }, ['load']],
+    [/\b(fan|blower|inducer|condenser fan)\b/i, { types: { load: ['Fan', 'Watching it is free: you see roughly how fast it runs.'] } }, ['load']],
+    [/\b(lamp|light|screen)\b/i, { types: { load: ['Lamp', 'Looking is free: you see roughly how bright it is.'] } }, ['load']],
+    [/\bcondenser\b/i, { types: { load: ['Outdoor unit', 'Looking is free: you see and hear roughly how hard it runs.'] } }, ['load']],
+    [/\b(air|vents?|upstairs|downstairs)\b/i, { types: { load: ['Air at the vents', 'Feeling it is free: you can tell roughly how warm or cool it is.'] } }, ['load']],
     [/\b(fan motor|blower motor)\b/i, { types: { wire: ['Motor', sigWire('power')] } }],
     [/\b(duct|trunk|plenum|run)\b/i, { types: { wire: ['Duct', sigWire('air')] } }, ['wire']],
     [/\b(compressor)\b/i, { types: { supply: ['Compressor', 'Where the refrigerant flow starts: steady while it runs.'], and: ['Compressor', 'Runs only with both power and its start boost: if either is missing it does nothing.'] } }]
@@ -501,7 +501,7 @@ var SIG_MORE_KINDS = {
     [/\brain barrel\b/i, { modes: { noisy: ['Uneven', 'Gives water unevenly, full one day and near empty the next. The average stays the same.', 'gave water unevenly'] } }],
     [/\brain shutoff\b/i, { modes: { dead: ['Stuck tripped', 'Stays off as if it were raining.', 'was stuck tripped'] } }],
     [/\bvalves?\b|\bvalve \d\b/i, { modes: { dead: ['Stuck shut', 'Will not open, whatever the timer says.', 'was stuck shut'] } }],
-    [/\b(line|lateral|run|main|riser|header|drip line|tube|supply line|zone feed)\b|\b(lateral|run|line|main) [0-9a-z]\b/i, { modes: { dead: ['Broken', 'Passes nothing on: the pipe is crushed or broken.', 'was broken'] } }]
+    [/\b(line|lateral|run|main|riser|yard pipe|pipe|header|drip line|tube|supply line|zone feed)\b|\b(lateral|run|line|main) [0-9a-z]\b/i, { modes: { dead: ['Broken', 'Passes nothing on: the pipe is crushed or broken.', 'was broken'] } }]
   ],
   clinic: [
     [/\b(food pipe|stomach valve)\b/i, { tool: ['throat exam', 'swallow study'] }],
@@ -510,7 +510,7 @@ var SIG_MORE_KINDS = {
     [/^(home cuff|clinic cuff)$/i, { modes: { high: ['Too small', 'Reads one step over what is really there: the band does not go far enough around the arm.', 'was too small'] }, types: { wire: ['Cuff', sigWire('reading')] } }],
     [/^(prescription|tablets|box filling|morning slot)$/i, { tool: ['pill count', 'week of pill counts'] }],
     [/^(prescription|tablets|morning slot)$/i, { modes: { high: ['Too strong', 'Gives one step more than she needs.', 'was too strong'] } }],
-    [/^box filling$/i, { modes: { high: ['Doubled up', 'Puts in one step more than the label says.', 'was doubled up'] }, types: { wire: ['Pill box', sigWire('pills')] } }],
+    [/^box filling$/i, { modes: { high: ['Doubled up', 'Puts in one step more than the label says.', 'was putting in double'] }, types: { wire: ['Pill box', sigWire('pills')] } }],
     [/^(head motion|left loops|right loops|eye muscles)$/i, { tool: ['eye movement check', 'eye movement trace'] }],
     [/^(left loops|right loops)$/i, { modes: { gappy: ['Loose crystals', 'Its report keeps breaking up: crystals slide in the fluid when the head turns.', 'had loose crystals'] }, types: { wire: ['Balance loops', sigWire('sense of turning')] } }],
     [/^gut uptake$/i, { modes: { weak: ['Poor uptake', 'Lets one step less through from food to blood.', 'had poor uptake'] }, types: { wire: ['Gut wall', sigWire('mineral')] } }],
@@ -534,13 +534,13 @@ var SIG_MORE_KINDS = {
     [/\b(left canal|right canal|canal)\b/i, { types: { wire: ['Ear canal', sigWire('sound')] } }],
     [/\b(left inner|right inner|inner)\b/i, { types: { wire: ['Inner ear', sigWire('sound')] } }],
     [/\b(throat lining|tonsils)\b/i, { modes: { weak: ['Inflamed', 'Passes one step less: swollen and sore.', 'was inflamed'] } }],
-    [/\b(intrinsic factor|helper protein)\b/i, { modes: { weak: ['Lacking', 'Gives one step less than the body needs.', 'was lacking'] } }],
+    [/\b(intrinsic factor|helper protein)\b/i, { modes: { weak: ['In short supply', 'Gives one step less than the body needs.', 'was in short supply'] } }],
     [/\b(iron stores|b12 level)\b/i, { modes: { weak: ['Depleted', 'Gives one step less: the body\'s supply has run low.', 'was depleted'] } }],
     [/\bimmune trigger\b/i, { modes: { trips: ['Oversensitive', 'Reacts one step below its threshold, so it keeps flaring and settling.', 'was oversensitive'] } }],
     [/\bsugar control\b/i, { modes: { weak: ['Set too low', 'Holds the blood sugar one step below where it belongs.', 'was set too low'] } }],
     [/\b(bladder wall)\b/i, { modes: { high: ['Irritated', 'Fires one step more often than it should.', 'was irritated'] } }],
     [/\b(thyroid|pituitary)\b/i, { types: { wire: ['Gland', sigWire('signal')] } }],
-    [/\b(nerves|neck root|shoulder|upper arm|elbow|wrist)\b/i, { types: { wire: ['Nerve', sigWire('signal')] } }],
+    [/\b(nerves|neck nerve|shoulder|upper arm|elbow|wrist)\b/i, { types: { wire: ['Nerve', sigWire('signal')] } }],
     [/\b(airway|airways|lungs|nose|airflow)\b/i, { types: { wire: ['Airway', sigWire('air')] } }],
     [/\b(blood volume|bloodstream|circulation|red cells|blood sugar)\b/i, { types: { wire: ['Blood', sigWire('supply')] } }]
   ],
@@ -568,7 +568,7 @@ var SIG_MORE_KINDS = {
       high: ['Duplicating', 'Passes on one step more than it gets: payments go through twice.', 'was duplicating'],
       dead: ['Out of date', 'Passes nothing on: the details on file are wrong.', 'was out of date'] } }],
     [/\b(saved card|my card|partner card|his card)\b/i, { modes: { dead: ['Expired', 'Passes nothing on: the card on file no longer works.', 'had expired'] } }],
-    [/\b(mandate)\b/i, { modes: { dead: ['Not on file', 'Passes nothing on: the bank holds no permission to collect.', 'was not on file'] } }],
+    [/\bgym permission\b/i, { modes: { dead: ['Not on file', 'Passes nothing on: the bank holds no permission to collect.', 'was not on file'] } }],
     [/\b(plan|renew|renewals)\b/i, { modes: { stuck: ['Still renewing', 'Keeps passing payments on whatever you set, as if the cancel never happened.', 'kept renewing'] } }],
     [/\b(limit|cap)\b/i, { modes: { trips: ['Set too low', 'Stops payments one step below where it should, so they go through, then get declined.', 'was set too low'] } }],
     [/\b(file|clearing|queue|inbox|mail|forwarding|intake|desk|office|room|import)\b/i, { modes: { weak: ['Running late', 'Passes work on one step slower: it arrives late.', 'was running late'] } }],
@@ -577,7 +577,7 @@ var SIG_MORE_KINDS = {
   ],
   bike: [
     // The race tent (src/sigpacks/h-bikes.js): spokes, the cage spring, a tandem, a shared front brake.
-    [/^(left|right) nipples$/i, { tool: ['tension gauge', 'slow turn'], modes: { weak: ['Backed off', 'Has unscrewed a little, so one step less pull gets through.', 'had backed off'] }, types: { wire: ['Spoke nipples', sigCarry('pull')] } }, ['wire']],
+    [/^(left|right) spoke nuts$/i, { tool: ['tension gauge', 'slow turn'], modes: { weak: ['Backed off', 'Has unscrewed a little, so one step less pull gets through.', 'had backed off'] }, types: { wire: ['Spoke nipples', sigCarry('pull')] } }, ['wire']],
     [/^(left spokes|right spokes|left flange|right flange|axle)$/i, { tool: ['tension gauge', 'slow turn'], types: { wire: ['Wheel part', sigCarry('pull')] } }, ['wire']],
     [/^rim$/i, { tool: ['tension gauge', 'slow turn'], types: { supply: ['Rim', 'What the spokes pull against: normal and steady for the parts after it.'] } }, ['supply']],
     [/^hub shell$/i, { types: { and: ['Hub', 'Held from both sides. It is only as stiff as the lower one.'] } }, ['and']],
@@ -596,7 +596,7 @@ var SIG_MORE_KINDS = {
     [/^front stop$/i, { types: { load: ['Brake', 'How hard the front wheels slow: you can feel it roughly, for free.'] } }, ['load']],
     [/^front axle$/i, { types: { and: ['Both wheels', 'Takes the stop from both sides. It is only as hard as the lower one.'] } }, ['and']],
     // Long way home (src/sigpacks/h-motorcycles.js): a shaft drive, and what holds a motorcycle clutch open.
-    [/^clutch cable$/i, { modes: { weak: ['No free play', 'Never lets go completely, so one step less of the clamp gets through.', 'had no free play'] }, types: { wire: ['Clutch cable', 'With the hand lever out it lets go, and the clamp passes on unchanged.'] } }, ['wire']],
+    [/^clutch cable$/i, { modes: { weak: ['No free play', 'Never lets go completely, so one step less of the clamp gets through.', 'was too tight, with no slack'] }, types: { wire: ['Clutch cable', 'With the hand lever out it lets go, and the clamp passes on unchanged.'] } }, ['wire']],
     [/^(clamp springs|release rod|pressure plate)$/i, { tool: ['clamp check', 'slow pull'], modes: { weak: ['Dragging', 'One step less of the clamp gets through.', 'was dragging'] }, types: { supply: ['Springs', 'Where the clamp force starts: normal and steady.'], wire: ['Clutch part', sigCarry('clamp force')] } }],
     [/^clutch plates$/i, { types: { and: ['Clutch', 'Passes on the turn only as far as the clamp allows: the lesser of the two.'] } }, ['and']],
     [/^lever out$/i, { types: { switch: ['Clutch lever', 'Let go, it lets the springs clamp. Pulled, it takes the clamp away.'] } }],
@@ -604,10 +604,10 @@ var SIG_MORE_KINDS = {
     [/^(driveshaft|wheel bearing)$/i, { types: { wire: ['Drive part', sigCarry('drive')] } }],
     [/^(throttle on|coasting)$/i, { types: { switch: ['Load', 'Which way the load runs. On, the turn goes through that face of the gears; off, that face carries nothing.'] } }],
     [/\b(brake pads|pads)\b/i, { modes: { stuck: ['Rubbing', 'Keeps pressing on the wheel whatever the lever does.', 'was rubbing'], weak: ['Glazed', 'Passes one step less grip: the surface has hardened or picked up oil.', 'was glazed'] } }],
-    [/\bcable\b/i, { modes: { stuck: ['Over-tight', 'Holds the brake on whatever the lever does.', 'was over-tight'] } }, ['buffer']],
+    [/\bcable\b/i, { modes: { stuck: ['Too tight', 'Holds the brake on whatever the lever does.', 'was too tight'] } }, ['buffer']],
     [/\bgear change\b/i, { types: { load: ['Shifting', 'What the shifter is for: you can see roughly how the chain moves across, for free.'] } }],
     [/\b(shifter|lever|pedal forward|backpedal)\b/i, { tool: ['lever check', 'slow pull'] }],
-    [/\b(down tube|frame run)\b/i, { tool: ['tension gauge', 'slow shift'] }],
+    [/\b(down tube|frame cable)\b/i, { tool: ['tension gauge', 'slow shift'] }],
     [/\bhousing\b/i, { modes: { stuck: ['Sticking', 'Holds the cable pulled whatever the lever does: grit and rust grip it.', 'was sticking'] } }, ['buffer']],
     [/\b(housing|caliper arm|rear cable|brake pads)\b/i, { types: { buffer: ['Sprung part', 'Passes the pull on at the right amount, and springs back to rest when it is let go.'] } }, ['buffer']]
   ],
@@ -618,21 +618,21 @@ var SIG_MORE_KINDS = {
     [/\b(power brick|wall outlet)\b/i, { tool: ['multimeter', 'power log'], modes: { dead: ['Dead', 'Gives no power at all.', 'was dead'] } }],
     [/\b(dns|outside dns|ad blocker)\b/i, { tool: ['lookup test', 'query log'] }],
     [/\b(coax|office coax|house coax|barrel joint|office jack|splitter|street tap|ground block|drop line|tv leg|tuner)\b/i, { tool: ['signal meter', 'signal log'] }],
-    [/./, { modes: { high: ['Storming', 'Sends one step more traffic than it should, as a broadcast storm does.', 'was storming'] } }]
+    [/./, { modes: { high: ['Flooding the network', 'Sends one step more traffic than it should, and crowds the line.', 'was flooding the network'] } }]
   ],
   kitchen: [
     // The hard Baking set (src/sigpacks/h-baking.js).
     [/^(baking sheet|bowl wait)$/i, { tool: ['thermometer', 'temperature log'], levels: ['no heat', 'too cool', 'the right heat', 'too hot'], modes: {
       high: ['Too warm', 'Warms the dough one step more than it should.', 'was too warm'] } }],
-    [/^scaled salt$/i, { tool: ['poke test', 'watch the rise'], levels: ['nothing', 'behind', 'on time', 'running ahead'], modes: {
+    [/^weighed salt$/i, { tool: ['poke test', 'watch the rise'], levels: ['nothing', 'behind', 'on time', 'running ahead'], modes: {
       high: ['Left out', 'Never went in. The dough after it runs one step ahead.', 'was left out'] } }],
-    [/^scaled yeast$/i, { tool: ['poke test', 'watch the rise'], levels: ['nothing', 'behind', 'on time', 'running ahead'], modes: {
-      high: ['Too much', 'Too much went in. The dough after it runs one step ahead.', 'was too much'] } }],
+    [/^weighed yeast$/i, { tool: ['poke test', 'watch the rise'], levels: ['nothing', 'behind', 'on time', 'running ahead'], modes: {
+      high: ['Too much', 'Too much went in. The dough after it runs one step ahead.', 'was measured too high'] } }],
     [/^(starter jar|feeding|levain)$/i, { tool: ['float test', 'watch it rise'], levels: ['nothing', 'little lift', 'full lift', 'too much lift'], modes: {
       weak: ['Too little lift', 'Gives one step less lift than it should.', 'gave too little lift'] } }],
     [/^(pineapple|peeling|gold puree|sugar syrup|extra gelatin|ring chill)$/i, { tool: ['set test', 'watch it set'], levels: ['nothing', 'a loose set', 'a firm set', 'a rubbery set'], modes: {
       weak: ['Loose set', 'What it goes into sets one step looser than it should.', 'gave a loose set'] } }],
-    [/^(seeding|fill molds|tap out|cold room|unmold)$/i, { tool: ['taste', 'set a smear aside'], modes: {
+    [/^(solid chocolate|fill molds|tap out|cold room|unmold)$/i, { tool: ['taste', 'set a smear aside'], modes: {
       gappy: ['Uneven set', 'Sets well in one patch and badly in the next. A taste cannot tell.', 'gave an uneven set'],
       noisy: ['Grainy', 'Leaves grains in the chocolate. The amount stays the same.', 'was grainy'] } }],
     [/^(water tank|steam button|steam jet)$/i, { tool: ['close look', 'watch it work'], levels: ['no water', 'too little water', 'plenty of water', 'too much water'], modes: {
@@ -659,7 +659,7 @@ var SIG_MORE_KINDS = {
     [/^(gas gauge|hall pipe|deck gauge|oven main)$/i, { tool: ['manometer', 'gas pressure log'], levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'], types: {
       meter: ['Gas gauge', 'Shows roughly the gas pressure where it sits, for free.'], wire: ['Gas line', sigWire('gas')] } }],
     [/\bmixer motor\b/i, { types: { supply: ['Motor', 'Where the turning starts. It runs at the right speed, steady, for the parts after it.'] } }, ['supply']],
-    [/\b(thermometer|pan gauge)\b/i, { tool: ['thermometer', 'temperature log'], types: { meter: ['Thermometer', 'Shows roughly the heat where it sits, for free.'] } }, ['meter']],
+    [/\b(thermometer|pan gauge)\b/i, { tool: ['thermometer', 'temperature log'], levels: ['no heat', 'too cool', 'the right heat', 'too hot'], types: { meter: ['Thermometer', 'Shows roughly the heat where it sits, for free.'] } }, ['meter']],
     [/\bfreezer\b/i, { types: { supply: ['Freezer', 'Where the food starts, frozen hard. It hands on what it holds, as it is.'] } }, ['supply']],
     [/\bkettle\b/i, { types: { supply: ['Kettle', 'Where the hot water starts: water at the right heat for the parts after it.'] } }, ['supply']],
     [/\b(street main|gas meter|service pipe|kitchen pipe|gas valve|gas governor)\b|^gas$/i, {
@@ -667,12 +667,12 @@ var SIG_MORE_KINDS = {
       levels: ['no gas', 'low gas pressure', 'normal gas pressure', 'high gas pressure'],
       modes: {
         dead: ['Blocked', 'Lets no gas through.', 'was blocked'],
-        weak: ['Restricted', 'Lets one step less gas through: a clogged jet, a kinked line, a failing meter.', 'was restricted'],
+        weak: ['Partly blocked', 'Lets one step less gas through: a clogged jet, a kinked line, a failing meter.', 'was partly blocked'],
         high: ['Set too high', 'Lets one step more gas through than it should.', 'was set too high'] },
       types: { supply: ['Gas supply', 'Where the gas starts: normal, steady pressure for the parts after it.'], wire: ['Gas line', sigWire('gas')], regulator: ['Gas regulator', 'Holds the gas at a steady pressure whatever comes in, and smooths surges. No gas in still gives none.'] } }],
     [/\b(pasta pot|new tray|old tray|burner ring)\b/i, { tool: ['thermometer', 'temperature log'], levels: ['no heat', 'too cool', 'the right heat', 'too hot'],
       modes: { weak: ['Running cool', 'Its heat drops one step: hot to right, right to cool.', 'was running cool'] } }],
-    [/\b(yeast|yeast packet|leaven|bloom|bloom step|baking soda|baking powder)\b/i, { tool: ['proof test', 'watch it foam'], modes: {
+    [/\b(yeast|yeast packet|leaven|bloom|bloom step|yeast soak|baking soda|baking powder)\b/i, { tool: ['proof test', 'watch it foam'], modes: {
       weak: ['Gone weak', 'Gives one step less lift than it should: old, damp or killed by heat.', 'had gone weak'],
       dead: ['Dead', 'Gives no lift at all.', 'was dead'] } }],
     [/\b(rise|bulk rise|final rise|door rise|spare rise|proof|proving)\b/i, { tool: ['poke test', 'watch the rise'], modes: {
@@ -681,30 +681,34 @@ var SIG_MORE_KINDS = {
     [/\b(whip|whites|beat|cream|creaming|whisk|whisking)\b/i, { tool: ['peak check', 'watch it whip'], modes: {
       weak: ['Under-whipped', 'Holds one step less air than it should.', 'was under-whipped'],
       high: ['Over-whipped', 'Beaten one step too far: it turns grainy or breaks.', 'was over-whipped'] } }],
-    [/\b(soften|temper|chill|ice water|cold water|cool|water)\b/i, { tool: ['thermometer', 'temperature log'], modes: {
+    [/\b(soften|butter softening|temper|chill|ice water|cold water|cool|water)\b/i, { tool: ['thermometer', 'temperature log'], modes: {
       high: ['Too warm', 'Comes out one step warmer than it should.', 'was too warm'],
       weak: ['Too cold', 'Comes out one step colder than it should.', 'was too cold'] } }],
     [/\b(measure|weigh|scoop|pour|divide)\b/i, { tool: ['scale check', 'reweigh'], modes: {
       high: ['Too much', 'Gives one step more than the recipe calls for.', 'put in too much'],
       weak: ['Too little', 'Gives one step less than the recipe calls for.', 'put in too little'] } }],
-    [/\b(mix|knead|blade mix|by hand|mix bowl|stretch|roll out|shape|cut|lock in|folds|fold|butter block|butter slab)\b/i, { tool: ['close look', 'watch it work'], modes: {
+    [/\b(mix|knead|blade mix|by hand|hand mixing|machine mixing|mix bowl|stretch|roll out|shape|cut|lock in|folds|fold|butter block|butter slab)\b/i, { tool: ['close look', 'watch it work'], modes: {
       high: ['Overworked', 'Worked one step too far: tough or tight.', 'was overworked'],
       weak: ['Underworked', 'Worked one step too little.', 'was underworked'],
       gappy: ['Broken into patches', 'Comes apart in patches, so what comes out is uneven.', 'broke into patches'] } }],
     [/\b(season|salt|salting|spices|vanilla)\b/i, { modes: {
       weak: ['Under-seasoned', 'Gives one step less flavor than it should.', 'was under-seasoned'],
       high: ['Over-seasoned', 'Gives one step more than it should.', 'was over-seasoned'] } }],
-    [/\b(simmer|onion simmer|tomato simmer|reduce)\b/i, { modes: {
+    [/\b(simmer|onion simmer|tomato simmer|reduce|wine boil-down)\b/i, { modes: {
       weak: ['Under-cooked', 'Cooks one step less than it should.', 'was under-cooked'],
       high: ['Over-reduced', 'Cooks down one step too far: thicker, saltier, hotter.', 'was over-reduced'] } }],
     [/\b(caramelize|brown|sear)\b/i, { modes: { weak: ['Under-browned', 'Browns one step less than it should.', 'was under-browned'], high: ['Burnt', 'Browns one step too far.', 'was burnt'] } }],
     [/\b(bake|top bake|low bake|muffin bake|cookie bake|bake base)\b/i, { modes: { weak: ['Under-baked', 'Bakes one step less than it should.', 'was under-baked'], high: ['Over-baked', 'Bakes one step too far.', 'was over-baked'] } }],
     [/\b(braise|boil|cook|roast|roasting|reheat|boil time)\b/i, { modes: { weak: ['Under-cooked', 'Cooks one step less than it should.', 'was under-cooked'], high: ['Over-cooked', 'Cooks one step too far.', 'was over-cooked'] } }],
     [/\bthaw\b/i, { modes: { weak: ['Not thawed through', 'Passes on one step less: the middle is still frozen.', 'had not thawed through'] } }],
-    [/\bsaucepan\b/i, { modes: { noisy: ['Seeding crystals', 'Leaves stray sugar grains in what it passes on, so it comes out grainy.', 'was seeding crystals'] } }],
+    [/\bsaucepan\b/i, { modes: { noisy: ['Seeding crystals', 'Leaves stray sugar grains in what it passes on, so it comes out grainy.', 'was leaving sugar grains behind'] } }],
     [/\bpan space\b/i, { modes: { trips: ['Overcrowded', 'Holds one step less than its setting before the pan stops searing, so it keeps stopping and starting.', 'was overcrowded'] } }],
-    [/\bpan prep\b/i, { modes: { weak: ['Skimped', 'Done one step short of what the recipe asks.', 'was skimped'] } }],
+    [/\b(pan prep|cake pan)\b/i, { modes: { weak: ['Skimped', 'Done one step short of what the recipe asks.', 'was skimped'] } }],
     [/./, { modes: { weak: ['Poor quality', 'Gives one step less than it should: stale, bland or old.', 'was poor quality'] } }, ['supply']],
+    // Heat that is not a pot on a burner: an oven, a dial, a stone. It does not boil over either.
+    [/\b(oven|dial|thermostat|element|heat|preheat|stone|proof box|door box|spare box|power|coil|boiler|steam)\b/i, { modes: {
+      short: ['Losing heat', 'Passes no heat on and takes it from what feeds it. Everything else fed from there gets one step less.', 'was losing heat'],
+      rounded: ['Slow to respond', 'Bursts of heat come out late and soft. An even heat passes as it is.', 'was slow to respond'] } }],
     // A food step, not a pot or a burner, does not boil over: it is ruined, and drags down the step that feeds it.
     [/^(?!.*\b(burner|knob|flame|gas|hob|pipe|oven|element|heat|griddle|coil|kettle|pan|pot|skillet|saucepan|stockpot|water bath)\b)/i, { modes: { short: ['Ruined', 'Gives nothing and pulls down the step that feeds it: everything else fed from there comes out one step less.', 'was ruined'] } }]
   ]
@@ -745,6 +749,8 @@ function sigToolFor(skin, k, part) {
   if (it) return it[k === 'scope' ? 1 : 0];
   return kd ? kd.tool[k === 'scope' ? 1 : 0] : sigW(skin)[k === 'scope' ? 'scope' : 'meter'];
 }
+// An instrument with its article: "a meter", "an airflow meter".
+function sigArt(w) { return (/^([aeio]|u(?!ni|ri|se)|ECG|MRI)/i.test(w) ? 'an ' : 'a ') + w; }
 // The words for one instrument across a bench's parts, as a phrase: "thermometer or taste".
 function sigToolWords(rig, k) {
   var seen = [], P = (rig && rig.parts) || [];
@@ -770,7 +776,7 @@ function sigInputFaultWords(key, part, parts) {
   var o = parts ? { parts: parts, part: part } : sigOwnerParts(part), own = o ? o.parts : null, ins = o && Array.isArray(o.part.i) ? o.part.i : [], d = /^deaf([1-4])$/.exec(key);
   function nm(k) { return own && own[ins[k]] ? sigPartName(own[ins[k]]) : ''; }
   if (d && nm(+d[1] - 1)) return ['Ignores ' + nm(+d[1] - 1), 'Acts as if ' + nm(+d[1] - 1) + ' were not connected to it, and works from its other inputs.', 'was ignoring ' + nm(+d[1] - 1)];
-  if (key === 'bridge' && nm(0) && nm(1)) return ['Bridged inputs', 'Its inputs from ' + nm(0) + ' and ' + nm(1) + ' touch, so each one sees the stronger of the two.', 'had bridged inputs'];
+  if (key === 'bridge' && nm(0) && nm(1)) return ['Bridged inputs', 'Its inputs from ' + nm(0) + ' and ' + nm(1) + ' touch, so each one sees the stronger of the two.', 'had two inputs touching'];
   return null;
 }
 function sigModeWords(skin, m, part) {
@@ -784,8 +790,33 @@ function sigModeLineFor(skin, m, part) { return sigModeWords(skin, m, part)[1]; 
 // The past tense agrees with the part: "Clutch plates were slipping", "Iron stores were depleted" ("Gas was" stays).
 function sigModePastFor(skin, m, part) {
   var past = sigModeWords(skin, m, part)[2], name = sigPartName(part);
-  if (/[^s]s$/i.test(name) && !/(as|us|is|ss)$/i.test(name) && !/ [A-Z0-9]$/.test(name)) past = past.replace(/^was /, 'were ').replace(/^has /, 'have ');
+  // A word on the text bench is one word, whatever its last letter: "sweeps" was the wrong word.
+  if (skin !== 'text' && /[^s]s$/i.test(name) && !/(as|us|is|ss)$/i.test(name) && !/ [A-Z0-9]$/.test(name)) past = past.replace(/^was /, 'were ').replace(/^has /, 'have ');
   return past;
+}
+/* What the part at fault had done, for the result: the written job's own words (`was` in src/whys) where it has them, the
+   fault's general words otherwise. */
+function sigCulpritPast(g, m, part) {
+  var f = typeof frFieldJob === 'function' ? frFieldJob(g) : null, w = f && !f.sheet && typeof KaputWhys !== 'undefined' ? KaputWhys.get(f.job.id) : null;
+  if (w && w.was && w.part === part.n) return w.was;
+  var past = sigModePastFor(g.rig.skin, m, part), ig = f && /^was ignoring (.+)$/.exec(past);
+  // In a written job the ignored part reads as English too: "was ignoring the upper switch".
+  return ig && !SIG_NO_THE.test(ig[1]) ? 'was ignoring the ' + ig[1].charAt(0).toLowerCase() + ig[1].slice(1) : past;
+}
+// A recipe step is named by what you do ("Thaw"), so a sentence about it calls it a step.
+var SIG_STEP = /^(beat in sugar|dissolve sugar|add butter|scrape with wine|keep warm|season|caramelize|thaw|reduce|braise|preheat|whip|soften|temper|dissolve|measure|simmer|knead|chill|shape|bake|proof|sear|rest|fold|cream|drain|soak|boil|roast|toss|fluff|seeding|feeding)$/i;
+// Names that take no article: numbered or lettered parts (Link E, Pipe 3), a person's own (Sam request, My limit).
+var SIG_NO_THE = /( ([A-Z]\d?|\d+|one|two|three|four|nine|twelve)$)|^(my|his|her|our|your|the|a|an|sam|alex)\b|['’]s\b/i;
+/* A part as the subject of a sentence on the result. In a written job it reads as English: "the throttle switch". On any
+   other board the name may be a player's own, so it stays as it was given. how: cap starts a sentence, bold marks it. */
+function sigSubject(rig, name, how) {
+  how = how || {};
+  var s = sigPN(rig, name) + (rig.skin === 'kitchen' && SIG_STEP.test(name) ? ' step' : ''), the = '', b = how.bold ? ['<b>', '</b>'] : ['', ''];
+  if (how.written && rig.skin !== 'text' && !SIG_NO_THE.test(name)) {
+    the = how.cap ? 'The ' : 'the ';
+    if (/^[A-Z][a-z]/.test(s) && !/^Wi-Fi/.test(s)) s = s.charAt(0).toLowerCase() + s.slice(1);
+  }
+  return the + b[0] + s + b[1];
 }
 function sigTypeWords(skin, t, part) {
   var w = sigTypeWords0(skin, t, part), it = sigItemFor(skin, typeof part === 'string' ? { n: part, t: t } : part);
@@ -811,4 +842,59 @@ function sigNeedsText(part) {
   return 'It also needs ' + (list.length === 1 ? list[0] : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]) + ' to work' + (p.u.indexOf(0) >= 0 ? ', and it can give no more than its power.' : '.');
 }
 function sigTypeLineFor(skin, t, part) { var line = sigTypeWords(skin, t, part)[1], needs = sigNeedsText(part); return needs ? line + ' ' + needs : line; }
+/* What an output shows for free, as an eye or an ear would put it: a lamp is dim, a motor runs slow. The meter keeps its
+   own words (low voltage); this is only for the free look. [what the part is, the four levels, the word for unsteady],
+   first match wins. null: the part has no look of its own, so its level words or the skin's do. */
+var SIG_LOOKS = [
+  [/\b(horn|speaker|radio|buzzer|chime|earpiece|game sound|dialer)\b/i, ['silent', 'faint', 'sounding', 'too loud'], 'broken up'],
+  [/\b(lamps?|lights?|lit|beacon|headlamps|headlights?|chandelier|brake|nav|sign|bedrooms|clubhouse|flash|flashlight|dot projector|leds?)\b/i, ['dark', 'dim', 'bright', 'too bright'], 'flickering'],
+  [/\b(screen|display|picture|tv|preview|chartplotter|keypad|computer|readout|dash|clock)\b/i, ['dark', 'dim', 'bright', 'too bright'], 'flickering'],
+  [/\b(motor|fan|pump|blower|compressor|conveyor|collector|arm|wipers?|windows?|defogger|starter|cranking|blades|saw|valve|hood|condenser|circulator|inducer|locks|vibration|humidifier|toothbrush|line)\b/i, ['stopped', 'slow', 'running', 'too fast'], 'uneven'],
+  [/\b(heat|heater|kettle|toaster|burner|defrost|grid|hair dryer|baseboards|radiators?|floor|hot air|stove|furnace|brooders)\b/i, ['cold', 'barely warm', 'hot', 'too hot'], 'coming and going']
+];
+/* A dish, as the customer would put it: soup is bland, a loaf is dense, a sauce has split. [which dish, the four levels, the
+   word for unsteady, what a right amount that came out uneven looks like]. Steady is not said: a bland soup is bland.
+   After a slash: the short form, for the board. */
+var SIG_DISHES = [
+  [/^(soup|tomato soup|onion soup|chili)$/i, ['nothing', 'bland', 'well seasoned/good', 'too salty'], 'patchy'],
+  [/^(chowder|bisque)$/i, ['cold', 'too cool', 'hot', 'too hot'], 'uneven', 'hot only in places/patchy'],
+  [/^(stock|stockpot)$/i, ['cold', 'slow to boil/not boiling', 'boiling well/boiling', 'boiling over/too hot'], 'on and off', 'boiling on and off/on and off'],
+  [/^pasta$/i, ['raw', 'hard in the middle/too hard', 'cooked through/cooked', 'mushy'], 'patchy', 'cooked in patches/patchy'],
+  [/^(rice|rice bowl|dumplings)$/i, ['raw', 'undercooked', 'cooked through/cooked', 'mushy'], 'patchy', 'cooked in patches/patchy'],
+  [/^(roast|roast chicken)$/i, ['raw', 'raw in the middle/undercooked', 'cooked through/cooked', 'dried out'], 'patchy', 'cooked in patches/patchy'],
+  [/^pot roast$/i, ['raw', 'tough', 'tender', 'falling apart/too soft'], 'patchy', 'tender in places/patchy'],
+  [/^(fish|salmon|chicken|steak|fried chicken|fries|bacon|pancakes)$/i, ['raw', 'undercooked', 'cooked right/cooked', 'dried out'], 'blotchy', 'browned in blotches/blotchy'],
+  [/^(sauce|stir-fry sauce|gravy|cheese sauce|pastry cream)$/i, ['nothing', 'thin', 'smooth and thick/smooth', 'too thick'], 'lumpy', 'full of lumps/lumpy'],
+  [/^(butter sauce|hollandaise)$/i, ['nothing', 'thin', 'smooth', 'split'], 'grainy', 'grainy and split/split'],
+  [/^custard$/i, ['nothing', 'runny', 'smooth', 'curdled'], 'lumpy', 'full of lumps/lumpy'],
+  [/^(caramel|buttercream)$/i, ['nothing', 'runny', 'smooth', 'stiff'], 'gritty', 'gritty'],
+  [/^ganache$/i, ['nothing', 'runny', 'silky', 'stiff'], 'grainy', 'grainy'],
+  [/^(gold|berry) mousse$/i, ['nothing', 'too soft to stand/too soft', 'holding its shape/firm', 'rubbery'], 'patchy', 'soft in places/patchy'],
+  [/^chocolate shells$/i, ['nothing', 'soft and dull/dull', 'glossy', 'brittle'], 'streaky', 'streaked'],
+  [/^(loaf|white loaves|sourdough|rolls|pan rolls|muffins|souffle|cake|pound cake|layers)$/i, ['flat', 'small and dense/dense', 'well risen', 'risen too far/over-risen'], 'uneven', 'risen unevenly/uneven'],
+  [/^(cookies|(first|second) batch)$/i, ['raw', 'barely spread/too thick', 'just right', 'spread too thin/too thin'], 'uneven', 'spread unevenly/uneven'],
+  [/^(low|top) cookies$/i, ['raw', 'pale', 'golden', 'too dark'], 'blotchy', 'browned in blotches/blotchy'],
+  [/^(topping|crust)$/i, ['raw', 'pale', 'browned', 'burnt'], 'blotchy', 'browned in blotches/blotchy'],
+  [/^(apple pie|quiche)$/i, ['raw', 'crumbly', 'tender', 'tough'], 'patchy', 'tender in places/patchy'],
+  [/^croissants$/i, ['raw', 'bready', 'flaky', 'greasy'], 'patchy', 'flaky only in places/patchy'],
+  [/^bagels$/i, ['raw', 'underbaked', 'baked right/baked', 'overbaked'], 'uneven', 'all different/uneven'],
+  [/^dough$/i, ['nothing', 'barely mixed/undermixed', 'smooth', 'overworked'], 'patchy', 'dry in patches/patchy']
+];
+function sigDish(skin, part) {
+  if (skin !== 'kitchen' || !part || part.t !== 'load') return null;
+  for (var i = 0; i < SIG_DISHES.length; i++) if (SIG_DISHES[i][0].test(part.n)) {
+    var d = SIG_DISHES[i], mix = d[3] || d[2], long = function (w) { return w.split('/')[0]; }, brief = function (w) { return w.split('/').pop(); };
+    return { levels: d[1].map(long), odd: d[2], mixed: long(mix), chips: d[1].map(brief), mixedChip: brief(mix), dish: true, own: true };
+  }
+  return null;
+}
+function sigLook(skin, part) {
+  var dish = sigDish(skin, part);
+  if (dish) return dish;
+  if (!part || (part.t !== 'load' && part.t !== 'meter') || !/^(electric|car|aircraft|phone|hvac)$/.test(skin) && !/\blight$/i.test(part.n)) return null;
+  if (part.t === 'meter' && !/\b(light|lamps|screen)$/i.test(part.n)) return sigLevelWords(skin, part) ? null : { levels: ['nothing', 'low', 'normal', 'high'], odd: 'jumping' };
+  for (var i = 0; i < SIG_LOOKS.length; i++) if (SIG_LOOKS[i][0].test(part.n)) return { levels: sigLevelWords(skin, part) || SIG_LOOKS[i][1], odd: SIG_LOOKS[i][2], own: !sigLevelWords(skin, part) };
+  if (sigLevelWords(skin, part)) return skin === 'electric' ? { levels: sigLevelWords(skin, part), odd: 'stopping and starting' } : null;
+  return skin === 'hvac' ? null : { levels: ['off', 'weak', 'working', 'too strong'], odd: 'on and off', own: true };
+}
 function sigLevelWords(skin, part) { var kd = sigKindFor(skin, part, 'levels'); return kd ? kd.levels : null; }

@@ -31,7 +31,7 @@
       { id: 'trim', name: 'Put in the kick plate', on: ['you'], dur: 1, after: ['cycle'], line: 'A last wipe of the floor under it, then the plate on.' }
     ],
     rules: [
-      { k: 'first', a: 'off', b: 'pull', loss: 3, why: 'The old one is plumbed to the hot line and wired to the house. Pulled live, it sprays hot water and leaves bare wire under the sink.' },
+      { k: 'first', a: 'off', b: 'pull', loss: 3, why: 'The old one is plumbed to the hot line and wired to the house. Pull it with both on, and it sprays hot water and leaves a live wire bare.' },
       { k: 'gap', a: 'hot', b: 'fill', max: 0, loss: 2, why: 'The first fill draws from the pipe under the sink. Run the tap just before, or the machine fills cold and the test cycle runs long and dirty.' },
       { k: 'gap', a: 'fill', b: 'drip', max: 0, loss: 3, why: 'A weeping fitting shows in the first minutes of a fill. Look later and the water has soaked into the floor where you cannot see it.' },
       { k: 'by', a: 'trim', t: 14, loss: 3, why: 'The guests come at noon, and the customer wants the kitchen clear.' }
@@ -77,13 +77,13 @@
     ],
     rules: [
       { k: 'first', a: 'off', b: 'floor', loss: 3, why: 'The igniter runs on house current and sits over an open burner. Work on it live and you risk a shock and a room full of gas.' },
-      { k: 'gap', a: 'soap', b: 'light', max: 0, loss: 2, why: 'You soap the joint to know it is tight now. Leave it an hour in a busy kitchen, with the range being leaned on, and you are lighting it on an old answer.' },
+      { k: 'gap', a: 'soap', b: 'light', max: 0, loss: 2, why: 'You soap the joint to know it is tight now. Leave it an hour in a busy kitchen, with the range being leaned on, and you are trusting an old test.' },
       { k: 'gap', a: 'heat', b: 'rack', max: 0, loss: 2, why: 'The cooks load it the minute it looks hot. Read the rack as it first reaches heat, or the pies go in on a guess.' },
       { k: 'by', a: 'rack', t: 13, loss: 3, why: 'Forty pies go in at 1:00, and the sale opens at 3:00.' }
     ],
     faults: [
       { id: 'amps', name: 'The new igniter drew too few amps', k: 'bad', stock: 'ign', loss: 5, why: 'The gas valve opens only when enough current flows through the igniter. This one glows and looks right, but the valve opens late, and after a few weeks not at all.' },
-      { id: 'door', name: 'The oven door did not seal', k: 'slow', lane: 'oven', add: 1, why: 'Years of leaning had sprung the hinges. The top of the door stood half an inch off and let the heat out, so the oven took longer to light off and longer to heat.' }
+      { id: 'door', name: 'The oven door did not seal', k: 'slow', lane: 'oven', add: 1, why: 'Years of leaning had sprung the hinges. The top of the door stood half an inch off and let the heat out, so the oven took longer to light and longer to heat.' }
     ],
     checks: [
       { id: 'glow', name: 'Plug it in and watch it glow', dur: 0, cost: 0, line: 'On the bench, on a test cord.', reads: { '': 'Bright orange in half a minute.', amps: 'Bright orange in half a minute.' } },
@@ -119,7 +119,7 @@
       { id: 'ticket', name: 'Show the customer', on: ['you'], dur: 1, after: ['leak', 'hood'], line: 'Both machines, the old parts, the bill.' }
     ],
     rules: [
-      { k: 'first', a: 'vent', b: 'heat', loss: 4, why: 'Run full heat into a packed vent and the new fuse opens the same way the old one did. A clear vent first, or it is a callback.' },
+      { k: 'first', a: 'vent', b: 'heat', loss: 4, why: 'Run full heat into a packed vent and the new fuse opens the same way the old one did. Clear the vent first, or you will be called back.' },
       { k: 'gap', a: 'wash', b: 'leak', max: 0, loss: 3, why: 'A new pump leaks only while it pumps. Miss the drain-out and the drip shows next week as a wet floor.' },
       { k: 'gap', a: 'heat', b: 'hood', max: 0, loss: 2, why: 'At the end of the run the heat cycles off. Read the hood while it is still on high, or the reading tells you nothing.' },
       { k: 'by', a: 'ticket', t: 11, loss: 3, why: 'The customer leaves for work at 11:45.' }
@@ -170,7 +170,7 @@
     faults: [
       { id: 'spin', name: 'The fan motor turned the wrong way', k: 'bad', stock: 'fan', loss: 5, why: 'The same motor is sold turning left and turning right. Backward, it moves a little air the wrong way around. The box gets cold, then the coil frosts over again in a week.' },
       { id: 'size', name: 'The gasket was for another door', k: 'bad', stock: 'gask', loss: 4, why: 'A gasket half an inch too long buckles at one corner. Damp kitchen air gets in there all day and turns to frost on the coil.' },
-      { id: 'warm', name: 'The kitchen was too hot', k: 'slow', lane: 'box', add: 2, why: 'A freezer throws its heat into the room. With the grill lit and the hood off, the room was too hot to take it, and the pull-down took half again as long.' }
+      { id: 'warm', name: 'The kitchen was too hot', k: 'slow', lane: 'box', add: 2, why: 'A freezer throws its heat into the room. With the grill lit and the hood off, the room was too hot to take it, and the freezer took much longer to get cold.' }
     ],
     cases: [[], ['warm'], ['spin'], ['size'], ['warm', 'spin'], ['warm', 'size']],
     checks: [
@@ -258,7 +258,7 @@
       { k: 'by', a: 'back', t: 9, loss: 2, why: 'You told the family you would be out by noon, and another customer is waiting.' }
     ],
     faults: [
-      { id: 'coil', name: 'A valve coil opens when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['coils', 'valve'], loss: 8,
+      { id: 'coil', name: 'A valve coil cuts out when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['coils', 'valve'], loss: 8,
         why: 'The wire inside one coil parts as it heats and closes as it cools. The first load dries. The next gets no gas, until the coils are changed.' },
       { id: 'body', name: 'The gas valve sticks when it is hot', k: 'cause', when: ['hot'], tries: 2, fix: ['valve'], loss: 8,
         why: 'The coils pull, but the plunger inside the valve binds once it is hot, and the gas stays shut off. New coils pull on the same stuck plunger.' },
@@ -278,6 +278,6 @@
       { id: 'hose', name: 'Run it with the vent off', dur: 1, cost: 0, again: 2, adds: ['hot'], line: 'The vent hose off the back and a hot load in the drum. Burner fumes come into the room, so the windows are open and you stay with it.',
         reads: { '': 'It blows hard at the back and the burner cycles on and off.', coil: 'It blows hard at the back, and the air goes cold.', body: 'It blows hard at the back, and the air goes cold.', lim: 'It blows hard at the back, and the air goes cold.' } }
     ],
-    how: ['Why the second load tells the truth', 'A gas dryer lights its burner with a glowing igniter, then two coils pull the gas valve open. A coil can work cold and go open when it is hot, and so can a limit. So a cold meter reading and one good test load prove very little. Run a full load first. Then watch the burner: a glow that goes out with no flame says the spark side did its part and the gas did not come. No glow at all says something cut the power. Each has a twin, so test once more before you buy.']
+    how: ['Why the second load tells the truth', 'A gas dryer lights its burner with a glowing igniter, then two coils pull the gas valve open. A coil can work cold and go open when it is hot, and so can a limit. So a cold meter reading and one good test load prove very little. Run a full load first. Then watch the burner: a glow that goes out with no flame says the igniter did its part and the gas did not come. No glow at all says something cut the power. Each has a twin, so test once more before you buy.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

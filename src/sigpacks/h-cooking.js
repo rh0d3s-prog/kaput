@@ -22,7 +22,7 @@
     job('hck-plates', 3, 'compare', 4, [['Salmon', 'steady'], ['Chicken', 'steady']],
       'A hotel dining room with a long walk from the kitchen to the tables. Salmon and chicken cook side by side on one flat top. The chicken goes out on a wooden board. The salmon goes out on china that is kept in a heated cabinet, under a silver lid. The fish cook started three weeks ago, and the manager wants him moved to salads.',
       { title: 'Salmon comes back dry',
-        story: 'Two tables a night send the salmon back, dry and chalky. The chicken off the same flat top goes out right. The new fish cook swears he pulls it early. I think the searing runs long.',
+        story: 'Two tables a night send the salmon back, dry and chalky. The chicken off the same flat top goes out right. The new fish cook swears he pulls it early. I think the searing goes on too long.',
         modes2: 1,
         parts: [p('supply', 0, 1, 'Gas'), p('wire', 1, 1, 'Flat top', [0]), p('wire', 2, 0, 'Chicken sear', [1]), p('wire', 3, 0, 'Chicken rest', [2]), p('load', 4, 0, 'Chicken', [3]),
           p('wire', 2, 2, 'Fish sear', [1]), p('wire', 3, 2, 'Butter baste', [5]), p('wire', 4, 2, 'Fish rest', [6]), p('wire', 5, 2, 'Plate warmer', [7]), p('wire', 6, 2, 'Lidded walk', [8]), p('load', 7, 2, 'Salmon', [9])],
@@ -33,11 +33,11 @@
           parts: { 0: 'Gas: the gas supply to the line.', 1: 'Flat top: the steel griddle both dishes cook on.', 2: 'Chicken sear: the chicken browned on both sides.', 3: 'Chicken rest: five minutes on a rack.', 4: 'Chicken: the chicken as it reaches the table.',
             5: 'Fish sear: the salmon, skin side down, then turned.', 6: 'Butter baste: hot butter spooned over the top.', 7: 'Fish rest: one minute on a rack.', 8: 'Plate warmer: the heated cabinet for the china, set by a dial at the back.',
             9: 'Lidded walk: the trip to the table under a silver lid.', 10: 'Salmon: the salmon as it reaches the table.' },
-          notes: ['Tip: the dish that goes out right clears what the two share. Then check each step the other one has to itself.',
+          notes: ['Tip: the dish that goes out right rules out what the two share. Then check each step that only the other one goes through.',
             'Symptom: fish dry at the table. Causes: anything that still gives it heat.'] } },
       ['Why fish keeps cooking after the pan',
         'Food does not stop cooking when it leaves the heat. A thin piece of fish on very hot china goes on taking heat from below, and a lid holds the steam in. A few minutes of that can take salmon from moist to dry.\n\n' +
-        'The chicken from the same flat top was right, so the flat top was cleared. The salmon was right off the pan and after its rest. It went too far on the china, because the cabinet dial had been turned up until the china was too hot to hold. The cook was pulling the fish on time.\n\n' +
+        'The chicken from the same flat top was right, so the flat top was ruled out. The salmon was right off the pan and after its rest. It went too far on the china, because the cabinet dial had been turned up until the china was too hot to hold. The cook was pulling the fish on time.\n\n' +
         'China for fish wants to be warm, not hot. If you need a towel to carry it, it is still cooking the food.'],
       [['Does it happen at every table?', 'Mostly the far ones, by the windows.'], ['Can you hold the china in your bare hands?', 'The waiters use a folded napkin.']], 'Fish sear'),
 
@@ -57,11 +57,11 @@
           parts: { 0: 'Boiler: makes steam at a set pressure.', 1: 'Steam main: basement to the back wall.', 2: 'Steam header: the pipe that feeds all four branches.', 3: 'Dumpling pipe: header to the dumpling steamer.',
             4: 'Dumplings: the dumplings as they come out.', 5: 'Rice pipe: header to the rice cabinet.', 6: 'Rice: the rice as it is served.', 7: 'Soup pipe: header to the soup kettle, under the floor.',
             8: 'Soup valve: at the kettle, shut until the weekend.', 9: 'Soup kettle: cold for now.', 10: 'Greens pipe: header to the vegetable kettle, under the floor.', 11: 'Greens valve: at the kettle, shut until the weekend.', 12: 'Greens kettle: cold for now.' },
-          notes: ['Tip: when everything on one supply sags together, look at what else is on it, not only at the supply.',
+          notes: ['Tip: when everything on one supply gets weak together, look at what else is on it, not only at the supply.',
             'Symptom: two dishes low on steam. Causes: the boiler, the main, the header, or anything hanging on it.'] } },
       ['Why a pipe nobody is using can starve the rest',
         'Steam equipment on one header shares what the boiler makes. If steam escapes from any branch, the pressure in the header falls and everything else on it cooks slower. A valve at the far end of a branch does not protect the pipe before it.\n\n' +
-        'The dumplings and the rice both sagged, so the trouble was at something they share. The boiler and the main read right. The header read low, which looks like a fault in the header, but opening the soup valve gave nothing at all. The pipe under the floor was losing its steam before the valve, and that was the damp floor. A bigger boiler would have fed the leak.\n\n' +
+        'The dumplings and the rice were both slow, so the trouble was in something they share. The boiler and the main read right. The header read low, which looks like a fault in the header, but opening the soup valve gave nothing at all. The pipe under the floor was losing its steam before the valve, and that was the damp floor. A bigger boiler would have fed the leak.\n\n' +
         'Steam burns badly, and a leak can be hard to see. Shut the branch off at the header and let it cool before anyone lifts the floor.'],
       [['Are the kettles in use?', 'No. Both valves are shut. We only run them for weekend soup.'], ['Was anything changed on Tuesday?', 'Nothing. The floor got wet, that is all.']], 'Boiler'),
 
@@ -76,12 +76,12 @@
         modules: [{ id: 'control', name: 'Control box', line: 'Behind the front panel: it compares the two ends and drives the number on the front.', parts: [9, 10, 11, 12] }],
         fault: [7, 'drift'],
         manual: {
-          system: 'One heater warms the water under both soups. Each end has its own probe in the water, with a lead to the control box. The control box compares the two ends and passes on only the lower one, so a cold corner cannot hide behind a warm one. The number on the front says nothing about which end it came from.',
+          system: 'One heater warms the water under both soups. Each end has its own probe in the water, with a lead to the control box. The control box compares the two ends and passes on only the lower one, so a cold corner cannot hide behind a warm one. The number on the front does not tell you which end it came from.',
           modules: { control: 'Control box: behind the front panel. What it sends to the front can be read without opening it.' },
           parts: { 0: 'Heater: the element under the water.', 1: 'Left water: the water under the chowder.', 2: 'Chowder: the soup at the left end.', 3: 'Left probe: in the water at the left end.',
             4: 'Left lead: the left end to the control box.', 5: 'Right water: the water under the bisque.', 6: 'Bisque: the soup at the right end.', 7: 'Right probe: in the water at the right end.', 8: 'Right lead: the right end to the control box.',
             9: 'Left input: the terminal in the box for the left end.', 10: 'Right input: the terminal in the box for the right end.', 11: 'Lower reading: needs both ends, and passes on the lower.', 12: 'Display board: turns the reading into a number.', 13: 'Readout: the number on the front.' },
-          notes: ['Tip: a readout reports what it is told. Check the food itself, then each thing that does the telling.',
+          notes: ['Tip: a readout reports what it is told. Check the food itself, then each part that passes the reading along.',
             'Symptom: a readout that disagrees with the soup. Causes: anything between the water and the number.'] } },
       ['What a temperature display is really reading',
         'A warmer does not measure the soup. It measures the water beside a probe and shows a number. Where there are two probes, a careful design shows the colder one, so one probe that reads low sets off the whole warmer.\n\n' +
@@ -99,12 +99,12 @@
         modules: [{ id: 'oven', name: 'Oven', line: 'The gas oven, panel on. The heat it gives can be checked with the door shut; take the panel off to reach what makes it.', parts: [3, 4, 5] }],
         fault: [3, 'weak'],
         manual: {
-          system: 'Gas feeds the range on top and the oven below. Inside the oven, a control set by the dial meters gas to the flame, and the flame heats the cavity. The birds are brined, dried in the cooler and tied, then roasted for the time on the card. Roasting needs both the heat and a bird that was made ready.',
+          system: 'Gas feeds the range on top and the oven below. Inside the oven, a control set by the dial lets gas through to the flame, and the flame heats the oven. The birds are brined, dried in the cooler and tied, then roasted for the time on the card. Roasting needs both the heat and a bird that was made ready.',
           modules: { oven: 'Oven: serviced on Friday. The heat it gives can be read from outside; the rest is behind the panel.' },
           parts: { 0: 'Gas: the supply to the stove.', 1: 'Range flame: the burner under the gravy.', 2: 'Gravy: the gravy as it is served.', 3: 'Thermostat: holds the oven at the dial setting. Put in on Friday.', 4: 'Oven flame: the burner under the oven floor.',
             5: 'Oven heat: the heat at the rack.', 6: 'Birds: fresh chickens, delivered daily.', 7: 'Brine: salt water, now two days.', 8: 'Air dry: uncovered in the cooler.', 9: 'Truss: legs tied so the bird cooks evenly.',
             10: 'Roasting: needs both the heat and the bird.', 11: 'Rest: fifteen minutes before carving.', 12: 'Roast chicken: the chicken as it is carved.' },
-          notes: ['Tip: new is not the same as tested. Read what comes out of the box before you clear it, and before you blame what is easier to change.',
+          notes: ['Tip: new is not the same as tested. Check the heat the oven gives before you trust it, and before you blame what is easier to change.',
             'Symptom: birds pink at the bone. Causes: the oven, or the birds before they went in.'] } },
       ['Why a new thermostat still has to be checked',
         'An oven thermostat is set against a real thermometer when it is put in. If nobody does that step, the dial and the oven can disagree by 25 degrees F or more from the first day, with every part brand new.\n\n' +
@@ -127,11 +127,11 @@
           parts: { 0: 'Gas: the gas line to both fryers.', 1: 'Fries burner: on.', 2: 'Fries pot: the oil and heat for the fries.', 3: 'Fries: the fries as they are served.', 4: 'Chicken burner: on.', 5: 'Pot heat: the heat in the chicken fryer.',
             6: 'Boil-out: water and cleaner boiled in the pot, then drained.', 7: 'Vinegar rinse: clear water and vinegar through the pot, then dried.', 8: 'Oil fill: thirty-five pounds of fresh oil.', 9: 'Frying: needs both the heat and the oil.',
             10: 'Drain rack: the chicken draining.', 11: 'Fried chicken: the chicken as it is served.' },
-          notes: ['Tip: when a fresh fill goes the same way as the last one, the fill is the victim. Look at what it was poured into.',
+          notes: ['Tip: when a fresh fill goes the same way as the last one, the oil is not to blame. Look at what it was poured into.',
             'Symptom: one fryer foams, the other does not. Causes: anything the two do not share.'] } },
       ['Why cleaner left in a fryer ruins the oil',
         'Fryer cleaner is strongly alkaline. If any stays in the pot, it reacts with hot oil and makes soap. Soapy oil foams, breaks down fast and browns food in patches. It looks just like oil that is worn out.\n\n' +
-        'Each fresh fill failed the same way, because the trouble was in the pot before the oil went in. The other fryer runs on the same gas, so the gas was cleared. A close look found the trouble already there after the rinse, which had been done once, without the vinegar. Buying oil could never fix it.\n\n' +
+        'Each fresh fill failed the same way, because the trouble was in the pot before the oil went in. The other fryer runs on the same gas, so the gas was ruled out. A close look found the trouble already there after the rinse, which had been done once, without the vinegar. Buying oil could never fix it.\n\n' +
         'After a boil-out, rinse until the water runs clear, rinse again with a little vinegar to neutralize the cleaner, and dry the pot fully. Water left in a pot spits dangerously when the oil gets hot.'],
       [['What was done to the fryer?', 'A boil-out, the first this year. It shines.'], ['Is it the same oil in both?', 'Same brand, same delivery.']], 'Oil fill'),
 
@@ -152,11 +152,11 @@
           modules: { griddle: 'Griddle: the pilot and the flame sit behind the kick panel.' },
           parts: { 0: 'Gas: the street supply to the hall.', 1: 'Hall pipe: feeds all three knobs.', 2: 'Gas gauge: reads the hall pipe.', 3: 'Range knob: off.', 4: 'Range flame: the front burner.', 5: 'Test pot: a pot of water on the range.', 6: 'Oven knob: off.',
             7: 'Oven dial: holds the oven at its setting.', 8: 'Test tray: a tray of sliced bread in the oven.', 9: 'Griddle knob: off.', 10: 'Griddle pilot: the small flame that lets gas through to the big one.', 11: 'Griddle flame: the long burner under the plate.', 12: 'Test toast: a row of bread slices on the griddle.' },
-          notes: ['Tip: a gauge on the supply proves the supply. Turn on each thing you mean to cook with and see it work.',
+          notes: ['Tip: a gauge on the supply proves only the supply. Turn on each thing you mean to cook with and see it work.',
             'Send it out only when nothing is left that could still be wrong.'] } },
       ['Why you light everything before you unload',
         'On many gas griddles, a small pilot flame heats a sensor, and the sensor holds a safety valve open. If the pilot is dirty or sits off its sensor, the valve lets go now and then, and the big burner drops out until it catches again.\n\n' +
-        'The gauge read normal, which proved only the gas supply. With every knob off there was nothing else to see. The range and the oven ran true. The griddle heated, but unevenly, and a close look behind the panel found the trouble at the pilot, before the main flame. On a quick try it would have seemed fine.\n\n' +
+        'The gauge read normal, which proved only the gas supply. With every knob off there was nothing else to see. The range and the oven worked well. The griddle heated, but unevenly, and a close look behind the panel found the trouble at the pilot, before the main flame. On a quick try it would have seemed fine.\n\n' +
         'In a kitchen you do not know, light every burner you plan to use and leave it on for ten minutes. A pilot that will not stay lit is a job for a gas technician.'],
       [['When was the last party?', 'In the spring, I think. Nobody said a thing.'], ['What are you cooking on the griddle?', 'All the first courses. A hundred and forty scallop plates.']])
   ] });

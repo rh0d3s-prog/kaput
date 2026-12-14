@@ -23,7 +23,7 @@
       { id: 'set', name: 'Set the unit on its pad', on: ['you'], dur: 1, uses: ['unit'] },
       { id: 'braze', name: 'Braze in the lines and drier', on: ['you', 'nitro'], dur: 2, after: ['set'], uses: ['drier'], line: 'Nitrogen flowing through the pipe while you braze, so no scale forms inside.' },
       { id: 'press', name: 'Pressure-test with nitrogen', on: ['nitro'], dur: 2, after: ['braze'], line: 'Pressurize the lines and let them stand.' },
-      { id: 'wire', name: 'Wire the disconnect and stat', on: ['you'], dur: 2, line: 'Power to the disconnect, the thermostat cable to the unit.' },
+      { id: 'wire', name: 'Wire the disconnect and thermostat', on: ['you'], dur: 2, line: 'Power to the disconnect, the thermostat cable to the unit.' },
       { id: 'vac', name: 'Pull a vacuum', on: ['pump'], dur: 3, after: ['press'], uses: ['oil'], line: 'The pump on the service ports, a micron gauge on the line.' },
       { id: 'hold', name: 'Valve off, watch the gauge', on: [], dur: 1, opt: true, after: ['vac'], line: 'Close the pump off and see if the vacuum holds.' },
       { id: 'open', name: 'Open the valves', on: ['you'], dur: 1, after: ['vac'], line: 'Release the factory charge into the lines.' },
@@ -35,7 +35,7 @@
       { k: 'by', a: 'start', t: 13, loss: 3, why: 'The couple inside are in their eighties and it is 90 degrees in the house. Cooling by 3:15.' }
     ],
     faults: [
-      { id: 'wet', name: 'The open drier had soaked up moisture', k: 'bad', stock: 'drier', loss: 4, why: 'A drier left open on a truck soaks up moisture from the air. In the system it lets the water go: it freezes at the metering device and turns the oil to acid.' },
+      { id: 'wet', name: 'The open drier had soaked up moisture', k: 'bad', stock: 'drier', loss: 4, why: 'A drier left open on a truck soaks up moisture from the air. In the system that water comes out, freezes in the tiny metering opening and turns the oil to acid.' },
       { id: 'oil', name: 'The pump oil was full of water', k: 'bad', stock: 'oil', loss: 3, why: 'Pump oil that took in water on the last job cannot pull a deep vacuum. Moisture is left in the lines.' }
     ],
     checks: [
@@ -57,7 +57,7 @@
     words: { card: 'Job card', stock: 'Truck stock', checks: 'Look and test' },
     lanes: [{ id: 'you', name: 'Your hands' }, { id: 'helper', name: 'Helper' }, { id: 'boil', name: 'Boiler' }],
     stock: [
-      { id: 'cut', name: 'Low-water cutoff', cost: 0, fresh: 140, line: 'Came back from another job in an open box. The supply house has a Sunday key.' },
+      { id: 'cut', name: 'Low-water cutoff', cost: 0, fresh: 140, line: 'Came back from another job in an open box. The supply house will open on a Sunday.' },
       { id: 'vents', name: 'Radiator vents', cost: 0, fresh: 48, line: 'Ten from a bulk bag on the truck. Boxed ones cost more.' }
     ],
     steps: [
@@ -71,7 +71,7 @@
       { id: 'walk', name: 'Walk the radiators', on: ['you', 'helper'], dur: 1, after: ['heat'], line: 'A hand on each one, listening for hiss and bang.' }
     ],
     rules: [
-      { k: 'first', a: 'trial', b: 'heat', loss: 5, why: 'A steam boiler that fires with no water in it can crack, or worse. The one part that prevents that is proved with the burner lit before anybody walks away from it.' },
+      { k: 'first', a: 'trial', b: 'heat', loss: 5, why: 'A steam boiler that fires with no water in it can crack, or worse. Test the one part that prevents that, with the burner lit, before anybody walks away.' },
       { k: 'gap', a: 'fill', b: 'boil', max: 2, loss: 2, why: 'Fresh water is full of air, and the oxygen in it eats iron. Boiling drives it out, so new water is boiled soon after it goes in.' },
       { k: 'by', a: 'walk', t: 15, loss: 3, why: 'The doors open at 10:00, and stone gives its cold back to everybody who leans on it.' }
     ],
@@ -118,13 +118,13 @@
     ],
     faults: [
       { id: 'slow', name: 'The new helper was slow', k: 'slow', lane: 'helper', add: 1, why: 'Two weeks in, sheet metal and lifting take longer than you planned for.' },
-      { id: 'crack', name: 'The igniter had cracked', k: 'bad', stock: 'ign', loss: 4, why: 'A hot surface igniter is brittle. A knock at the warehouse cracks it, and the furnace tries, fails to light, and locks out.' },
+      { id: 'crack', name: 'The igniter had cracked', k: 'bad', stock: 'ign', loss: 4, why: 'A hot surface igniter is brittle. A knock at the warehouse cracks it, and the furnace tries, fails to light, and shuts itself off.' },
       { id: 'crush', name: 'A vent fitting was crushed', k: 'bad', stock: 'vent', loss: 4, why: 'A crushed vent fitting chokes the exhaust. The pressure switch will not close, so the furnace keeps shutting down.' }
     ],
     cases: [[], ['slow'], ['crack'], ['crush'], ['slow', 'crack'], ['slow', 'crush']],
     checks: [
       { id: 'look', name: 'Look over the parts', dur: 0, cost: 0, line: 'Open the furnace door and the vent box.', reads: { '': 'Everything looks new and clean.', crack: 'Everything looks new and clean.', crush: 'Everything looks new and clean.' } },
-      { id: 'ohm', name: 'Meter the igniter', dur: 0, cost: 0, line: 'Unplug it and read across it.', reads: { '': 'A steady reading of about sixty ohms.', crack: 'No reading at all: open.' } },
+      { id: 'ohm', name: 'Meter the igniter', dur: 0, cost: 0, line: 'Unplug it and read across it.', reads: { '': 'A steady reading of about sixty ohms.', crack: 'No reading at all.' } },
       { id: 'dry', name: 'Dry-fit the vent run', on: ['helper'], dur: 1, cost: 0, line: 'The helper slips every piece together on the floor.', reads: { '': 'It all slides together round and true.', crush: 'One elbow is oval and will not slide on.' } }
     ],
     how: ['Why the heat stays on until you are ready', 'A furnace swap is a race against a cooling house. Everything that can be done with the old furnace running is done first: the plenum is bent, the parts are checked. Only then does the heat go off, and the time from off to start-up is what the family feels.']
@@ -157,13 +157,13 @@
     ],
     rules: [
       { k: 'first', a: 'soap', b: 'start', loss: 5, why: 'The start-up lights a burner beside joints made ten minutes ago. Bubbles show a leak while it is still only a smell.' },
-      { k: 'gap', a: 'down', b: 'seal', max: 3, loss: 3, why: 'From the minute the old unit flies, there is a hole over the kitchen, and the clouds are building. Ninety minutes is as long as a tarp and luck will hold.' },
+      { k: 'gap', a: 'down', b: 'seal', max: 3, loss: 3, why: 'From the minute the old unit comes off, there is a hole over the kitchen, and the clouds are building. Ninety minutes is as long as a tarp and luck will hold.' },
       { k: 'by', a: 'start', t: 17, loss: 3, why: 'The doors open at 3:30. A full dining room at 88 degrees empties itself.' }
     ],
     faults: [
       { id: 'size', name: 'The adapter was an inch too narrow', k: 'bad', stock: 'adapt', loss: 5, why: 'The drawing was for last year\'s model. It sits on one side of the gasket only, so cooled air blows out under the unit and rain comes in.' },
       { id: 'shaft', name: 'The blower shaft was bent', k: 'bad', stock: 'blow', loss: 4, why: 'Days of bouncing on its straps bent it. The wheel rubs its housing, and it tears itself up in the first hour.' },
-      { id: 'late', name: 'The crane ran long at every lift', k: 'slow', lane: 'crane', add: 1, why: 'The quick one was not quick, and the operator came tired and careful. Each lift takes an hour in place of a half.' }
+      { id: 'late', name: 'The crane ran long at every lift', k: 'slow', lane: 'crane', add: 1, why: 'The quick one was not quick, and the operator came tired and careful. Each lift takes an hour instead of half an hour.' }
     ],
     cases: [[], ['size'], ['shaft'], ['late'], ['size', 'late'], ['shaft', 'late']],
     checks: [
@@ -202,9 +202,9 @@
     ],
     faults: [
       { id: 'trap', name: 'Condensate backs up in the vent', k: 'cause', when: ['long'], tries: 2, fix: ['drain'], loss: 8,
-        why: 'The lengthened vent sags. On a long run water pools in it until the fan cannot pull past, and the switch opens. Until it is re-pitched, it locks out on the next cold night.' },
+        why: 'The lengthened vent sags. On a long run water pools in it until the fan cannot pull past it, and the switch opens. Until it is re-pitched, it locks out on the next cold night.' },
       { id: 'sw', name: 'The pressure switch opens too early', k: 'cause', when: ['long'], fix: ['sw'], loss: 8,
-        why: 'A switch with a tired spring opens once it is warm, with good suction on it. Until it is replaced, the long runs lock out.' },
+        why: 'A switch with a tired spring opens once it is warm, even with good suction on it. Until it is replaced, the long runs lock out.' },
       { id: 'fan', name: 'The inducer slows as it warms', k: 'cause', when: ['long'], tries: 2, fix: ['fan'], loss: 8,
         why: 'A dry bearing drags once the motor is hot. The fan slows, suction falls and the switch opens. Until the motor is replaced, it locks out on long runs.' }
     ],

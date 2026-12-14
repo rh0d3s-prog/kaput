@@ -44,7 +44,7 @@
       'Here the GFCI outlet in the garage had tripped, and the kitchen and bathroom outlets were wired after it, so both rooms went dead while every breaker stayed on. The kettle was fine. An electrician looks for GFCI outlets anywhere on the circuit, often in garages, bathrooms, basements or outside, and presses reset. One that will not reset, or will not pass power, gets replaced.\n\n' +
       'Press the test button on each GFCI monthly. House wiring can kill, so turn the breaker off before replacing any outlet.'],
     'h-fridge': ['How a fridge starts its compressor',
-      'The cord feeds the fridge. The door switch runs the light. The defrost timer feeds the cooling side: the evaporator fan that moves cold air around the box, and the compressor through its overload protector and start relay. A compressor motor needs extra help to start, and the start relay gives it that for the first moment, then drops out. A working relay often clicks.\n\n' +
+      'The cord feeds the fridge. The door switch runs the light. The defrost timer feeds the cooling side: the freezer fan that moves cold air around the box, and the compressor through its overload protector and start relay. A compressor motor needs extra help to start, and the start relay gives it that for the first moment, then lets go. A working relay often clicks.\n\n' +
       'The start relay had failed, so the compressor never got its start, while the light and fan worked. The running fan also proved the defrost timer was feeding the cooling side, and the overload was passing power. A technician listens for the relay click, then tests the overload and the relay. Both are cheap parts, while a new compressor is the most expensive repair a fridge has.\n\n' +
       'Unplug a fridge before you take off the kick panel. Keep the coils at the bottom or back clean, so the compressor runs cooler and lasts longer.'],
     'h-rads': ['How zoned heating sends heat to one floor',
@@ -53,10 +53,10 @@
       'When one zone is cold and another is warm, the boiler is almost never the problem. Look at what belongs only to the cold zone.'],
     'h-heater': ['Why a water heater relief valve drips',
       'City water arrives at a strong pressure, and the pressure reducing valve by the meter holds the house at a normal level, usually 50 to 60 psi. From there the water goes to the cold taps and, past a small expansion tank, to the water heater. The relief valve on top of the heater opens if the pressure or the temperature inside gets dangerous.\n\n' +
-      'The reducing valve had failed high, letting street pressure into the house. The relief valve did its job, opening over and over, so it dripped. A new one dripped again because it was right to, and the heater itself was sound. A plumber screws a pressure gauge onto a tap. Readings above about 80 psi mean the reducing valve needs repair or replacement. A waterlogged expansion tank or a heater running too hot can cause the same drips, so they check those too.\n\n' +
+      'The reducing valve had failed and let street pressure into the house. The relief valve did its job, opening over and over, so it dripped. A new one dripped again because it was right to, and the heater itself was sound. A plumber screws a pressure gauge onto a tap. Readings above about 80 psi mean the reducing valve needs repair or replacement. An expansion tank full of water or a heater running too hot can cause the same drips, so they check those too.\n\n' +
       'Never cap or plug a relief valve. It is what stops a water heater from bursting.'],
     'h-dryer': ['How an electric dryer heats',
-      'An electric dryer in the US takes 240 volts from a double breaker, two 120 volt legs. The drum motor runs on one leg through the door switch. The heating element needs both legs, one through the thermal fuse and one through the heater lead. The thermal fuse is a one-time safety part that blows if the exhaust gets too hot, usually because the airflow is blocked.\n\n' +
+      'An electric dryer in the US takes 240 volts from a double breaker, two 120 volt legs. The drum motor runs on one leg through the door switch. The heating element needs both legs, one through the thermal fuse and one through the heater wire. The thermal fuse is a one-time safety part that blows if the exhaust gets too hot, usually because the airflow is blocked.\n\n' +
       'The lint screen was packed solid, the air could not get out, and the thermal fuse blew to stop a fire. The drum still turned, because the motor does not go through it, but the element got only one leg and stayed cold. A technician unplugs the dryer and tests the fuse and the element for continuity. A blown fuse with a good element means the element is fine, and the vent must be cleared or the new fuse will blow too.\n\n' +
       'Lint is very flammable. Clean the screen every load and the vent duct at least yearly.'],
     'h-surge': ['How a half-shut valve makes every tap spit',
@@ -65,11 +65,11 @@
       'When every tap in the house misbehaves the same way, look at what they all share before changing any one tap.'],
     'h-wifi': ['How powerline adapters carry a network',
       'The router shares the internet out. Downstairs the laptop joins it by Wi-Fi. Upstairs, a pair of powerline adapters sends the network as a high frequency signal over the house power wiring, and a second access point turns it back into Wi-Fi.\n\n' +
-      'When the cables behind the TV were tidied, the first adapter was moved onto a power strip with a surge filter. The filter takes high frequency noise off the power, and to it the adapter signal is noise too, so the strip kept mangling it. The link stayed up while traffic kept failing. The kitchen laptop cleared the modem and router, and the blinking link light put the trouble before the access point. The old house wiring was fine. A technician moves the adapter to a wall outlet and checks the link rate again.\n\n' +
+      'When the cables behind the TV were tidied, the first adapter was moved onto a power strip with a surge filter. The filter takes high frequency noise off the power, and to it the adapter signal is noise too, so the strip kept mangling it. The link stayed up while traffic kept failing. The kitchen laptop showed the modem and router were fine, and the blinking link light put the trouble before the access point. The old house wiring was fine. A technician moves the adapter to a wall outlet and checks the link rate again.\n\n' +
       'Plug powerline adapters straight into a wall outlet, not a power strip or surge protector, which filter out their signal.'],
     'h-garage': ['How a wired link reaches an outbuilding',
-      'The router shares the internet. In the house, the laptop uses Wi-Fi. The garage is reached by cable: a patch lead to the wall jack, a run inside the walls and under the yard, the garage jack, and a small switch that serves the garage PC. Each piece must be whole for any data to cross.\n\n' +
-      'A fence post had been driven through the yard cable, so it was cut and nothing reached the garage. A new network card would have changed nothing. The laptop in the house cleared the modem and router. A technician checks the link lights at the garage switch, then plugs a cable tester onto both jacks. Some testers show the distance to the break, which, against the fence line, points straight at a post.\n\n' +
+      'The router shares the internet. In the house, the laptop uses Wi-Fi. The garage is reached by cable: a patch cable to the wall jack, a run inside the walls and under the yard, the garage jack, and a small switch that serves the garage PC. Each piece must be whole for any data to cross.\n\n' +
+      'A fence post had been driven through the yard cable, so it was cut and nothing reached the garage. A new network card would have changed nothing. The laptop in the house showed the modem and router were fine. A technician checks the link lights at the garage switch, then plugs a cable tester onto both jacks. Some testers show how far away the break is, and here that leads straight to a fence post.\n\n' +
       'Before digging or driving posts in the US, call 811 to have buried lines marked. Run outdoor network cable in conduit, rated for burial.']
   };
 
@@ -88,7 +88,7 @@
           4: 'GFCI outlet: the garage outlet with test and reset buttons, wired before the kitchen and bath.', 5: 'Kitchen run: wire from the garage to the kitchen outlets.',
           6: 'Bath run: wire from the garage to the bathroom outlets.', 7: 'Kettle: plugged into a kitchen outlet.', 8: 'Hair dryer: plugged into a bathroom outlet.' },
         notes: ['Tip: when two rooms go out together, look for what they share. It may sit in a third room.',
-          'Symptom: outlets dead in rooms that share one breaker, breaker on. Check along the circuit from the panel.'] } },
+          'Symptom: dead outlets in rooms that share one breaker, and the breaker is on. Check along the circuit from the panel.'] } },
       { herring: 'Kettle' }),
 
     // 4. Listen first: the fan clears the feed, and a relay that clicks has power. Its feed is behind a kick panel.
@@ -96,21 +96,21 @@
       story: 'The fridge is warm. The fridge light comes on and the freezer fan inside runs, but the compressor is silent. I think the compressor is finished.',
       senses: 1,
       parts: [p('supply', 0, 1, 'Outlet'), p('wire', 1, 1, 'Cord', [0]), p('switch', 2, 0, 'Door switch', [1], { on: 1 }), p('load', 3, 0, 'Fridge light', [2]),
-        p('switch', 2, 1, 'Defrost timer', [1], { on: 1 }), p('limit', 3, 1, 'Overload', [4]), p('buffer', 4, 1, 'Start relay', [5], { b: 1 }), p('load', 5, 1, 'Compressor', [6]),
-        p('wire', 3, 2, 'Fan lead', [4]), p('load', 4, 2, 'Freezer fan', [8])],
+        p('switch', 2, 1, 'Defrost timer', [1], { on: 1 }), p('limit', 3, 1, 'Overload switch', [4]), p('buffer', 4, 1, 'Start relay', [5], { b: 1 }), p('load', 5, 1, 'Compressor', [6]),
+        p('wire', 3, 2, 'Fan wire', [4]), p('load', 4, 2, 'Freezer fan', [8])],
       modules: [], fault: [6, 'dead'],
       manual: {
-        system: 'The outlet feeds the fridge through its cord. The door switch runs the light, and the defrost timer feeds the cooling side: the evaporator fan, and the compressor circuit. That circuit runs through an overload protector clipped to the compressor, then the start relay, which clicks as it pulls in. The relay sits behind the kick panel, so a meter on it costs an extra test, but it can be heard from outside.',
+        system: 'The outlet feeds the fridge through its cord. The door switch runs the light, and the defrost timer feeds the cooling side: the freezer fan, and the compressor circuit. That circuit runs through an overload protector clipped to the compressor, then the start relay, which clicks as it switches on. The relay sits behind the kick panel, so a meter on it costs an extra test, but it can be heard from outside.',
         modules: {},
         parts: { 0: 'Outlet: the kitchen outlet.', 1: 'Cord: outlet to the fridge.', 2: 'Door switch: turns the light on when the door opens.', 3: 'Fridge light: the light inside.',
-          4: 'Defrost timer: feeds the cooling side, except during a defrost.', 5: 'Overload: the protector clipped to the compressor, ahead of the relay. It cuts the power if the compressor draws too much or runs too hot.',
-          6: 'Start relay: switches the compressor, and clicks as it pulls in. Behind the kick panel: probing it costs one more.', 7: 'Compressor: runs the cooling.',
-          8: 'Fan lead: defrost timer to the evaporator fan.', 9: 'Freezer fan: moves the cold air inside.' },
-        notes: ['Tip: read what is free first. A part that runs clears everything it shares with the one that does not.',
+          4: 'Defrost timer: feeds the cooling side, except during a defrost.', 5: 'Overload switch: the protector clipped to the compressor, ahead of the relay. It cuts the power if the compressor draws too much or runs too hot.',
+          6: 'Start relay: starts the compressor, and clicks as it switches on. Behind the kick panel: testing it costs one extra test.', 7: 'Compressor: runs the cooling.',
+          8: 'Fan wire: defrost timer to the freezer fan.', 9: 'Freezer fan: moves the cold air inside.' },
+        notes: ['Tip: look before you test. If one part runs, everything it shares with the one that does not is good.',
           'Tip: listen before you reach for the meter. Some parts can be heard working from outside the cabinet.'] } },
       { herring: 'Compressor' }),
 
-    // 2. Downstairs works, so the boiler, the pump and the main are cleared; only the upstairs zone is left.
+    // 2. Downstairs works, so the boiler, the pump and the main are fine; only the upstairs zone is left.
     job('h-rads', 'plumbing', [['Upstairs', 'dark'], ['Downstairs', 'steady'], ['Pressure', 'steady']], { title: 'Cold upstairs',
       story: 'The radiators upstairs are stone cold, but downstairs is toasty and the pressure gauge looks fine. The upper thermostat is the old dial kind, so I think it has quit.',
       parts: [p('supply', 0, 2, 'Boiler'), p('buffer', 1, 2, 'Pump', [0]), p('wire', 2, 2, 'Flow main', [1]), p('meter', 3, 2, 'Pressure', [2]),
@@ -138,28 +138,28 @@
         p('limit', 4, 1, 'Relief valve', [6]), p('wire', 5, 1, 'Hot line', [7]), p('load', 6, 1, 'Hot tap', [8])],
       modules: [], fault: [1, 'high'], kills: [{ p: 7 }],
       manual: {
-        system: 'City water comes in at a strong pressure, and the reducing valve holds the house at a normal pressure. From there one pipe runs to the kitchen cold tap and one to the water heater, past a small expansion tank that takes up the swell as the water heats. The relief valve on the heater passes water on while the pressure is at or below its setting; above it, it lifts and closes over and over. The hot line carries the heater output to the hot tap.',
+        system: 'City water comes in at a strong pressure, and the reducing valve holds the house at a normal pressure. From there one pipe runs to the kitchen cold tap and one to the water heater, past a small expansion tank that gives the water room to swell as it heats. The relief valve on the heater passes water on while the pressure is at or below its setting; above it, it lifts open and shuts again, over and over. The hot line carries the heater output to the hot tap.',
         modules: {},
-        parts: { 0: 'City main: street pressure, often strong.', 1: 'Reducing valve: holds the house at normal pressure from any live city feed.',
+        parts: { 0: 'City main: street pressure, often strong.', 1: 'Reducing valve: holds the house at normal pressure, whatever the city sends.',
           2: 'Cold line: from the reducing valve to the kitchen.', 3: 'Cold tap: the kitchen cold tap.', 4: 'Cold water: flow at the kitchen spout.',
-          5: 'Expansion tank: the small tank on the cold pipe into the heater. It takes up the swell as the water heats.', 6: 'Water heater: the tank and its thermostat.',
-          7: 'Relief valve: the safety valve on the heater, set to lift above normal pressure.', 8: 'Hot line: heater to the hot tap.', 9: 'Hot tap: flow at the hot tap.' },
+          5: 'Expansion tank: the small tank on the cold pipe into the heater. It gives the water room to swell as it heats.', 6: 'Water heater: the tank and its thermostat.',
+          7: 'Relief valve: the safety valve on the heater, set to lift open above normal pressure.', 8: 'Hot line: heater to the hot tap.', 9: 'Hot tap: flow at the hot tap.' },
         notes: ['Tip: when a new part fails the same way as the old one, it may be doing its job. Find what is pushing it past its setting.',
-          'Symptom table: a relief valve that keeps lifting. Causes: its own setting, or too much pressure reaching it from the street, the expansion tank or the heater.'] } },
+          'Symptom table: a relief valve that keeps opening. Causes: its own setting, or too much pressure reaching it from the street, the expansion tank or the heater.'] } },
       { herring: 'Water heater' }),
 
     // 5. The heater needs both legs: the drum turning clears one of them.
     job('h-dryer', 'electric', [['Drum motor', 'steady'], ['Hot air', 'dark']], { title: 'Dryer runs cold',
       story: 'The drum motor runs and the drum turns, but no hot air comes out, and the clothes stay damp. The heating element must have gone.',
       parts: [p('supply', 0, 1, 'Panel'), p('fuse', 1, 0, 'Breaker A', [0]), p('fuse', 1, 2, 'Breaker B', [0]), p('switch', 2, 0, 'Door switch', [1], { on: 1 }),
-        p('load', 3, 0, 'Drum motor', [3]), p('fuse', 2, 1, 'Thermal fuse', [1]), p('wire', 2, 2, 'Heater lead', [2]), p('and', 3, 1, 'Element', [5, 6]), p('load', 4, 1, 'Hot air', [7])],
+        p('load', 3, 0, 'Drum motor', [3]), p('fuse', 2, 1, 'Thermal fuse', [1]), p('wire', 2, 2, 'Heater wire', [2]), p('and', 3, 1, 'Element', [5, 6]), p('load', 4, 1, 'Hot air', [7])],
       modules: [], fault: [5, 'dead'],
       manual: {
-        system: 'The panel feeds the dryer through a double breaker, leg A and leg B. Leg A runs the drum motor through the door switch, and feeds the heating element through the thermal fuse. Leg B feeds the other side of the element through the heater lead. The element heats only when both legs reach it.',
+        system: 'The panel feeds the dryer through a double breaker, leg A and leg B. Leg A runs the drum motor through the door switch, and feeds the heating element through the thermal fuse. Leg B feeds the other side of the element through the heater wire. The element heats only when both legs reach it.',
         modules: {},
         parts: { 0: 'Panel: the house supply.', 1: 'Breaker A: leg A, one half of the double breaker.', 2: 'Breaker B: leg B, the other half of the double breaker.',
           3: 'Door switch: lets the drum run with the door shut.', 4: 'Drum motor: turns the drum.', 5: 'Thermal fuse: a safety link on the heater housing, between leg A and the element.',
-          6: 'Heater lead: leg B to the element.', 7: 'Element: heats only with both legs live.', 8: 'Hot air: the air out of the vent.' },
+          6: 'Heater wire: leg B to the element.', 7: 'Element: heats only with both legs live.', 8: 'Hot air: the air out of the vent.' },
         notes: ['Tip: a heater that needs two feeds stays cold when either is missing. Check both before you replace the heater.',
           'Symptom table: drum turns, no heat. Causes: either leg lost on its way to the element, or the element itself.'] } },
       { herring: 'Element' }),
@@ -172,13 +172,13 @@
         p('load', 6, 1, 'Shower', [6]), p('load', 6, 2, 'Kitchen tap', [7])],
       modules: [], fault: [2, 'gappy'],
       manual: {
-        system: 'City water comes in at high pressure through the meter and a shutoff valve. The reducing valve then holds the house at a normal pressure, and it evens out a supply that surges before it. After it the softener treats the water. From the softener the gauge and the shower and kitchen lines are fed, so every outlet sees what the softener passes on.',
+        system: 'City water comes in at high pressure through the meter and a shutoff valve. The reducing valve then holds the house at a normal pressure. It can smooth out waves in the flow, but it cannot fill gaps. After it the softener treats the water. From the softener the gauge and the shower and kitchen lines are fed, so every outlet sees what the softener passes on.',
         modules: {},
         parts: { 0: 'City main: city water, high pressure.', 1: 'Water meter: the meter where the supply comes into the basement.', 2: 'Main shutoff: the valve that turns off the whole house.',
           3: 'Reducing valve: the pressure reducing valve after the shutoff.', 4: 'Softener: the water softener, after the reducing valve.',
           5: 'Gauge: shows the pressure after the softener.', 6: 'Shower line: softener to the shower.', 7: 'Kitchen line: softener to the kitchen tap.', 8: 'Shower: shows what reaches it.',
           9: 'Kitchen tap: shows what reaches it.' },
-        notes: ['Tip: when the amount is right and the flow is still unsteady, a quick reading says nothing. Watch the pattern over time, point by point.',
+        notes: ['Tip: when the amount is right and the flow is still unsteady, a quick reading tells you nothing. Watch the pattern over time, point by point.',
           'Symptom table: unsteady flow at every outlet. Causes: anything that every outlet shares.'] } },
       { herring: 'Reducing valve' }),
 
@@ -190,7 +190,7 @@
         p('wire', 5, 1, 'Hall adapter', [7]), p('meter', 6, 0, 'Link light', [8]), p('buffer', 6, 1, 'Access point', [8]), p('load', 7, 1, 'Bedroom laptop', [10])],
       modules: [], fault: [6, 'noisy'],
       manual: {
-        system: 'The modem brings the internet in and the router shares it out. Downstairs, the kitchen laptop joins the router directly. Upstairs, an adapter by the router puts the network onto the house power wiring, and a second adapter in the hall takes it off again for the access point, which the bedroom laptop joins. The first adapter reaches the wiring through the outlets behind the TV, where a surge filter evens out jitter from before it. A link that loses packets still shows as up.',
+        system: 'The modem brings the internet in and the router shares it out. Downstairs, the kitchen laptop joins the router directly. Upstairs, an adapter by the router puts the network onto the house power wiring, and a second adapter in the hall takes it off again for the access point, which the bedroom laptop joins. The first adapter reaches the wiring through the outlets behind the TV, where a surge filter smooths out any jitter that comes in. A link that loses packets still shows as up.',
         modules: {},
         parts: { 0: 'Modem: the internet connection.', 1: 'Router: shares the connection.', 2: 'Router lights: show the router output.', 3: 'Kitchen Wi-Fi: the router Wi-Fi downstairs.',
           4: 'Kitchen laptop: a laptop downstairs.', 5: 'Router adapter: the powerline adapter cabled to the router.',
@@ -204,18 +204,18 @@
     // 8. A long wired path with nothing to see along it: test the middle.
     job('h-garage', 'network', [['Garage PC', 'dark'], ['Router lights', 'steady'], ['Laptop', 'steady']], { title: 'Garage office offline',
       story: 'The garage PC has no internet, though the router lights are normal and the laptop in the house works. We think the garage PC needs a new network card.',
-      parts: [p('supply', 0, 1, 'Modem'), p('buffer', 1, 1, 'Router', [0]), p('meter', 2, 0, 'Router lights', [1]), p('wire', 2, 1, 'Patch lead', [1]),
+      parts: [p('supply', 0, 1, 'Modem'), p('buffer', 1, 1, 'Router', [0]), p('meter', 2, 0, 'Router lights', [1]), p('wire', 2, 1, 'Patch cable', [1]),
         p('wire', 3, 1, 'Wall jack', [3]), p('wire', 4, 1, 'Yard cable', [4], { b: 1 }), p('wire', 5, 1, 'Garage jack', [5]), p('buffer', 6, 1, 'Network switch', [6]),
         p('load', 7, 1, 'Garage PC', [7]), p('wire', 2, 2, 'House Wi-Fi', [1]), p('load', 3, 2, 'Laptop', [9])],
       modules: [], fault: [5, 'dead'],
       manual: {
-        system: 'The modem brings the internet in and the router shares it out. In the house, the laptop joins the router by Wi-Fi. The garage is reached over a wired path: a patch lead to the wall jack, the run inside the walls and under the yard, the garage jack, then a small switch that serves the garage PC. Each switch restores the level of what it passes.',
+        system: 'The modem brings the internet in and the router shares it out. In the house, the laptop joins the router by Wi-Fi. The garage is reached over a wired path: a patch cable to the wall jack, the run inside the walls and under the yard, the garage jack, then a small switch that serves the garage PC. A switch sends everything on at full strength.',
         modules: {},
-        parts: { 0: 'Modem: the internet connection.', 1: 'Router: shares the connection.', 2: 'Router lights: show the router output.', 3: 'Patch lead: router to the wall jack.',
-          4: 'Wall jack: the network socket in the house.', 5: 'Yard cable: the cable inside the walls and under the yard. Buried: probing it costs one more.',
+        parts: { 0: 'Modem: the internet connection.', 1: 'Router: shares the connection.', 2: 'Router lights: show the router output.', 3: 'Patch cable: router to the wall jack.',
+          4: 'Wall jack: the network socket in the house.', 5: 'Yard cable: the cable inside the walls and under the yard. Buried: testing it costs one extra test.',
           6: 'Garage jack: the network socket in the garage.', 7: 'Network switch: the small box in the garage that the PC plugs into.', 8: 'Garage PC: the office computer.',
           9: 'House Wi-Fi: the router Wi-Fi in the house.', 10: 'Laptop: a laptop in the house.' },
-        notes: ['Tip: on a long path with nothing to see in between, test near the middle. Each test clears half of what is left.',
+        notes: ['Tip: on a long path with nothing to see in between, test near the middle. Each test rules out half of what is left.',
           'Symptom: one wired room offline, everything else fine. Check the path that only that room uses.'] } },
       { herring: 'Garage PC' })
   ] });

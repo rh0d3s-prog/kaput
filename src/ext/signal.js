@@ -89,7 +89,7 @@ function sigSettle() {
 function sigStart(rig, src) {
   sigSettle();
   var v = KS.validate(rig, 200000);
-  if (!v.ok) { toast('That job does not hold together. ' + (v.errors[0] || '')); return false; }
+  if (!v.ok) { toast('That job is broken and cannot be opened. ' + (v.errors[0] || '')); return false; }
   // A generated job's story is the generator's checklist ("Something is off: check ..."): tell it in the customer's
   // words instead (blocks' draftStory), as the daily card does. Written jobs keep their own story.
   if (/^Something is off: check /.test(String(rig.story || '')) && window.KaputBlocks && v.C) {
@@ -277,7 +277,7 @@ function sigActText(g, a) {
   if (a.k === 'open') return 'open the cover of ' + esc(M[a.m].name);
   if (a.k === 'swap') return 'swap ' + esc(M[a.m].name);
   if (a.k === 'flip') return 'flip ' + sigPN(g.rig, P[a.p].n);
-  if (a.k === 'fix') return 'fix ' + sigPN(g.rig, P[a.p].n) + ' as ' + esc(sigModeName(g.rig.skin, a.mode, P[a.p]).toLowerCase());
+  if (a.k === 'fix') return 'fix ' + sigPN(g.rig, P[a.p].n) + ' (' + esc(sigModeName(g.rig.skin, a.mode, P[a.p]).toLowerCase()) + ')';
   if (a.k === 'sense') return esc(sigSenseName(g.rig.skin, a.s).toLowerCase()) + ' at ' + esc(a.m !== undefined ? M[a.m].name : P[a.p].n);
   return esc(sigTool(g.rig.skin, a.k, P[a.p])) + ' on ' + sigPN(g.rig, P[a.p].n);
 }
@@ -349,8 +349,8 @@ function sigPortionHud(g) {
 function sigHudBillHTML(g) {
   var G = g.G, done = G.solved || G.failed, show = g.coach || done, b = G.bill || { min: 0, usd: 0, total: 0 }, pb = g.parBill;
   return '<div class="hud sig-hud sig-hud-bill' + (show ? '' : ' sig-hud3') + '"><div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
-    (done && G.solved ? '<div title="The fair bill: the proof budget and this repair"><b>' + sigMoney(pb.fair.total) + '</b><span>fair bill</span></div>'
-      : '<div title="The proof budget: the most that proving the fault can cost, whatever it turns out to be. The repair comes on top"><b>' + sigMoney(pb.diag.total) + '</b><span>proof budget</span></div>') +
+    (done && G.solved ? '<div title="The fair bill: the test budget plus this repair"><b>' + sigMoney(pb.fair.total) + '</b><span>fair bill</span></div>'
+      : '<div title="The test budget: the most you need to spend on tests to be sure of the fault, whatever it turns out to be. The repair comes on top"><b>' + sigMoney(pb.diag.total) + '</b><span>test budget</span></div>') +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
     (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
@@ -370,7 +370,7 @@ function sigHudHTML(g) {
    swap of the module holding the fault would have cost. The customer's face follows the bill against par. */
 var SIG_FACES = [
   { at: 1, face: '😄', word: 'Delighted', line: 'Fair price, and you can tell them exactly what failed.' },
-  { at: 1.5, face: '🙂', word: 'Happy', line: 'A little more than it needed to be, but the car runs.' },
+  { at: 1.5, face: '🙂', word: 'Happy', line: 'A little more than it needed to be, but everything works.' },
   { at: 2.5, face: '😐', word: 'Grumbling', line: 'The customer pays, and wonders what all the time was for.' },
   { at: Infinity, face: '😠', word: 'Furious', line: 'That is a lot of money for this fix. They may not come back.' }
 ];
@@ -392,8 +392,8 @@ function sigBillHTML(g) {
     '<tr><td>Labor · ' + sigMins(b.min) + ' at ' + sigMoney(rate) + ' an hour</td><td>' + sigMoney(labor) + '</td></tr>' +
     '<tr><td>Parts</td><td>' + sigMoney(b.usd) + '</td></tr>' +
     '<tr class="sum"><td>Total</td><td>' + sigMoney(b.total) + '</td></tr>';
-  if (pb && pb.fair) h += '<tr class="par"><td>Proof budget: the most that proving it can cost</td><td>' + sigMoney(pb.diag.total) + '</td></tr>' +
-    '<tr class="par"><td>Fair bill: the proof budget and this repair</td><td>' + sigMoney(pb.fair.total) + '</td></tr>';
+  if (pb && pb.fair) h += '<tr class="par"><td>Test budget: the most you need to spend to be sure</td><td>' + sigMoney(pb.diag.total) + '</td></tr>' +
+    '<tr class="par"><td>Fair bill: the test budget plus this repair</td><td>' + sigMoney(pb.fair.total) + '</td></tr>';
   else if (pb) h += '<tr class="par"><td>Par bill: the cheapest that guarantees proof</td><td>' + sigMoney(pb.total) + '</td></tr>';
   if (sw && sw.comeback && sw.both) h += '<tr class="par"><td>Swapping ' + esc(g.rig.modules[sw.m].name) + ', then the return visit</td><td>' + sigMoney(sw.both.total) + '</td></tr>';
   else if (sw && !sw.comeback) h += '<tr class="par"><td>Swapping ' + esc(g.rig.modules[sw.m].name) + ' instead</td><td>' + sigMoney(sw.total) + '</td></tr>';
@@ -404,8 +404,8 @@ function sigHintTip(g, sel) {
   if (!a || !sel) return '';
   var onMod = a.k === 'open' || (a.k === 'sense' && a.m !== undefined);
   if (onMod ? !(sel.k === 'm' && sel.i === a.m) : !(sel.k === 'p' && sel.i === a.p)) return '';
-  var what = a.k === 'flip' ? 'flip this switch' : a.k === 'open' ? 'open this cover' : a.k === 'sense' ? esc(sigSenseName(g.rig.skin, a.s).toLowerCase()) + ' here' : esc(sigTool(g.rig.skin, a.k, g.rig.parts[a.p])) + ' here';
-  return '<p class="tip">Hint: ' + what + '. It is the sharpest test right now.</p>';
+  var what = a.k === 'flip' ? 'flip this switch' : a.k === 'open' ? 'open this cover' : a.k === 'sense' ? esc(sigSenseName(g.rig.skin, a.s).toLowerCase()) + ' here' : esc(sigTool(g.rig.skin, a.k, g.rig.parts[a.p])) + ' is the test to do here';
+  return '<p class="tip">Hint: ' + what + '. No other step tells you more right now.</p>';
 }
 /* ---------- senses (a sense rig: see SENSES in src/signal.js) ---------- */
 // The sense action at a part (t = { p }) or a closed module (t = { m }).
@@ -461,7 +461,7 @@ function sigCallHTML(g) {
 }
 function sigTrayHTML(g) {
   var G = g.G, C = G.C, rig = g.rig, P = rig.parts, M = rig.modules || [], sel = sigSel(g), R = sigReadMap(G), h, sk = rig.skin, W = sigW(sk);
-  var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '. Dimmed parts are cleared.</p>' : '';
+  var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '. Dimmed parts are ruled out.</p>' : '';
   // A question (swap it? sign it off?) takes the whole panel: under the part's own words it fell below a phone's panel.
   if (!sel && g.endArm) return '<section class="tray asks">' + sigEndHTML(g) + '</section>';
   if (!sel) {
@@ -473,7 +473,7 @@ function sigTrayHTML(g) {
       (g.call ? '<p class="muted">Call your shot is on. Each reading first asks what you expect.</p>' : '') +
       '<div class="actions">' + (sigKind(g.src).hints === false ? '' : '<button class="btn quiet" data-act="sig-hint">Hint · 1 test</button>') + '<button class="btn" data-act="sig-manual">' + (g.manual ? 'Close the manual' : 'Manual') + '</button></div>' + sigEndHTML(g) + '</section>';
     return '<section class="tray"><p class="eyebrow">Bench</p><h2>Pick ' + what + '</h2>' + coachLine +
-      '<p>' + sigCap(W.outs) + ' show what they get, roughly, for free. ' + esc(sigCap(sigToolWords(rig, 'meter'))) + ': the level at one point. ' + esc(sigCap(sigToolWords(rig, 'scope'))) + ': the level and the pattern. Compare what you read with the manual. Nothing here tells you what is wrong.</p>' +
+      '<p>' + sigCap(W.outs) + ' are free to look at, and show roughly what they are getting. ' + esc(sigCap(sigToolWords(rig, 'meter'))) + ': the level at one point. ' + esc(sigCap(sigToolWords(rig, 'scope'))) + ': the level and the pattern. Compare what you read with the manual. Nothing here tells you what is wrong.</p>' +
       (C.senses ? '<p>You can also ' + esc(sigSenseName(sk, 0).toLowerCase()) + ' or ' + esc(sigSenseName(sk, 1).toLowerCase()) + ': each costs a test and a little time. Anything that smells or looks wrong you notice for free as soon as you can get at it.</p>' : '') +
       (g.call ? '<p class="muted">Call your shot is on. Each reading first asks what you expect.</p>' : '') +
       '<div class="actions">' + (sigKind(g.src).hints === false ? '' : '<button class="btn quiet" data-act="sig-hint">Hint · 1 test</button>') + '<button class="btn" data-act="sig-manual">' + (g.manual ? 'Close the manual' : 'Manual') + '</button></div>' + sigEndHTML(g) + '</section>';
@@ -484,7 +484,7 @@ function sigTrayHTML(g) {
     var bill = C.bill, sw = bill.swap[sel.i];
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(m.name) + '</h2><span class="chip">Module</span><span class="chip">' + (isOpen ? 'Open' : 'Closed') + '</span>' +
       (parent ? '<span class="chip">In ' + esc(parent.name) + '</span>' : '') + '</div>' + sigHintTip(g, sel) +
-      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured' + (kids.length ? ', and the boxes inside it can be opened' : ' and fixed') + '.' : ports.length ? 'Ports you can test with the cover on: ' + ports.join(', ') + '.' : 'No ports.') + '</p>' +
+      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured' + (kids.length ? ', and the boxes inside it can be opened' : ' and fixed') + '.' : ports.length ? 'With the cover on you can test: ' + ports.join(', ') + '.' : 'Nothing in it can be tested with the cover on.') + '</p>' +
       (kids.length ? '<p class="muted">Inside it: ' + sigAnd(kids) + '.</p>' : '') + sigSenseLine(g, 'm' + sel.i);
     if (sigCallingAt(g, { m: sel.i })) return h + sigCallHTML(g) + '</section>';
     h += (g.info ? sigModInfoHTML(g, sel.i) : '<p class="sig-about"><button class="link" data-act="sig-info">About this module</button></p>');
@@ -510,7 +510,7 @@ function sigTrayHTML(g) {
   else if (R.meter[i] !== undefined) reading = esc(sigCap(sigTool(sk, 'meter', P[i]))) + ': ' + sigWords('meter', R.meter[i], sk, P[i]) + '.';
   else if (p.s) reading = 'Sealed. It cannot be measured, so test around it.';
   else reading = 'Not measured yet.';
-  if (R.free[i] !== undefined) reading = 'It shows ' + sigWords('free', R.free[i], sk, P[i]) + ' (' + W.glow[R.free[i] >> 1] + '). ' + (R.scope[i] !== undefined || R.meter[i] !== undefined ? reading : '');
+  if (R.free[i] !== undefined) reading = 'It shows ' + sigWords('free', R.free[i], sk, P[i]) + '. ' + (R.scope[i] !== undefined || R.meter[i] !== undefined ? reading : '');
   if (p.t === 'switch') reading = 'It is ' + onoff((G.cfg >> C.swBit[i]) & 1).toLowerCase() + '. ' + reading;
   h = '<section class="tray live"><div class="tray-head"><h2>' + esc(p.n) + '</h2><span class="chip">' + esc(sigTypeName(sk, p.t, p)) + '</span>' +
     (p.s ? '<span class="chip">Sealed</span>' : p.b ? '<span class="chip">Buried</span>' : '') + (mi >= 0 ? '<span class="chip">' + esc(M[mi].name) + '</span>' : '') + '</div>' + sigHintTip(g, sel) +
@@ -534,7 +534,7 @@ function sigTrayHTML(g) {
   h += '</div>';
   if (triedFix) h += '<p class="muted">You already replaced this part, and it was not the fault. It is healthy.</p>';
   else if (!fixable && nx >= 0) h += '<p class="muted">It sits inside ' + esc(M[nx].name) + ', which is closed. Open the cover' + (nx !== mi ? 's on the way in' : '') + ' to fix a part in it, or swap the whole module.</p>';
-  if (g.coach) h += KS.suspectParts(C, G.H).indexOf(i) >= 0 ? '<div class="status sus"><p>Still a suspect</p></div>' : '<div class="status clr"><p>Cleared by the evidence</p></div>';
+  if (g.coach) h += KS.suspectParts(C, G.H).indexOf(i) >= 0 ? '<div class="status sus"><p>Still a suspect</p></div>' : '<div class="status clr"><p>Ruled out by your readings</p></div>';
   return h + '</section>';
 }
 /* Naming the fault: a sheet over the screen, so the choice and its confirm always fit. It closes three ways, never
@@ -570,28 +570,28 @@ function sigStepText(g, s) {
     case 'scope': return esc(sigCap(sigTool(sk, 'scope', P[s.p]))) + ' on ' + nm + cost + ': ' + sigWords('scope', s.val, sk, P[s.p]) + '.' + said;
     case 'flip': return 'Switched ' + nm + ' ' + onoff(s.on).toLowerCase() + '. ' + (s.changed ? 'Something you can see changed.' : 'Nothing you can see changed.');
     case 'open': return 'Opened <b>' + esc(M[s.m].name) + '</b>.';
-    case 'hint': return s.a ? 'Bought a hint: ' + sigActText(g, s.a) + '.' : 'Asked for a hint. The evidence already points to one fault.';
+    case 'hint': return s.a ? 'Bought a hint: ' + sigActText(g, s.a) + '.' : 'Asked for a hint. Your readings already point to one fault.';
     case 'ask': var qa = (g.questions || [])[s.q]; return qa ? 'Asked: ' + esc(qa.q) + ' <i>' + esc(qa.a) + '</i>' : 'Asked the customer a question.';
     case 'compare': return esc(KS.compareWord ? KS.compareWord(sk) : 'Compared with a working one') + '. Its readings now show beside yours.';
     case 'signoff': return esc(KS.signoffWord(sk) || 'Signed it off') + '. ' + (s.ok ? (s.proven ? 'Nothing else was left to explain what you saw.' : 'Other explanations still fit.') : 'There was a fault in it.');
     case 'giveup': return 'Handed it back unfixed.';
-    case 'reopen': return 'The customer is back: the new <b>' + esc(sigTargetName(g, s.target)) + '</b> died. Something upstream of it killed it. The job is open again.';
+    case 'reopen': return 'The customer is back: the new <b>' + esc(sigTargetName(g, s.target)) + '</b> died too. Another part, one that comes before it, killed it. The job is open again.';
     case 'swap':
       if (s.comeback) return 'Swapped <b>' + esc(M[s.m].name) + '</b>. It works again, for now.';
       return 'Swapped <b>' + esc(M[s.m].name) + '</b>. ' + (s.ok ? 'The system works again.' : 'The fault is not in it. +' + KS.WRONG_COST + ' tests.');
     case 'fix':
       var mw = esc(sigModeName(sk, s.mode, P[s.p]).toLowerCase());
-      if (s.comeback) return 'Replaced ' + nm + ' as ' + mw + '. It works again, for now.';
-      if (!s.ok) return 'Fixed ' + nm + ' as ' + mw + ', but it was not the fault. +' + KS.WRONG_COST + ' tests.';
-      if (!s.rightMode) return 'Fixed ' + nm + ' as ' + mw + '. Right part, but it ' + esc(sigModePastFor(sk, s.trueMode, P[s.p])) + '.';
-      return 'Fixed ' + nm + ' as ' + mw + '. ' + (s.verdict === 'proven' ? 'It was the only explanation left.' : 'Other explanations still fit.');
+      if (s.comeback) return 'Replaced ' + nm + ' (' + mw + '). It works again, for now.';
+      if (!s.ok) return 'Fixed ' + nm + ' (' + mw + '), but it was not the fault. +' + KS.WRONG_COST + ' tests.';
+      if (!s.rightMode) return 'Fixed ' + nm + ' (' + mw + '). Right part, but it ' + esc(sigModePastFor(sk, s.trueMode, P[s.p])) + '.';
+      return 'Fixed ' + nm + ' (' + mw + '). ' + (s.verdict === 'proven' ? 'It was the only explanation left.' : 'Other explanations still fit.');
   }
   return '';
 }
 function sigLogHTML(g, review) {
   var G = g.G, show = review || g.coach, h = '<ol class="steps">';
-  h += '<li><span class="n">0</span><span>' + (show ? 'Opening evidence: <b>' + G.hyps0 + '</b> possible causes, on ' + plural(G.suspects0, 'part', 'parts') + ', fit what the ' + sigW(g.rig.skin).outs + ' show.'
-    : 'The job is on the bench. ' + sigCap(sigW(g.rig.skin).outs) + ' show what they get. Read them against the manual before you spend a test.') + '</span><span></span></li>';
+  h += '<li><span class="n">0</span><span>' + (show ? 'At the start: <b>' + G.hyps0 + '</b> possible faults, in ' + plural(G.suspects0, 'part', 'parts') + ', could explain what the ' + sigW(g.rig.skin).outs + ' show.'
+    : 'The job is on the bench. ' + sigCap(sigW(g.rig.skin).outs) + ' show what they are getting. Compare them with the manual before you spend a test.') + '</span><span></span></li>';
   G.steps.forEach(function (s) {
     var tag = '', sub = '';
     if (show) {
@@ -599,14 +599,14 @@ function sigLogHTML(g, review) {
       else if (s.k === 'signoff') tag = '<span class="q ' + (s.ok ? (s.proven ? 'sharp' : 'soft') : 'miss') + '">' + esc(sigVerdictName(g, s.verdict)) + '</span>';
       else if (s.k === 'giveup') tag = '<span class="q miss">Handed back</span>';
       else if (s.comeback) tag = '<span class="q miss">Comeback</span>';
-      else if (s.k === 'reopen') { tag = '<span class="q miss">Back again</span>'; sub = 'Possible causes ' + s.before + ' → ' + s.after + '. The dead replacement clears it, and points upstream.'; }
+      else if (s.k === 'reopen') { tag = '<span class="q miss">Back again</span>'; sub = 'Possible causes ' + s.before + ' → ' + s.after + '. The dead replacement rules it out, and points to a part before it.'; }
       else if (s.k === 'fix') tag = !s.ok ? '<span class="q miss">Wrong part</span>' : !s.rightMode ? '<span class="q miss">Wrong diagnosis</span>' : '<span class="q ' + (s.verdict === 'proven' ? 'sharp' : 'soft') + '">' + esc(sigVerdictName(g, s.verdict)) + '</span>';
       else if (s.k === 'swap') tag = s.ok ? '<span class="q soft">Swapped</span>' : '<span class="q miss">Wrong module</span>';
       else if (s.k === 'hint') tag = '<span class="q soft">Hint</span>';
       else {
         tag = '<span class="q ' + s.q + '">' + QLABEL[s.q] + '</span>';
         sub = 'Possible causes ' + s.before + ' → ' + s.after + '.';
-        if (s.q === 'none') sub += ' Every fault still in play predicted this, so it could not tell them apart.';
+        if (s.q === 'none') sub += ' Every fault still possible gives this same reading, so it could not tell them apart.';
         if (s.q === 'extra') sub += ' You already had proof before this test.';
         if (s.q === 'setup') sub += ' No news by itself, but it opened a better test.';
         if ((s.q === 'none' || s.q === 'soft') && s.best && review) sub += ' Sharper: ' + sigActText(g, s.best) + '.';
@@ -619,8 +619,8 @@ function sigLogHTML(g, review) {
 // What was broken, in words, with what it did to the loads and gauges at the opening setting.
 function sigBrokenHTML(g) {
   if (!g.cul) return '<h2>Nothing was wrong.</h2><p>Every part was healthy. On an inspection, proving that is the job.</p>';
-  var C = g.G.C, P = g.rig.parts, c = g.cul, nm = sigPN(g.rig, P[c.p].n), mode = KS.MODES[c.mode], t, base = C.cfg0 * C.n, sk = g.rig.skin;
-  t = nm + ' ' + esc(sigModePastFor(sk, mode, P[c.p]));
+  var C = g.G.C, P = g.rig.parts, c = g.cul, nm = sigSubject(g.rig, P[c.p].n, { written: !!frFieldJob(g), cap: true }), mode = KS.MODES[c.mode], t, base = C.cfg0 * C.n, sk = g.rig.skin;
+  t = nm + ' ' + esc(sigCulpritPast(g, mode, P[c.p]));
   if (mode === 'short') {
     var f = (P[c.p].i || [])[0], sibs = [];
     P.forEach(function (q, j) { if (j !== c.p && (q.i || []).indexOf(f) >= 0) sibs.push(esc(q.n)); });
@@ -629,7 +629,7 @@ function sigBrokenHTML(g) {
   var T = C.hyps[C.trueH].sig, sym = [];
   C.free.forEach(function (i) {
     var a = KS.coarse(T[base + i]), b = KS.coarse(C.healthy[base + i]);
-    if (a !== b) sym.push(sigPN(g.rig, P[i].n) + ' showed ' + sigWords('free', a, sk, P[i]) + ' where a healthy system shows ' + sigWords('free', b, sk, P[i]));
+    if (a !== b) sym.push(sigPN(g.rig, P[i].n) + ' showed ' + sigWords('free', a, sk, P[i]) + '. With nothing wrong: ' + sigWords('free', b, sk, P[i]));
   });
   var mi = C.modOf[c.p];
   return '<h2>' + t + '.</h2><p class="sig-faultline"><b>' + esc(sigModeName(sk, mode, P[c.p])) + '.</b> ' + esc(sigModeLineFor(sk, mode, P[c.p])) + '</p>' +
@@ -704,7 +704,7 @@ function sigPendingHTML(g) {
   var G = g.G, t = G.comeback && G.comeback.target, nm = esc(sigTargetName(g, t));
   return '<section class="result sig-result sig-pending"><div class="result-top"><div class="stamp hunch' + (g.stamped ? '' : ' in') + '">' + SIG_VERDICT.comeback + '</div></div>' +
     (g.stamped = true, '') +
-    '<h2>The new ' + nm + ' works. The customer drives off happy.</h2>' +
+    '<h2>The new ' + nm + ' works. The customer leaves happy.</h2>' +
     '<p>You replaced ' + nm + ' and the symptom went away. Whether that was the fault, or only where it showed, you will find out if they come back.</p>' +
     sigBillHTML(g) +
     '<div class="actions"><button class="btn tool" data-act="sig-comeback">A week later…</button><button class="btn quiet" data-act="sig-leave">Leave</button></div></section>';
@@ -753,13 +753,13 @@ function sigResultHTML(g) {
   if (starter) h = h.replace(/<p class="fr-gain">[\s\S]*?<\/p>/, function (m) { more = m + more; return ''; });
   if (starter && !stBillShown(g)) h += '<p class="sig-billline">' + fc.face + ' The customer is <b>' + esc(fc.word.toLowerCase()) + '</b>.</p>';
   else h += '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b>' + (g.parBill ? (g.parBill.fair ? ' · fair bill ' : ' · par bill ') + sigMoney(sigFairTotal(g)) : '') + ' · ' + fc.face + ' ' + esc(fc.word) + '</p>';
-  if (sigBillScored(g)) more += '<p class="muted sig-billrule">Stars here follow the bill. Three: proven, no wrong fix, no hint, and a bill at or under the fair bill. Two: a bill within half as much again.</p>';
-  if (G.reopened) lead += '<p class="sig-comeback-note"><b>The comeback.</b> The first repair replaced the part where the problem showed, not the part causing it, so the new one died too. When a replacement fails again, look upstream for what is killing it.</p>';
+  if (sigBillScored(g)) more += '<p class="muted sig-billrule">Stars here go by the bill. Three stars: you proved it, with no wrong fix and no hint, for the fair bill or less. Two stars: up to one and a half times the fair bill.</p>';
+  if (G.reopened) lead += '<p class="sig-comeback-note"><b>The comeback.</b> The first repair replaced the part where the problem showed, not the part causing it, so the new one died too. When a replacement fails again, look at what feeds it for the part that is killing it.</p>';
   more += '<dl class="score"><div><dt>Tests</dt><dd>' + G.tests + '</dd></div><div><dt>Wrong fixes</dt><dd>' + G.wrong + '</dd></div><div><dt>Total</dt><dd>' + KS.score(G) + '</dd></div><div><dt>Par</dt><dd>' + g.par + '</dd></div></dl>' + sigBillHTML(g);
   var fix = g.cul ? sigActText(g, { k: 'fix', p: g.cul.p, mode: g.cul.mode }) : esc((KS.signoffWord(g.rig.skin) || 'Sign it off').toLowerCase());
   var line = sigCleanLine(g);
-  more += '<p class="muted sig-perfect">A perfect line on this job: ' + (line.length ? line.map(function (a) { return sigActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away: the ' + sigW(g.rig.skin).outs + ' were already proof') +
-    '. Par is the number of tests that guarantees proof however the readings fall.</p>';
+  more += '<p class="muted sig-perfect">The shortest sure way to solve this job: ' + (line.length ? line.map(function (a) { return sigActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away, because the ' + sigW(g.rig.skin).outs + ' already proved it') +
+    '. Par is the number of tests that is always enough to be sure, whatever the readings turn out to be.</p>';
   var K = sigKind(g.src), again = K.again === false ? '' : '<button class="btn" data-act="sig-again">' + (g.src && g.src.kind === 'daily' ? 'Practice run' : 'Run it again') + '</button>';
   var extra = frCardButton(g) + '<button class="btn" data-act="sig-share">Share result</button>', man = '<button class="btn" data-act="sig-manual">Manual</button>';
   // The starter result keeps three buttons; the card, Share and the manual move into Details.
@@ -796,7 +796,7 @@ function viewSigPlay() {
     (sigCallTaught(g.src) && !(starter && !g.call) ? '<label class="coach" for="sig-call" title="Say what you expect before each reading"><input type="checkbox" id="sig-call"' + (g.call ? ' checked' : '') + (done ? ' disabled' : '') + '> Call your shot</label>' : '') +
     '<label class="coach" for="sig-coach" title="Coach crosses off every cause your readings rule out"><input type="checkbox" id="sig-coach"' + (g.coach ? ' checked' : '') + (done || K.coach === false ? ' disabled' : '') + '> Coach</label>' + sndBtn('play-snd') + '</div>' +
     (K.banner ? K.banner(g) || '' : '') + '<h1>' + esc(rig.title) + '</h1>' + (rig.story ? '<p class="complaint sig-complaint">' + esc(rig.story) + '</p>' : '') +
-    '<p class="sig-verdict' + (starter && !done && !G.C.inspect ? ' st-goal' : '') + '">' + (done ? 'Verdict: <b>' + esc(sigVerdictName(g, G.verdict || 'failed')) + '</b>' : G.C.inspect ? 'Verdict: open. ' + esc(KS.signoffWord(rig.skin) || 'Sign it off') + ' when you are sure nothing is wrong, or find the fault.' : starter ? esc(stVerdictLine(g)) : 'Verdict: open. Fix a part and name its fault when you are sure.') + '</p>' +
+    '<p class="sig-verdict' + (starter && !done && !G.C.inspect ? ' st-goal' : '') + '">' + (done ? 'Verdict: <b>' + esc(sigVerdictName(g, G.verdict || 'failed')) + '</b>' : G.C.inspect ? 'Not decided yet. ' + esc(KS.signoffWord(rig.skin) || 'Sign it off') + ' when you are sure nothing is wrong, or find the fault.' : starter ? esc(stVerdictLine(g)) : 'Not solved yet. When you are sure, fix the part and say what was wrong with it.') + '</p>' +
     // The starter bench (src/ext/starter.js) waits with Suspects and the Bench log until the job is over.
     '<div class="actions sig-bar">' + (done ? '' : '<button class="btn small" data-act="sig-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + (starter ? '' : frSusButton(g, 'sig-drawer'))) +
     '<button class="btn small" data-act="sig-manual" aria-expanded="' + (g.manual ? 'true' : 'false') + '">Manual</button>' +
@@ -848,7 +848,7 @@ function viewService() {
     h += '<p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. <span class="stars">' + starStr(rec.stars) + '</span>' + (rec.mark ? ' ' + sigMarkHTML(true) : '') + '</p>' +
       '<div class="actions"><button class="btn tool" data-act="sig-share-daily">Share result</button><button class="btn" data-act="sig-daily">Practice run</button></div>';
   } else h += '<p>' + esc(day.say || day.rig.story) + '</p><div class="actions"><button class="btn tool" data-act="sig-daily">' + sigDayBtn('Play today’s job') + '</button></div>';
-  h += '</section><section class="section"><h2>Random job</h2><p class="muted">A generated system at the level you pick.</p><div class="actions">' +
+  h += '</section><section class="section"><h2>Random job</h2><p class="muted">A made-up system at the level you pick.</p><div class="actions">' +
     LEVELS.map(function (l, i) { return '<button class="btn" data-act="sig-random" data-level="' + i + '">' + l + '</button>'; }).join('') + '</div></section>' +
     '<section class="section sig-inspect-row"><h2>Inspections</h2><p class="muted">Is anything wrong at all? Some of these are healthy. Check enough to be sure, then sign it off or find the fault, before the time runs out.</p><div class="actions">' +
     LEVELS.map(function (l, i) { return '<button class="btn" data-act="sig-inspect" data-level="' + i + '">' + l + '</button>'; }).join('') + '</div></section>';
@@ -1038,7 +1038,7 @@ ACT['sig-hint'] = function () {
   var st = sigDo({ k: 'hint' });
   if (!st) return;
   if (st.a) { g.hint = st.a; g.sel = st.a.k === 'open' || (st.a.k === 'sense' && st.a.m !== undefined) ? 'm' + st.a.m : 'p' + st.a.p; sfx.probe(); }
-  else toast('The evidence already points to one fault. Fix it.');
+  else toast('Your readings already point to one fault. Fix it.');
   render();
   sigReveal();
 };
@@ -1288,8 +1288,8 @@ function sigKeys(ev) {
   var p = P[sel.i], R = sigReadMap(g.G);
   if (k === 'm' || k === 's') {
     if (!KS.canProbe(g.G, sel.i)) toast(p.s ? p.n + ' is sealed. It cannot be measured.' : p.n + ' is behind a cover.');
-    else if (R.scope[sel.i] !== undefined) toast(p.n + ' already has a ' + sigTool(g.rig.skin, 'scope', p) + ' reading.');
-    else if (k === 'm' && R.meter[sel.i] !== undefined) toast(p.n + ' already has a ' + sigTool(g.rig.skin, 'meter', p) + ' reading. The ' + sigTool(g.rig.skin, 'scope', p) + ' shows its pattern too.');
+    else if (R.scope[sel.i] !== undefined) toast(p.n + ' already has ' + sigArt(sigTool(g.rig.skin, 'scope', p)) + ' reading.');
+    else if (k === 'm' && R.meter[sel.i] !== undefined) toast(p.n + ' already has ' + sigArt(sigTool(g.rig.skin, 'meter', p)) + ' reading. The ' + sigTool(g.rig.skin, 'scope', p) + ' shows its pattern too.');
     else ACT[k === 'm' ? 'sig-meter' : 'sig-scope']();
   } else if (k === 'f') {
     if (p.t !== 'switch') toast(p.n + ' is not a switch.');

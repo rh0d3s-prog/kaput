@@ -117,11 +117,11 @@ function refused(kills, what, rx) {
   const x = S.validate(r);
   ok(!x.ok && x.parBill === null && x.swapBill === null && x.errors.length === 1 && rx.test(x.errors[0]), 'validate refuses ' + what + ' (' + x.errors.join(' / ') + ')');
 }
-refused([{ p: 0 }], 'a part upstream of the fault', /Supply is not downstream/);
-refused([{ p: 1 }], 'the regulator, upstream of the dragged node', /Regulator is not downstream/);
-refused([{ p: 5 }], 'a load on another branch', /Motor is not downstream/);
-refused([{ m: 0 }], 'a module upstream', /Power board is not downstream/);
-refused([{ m: 2 }], 'a module on another branch', /Motor harness is not downstream/);
+refused([{ p: 0 }], 'a part upstream of the fault', /Supply does not come after the fault/);
+refused([{ p: 1 }], 'the regulator, upstream of the dragged node', /Regulator does not come after the fault/);
+refused([{ p: 5 }], 'a load on another branch', /Motor does not come after the fault/);
+refused([{ m: 0 }], 'a module upstream', /Power board does not come after the fault/);
+refused([{ m: 2 }], 'a module on another branch', /Motor harness does not come after the fault/);
 refused([{ p: 4 }], 'the broken part itself', /Lamp is the broken part itself/);
 refused([{ m: 3 }], 'the module holding the broken part', /Lamp unit holds the broken part/);
 refused([{ p: 9 }], 'a missing part', /part that does not exist/);
@@ -135,7 +135,7 @@ refused([{ p: 2 }, { m: 1 }, { p: 2 }, { m: 1 }, { p: 2 }, { m: 1 }, { p: 2 }, {
 const UP = clone(BENCH); UP.fault = [2, 0]; UP.kills = [{ m: 1 }];
 ok(!S.validate(UP).ok && /holds the broken part/.test(S.validate(UP).errors[0]), 'validate refuses a module that holds the dead wire');
 const UP2 = clone(BENCH); UP2.fault = [3, 7]; UP2.kills = [{ p: 4 }, { m: 0 }];  // a short on Wire B drags the rail: the Lamp and the Regulator
-ok(!S.validate(UP2).errors.some(e => /downstream|broken part|comeback/i.test(e)), 'a short stresses its sibling\'s load and the rail\'s driver');
+ok(!S.validate(UP2).errors.some(e => /come after|broken part|comeback/i.test(e)), 'a short stresses its sibling\'s load and the rail\'s driver');
 ok(eq(S.validate(clone(Object.assign({}, BENCH, { kills: [] }))).par, v.par), 'an empty kills list is fine');
 
 /* ---------- swapBill ---------- */

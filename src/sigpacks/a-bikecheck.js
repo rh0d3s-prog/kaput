@@ -34,7 +34,7 @@
       'After a crash, check the bars, the levers and the cable runs as well as the wheels. The front brake does most of the stopping.'],
     'bc-drag': ['How a bent cage holds back the whole drive',
       'The pedals drive the chain over the cogs on the rear hub, and the hub turns the wheel. On its way back to the front the chain threads through the cage under the derailleur, around two small pulleys. To change gear, the shift cable moves the cage sideways, and the running chain follows it to the next cog.\n\n' +
-      'The cage had been bent in the fall and was pinching the chain. Pedaling, the drag held the chain back, so the rear wheel got too little, and the chain would not follow the shifter at all. A new chain or a hub service would not have helped: the wheel was only the victim. A mechanic turns the cranks by hand and watches the chain run through the cage, then sights the cage against the cogs from behind.\n\n' +
+      'The cage had been bent in the fall and was pinching the chain. Pedaling, the drag held the chain back, so the rear wheel got too little, and the chain would not follow the shifter at all. A new chain or a hub service would not have helped: there was nothing wrong with the wheel. A mechanic turns the cranks by hand and watches the chain run through the cage, then sights the cage against the cogs from behind.\n\n' +
       'A bent cage or hanger can often be straightened with the right gauge. Left alone, it can throw the chain into the spokes.'],
     'bc-grind': ['How a mechanic hears a rough hub',
       'Pedaling drives the chain, the chain drives the rear hub, and the hub turns the wheel. Inside the hub, bearings let the axle turn smoothly. Grit or water inside makes them grind.\n\n' +
@@ -42,7 +42,7 @@
       'Many hubs can be opened, cleaned and regreased. Sealed bearings are pressed out and replaced.'],
     'bc-hub': ['How an internal gear hub is checked from outside',
       'An internal gear hub keeps its gears inside the rear hub shell, out of the rain. The chain turns the hub driver, the grip shifter pulls a cable that picks the gear, and the hub gears need both to turn the wheel in the chosen gear.\n\n' +
-      'This bike was sound. With the pedals still and the shifter between gears, nothing showed whether the hub worked in every gear, and the shell hid the gears themselves. A mechanic turns the pedals and works through each gear, watching the wheel and listening for slips. Good drive out of the hub in each gear clears it without stripping it.\n\n' +
+      'This bike was sound. With the pedals still and the shifter between gears, nothing showed whether the hub worked in every gear, and the shell hid the gears themselves. A mechanic turns the pedals and works through each gear, watching the wheel and listening for slips. If the hub drives well in each gear, it is sound, and nobody has to open it.\n\n' +
       'Most internal hubs have a mark or a window that shows when the shift cable is adjusted right.']
   };
   function job(id, says, rig) {
@@ -59,12 +59,12 @@
       p('switch', 1, 4, 'Rear lever', [0], { on: 0 }), p('wire', 2, 4, 'Rear cable', [10]), p('load', 3, 4, 'Rear brake', [11])];
   }
   var MANUAL = {
-    system: 'The rider spins the front wheel by hand through the front hub. Each brake hangs off its own lever and cable. The pedals drive the chain, which turns the rear wheel through its hub. With a lever at rest or the pedals still, nothing after it shows anything, sound or not.',
+    system: 'The rider spins the front wheel by hand through the front hub. Each brake has its own lever and cable. The pedals drive the chain, which turns the rear wheel through its hub. Until you work a lever or turn the pedals, nothing after it can show whether it is sound.',
     modules: {},
-    parts: { 0: 'Rider: a steady, right amount of effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely at the right amount.',
-      3: 'Front lever: squeezed or at rest.', 4: 'Front cable: front lever to the front brake.', 5: 'Front brake: grips the rim at the right amount.',
-      6: 'Pedals: turned or still.', 7: 'Chain: pedals to the rear hub.', 8: 'Rear hub: turns the rear wheel.', 9: 'Rear wheel: turns at the right amount when pedaled.',
-      10: 'Rear lever: squeezed or at rest.', 11: 'Rear cable: rear lever to the rear brake.', 12: 'Rear brake: grips the rim at the right amount.' },
+    parts: { 0: 'Rider: a steady, normal effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely when you flick it.',
+      3: 'Front lever: squeezed or at rest.', 4: 'Front cable: front lever to the front brake.', 5: 'Front brake: grips the rim when the lever is squeezed.',
+      6: 'Pedals: turned or still.', 7: 'Chain: pedals to the rear hub.', 8: 'Rear hub: turns the rear wheel.', 9: 'Rear wheel: turns when you pedal.',
+      10: 'Rear lever: squeezed or at rest.', 11: 'Rear cable: rear lever to the rear brake.', 12: 'Rear brake: grips the rim when the lever is squeezed.' },
     notes: ['Tip: a wheel that spins proves the wheel and nothing else. Squeeze each lever and turn the pedals before you pass it.', BACK]
   };
   function man() { return JSON.parse(JSON.stringify(MANUAL)); }
@@ -87,14 +87,14 @@
         p('switch', 1, 5, 'Rear lever', [0], { on: 0 }), p('wire', 2, 5, 'Rear cable', [12]), p('load', 3, 5, 'Rear brake', [13])],
       modules: [], fault: [7, 'short'], limit: { min: 30 },
       manual: {
-        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain, which turns the rear wheel through the rear hub. On its way back the chain runs through the two small pulleys that hang below the derailleur. The derailleur changes gear only while the chain is running through them and the shift cable pulls. The rear brake hangs off its lever and cable. With a lever at rest or the pedals still, nothing after it shows anything, sound or not.',
+        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain, which turns the rear wheel through the rear hub. On its way back the chain runs through the two small pulleys that hang below the derailleur. The derailleur changes gear only while the chain is running through them and the shift cable pulls. The rear brake has its own lever and cable. Until you work a lever or turn the pedals, nothing after it can show whether it is sound.',
         modules: {},
-        parts: { 0: 'Rider: a steady, right amount of effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely at the right amount.',
-          3: 'Pedals: turned or still.', 4: 'Chain: pedals to the rear hub, and back through the pulley cage.', 5: 'Rear hub: turns the rear wheel.', 6: 'Rear wheel: turns at the right amount when pedaled.',
+        parts: { 0: 'Rider: a steady, normal effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely when you flick it.',
+          3: 'Pedals: turned or still.', 4: 'Chain: pedals to the rear hub, and back through the pulley cage.', 5: 'Rear hub: turns the rear wheel.', 6: 'Rear wheel: turns when you pedal.',
           7: 'Pulley cage: carries the returning chain on two small pulleys under the derailleur.', 8: 'Right shifter: clicked or at rest.', 9: 'Shift cable: right shifter to the derailleur.',
-          10: 'Derailleur: moves the chain to the next cog. It needs the chain running through the cage and a pull from the shift cable.', 11: 'Gear change: the chain climbs to the next cog at the right amount.',
-          12: 'Rear lever: squeezed or at rest.', 13: 'Rear cable: rear lever to the rear brake.', 14: 'Rear brake: grips the rim at the right amount.' },
-        notes: ['Tip: everything the chain runs through shares the chain. A part that looks poor may only be the victim of a neighbor, so read both before you blame one.', BACK] } }),
+          10: 'Derailleur: moves the chain to the next cog. It needs the chain running through the cage and a pull from the shift cable.', 11: 'Gear change: how well the chain climbs to the next cog.',
+          12: 'Rear lever: squeezed or at rest.', 13: 'Rear cable: rear lever to the rear brake.', 14: 'Rear brake: grips the rim when the lever is squeezed.' },
+        notes: ['Tip: everything the chain runs through shares the chain. A part that looks poor may only be suffering from a bad neighbor, so read both before you blame one.', BACK] } }),
 
     // The front brake's pull passes through four stages: walk the pull from the lever.
     job('bc-front', [['Front wheel', 'steady']], { title: 'Check the road bike',
@@ -105,12 +105,12 @@
         p('switch', 1, 3, 'Pedals', [0], { on: 0 }), p('wire', 2, 3, 'Chain', [9]), p('load', 3, 3, 'Rear wheel', [10])],
       modules: [], fault: [4, 'weak'], limit: { min: 30 },
       manual: {
-        system: 'The rider spins the front wheel by hand through the front hub. The front lever pulls the front brake through four stages: the housing under the bar tape, the bare cable, the caliper and the pads. Each stage passes the pull on to the next. The pedals drive the chain to the rear wheel. With a lever at rest or the pedals still, nothing after it shows anything, sound or not.',
+        system: 'The rider spins the front wheel by hand through the front hub. The front lever pulls the front brake through four stages: the housing under the bar tape, the bare cable, the caliper and the pads. Each stage passes the pull on to the next. The pedals drive the chain to the rear wheel. Until you work a lever or turn the pedals, nothing after it can show whether it is sound.',
         modules: {},
-        parts: { 0: 'Rider: a steady, right amount of effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely at the right amount.',
+        parts: { 0: 'Rider: a steady, normal effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely when you flick it.',
           3: 'Front lever: squeezed or at rest.', 4: 'Bar housing: under the bar tape, front lever to the frame stop.', 5: 'Front cable: the bare cable from the frame stop to the caliper.',
-          6: 'Caliper: closes the brake arms when pulled.', 7: 'Brake pads: grip the rim.', 8: 'Front brake: grips at the right amount.',
-          9: 'Pedals: turned or still.', 10: 'Chain: pedals to the rear wheel.', 11: 'Rear wheel: turns at the right amount when pedaled.' },
+          6: 'Caliper: closes the brake arms when pulled.', 7: 'Brake pads: grip the rim.', 8: 'Front brake: how hard the front wheel is slowed.',
+          9: 'Pedals: turned or still.', 10: 'Chain: pedals to the rear wheel.', 11: 'Rear wheel: turns when you pedal.' },
         notes: ['Tip: a pull that passes through stages is checked stage by stage. The trouble sits between the last good one and the first poor one.', BACK] } }),
     // The wheel turns rough; only a slow turn says where the roughness starts.
     job('bc-grind', [['Front wheel', 'steady']], { title: 'Check the touring bike',
@@ -128,12 +128,12 @@
       modules: [{ id: 'hub', name: 'Hub shell', line: 'The hub driver and the hub gears, sealed in the rear hub.', parts: [5, 8] }],
       fault: null, limit: { min: 46 },
       manual: {
-        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain into the hub driver, and the grip shifter pulls the shift cable that picks the gear. The hub gears need both before they turn the rear wheel. The hub shell is sealed, but what comes out of it shows on the rear wheel. The rear brake hangs off its lever and cable.',
-        modules: { hub: 'Hub shell: hub driver and hub gears. Port: the drive to the rear wheel.' },
-        parts: { 0: 'Rider: a steady, right amount of effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely at the right amount.',
+        system: 'The rider spins the front wheel by hand through the front hub. The pedals drive the chain into the hub driver, and the grip shifter pulls the shift cable that picks the gear. The hub gears need both before they turn the rear wheel. The hub shell is sealed, but what comes out of it shows on the rear wheel. The rear brake has its own lever and cable.',
+        modules: { hub: 'Hub shell: the hub driver and the hub gears. What comes out of it turns the rear wheel.' },
+        parts: { 0: 'Rider: a steady, normal effort.', 1: 'Front hub: lets the front wheel turn.', 2: 'Front wheel: spins freely when you flick it.',
           3: 'Pedals: turned or still.', 4: 'Chain: pedals to the hub driver.', 5: 'Hub driver: takes the drive into the hub.', 6: 'Grip shifter: picks the gear.',
-          7: 'Shift cable: grip shifter to the hub gears.', 8: 'Hub gears: need the drive and the shift cable before they turn the wheel.', 9: 'Rear wheel: turns at the right amount when pedaled.',
-          10: 'Rear lever: squeezed or at rest.', 11: 'Rear cable: rear lever to the rear brake.', 12: 'Rear brake: grips the rim at the right amount.' },
+          7: 'Shift cable: grip shifter to the hub gears.', 8: 'Hub gears: need the drive and the shift cable before they turn the wheel.', 9: 'Rear wheel: turns when you pedal.',
+          10: 'Rear lever: squeezed or at rest.', 11: 'Rear cable: rear lever to the rear brake.', 12: 'Rear brake: grips the rim when the lever is squeezed.' },
         notes: ['Tip: a sealed box is checked by what comes out of it. Turn the pedals, work the shifter, then stop the pedals, and read the wheel each time.', BACK] } })
   ] });
 })(typeof window !== 'undefined' ? window : globalThis);

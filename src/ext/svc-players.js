@@ -457,13 +457,13 @@ function plyPlayCode(text, src) {
     if (src.skin && plySkinOk(src.skin)) rig.skin = src.skin;
     var v = null;
     try { v = KS.validate(rig, 200000); } catch (e) { v = null; }
-    if (!v || !v.ok) return 'That job does not hold together, so it cannot be played.';
+    if (!v || !v.ok) return 'That job is broken, so it cannot be played.';
     return sigStart(rig, src) ? '' : 'That job could not be opened.';
   }
   if (typeof treeStart !== 'function') return 'Deep systems cannot be played here.';
   var tv = null;
   try { tv = window.KaputLevels.validate(tree, 200000); } catch (e) { tv = null; }
-  if (!tv || !tv.ok) return 'That job does not hold together, so it cannot be played.';
+  if (!tv || !tv.ok) return 'That job is broken, so it cannot be played.';
   return treeStart({ tree: tree }, src) ? '' : 'That job could not be opened.';
 }
 // What the code of a shared job really is: { ok, par, rating, tree }. Worked out once per code, for the details sheet.

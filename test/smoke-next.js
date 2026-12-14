@@ -36,7 +36,7 @@ T.expect(T.html().includes(jobs[1].rig.title), 'Next job opens it');
 solve(T, jobs[1]);
 T.expect(T.html().includes('data-id="' + jobs[2].id + '"'), 'and the one after that');
 T.key('n');
-T.expect(T.html().includes(jobs[2].rig.title) && /Verdict: open/.test(T.html()), 'N on the result opens the next job');
+T.expect(T.html().includes(jobs[2].rig.title) && /Not solved yet/.test(T.html()), 'N on the result opens the next job');
 solve(T, jobs[2]);
 
 // The set's list marks the first unsolved job as Next, and links back to the shop.

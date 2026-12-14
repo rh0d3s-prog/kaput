@@ -20,8 +20,8 @@
       { id: 'flex', name: 'Two water connectors', cost: 16, fresh: 20, line: 'Coiled loose in the same bin.' }
     ],
     steps: [
-      { id: 'prep', name: 'Make up the new tank', on: ['you'], dur: 2, uses: ['fit'], line: 'Nipples taped in, the relief valve on, out in the driveway.' },
-      { id: 'shut', name: 'Shut off gas and water', on: ['you'], dur: 1, line: 'Gas cock off, the cold valve off, a hot tap open upstairs.' },
+      { id: 'prep', name: 'Make up the new tank', on: ['you'], dur: 2, uses: ['fit'], line: 'The short pipes taped and screwed in, the relief valve on, out in the driveway.' },
+      { id: 'shut', name: 'Shut off gas and water', on: ['you'], dur: 1, line: 'Gas valve off, the cold valve off, a hot tap open upstairs.' },
       { id: 'drain', name: 'Drain the old tank', on: ['hose'], dur: 3, after: ['shut'], line: 'A hose from the drain valve to the floor drain. It runs by itself.' },
       { id: 'swap', name: 'Swap the tanks', on: ['you', 'helper'], dur: 2, after: ['drain'], uses: ['tank'], line: 'Cut loose, carry the old one up the stairs, the new one down.' },
       { id: 'hook', name: 'Connect water, gas and vent', on: ['you'], dur: 2, after: ['swap', 'prep'], uses: ['flex'] },
@@ -32,10 +32,10 @@
     rules: [
       { k: 'by', a: 'fill', t: 10, loss: 2, why: 'The whole house has no water until the new tank is full. The family was told 10:30.' },
       { k: 'by', a: 'light', t: 13, loss: 2, why: 'The customer was promised hot water by 11:15.' },
-      { k: 'first', a: 'soap', b: 'light', loss: 4, why: 'A gas joint that weeps is found with soap, not with a flame. Light it first and a small leak goes unnoticed until the customer smells gas.' }
+      { k: 'first', a: 'soap', b: 'light', loss: 4, why: 'A gas joint that leaks a little is found with soap, not with a flame. Light it first and a small leak goes unnoticed until the customer smells gas.' }
     ],
     faults: [
-      { id: 'thread', name: 'A fitting had chewed threads', k: 'bad', stock: 'fit', loss: 4, why: 'A nipple with damaged threads seals for a day, then weeps at the top of the tank and rusts it. The customer calls you back.' },
+      { id: 'thread', name: 'A fitting had chewed threads', k: 'bad', stock: 'fit', loss: 4, why: 'A nipple with damaged threads seals for a day, then leaks at the top of the tank and rusts it. The customer calls you back.' },
       { id: 'kink', name: 'A connector had been kinked', k: 'bad', stock: 'flex', loss: 3, why: 'A connector bent sharp in the bin splits at the crease under house pressure. A slow drip under a brand new tank.' }
     ],
     checks: [
@@ -90,8 +90,8 @@
   R.add({
     id: 'fj-pl-prv', shop: 'plumbing', grade: 5,
     title: 'New main valve and pressure valve',
-    story: 'Cut out a seized main shut-off and the pressure valve after it, and sweat in new ones. The family wants water back by 11:30.',
-    scene: 'A crawlspace entry by the meter. The main shut-off will not turn and the house pressure swings. You shut the street at the curb valve, an old one that turns stiff. The new pressure valve came back from another job in an opened box, and the flux can was left open in the van all summer.',
+    story: 'Cut out a seized main shut-off and the pressure valve after it, and solder in new ones. The family wants water back by 11:30.',
+    scene: 'A crawlspace entry by the meter. The main shut-off will not turn and the house pressure swings. You shut the water off at the street, at the curb valve, an old one that turns stiffly. The new pressure valve came back from another job in an opened box, and the flux can was left open in the van all summer.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 10, unit: 'min', start: 540 }, ticks: 16,
     words: { card: 'Job card', stock: 'Van stock', checks: 'Look and test' },
@@ -102,7 +102,7 @@
       { id: 'flux', name: 'Solder and flux', cost: 6, fresh: 12, line: 'The can sat open in the van.' }
     ],
     steps: [
-      { id: 'build', name: 'Build the new valves', on: ['you'], dur: 2, uses: ['valve', 'prv'], line: 'Ball valve, unions and pressure valve, dry-fit on the bench.' },
+      { id: 'build', name: 'Build the new valves', on: ['you'], dur: 2, uses: ['valve', 'prv'], line: 'Ball valve, unions and pressure valve, put together dry on the bench.' },
       { id: 'curb', name: 'Shut the curb valve', on: ['you'], dur: 1, line: 'The long key down the curb box, and open the low taps.' },
       { id: 'drain', name: 'Drain the house lines', on: ['line'], dur: 3, after: ['curb'], line: 'The low taps run until they stop.' },
       { id: 'cut', name: 'Cut out the old valves', on: ['you'], dur: 1, after: ['drain'] },
@@ -117,7 +117,7 @@
       { k: 'first', a: 'flush', b: 'set', loss: 2, why: 'Solder bits and scale shaken loose by the work end up in the aerators and the new valve\'s screen. Flush the taps before you set the pressure.' }
     ],
     faults: [
-      { id: 'letby', name: 'The curb valve was letting water by', k: 'slow', lane: 'line', add: 2, why: 'An old curb valve that does not seat lets a trickle through. The lines take longer to drain and to settle.' },
+      { id: 'letby', name: 'The curb valve was letting water by', k: 'slow', lane: 'line', add: 2, why: 'An old curb valve that does not close tight lets a trickle through. The lines take longer to drain and to settle.' },
       { id: 'grit', name: 'The pressure valve had grit in its seat', k: 'bad', stock: 'prv', loss: 4, why: 'Grit in the seat lets pressure creep past the valve overnight. The relief valve on the heater drips and the customer calls back.' },
       { id: 'flux', name: 'The flux had dried out', k: 'bad', stock: 'flux', loss: 3, why: 'Dried flux does not clean the copper. The solder balls up instead of pulling into the joint, and a joint seeps.' }
     ],
@@ -127,7 +127,7 @@
       { id: 'bench', name: 'Bench-test the pressure valve', dur: 1, cost: 0, line: 'On the test bottle in the van, with a gauge.', reads: { '': 'Holds steady at the mark.', grit: 'Creeps slowly up past the mark.' } },
       { id: 'can', name: 'Tin a scrap of pipe', on: ['you'], dur: 1, cost: 2, line: 'Flux and solder on an offcut, a few dollars of material.', reads: { '': 'The solder flows round in a bright ring.', flux: 'The solder balls up and rolls off.' } }
     ],
-    how: ['Why a drained line has to be soldered at once', 'Solder only flows into a clean, dry, hot joint. Water left in the pipe soaks up the torch heat, and the joint never gets hot enough. A curb valve that lets water by keeps feeding the line, so the pipe must be drained and sweated together, with the bench work already done.']
+    how: ['Why a drained line has to be soldered at once', 'Solder only flows into a clean, dry, hot joint. Water left in the pipe soaks up the torch heat, and the joint never gets hot enough. A curb valve that lets water by keeps feeding the line, so the pipe is soldered right after it drains, with the bench work already done.']
   });
 
   // Real procedure: replacing a sewage ejector pump: power locked off, pit pumped down, lid unbolted, old pump out, new one in with its check valve and vent union, lid resealed, several full cycles watched.
@@ -148,7 +148,7 @@
     steps: [
       { id: 'empty', name: 'Pump the pit down', on: ['pit'], dur: 3, line: 'A trash pump through the inspection plug, hose out to the yard cleanout. It runs by itself.' },
       { id: 'off', name: 'Lock the power off', on: ['you'], dur: 1, opt: true, line: 'Breaker off, a lock and a tag on it, and the plug pulled.' },
-      { id: 'build', name: 'Make up the new pump', on: ['you'], dur: 3, uses: ['pump', 'flap'], line: 'Pipe cut to length, the weep hole drilled, the check valve on.' },
+      { id: 'build', name: 'Make up the new pump', on: ['you'], dur: 3, uses: ['pump', 'flap'], line: 'Pipe cut to length, its small drain hole drilled, the check valve on.' },
       { id: 'lid', name: 'Unbolt the lid', on: ['you'], dur: 1, line: 'Eight rusty bolts, the old pipe cut above the floor.' },
       { id: 'swap', name: 'Old pump out, new one in', on: ['you', 'helper'], dur: 2, after: ['empty', 'lid', 'build'], line: 'One lifts, one holds the bag and the light.' },
       { id: 'close', name: 'Seal the lid and the vent', on: ['you'], dur: 1, after: ['swap'], uses: ['seal'], line: 'Gasket, bolts in a star pattern, the vent joined up again.' },

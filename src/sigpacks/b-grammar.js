@@ -48,12 +48,12 @@
       'Here the movers are the ones running late, so the clause needs "they are": they\'re running late. The first clause read right, so the trouble had to be after the comma, and a reading at each word group found where it went off.\n\n' +
       'The editor\'s test is to say "they are" out loud in place of the word. If the sentence still makes sense, write "they\'re".'],
     'gr-whom': ['Who and whom: answer with he or him',
-      'Who is a subject, like he or she. Whom is an object, like him or her. In a clause that describes someone, the case depends on the job the word does inside that clause, not in the main sentence.\n\n' +
+      'Who is a subject, like he or she. Whom is an object, like him or her. In a clause that describes someone, the choice depends on the job the word does inside that clause, not in the main sentence.\n\n' +
       'Inside "who critics ignored", the critics do the ignoring, and the poet is the one ignored. Turn it into a plain sentence: critics ignored her. Her is an object, so the word is whom. The main clause read right, so the trouble was between the commas, and the friend\'s guess about "critics" had to be tested like any other idea.\n\n' +
       'The editor\'s test: answer the clause with he or him. If him fits, write whom.'],
     'gr-tense': ['Keep the tense steady',
       'A tense tells when something happens. Within one sentence, or one account of events, the verbs keep the same tense unless the time really changes.\n\n' +
-      'The log is about last night, and "unloaded" is in the past. Then "sweeps" jumps to the present, so the reader feels the time slip. The first action read right, which cleared the subject the two actions share and showed how a verb in this log reads. Only the second action was left, and a reading near its middle halved it. The fix is the past tense: swept.\n\n' +
+      'The log is about last night, and "unloaded" is in the past. Then "sweeps" jumps to the present, so the reader feels the time slip. The first action read right, which cleared the subject the two actions share and showed how a verb in this log reads. Only the second action was left, and one reading near its middle cut that in half. The fix is the past tense: swept.\n\n' +
       'Editors read only the verbs of a passage, in order, to hear a tense shift.'],
     'gr-box': ['Subjects and verbs agree, whatever stands between them',
       'A verb takes its number from its subject, the word the sentence is about. A phrase that sits between them, like "of parts", describes the subject; it is never the subject itself.\n\n' +
@@ -65,7 +65,7 @@
       'The editor\'s test: read it\'s as it is. "If it is latch breaks" makes no sense, so write its.'],
     'gr-pronoun': ['A pronoun needs one clear referent',
       'A pronoun stands in for a noun said earlier, its referent. When two nouns before it could both fit, the reader cannot tell which one is meant, and the sense of the whole clause is lost.\n\n' +
-      'Here the chef and the baker could each be "she". The first reader had the chef clear, and a reading on the baker came through right, so both people were named well. The pronoun needs both of them and a clear choice between them. Its feeds were good and nothing came out, so the pronoun was the word to rewrite: the chef handed the new baker an apron.\n\n' +
+      'Here the chef and the baker could each be "she". The first reader had the chef clear, and a reading on the baker came through right, so both people were named well. The pronoun needs both of them and a clear choice between them. Both names read well and "she" did not, so the pronoun was the word to rewrite: the chef handed the new baker an apron.\n\n' +
       'Editors circle every pronoun and draw a line to its referent. A pronoun with two lines is the one to fix.'],
     'gr-dropped': ['Small words that go missing',
       'Little words like the, a, your and of carry little meaning alone, so the eye skips them, and so does a writer cutting a line to fit. When one goes missing, the sense still arrives, but in jumps, and readers feel the text stumble.\n\n' +
@@ -73,23 +73,23 @@
       'Editors read a brief text backward, word by word, to catch a missing or doubled small word.'],
     'gr-dangle': ['A modifier needs someone to hang on',
       'A phrase like "after reviewing the file" describes someone doing something, and the reader looks for that someone in the clause. In a passive clause like "the decision was made", nobody is named, so the phrase hangs on nothing, and it drags down the verb it is attached to.\n\n' +
-      'A reading on "last week" came out low, and the secretary blamed it, but that phrase was a victim: everything fed from the verb read one step worse. The verb read low too, and the phrase after it gave nothing at all. The fix names who did it: the board made the decision after reviewing the file and the bids.\n\n' +
+      'A reading on "last week" came out off, and the secretary blamed it, but that phrase was not the cause: the verb it hangs on read off too, and "after reviewing" made no sense at all. The fix names who did it: the board made the decision after reviewing the file and the bids.\n\n' +
       'Editors ask of every -ing phrase: who is doing this?'],
     'gr-splice': ['Two sentences joined by a comma',
       'A comma splice joins two complete sentences with only a comma: the library opens at nine, it closes at six. Each half could stand alone, and a comma is not enough to hold them together, so the reader stumbles at the seam.\n\n' +
-      'The sense arrived at the right level everywhere, so a quick reading said nothing. Only a close reading showed where the rhythm broke: smooth up to "opens", stumbling from "at nine," on. The fix is a period, a semicolon, or a joining word: the library opens at nine and closes at six.\n\n' +
+      'The sense came through everywhere, so a quick reading said nothing. Only a close reading showed where the rhythm broke: smooth up to "opens", stumbling from "at nine," on. The fix is a period, a semicolon, or a joining word: the library opens at nine and closes at six.\n\n' +
       'Editors stop at every comma that has a full sentence on each side.'],
     'gr-redund': ['Saying it twice',
       'Redundancy says the same thing twice: return back, past history, free gift. Each word is correct and the sentence still works, but the reader feels it is padded.\n\n' +
-      'Return already means go back, so "will return back" says too much, and every word group after it carried the excess. The reader after "as usual," looked fine because a set phrase like that reads right whatever comes before it, so it cleared nothing. Readings before the set phrase found the extra sense and where it started.\n\n' +
+      'Return already means go back, so "will return back" says too much, and every word group after it sounded padded too. The reader after "as usual," looked fine because a set phrase like that reads right whatever comes before it, so it proved nothing. Readings before the set phrase found the extra sense and where it started.\n\n' +
       'Editors cut any word that repeats what another word already says.'],
     'gr-runon': ['When a sentence runs on',
       'Strictly, a run-on is two sentences fused with nothing between them. Editors also use the word for a sentence like this one, which strings clause after clause together with and or then. Each clause is fine, but the reader has no place to rest, and somewhere past the second or third clause loses the thread.\n\n' +
-      'The card broke at "and then bake": that is where the sentence passed its limit, and from there on the reader kept stopping and starting. The level of sense was right all the way, so the readings that mattered were close readings on each side of the limit. The fix ends the sentence before it: stir in the milk. Then bake for an hour.\n\n' +
+      'The card broke at "and then bake": that is where the sentence passed its limit, and from there on the reader kept stopping and starting. The sense came through all the way, so only a close reading on each side of that spot could show it. The fix ends the sentence before it: stir in the milk. Then bake for an hour.\n\n' +
       'Editors read a long sentence aloud. Where they run out of breath, a period belongs.'],
     'gr-only': ['Put only next to what it limits',
       'Only limits the word or phrase right after it. Moved one place, it limits something else: only members bring guests, members only bring guests, members bring guests only on weekends. All three are grammatical, and they make three different rules.\n\n' +
-      'The committee meant to limit the days. Placed before "bring", only limits the bringing, as if members could do nothing else with guests. The reading went off at the word itself, so the committee\'s guess about the members had to be tested before anyone rewrote the start.\n\n' +
+      'The committee meant to limit the days. Placed before "bring", the word limits the bringing, as if members could do nothing else. The reading went off at the word itself, so the committee\'s guess about the members had to be tested before anyone rewrote the start.\n\n' +
       'Editors move only through the sentence one place at a time and ask what each version allows.']
   };
   function job(id, says, rig, more) {
@@ -112,7 +112,7 @@
         parts: { 0: 'Meaning: what the office manager means to tell the staff.', 1: 'The movers: the subject of the first clause.', 2: 'called,: the verb of the first clause, and its comma.',
           3: 'First reader: a reader at the end of the first clause.', 4: 'and: joins the second clause to the first.', 5: 'their: stands for the movers and opens the second clause.',
           6: 'running late.: the rest of the second clause.', 7: 'End reader: a reader at the end of the sentence.' },
-        notes: ['Tip: read what is free first. A reader that reads right clears everything before it.',
+        notes: ['Tip: start with what the readers tell you. If one reads it right, the words before that reader are fine.',
           'Symptom: the first clause reads right, the second does not. Check the word groups after the comma.'] } }),
 
     // 2. The friend blames a word inside the clause between the commas; the main clause clears the subject.
@@ -128,7 +128,7 @@
           4: 'ignored,: the verb of the describing clause, and the closing comma.', 5: 'Reader: a reader at the end of the describing clause.',
           6: 'won the prize.: the verb and the rest of the main clause.', 7: 'End reader: a reader at the end of the sentence.' },
         notes: ['Tip: the writer\'s guess is a lead, not a fact. Read up to it before you change it.',
-          'Symptom: the clause between the commas reads off, the main clause reads right.'] } },
+          'Symptom: the clause between the commas reads wrong, the main clause reads right.'] } },
       { herring: 'critics' }),
 
     // 3. Two actions share one subject: the first reads right, so look only at the second, and halve it.
@@ -144,8 +144,8 @@
           3: 'First reader: a reader at the end of the first action.', 4: 'and then: joins the second action to the first.',
           5: 'sweeps: the verb of the second action.', 6: 'the dock: what the crew cleaned.', 7: 'before sunrise.: says when the second action was done.',
           8: 'End reader: a reader at the end of the sentence.' },
-        notes: ['Tip: when one of two matching parts reads right, everything they share is cleared, and it gives a good reading to set the other one against.',
-          'Symptom: the first action reads right, the second reads off. Check what the second has to itself.'] } }),
+        notes: ['Tip: when one of two matching parts reads right, everything they share is fine, and you can compare the other one with it.',
+          'Symptom: the first action reads right, the second reads wrong. Check what the second has to itself.'] } }),
     // 4. The nearest noun is the herring: read up to the phrase (fine), then up to the verb (off).
     job('gr-box', [['Reader', 'dim']], { title: 'The note on the workshop door',
       story: 'A reader finds the note on our workshop door off, and nobody can say why. One member blames "of parts" and wants it cut.',
@@ -157,7 +157,7 @@
         parts: { 0: 'Meaning: what the manager means to say about the box.', 1: 'The box: the subject, what the sentence is about.',
           2: 'of parts: a phrase that describes the box.', 3: 'are: the verb.', 4: 'on the bench.: where the box is.', 5: 'Reader: a reader at the end of the sentence.' },
         notes: ['Tip: walk the sentence in reading order. The trouble sits between the last word group that reads right and the first that does not.',
-          'Symptom: the whole sentence reads off at the end. Any word group can be the cause.'] } },
+          'Symptom: the whole sentence reads wrong at the end. Any word group can be the cause.'] } },
       { herring: 'of parts' }),
 
     // 5. One long line and one reader at the end: read the middle and halve it.
@@ -172,7 +172,7 @@
           4: 'if: opens the second half, the condition.', 5: 'it\'s: stands for the gate.', 6: 'latch breaks.: the end of the condition.',
           7: 'Reader: a reader at the end of the clause.' },
         notes: ['Tip: on a long line with one reader at the end, read up to the middle. Each reading clears half of what is left.',
-          'Symptom: the clause reads off at the end. Any word group in it can be the cause.'] } }),
+          'Symptom: the clause reads wrong at the end. Any word group in it can be the cause.'] } }),
 
     // 6. The pronoun needs both people; the first reader clears only the chef, so the other feed has to be read.
     job('gr-pronoun', [['First reader', 'steady'], ['End reader', 'dark']], { title: 'The new baker',
@@ -187,7 +187,7 @@
           2: 'First reader: a reader who stops once the chef is named.', 3: 'met the baker,: names the baker and ends the opening clause.',
           4: 'she: the pronoun that opens the main clause.', 5: 'handed over: the verb.', 6: 'an apron: the first thing given.',
           7: 'and a tour.: the second thing given.', 8: 'End reader: a reader at the end of the sentence.' },
-        notes: ['Tip: a word that needs two things passes nothing on when either feed brings nothing. Check both of its feeds.',
+        notes: ['Tip: a word that leans on two others needs both of them to read right. Check each of them first.',
           'Symptom: the opening reads right, nothing gets through to the end.'] } },
       { herring: 'an apron' }),
     // 7. The set phrase reads right whatever comes in, so the reader after it clears nothing before it.
@@ -217,7 +217,7 @@
         parts: { 0: 'Meaning: what the committee means the rule to be.', 1: 'Members: the subject.', 2: 'only: a limiting word.', 3: 'bring: the verb.',
           4: 'guests: who is brought.', 5: 'to the pool: where.', 6: 'on weekends.: when.', 7: 'Reader: a reader at the end of the sign.' },
         notes: ['Tip: the writer\'s guess is a lead, not a fact. Read the words it names before you change them.',
-          'Symptom: the sign reads off at the end. Any word group can be the cause.'] } },
+          'Symptom: the sign reads wrong at the end. Any word group can be the cause.'] } },
       { herring: 'Members' }),
 
     // 9. The phrase that says when reads low as a victim; the closing phrase drags the verb they share.
@@ -228,12 +228,12 @@
         p('load', 7, 1, 'End reader', [7])],
       fault: [4, 'short'],
       manual: {
-        system: 'The sentence says what happened and when, then that it holds. The subject and the verb come first. Two phrases hang on the verb: one says when, the other says what came before. The closing clause agrees with both, so it needs both to pass the sense on.',
+        system: 'The sentence says what happened and when, then that it holds. The subject and the verb come first. Two phrases hang on the verb: one says when, the other says what came before. The closing clause follows from both, so it needs both of them to read right.',
         parts: { 0: 'Meaning: what the secretary means to record.', 1: 'The decision: the subject.', 2: 'was made: the verb.', 3: 'last week: says when.',
           4: 'after reviewing: opens the phrase that says what came before.', 5: 'the file: the first thing looked at.', 6: 'and the bids,: the second thing looked at.',
           7: 'and it stands.: the closing clause, which needs both phrases.', 8: 'End reader: a reader at the end of the sentence.' },
-        notes: ['Tip: on a shared word, the phrase that reads low may be the victim. Read the word they hang on, then each phrase.',
-          'Symptom: nothing reaches the end. Any word group can be the cause, or something dragging a word others hang on.'] } },
+        notes: ['Tip: when two phrases hang on one word, the one that reads badly may not be the cause. Read that word, then each phrase.',
+          'Symptom: nothing reaches the end. Any word group can be the cause, or a phrase that spoils the word it hangs on.'] } },
       { herring: 'last week' }),
 
     // 10. The gift line is off: turn it on, and it tells whether the shared opening is at fault.
@@ -248,7 +248,7 @@
         parts: { 0: 'Meaning: what the shop owner means to tell the customer.', 1: 'Thank you: opens the letter.', 2: 'for order.: ends the opening line.',
           3: 'A gift card: the optional gift line, off this month.', 4: 'is enclosed.: the rest of the gift line.', 5: 'Gift reader: a reader at the end of the gift line.',
           6: 'It ships: opens the shipping line.', 7: 'by Monday.: when the box ships.', 8: 'End reader: a reader at the end of the letter.' },
-        notes: ['Tip: when two lines share an opening, switch the other one on. If it reads right, everything they share is cleared.',
+        notes: ['Tip: when two lines share an opening, switch the other one on. If it reads right, everything they share is fine.',
           'Symptom: the letter stumbles at the end, the gift line untried. Any word group on the way can be the cause.'] } }),
 
     // 11. The level is right everywhere; only a close reading shows where the rhythm breaks.

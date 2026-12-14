@@ -104,7 +104,7 @@
       { id: 'lock', name: 'Set the old shares read-only', on: ['you'], dur: 1, line: 'Nobody can save to the old server after this.' },
       { id: 'copy', name: 'Final copy to the new server', on: ['old', 'new'], dur: 3, after: ['build', 'lock'], line: 'Every share, with its permissions.' },
       { id: 'remap', name: 'Point every PC at it', on: ['you'], dur: 2, after: ['copy'], line: 'Drive letters and shortcuts on six PCs, from your laptop.' },
-      { id: 'cell', name: 'Put in the new UPS battery', on: ['you', 'ups'], dur: 1, uses: ['cell'], line: 'Old battery out, new one in, front cover on.' },
+      { id: 'cell', name: 'Put in the new UPS battery', on: ['you', 'ups'], dur: 1, uses: ['cell'], line: 'The UPS is the battery backup. Old battery out, new one in, cover on.' },
       { id: 'rack', name: 'Put the server on the UPS', on: ['you', 'ups'], dur: 1, after: ['cell'], line: 'Power through the battery backup, its cable to the server.' },
       { id: 'hand', name: 'Test and write it up', on: ['you'], dur: 1, after: ['remap', 'rack'], line: 'Open and save a file from two PCs, note it all for the owner.' }
     ],
@@ -115,7 +115,7 @@
       { k: 'by', a: 'hand', t: 12, loss: 3, why: 'You told the owner it would be done by 8:00 pm.' }
     ],
     faults: [
-      { id: 'refurb', name: 'One disk was a used one resold', k: 'bad', stock: 'disks', loss: 4, why: 'A used disk sold as new carries years of wear. The array runs, then drops it in a few months, and the office is on borrowed time.' },
+      { id: 'refurb', name: 'One disk was a used one resold', k: 'bad', stock: 'disks', loss: 4, why: 'A used disk sold as new carries years of wear. The array runs, then drops it in a few months, and a second failed disk could lose the files.' },
       { id: 'flat', name: 'The UPS battery was old stock', k: 'bad', stock: 'cell', loss: 3, why: 'A battery that sat on a shelf for years holds a few seconds instead of minutes. At the first power cut the server goes down hard.' },
       { id: 'slow', name: 'The old server had a failing disk', k: 'slow', lane: 'old', add: 2, why: 'A disk on its way out retries its weak spots, so everything that reads the old server, the copy above all, takes longer.' }
     ],
@@ -203,13 +203,13 @@
       { id: 'dongle', name: 'The USB adapter resetting', k: 'cause', when: ['usb'], fix: ['card'], loss: 8,
         why: 'A phone on the same USB bus pulls more power than the adapter can share, and the adapter quietly resets. The link is back before anyone looks at the light. Until it is off USB, the drops come back.' },
       { id: 'loop', name: 'A cable looping two wall ports', k: 'cause', tries: 3, fix: ['loop'], loss: 8,
-        why: 'A spare cable joins two wall ports, so the network has a loop. Now and then traffic chases itself round it and floods everything, until the switch shuts that port for a minute and tries again. Until the loop is pulled, it comes back.' }
+        why: 'A spare cable joins two wall ports, so the network has a loop. Now and then traffic goes round and round it and floods everything, until the switch shuts that port for a minute and tries again. Until the loop is pulled, it comes back.' }
     ],
     cases: [['sw'], ['dongle'], ['loop']],
     checks: [
       { id: 'link', name: 'Read the link light and counters', dur: 0, cost: 0, line: 'The adapter\'s own page: speed, link and error counts.',
         reads: { '': 'Link up at full speed, zero errors.', dongle: 'Link up at full speed, zero errors.' } },
-      { id: 'ping', name: 'Ping the router, plug a phone in', on: ['you', 'lap'], dur: 1, cost: 10, again: 3, adds: ['usb'], line: 'A ping to the router running on the PC while you plug a phone in and out.',
+      { id: 'ping', name: 'Ping the router, plug a phone in', on: ['you', 'lap'], dur: 1, cost: 10, again: 3, adds: ['usb'], line: 'The PC asks the router to answer every second (a ping) while you plug a phone in and out.',
         reads: { '': 'Not one ping lost.', sw: 'Pings stop for about a minute, then come back.', dongle: 'Pings stop for about a minute, then come back.', loop: 'Pings stop; every light on the switch flashes at once.' } },
       { id: 'table', name: 'Compare address tables, phone in', on: ['you', 'lap'], dur: 1, cost: 10, adds: ['usb'], line: 'Which device answers for the router\'s address, read before and after you plug the phone in.',
         reads: { '': 'The table does not change.', sw: 'The router\'s address now answers from a different device.', dongle: 'The PC\'s own link drops and comes back; the table does not change.' } },

@@ -87,8 +87,8 @@
   R.add({
     id: 'fj-fd-walkin', shop: 'field', grade: 5,
     title: 'Walk-in cooler down before dinner',
-    story: 'A restaurant\'s walk-in cooler is warm at 1:00 and its food is crammed into the reach-ins. Fix it, pull it down to cold and restock before the 6:00 rush.',
-    scene: 'A busy kitchen. The walk-in reads warm, its condenser fan on the roof is still, and the sight glass shows bubbles. You, your apprentice and the walk-in. The new fan motor came from the parts house, not your usual one. The gas cylinder on the truck was bought at a counter you have not used before. The walk-in door was hit by a cart last week.',
+    story: 'A restaurant\'s walk-in cooler is warm at 1:00 and its food is crammed into the reach-in fridges. Fix it, pull it down to cold and restock before the 6:00 rush.',
+    scene: 'A busy kitchen. The walk-in reads warm, its condenser fan on the roof is not turning, and the sight glass in the refrigerant line shows bubbles. You, your apprentice and the walk-in. The new fan motor came from the parts house, not your usual one. The gas cylinder on the truck was bought at a counter you have not used before. The walk-in door was hit by a cart last week.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 780 }, ticks: 10,
     words: { card: 'Work order', stock: 'Truck stock', checks: 'Tests' },
@@ -106,7 +106,7 @@
     ],
     rules: [
       { k: 'first', a: 'coil', b: 'motor', loss: 2, why: 'Wash the coil with the old motor still dead. Spray coil cleaner and water over a new motor and it can soak the windings and fail in a week.' },
-      { k: 'gap', a: 'pull', b: 'restock', max: 0, loss: 3, why: 'The reach-ins are overfull and running warm, and the meat and dairy are near their limit. The food goes back the minute the walk-in is cold.' },
+      { k: 'gap', a: 'pull', b: 'restock', max: 0, loss: 3, why: 'The reach-in fridges are overfull and running warm, and the meat and dairy are near their limit. The food goes back the minute the walk-in is cold.' },
       { k: 'by', a: 'restock', t: 10, loss: 3, why: 'Dinner service starts at 6:00, and the cooks need the walk-in stocked before it.' }
     ],
     faults: [
@@ -172,7 +172,7 @@
   R.add({
     id: 'fj-fd-flush', shop: 'field', grade: 6,
     title: 'The PC resets when the toilet flushes',
-    story: 'A farmhouse PC restarts by itself, often just after a toilet flush, and now and then with no flush at all. An electrician already ran it a new circuit. Sort it by 5:00.',
+    story: 'A farmhouse PC restarts by itself, often just after a toilet flush, and now and then with no flush at all. An electrician already ran it a new circuit. Fix it by 5:00.',
     scene: 'An old farmhouse on its own well; the pump house is across the drive and nobody knows when the pump was last changed. The PC sits on the new circuit in the back office. The owner says the lights flicker some evenings when the kettle and the heater are both on. You have a meter, a recording meter and the afternoon.',
     goal: { name: 'Customer', max: 10 },
     time: { step: 30, unit: 'min', start: 870 }, ticks: 16,
@@ -243,7 +243,7 @@
       { id: 'cell', name: 'The battery pack is worn out', k: 'cause', fix: ['cell'], loss: 8,
         why: 'The battery takes over and is empty in seconds. Until there is a new pack, every dip on the wall takes the rack down.' },
       { id: 'slow', name: 'The transfer board is slow on a dip', k: 'cause', when: ['vac'], tries: 2, fix: ['board'], loss: 8,
-        why: 'The board switches cleanly when the plug is pulled. On a short dip it sometimes waits too long, and the server lets go first. Until it is replaced, it happens again some morning.' }
+        why: 'The board switches cleanly when the plug is pulled. On a short dip it sometimes waits too long, and the server shuts down first. Until it is replaced, it happens again some morning.' }
     ],
     cases: [['side'], ['cell'], ['slow'], ['side', 'slow'], ['cell', 'side']],
     checks: [

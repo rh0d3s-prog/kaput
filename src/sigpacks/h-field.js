@@ -43,20 +43,20 @@
         rig: { title: 'The alarm that fades at closing',
           story: 'The keypad is so faint at night you can hardly read it, and the dialer calls in with low power. By day it is perfect. It got a new battery in March, so the whole panel must be going bad.',
           parts: [p('supply', 0, 1, 'Breaker panel'), p('switch', 1, 1, 'Closet switch', [0], { on: 0 }), p('load', 2, 0, 'Closet light', [1]), p('wire', 2, 1, 'Closet outlet', [1]), p('regulator', 3, 1, 'Transformer', [3]),
-            p('supply', 1, 3, 'Battery'), p('wire', 2, 3, 'Battery lead', [5]), p('wire', 3, 3, 'Charge board', [6]), p('or', 4, 2, 'Power relay', [4, 7]), p('wire', 5, 2, 'Main board', [8]),
+            p('supply', 1, 3, 'Battery'), p('wire', 2, 3, 'Battery wire', [5]), p('wire', 3, 3, 'Charge board', [6]), p('or', 4, 2, 'Power relay', [4, 7]), p('wire', 5, 2, 'Main board', [8]),
             p('load', 6, 1, 'Keypad', [9]), p('load', 6, 3, 'Dialer', [9])],
           modules: [{ id: 'cabinet', name: 'Alarm cabinet', line: 'A gray steel box with a key lock. The battery sits in the bottom of it.', parts: [5, 6, 7, 8, 9] }], fault: [6, 'weak'],
           manual: {
             system: 'A small plug-in transformer runs the alarm from the wall. A battery in the cabinet takes over when the wall power is gone. A relay picks whichever one is stronger and hands it to the main board. The main board feeds the keypad by the door and the dialer that calls the alarm company.',
             modules: { cabinet: 'Alarm cabinet: the battery, the charge board, the relay and the main board.' },
             parts: { 0: 'Breaker panel: the store\'s supply.', 1: 'Closet switch: the wall switch by the closet door.', 2: 'Closet light: the ceiling light in the closet.', 3: 'Closet outlet: the outlet by the mop sink.', 4: 'Transformer: the plug-in unit for the alarm.',
-              5: 'Battery: new in March, the size the label asks for.', 6: 'Battery lead: two wires with push-on ends, battery to charge board.', 7: 'Charge board: keeps the battery full and passes its power on.', 8: 'Power relay: hands on the wall power or the battery, whichever is stronger.',
+              5: 'Battery: new in March, the size the label asks for.', 6: 'Battery wire: two wires with push-on ends, battery to charge board.', 7: 'Charge board: keeps the battery full and passes its power on.', 8: 'Power relay: hands on the wall power or the battery, whichever is stronger.',
               9: 'Main board: runs the keypad and the dialer.', 10: 'Keypad: the display by the front door.', 11: 'Dialer: the part that calls the alarm company.' },
             notes: ['Tip: something that only happens at night has a reason. Ask what else changes at that hour, then change it yourself and watch.', 'A backup is only tested when the main supply is off.'] } },
         questions: [{ q: 'Who closes up?', a: 'Whoever is on. They go around and turn everything off, back to front.' }, { q: 'Has anything been moved?', a: 'The plug used to be behind the counter. The painters moved it in the fall.' }],
         how: { h: 'Two things had to go wrong',
           b: 'An alarm runs on a plug-in transformer, with a battery for outages. Here the plug had been moved to an outlet that goes off with the closet light. So every night at closing the alarm lost its wall power and ran on the battery until morning, and nobody knew.\n\n' +
-            'A good battery carries an alarm for many hours. This one could not get its power out, because the old push-on ends of its wires had turned green and loose. The battery was new and tested full. Turning on the closet light brought everything back, which cleared the main board and pointed at the battery side.\n\n' +
+            'A good battery carries an alarm for many hours. This one could not get its power out, because the old push-on ends of its wires had turned green and loose. The battery was new and tested full. Turning on the closet light brought everything back, which showed the main board was fine and pointed at the battery side.\n\n' +
             'New ends on the wires fixed the fading. Moving the plug to an outlet that is always on, with a clip to hold it, fixed the reason it showed.' } }),
 
       // Lights on a regulated driver look perfect on low power. The compressor does not have that luxury.
@@ -78,11 +78,11 @@
         how: { h: 'Why bright lights do not prove good power',
           b: 'An LED driver takes a wide range of power and gives the lights the same steady feed either way. Old bulbs would have gone yellow and warned everybody. A compressor motor has no such help. On low voltage it pulls more current to do the same work, runs hot and burns out.\n\n' +
             'A shovel had nicked the cable under the outfield when the sprinklers went in, and the copper had been rotting in the wet ground since. The stand was getting far less than the clubhouse sent. Each new compressor was a victim. A meter at the stand panel, with the freezer running, shows it.\n\n' +
-            'Check the voltage at the machine, under load, before the third compressor. The relief of finding it: the freezer was never the problem.' } }),
+            'Check the voltage at the machine, under load, before the third compressor. The good news: the freezer was never the problem.' } }),
 
       // A burner that will not fire because the air door never proved open.
       job({ id: 'hfd-church', skin: 'hvac', grade: 4, move: 'twoneeds', says: [['Boiler heat', 'dark'], ['Circulator', 'steady'], ['Gas gauge', 'steady']],
-        scene: 'A stone church on a Saturday night in January, with a wedding at ten in the morning. The boiler room is in the basement behind the kitchen. The thermostat is calling, the circulator hums, and the radiators are cold. A red light on the burner control says it is waiting. Another company put a new burner control in on Thursday, and the red light came back the same day.',
+        scene: 'A stone church on a Saturday night in January, with a wedding at ten in the morning. The boiler room is in the basement behind the kitchen. The thermostat is asking for heat, the circulator hums, and the radiators are cold. A red light on the burner control says it is waiting. Another company put a new burner control in on Thursday, and the red light came back the same day.',
         rig: { title: 'Cold church, red light',
           story: 'No boiler heat, and a wedding in the morning. The circulator runs and the gas gauge looks normal. The burner control is new since Thursday and shows the same red light. They sold us a lemon.',
           parts: [p('supply', 0, 2, '24V supply'), p('switch', 1, 2, 'Thermostat', [0], { on: 1 }), p('load', 2, 4, 'Circulator', [1]), p('wire', 2, 1, 'Louver motor', [1]), p('wire', 3, 1, 'End switch', [3]),
@@ -90,17 +90,17 @@
             p('supply', 4, 4, 'Gas line'), p('meter', 5, 5, 'Gas gauge', [8]), p('wire', 5, 2, 'Gas valve', [7]), p('and', 6, 3, 'Burners', [10, 8]), p('load', 7, 3, 'Boiler heat', [11])],
           modules: [], fault: [4, 'dead'],
           manual: {
-            system: 'When the thermostat calls, the circulator starts and a motor swings open the louver that lets outside air into the boiler room. A small switch on the louver tells the burner control that the air is there. A second path runs through the low-water cutoff and the high limit, which say the boiler is safe to fire. The burner control fires only with both paths on. Then it powers the gas valve, and the burners light.',
+            system: 'When the thermostat asks for heat, the circulator starts and a motor swings open the louver that lets outside air into the boiler room. A small switch on the louver tells the burner control that the air is there. A second path runs through the low-water cutoff and the high limit, which say the boiler is safe to fire. The burner control fires only with both paths on. Then it powers the gas valve, and the burners light.',
             modules: {},
-            parts: { 0: '24V supply: control power for the boiler room.', 1: 'Thermostat: the one in the sanctuary.', 2: 'Circulator: moves the water through the radiators.', 3: 'Louver motor: swings the air louver in the outside wall.', 4: 'End switch: tells the burner control that the louver has swung.',
+            parts: { 0: '24V supply: control power for the boiler room.', 1: 'Thermostat: the one in the sanctuary.', 2: 'Circulator: moves the water through the radiators.', 3: 'Louver motor: swings the air louver in the outside wall.', 4: 'End switch: tells the burner control that the louver has swung open.',
               5: 'Low-water cutoff: passes the call on while there is enough water in the boiler.', 6: 'High limit: passes the call on while the boiler is below its top temperature.', 7: 'Burner control: waits for both paths, then starts the burner. New on Thursday.',
               8: 'Gas line: gas from the street.', 9: 'Gas gauge: reads the gas at the boiler.', 10: 'Gas valve: lets gas to the burners when it has power.', 11: 'Burners: need gas from the line and the gas valve.', 12: 'Boiler heat: the heat going to the radiators.' },
             notes: ['Tip: a control that waits is waiting for something. List what it needs and read each one at its own terminal.', 'A part that moves can do its job and still fail to say so.'] } },
-        questions: [{ q: 'Did anyone work in the boiler room before this?', a: 'The kitchen crew stacked the folding tables in there after Christmas.' }, { q: 'Can you hear anything when it calls?', a: 'A motor runs for a few seconds, then nothing.' }],
+        questions: [{ q: 'Did anyone work in the boiler room before this?', a: 'The kitchen crew stacked the folding tables in there after Christmas.' }, { q: 'Can you hear anything when it asks for heat?', a: 'A motor runs for a few seconds, then nothing.' }],
         how: { h: 'Why a burner waits for a louver',
           b: 'A big burner needs a lot of air. In many boiler rooms a motor opens a louver in the outside wall first, and a small switch proves that it opened. Until the burner control gets that signal it will not touch the gas. It shows a red light that says waiting, not broken.\n\n' +
             'The louver was wide open. A folding table had knocked the bracket of the little switch, so the louver arm swung past without pressing it. The new control sat there with one of its two signals missing, exactly like the old one. A meter at its terminals showed which side had nothing.\n\n' +
-            'Set the bracket and test it by hand. Never jump a switch like this to get through the night: without air a burner can make carbon monoxide.' } }),
+            'Set the bracket and test it by hand. Never wire around a switch like this to get through the night: without air a burner can make carbon monoxide.' } }),
 
       // Office night run: the file leaves before the last sales are in it.
       job({ id: 'hfd-orders', skin: 'process', grade: 4, move: 'shape', says: [['Bakery order', 'flickering'], ['Shelf order', 'flickering'], ['Web orders', 'steady']],
@@ -139,7 +139,7 @@
             parts: { 0: 'Garage panel: the supply for the garage.', 1: 'Gate feed: one circuit for both lanes.', 2: 'Entry reader: takes the ticket at the way in.', 3: 'Entry eye: the beam across the entry lane.', 4: 'Entry control: lifts the entry arm when it has both signals.',
               5: 'Entry motor: turns the entry arm.', 6: 'Entry arm: up for each car coming in.', 7: 'Exit eye: the beam across the exit lane, at bumper height.', 8: 'Eye cable: from the beam post to the cabinet.', 9: 'Exit reader: takes the ticket at the way out.',
               10: 'Reader cable: from the reader to the cabinet.', 11: 'Exit control: lifts the exit arm when it has both signals.', 12: 'Exit motor: turns the exit arm.', 13: 'Exit arm: up for each car going out.' },
-            notes: ['Tip: the lane that works is your reference. Read the same point in both lanes before you decide what a reading means.', 'A safety device that goes quiet holds everything still, the same as one that sees trouble.'] } },
+            notes: ['Tip: compare with the lane that works. Read the same point in both lanes before you decide what a reading means.', 'A safety device that goes quiet holds everything still, the same as one that sees trouble.'] } },
         questions: [{ q: 'Is anything in the way of the arm?', a: 'No. We walked the lane twice.' }, { q: 'Did a car hit anything?', a: 'Somebody backed up in the line around eleven. I heard a tap.' }],
         how: { h: 'A silent safety looks like a dead motor',
           b: 'A gate arm can come down on a car, or on a person, so the control will not move it unless an eye across the lane says the way is clear. The eye is built to fail safe. If it loses its power, its light or its aim, it says nothing, and the arm stays put.\n\n' +

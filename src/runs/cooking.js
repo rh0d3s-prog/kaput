@@ -35,7 +35,7 @@
       { k: 'by', a: 'plate', t: 12, loss: 3, why: 'The table was promised 7:06.' }
     ],
     faults: [
-      { id: 'sour', name: 'The cream had turned', k: 'bad', stock: 'cream', loss: 4, why: 'Cream on the turn splits in a hot pan and tastes sour. Bought fresh, it would have been fine.' },
+      { id: 'sour', name: 'The cream had turned', k: 'bad', stock: 'cream', loss: 4, why: 'Cream that is starting to sour splits in a hot pan and tastes sharp. Bought fresh, it would have been fine.' },
       { id: 'slowback', name: 'The back burner was running low', k: 'slow', lane: 'back', add: 2, why: 'A half-blocked burner ring gives a small flame: the pot takes longer to boil and to cook.' }
     ],
     checks: [
@@ -125,7 +125,7 @@
     ],
     faults: [
       { id: 'cold', name: 'The oven ran cold', k: 'slow', lane: 'oven', add: 1, why: 'An oven element going weak runs well below the dial: everything in it takes longer.' },
-      { id: 'broth', name: 'The broth had gone off', k: 'bad', stock: 'broth', loss: 4, why: 'Opened broth sours in the fridge within days; it makes a sharp, off gravy.' },
+      { id: 'broth', name: 'The broth had gone off', k: 'bad', stock: 'broth', loss: 4, why: 'Opened broth sours in the fridge within days; it makes the gravy taste sharp and sour.' },
       { id: 'spuds', name: 'The potatoes had gone bad', k: 'bad', stock: 'spuds', loss: 3, why: 'Old potatoes with green flesh taste bitter, and the mash goes gray.' }
     ],
     cases: [[], ['cold'], ['broth'], ['spuds'], ['cold', 'broth'], ['cold', 'spuds']],
@@ -146,7 +146,7 @@
     id: 'fj-ck-brisket', shop: 'cooking', grade: 5,
     title: 'Brisket for the block party',
     story: 'One big brisket, smoked, wrapped and rested, with cornbread and slaw. The street sits down at 7:00, and there is only one brisket.',
-    scene: 'A back yard at 5:00 in the morning. The pit is borrowed, with a thermometer screwed into the lid a foot above the rack. The oak came from a neighbor who took a tree down, sometime. The brisket was on sale, packed in a bag. A handful of coals with a piece of the same oak is already going in the pit, as a trial.',
+    scene: 'A back yard at 5:00 in the morning. The pit is borrowed, with a thermometer screwed into the lid a foot above the rack. The oak came from a neighbor who took a tree down, nobody is sure when. The brisket was on sale, packed in a bag. A handful of coals with a piece of the same oak is already going in the pit, as a trial.',
     goal: { name: 'Taste', max: 10 },
     time: { step: 60, unit: 'min', start: 300 }, ticks: 15,
     words: { card: 'Recipe card', stock: 'Pantry', checks: 'Look and test' },
@@ -158,7 +158,7 @@
     ],
     steps: [
       { id: 'light', name: 'Light the pit', on: ['pit'], dur: 1, line: 'A full chimney of charcoal, vents open, until it settles.' },
-      { id: 'smoke', name: 'Smoke the brisket', on: ['pit'], dur: 4, after: ['light'], uses: ['meat', 'wood'], line: 'Salt, pepper and oak smoke until the bark is dark and dry.' },
+      { id: 'smoke', name: 'Smoke the brisket', on: ['pit'], dur: 4, after: ['light'], uses: ['meat', 'wood'], line: 'Salt, pepper and oak smoke until the crust, or bark, is dark and dry.' },
       { id: 'wrap', name: 'Wrap it at the pit', on: ['pit', 'you'], dur: 1, after: ['smoke'], line: 'Out, into paper, seam down, back on, and the fire fed.' },
       { id: 'finish', name: 'Finish it wrapped', on: ['pit'], dur: 2, after: ['wrap'], line: 'Until a skewer slides in like butter.' },
       { id: 'rest', name: 'Rest it in a cooler', on: [], dur: 1, after: ['finish'], line: 'Wrapped in towels, lid shut.' },
@@ -170,7 +170,7 @@
       { k: 'gap', a: 'smoke', b: 'wrap', max: 0, loss: 2, why: 'Once the bark is set, more time bare in the smoke only dries the meat and turns the crust bitter.' },
       { k: 'gap', a: 'rest', b: 'slice', max: 1, loss: 2, why: 'A brisket holds its juice while it is warm. Let it go cold and the fat sets like candle wax.' },
       { k: 'together', a: 'rest', b: 'bread', max: 1, loss: 2, why: 'Cornbread is at its best for an hour. After that it is dry crumbs.' },
-      { k: 'gap', a: 'slaw', b: 'slice', max: 2, loss: 1, why: 'Dressed slaw weeps. After a couple of hours in the heat it swims.' },
+      { k: 'gap', a: 'slaw', b: 'slice', max: 2, loss: 1, why: 'Dressed slaw lets out water. After two hours in the heat it is swimming.' },
       { k: 'by', a: 'slice', t: 14, loss: 3, why: 'Thirty neighbors sat down at 7:00 with plates in their hands.' }
     ],
     faults: [
@@ -182,7 +182,7 @@
     checks: [
       { id: 'look', name: 'Watch the trial smoke', dur: 0, cost: 0, line: 'What comes out of the stack from the little fire.', reads: { '': 'A thin blue haze.', cool: 'Thick, white and rolling.', green: 'Thick, white and rolling.' } },
       { id: 'rack', name: 'Thermometer at the rack', on: [], dur: 1, cost: 0, line: 'Clip one where the meat will sit and give it an hour.', reads: { '': 'Within ten degrees of the lid.', cool: 'Fifty degrees under the lid.' } },
-      { id: 'split', name: 'Knock two splits together', dur: 1, cost: 0, line: 'Pick two from the middle of the pile, knock them, and look at the ends.', reads: { '': 'A sharp crack. Gray ends with deep checks.', green: 'A dull thud. Smooth, pale ends.' } },
+      { id: 'split', name: 'Knock two splits together', dur: 1, cost: 0, line: 'Pick two from the middle of the pile, knock them, and look at the ends.', reads: { '': 'A sharp crack. Gray ends with deep cracks.', green: 'A dull thud. Smooth, pale ends.' } },
       { id: 'trim', name: 'Fry a trimming plain', on: ['oven', 'you'], dur: 1, cost: 0, line: 'A scrap off the edge, no rub, in a dry pan.', reads: { '': 'Beefy, and it wants salt.', salty: 'Tastes like ham.' } }
     ],
     how: ['White smoke has two causes', 'Clean smoke comes from a fire hot enough to burn its own smoke. Wet wood cannot do that, and neither can a fire that is starved and cool, so both send up the same white cloud. Look at the wood itself and measure where the meat sits, not a foot above it. And cook a scrap of the meat before you salt the rest: a brisket takes all day, and a scrap takes two minutes.']
@@ -206,7 +206,7 @@
     steps: [
       { id: 'oil', name: 'Change the fryer oil', on: ['you', 'fryer'], dur: 3, opt: true, cost: 80, line: 'Drain it, scrub the pot, fifty pounds of fresh oil in and back up to heat: forty-five minutes.' },
       { id: 'lot', name: 'Switch potato lots', on: ['you'], dur: 2, opt: true, cost: 250, line: 'The week\'s sacks written off, new ones kept at room temperature bought from another supplier, fetched and cut.' },
-      { id: 'stat', name: 'Put in a new thermostat', on: ['fryer'], dur: 4, opt: true, cost: 320, line: 'A service tech comes out the same day and fits it: the call-out, the part, an hour with the fryer off.' },
+      { id: 'stat', name: 'Put in a new thermostat', on: ['fryer'], dur: 4, opt: true, cost: 320, line: 'A service tech comes out the same day and fits it: the visit, the part, an hour with the fryer off.' },
       { id: 'back', name: 'Open for dinner', on: ['you'], dur: 1, line: 'The first orders go out. The job ends here.' }
     ],
     rules: [
@@ -214,7 +214,7 @@
     ],
     faults: [
       { id: 'cold', name: 'The potatoes were stored too cold', k: 'cause', tries: 2, fix: ['lot'], loss: 8,
-        why: 'Below about 42 F a potato turns starch into sugar, and sugar browns long before the middle cooks. Some tubers carry more than others. Until the lot is changed, the fries stay dark.' },
+        why: 'Below about 42 F a potato turns starch into sugar, and sugar browns long before the middle cooks. Some potatoes carry more than others. Until the lot is changed, the fries stay dark.' },
       { id: 'oil', name: 'The oil had broken down', k: 'cause', fix: ['oil'], loss: 8,
         why: 'Oil used too long breaks down: it browns food fast, before the inside is done, and every basket comes out dark. Until it is changed, the fries stay dark.' },
       { id: 'stat', name: 'The fryer thermostat sticks', k: 'cause', when: ['idle'], tries: 2, fix: ['stat'], loss: 8,
@@ -233,7 +233,7 @@
       { id: 'log', name: 'Log the oil all afternoon', on: ['fryer'], dur: 6, cost: 0, watch: true, adds: ['idle'], line: 'A logging probe clipped in the oil through the quiet hours. Slow, but it misses nothing.',
         reads: { '': 'The trace sits near 350 F all afternoon.', stat: 'The trace climbs to 390 F twice while the fryer sits idle.' } }
     ],
-    how: ['Why a dark fry can come from the potato', 'Fries go dark when the outside browns before the middle cooks. Too-hot oil does that, and so does old oil. So does sugar in the potato: stored below about 42 F, potatoes turn starch to sugar, and sugar browns early. It varies tuber to tuber, so one good basket proves little. Fry a few, fry from another lot, and probe the oil when it has sat idle, not just when it is busy.']
+    how: ['Why a dark fry can come from the potato', 'Fries go dark when the outside browns before the middle cooks. Too-hot oil does that, and so does old oil. So does sugar in the potato: stored below about 42 F, potatoes turn starch to sugar, and sugar browns early. It varies from potato to potato, so one good basket proves little. Fry a few, fry from another lot, and probe the oil when it has sat idle, not just when it is busy.']
   });
 
   // Master class. Real case pattern: beans that stay hard after hours of cooking (reader threads such as Food52's "white
@@ -264,7 +264,7 @@
     ],
     faults: [
       { id: 'hard', name: 'The softener runs out by afternoon', k: 'cause', when: ['rush'], tries: 2, fix: ['soft'], loss: 8,
-        why: 'A softener can only treat so much water before it has to renew itself. A lunch of dishes uses it up, and hard water comes through. The calcium in it ties up the skins of the beans, and they stay firm. Until the softener is put right, it happens on busy days.' },
+        why: 'A softener can only treat so much water before it has to renew itself. A lunch of dishes uses it up, and hard water comes through. The calcium in it toughens the skins of the beans, and they stay firm. Until the softener is put right, it happens on busy days.' },
       { id: 'old', name: 'Old beans mixed into the sacks', k: 'cause', tries: 2, fix: ['lot'], loss: 8,
         why: 'The date on the sack is when it was packed, not when the beans were picked. Beans kept for years in a warm store change inside and may never soften. Until the lot is replaced, some pots stay hard.' },
       { id: 'acid', name: 'The tomatoes go in too early', k: 'cause', fix: ['card'], loss: 8,
@@ -281,6 +281,6 @@
       { id: 'bottle', name: 'A pot in bottled water', on: ['stove'], dur: 2, cost: 14, line: 'The same beans from several sacks, no tomatoes, in distilled water from the store.',
         reads: { '': 'Creamy all the way through.', old: 'Skins tight, chalky in the middle.' } }
     ],
-    how: ['Three ways to keep a bean hard', 'A bean softens when the glue between its cells dissolves. Calcium from hard water stiffens that glue, acid from tomatoes protects it, and years in a warm store change it for good. The pot looks the same every time. So change one thing at a time: leave out the tomatoes, then change the water. A morning strip is true for the morning. Test the water at the hour you fill the pot, and cook beans from more than one sack.']
+    how: ['Three ways to keep a bean hard', 'A bean softens when the glue between its cells dissolves. Calcium from hard water stiffens that glue, acid from tomatoes protects it, and years in a warm store change it for good. The pot looks the same every time. So change one thing at a time: leave out the tomatoes, then change the water. A test in the morning is only true for the morning. Test the water at the hour you fill the pot, and cook beans from more than one sack.']
   });
 })(typeof window !== 'undefined' ? window : globalThis);

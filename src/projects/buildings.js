@@ -50,7 +50,7 @@
       { id: 'lights', name: 'Lighting', weight: 2, part: 500, devices: ['Hall light', 'Kitchen light', 'Stair light', 'Porch light'],
         looks: [['The switches and plates are new.', 'The lights come on at once.'],
           ['A switch crackles.', 'The ceiling box has no ground wire.'],
-          ['The cable in the attic is cracked rubber.', 'A ceiling box has a scorch mark.']] },
+          ['The rubber on the attic cable is cracked.', 'A ceiling box has a scorch mark.']] },
       { id: 'power', name: 'Outlets', weight: 3, part: 700, devices: ['Kitchen outlet', 'Den outlet', 'Bedroom outlet', 'Garage outlet'],
         looks: [['Every outlet holds a plug firmly.', 'The tester shows all good.'],
           ['An outlet is loose in the wall.', 'One outlet is warm.'],
@@ -85,9 +85,9 @@
           ['The radiators are cold at the top.', 'A valve is stiff.'],
           ['The radiators are cold at the bottom.', 'A radiator seeps at a seam.']] },
       { id: 'ctrl', name: 'Controls', weight: 2, part: 500, devices: ['Thermostat', 'Timer', 'Tank sensor', 'Freeze sensor'],
-        looks: [['The thermostat clicks at the set heat.', 'The timer keeps time.'],
+        looks: [['The thermostat clicks on at the set temperature.', 'The timer keeps time.'],
           ['The thermostat clicks two degrees late.', 'The timer loses an hour a week.'],
-          ['The thermostat is wired out of the circuit.', 'The timer is dead.']] }
+          ['The thermostat has been bypassed.', 'The timer is dead.']] }
     ]
   });
 

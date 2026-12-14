@@ -8,10 +8,10 @@
     'm-rent': 'A nurse in Riverton rents an apartment on the east side. In the spring the hospital moved its payroll to a new company, and nothing else changed. Since then the rent autopay on the first of the month has gone out late twice, and the landlord added a late fee both times. After the first fee the bank deleted the autopay and set it up fresh. The part of each paycheck that goes to savings still lands on payday.',
     'm-refund': 'A shopper in Riverton took a jacket back to a store in the mall and was refunded to the card she paid with. The register printed a refund slip, and the store manager signed it. Two weeks later nothing has appeared on her bank statement. The store says the refund left its books the same day.',
     'm-debit': 'A family in Riverton moved their everyday account to a new bank last month, using the free switching service. The rent and the phone bill went out from the new account as usual. Then the gym wrote to say this month\'s membership payment had bounced. The gym wants a fee for the failed payment.',
-    'm-save': 'A young couple in Riverton set up an automatic transfer. Every payday a fixed amount moves from checking into a savings pot kept with a separate savings company, as long as enough is left in checking. For a year the pot grew like clockwork. This spring some months the money moves and some months it does not, though pay arrives every time. The bills are all paid on time.',
+    'm-save': 'A young couple in Riverton set up an automatic transfer. Every payday a fixed amount moves from checking into a savings account kept with a separate savings company, as long as enough is left in checking. For a year the account grew like clockwork. This spring some months the money moves and some months it does not, though pay arrives every time. The bills are all paid on time.',
     'm-tax': 'A freelancer in Riverton filed a tax return in February and was promised a refund within six weeks. It is now May. The tax office website shows the return as received. A neighbor who filed the same week has had her refund for a month. The freelancer blames the online filing app.',
     'm-overtime': 'A warehouse worker in Riverton did forty hours of overtime over the holiday rush. The timeclock logged every hour, and the base pay arrived as usual. In the spring the warehouse was split into two teams, and overtime now needs a sign-off from the new team manager. The pay slip shows no overtime line at all.',
-    'm-cushion': 'A nurse in Riverton moved to a new hospital in January, on the same salary. Since then the bills have gone out on time every month, and the bank app shows no missed payments. The savings pot, which used to fill nicely, now gets only small amounts. The new account has an overdraft cushion that tops up any bill the balance cannot cover.',
+    'm-cushion': 'A nurse in Riverton moved to a new hospital in January, on the same salary. Since then the bills have gone out on time every month, and the bank app shows no missed payments. The savings account, which used to fill nicely, now gets only small amounts. The new account has an overdraft cushion that tops up any bill the balance cannot cover.',
     'm-card': 'A couple in Riverton share one bank account with a card each, and each keeps the card in a phone wallet too. Last month the bank sent them both replacement cards with new numbers and new PINs. Since then her payments are declined at the register on some days and go through on others. His have not been declined once.',
     'm-loan': 'A homeowner in Riverton got a letter in March. The mortgage had been sold to a new lender, and payments sent to the old lender would be passed on for a while. The autopay still goes to the old lender, as the letter said it could. The bank statement shows each payment leaving on time. The new lender has now sent a late notice and a fee.'
   };
@@ -50,7 +50,7 @@
       'In a made-up town with made-up rules, the fix is to ask payroll when their file reaches the bank, or to move the autopay to a day or two after payday. This is practice, not advice.'],
     'm-refund': ['How a card refund travels',
       'A card refund makes the same trip as a purchase, backward. The store register records it and prints a slip. The store bank, which handles its card payments, sends it to the card network, such as Visa or Mastercard. The network passes it to the bank that issued your card, and that bank puts it on your statement. Each step can take a few working days.\n\n' +
-      'Here the refund had stopped at the store bank, which never sent the day\'s refunds on, so the slip was real but the money never left. The slip proves only the first step. A careful shopper asks the store for the reference number on the refund, which lets each bank trace it, and then asks their own bank to look for it. The fault sits between the last place the money is seen and the first place it is missing.\n\n' +
+      'Here the refund had stopped at the card network, which never passed it to your bank, so the slip was real but the money never arrived. The slip proves only the first step. A careful shopper asks the store for the reference number on the refund, which lets each bank trace it, and then asks their own bank to look for it. The fault sits between the last place the money is seen and the first place it is missing.\n\n' +
       'Keep refund slips. If a refund never arrives, your card issuer can open a dispute on your behalf.'],
     'm-debit': ['Who pushes and who pulls a payment',
       'Money leaves an account in two ways. A standing order is pushed: you tell your bank to send a set amount on set dates, as with the rent here. A collection, called a direct debit in some countries and an automatic debit in others, is pulled. The company asks your bank for the money, and your bank pays only if it holds a signed permission, the mandate, for that company.\n\n' +
@@ -62,15 +62,15 @@
       'Open and answer tax office letters promptly. A held return often waits on one question to the filer.'],
     'm-overtime': ['How overtime gets approved',
       'The timeclock records every hour. Base hours go straight to pay. Overtime waits for a sign-off: it needs both the logged hours and the manager approval, which arrives through an approval inbox. Once both are in, the payroll import adds the overtime to the pay slip.\n\n' +
-      'After the warehouse split into two teams, the new manager\'s approvals went to an inbox nobody was processing, so the sign-off never got its second piece. The hours were logged, the base pay worked, and the payroll import was fine: nothing signed off ever reached it. A worker asks payroll whether the overtime arrived approved. If not, the gap lies between the manager and the sign-off.\n\n' +
+      'After the warehouse split into two teams, the new manager\'s approvals went to an inbox nobody was processing, so the sign-off never got the approval it needed. The hours were logged, the base pay worked, and the payroll import was fine: nothing signed off ever reached it. A worker asks payroll whether the overtime arrived approved. If not, the gap lies between the manager and the sign-off.\n\n' +
       'Keep your own record of hours worked. In the US, most hourly workers must be paid for overtime they work, even when it was not approved in advance.'],
     'm-cushion': ['How an overdraft can hide a smaller paycheck',
-      'Pay comes from the employer in the pay run and lands in checking. Bills are paid from checking, and an overdraft cushion tops up any bill the balance cannot cover, so the bills look paid in full whatever arrives. A savings rule then moves what is left to the savings pot. Only the savings show how much really came in.\n\n' +
+      'Pay comes from the employer in the pay run and lands in checking. Bills are paid from checking, and an overdraft cushion tops up any bill the balance cannot cover, so the bills look paid in full whatever arrives. A savings rule then moves what is left to the savings account. Only the savings show how much really came in.\n\n' +
       'The new job had the same salary, but less arrived in each pay run. A new employer can withhold more tax or take different deductions for benefits or a retirement plan, so take-home pay can drop on the same salary. The overdraft quietly covered the gap, and the savings rule had little to move. The rule itself was fine. A careful saver compares an old pay slip with a new one, line by line: gross pay, each deduction, and net pay.\n\n' +
       'An overdraft that covers bills every month is borrowing, and it usually costs interest or fees. The bank app shows each time it is used.'],
     'm-save': ['How an automatic savings transfer works',
-      'Pay lands in checking, and the bills go out from there. On payday a rule in checking sends a fixed amount on, once a balance check finds enough left in the account. The transfer crosses a link to the savings app, which files it into the savings pot. All four have to work every month for the pot to grow.\n\n' +
-      'The link between the bank and the savings app was dropping transfers now and then, so some months the money arrived and some months it did not. A monthly pattern like that is a link that drops items, not one that is broken. A careful saver lines up the checking statement against the pot history for each month. Money that left checking but never arrived points at the link or the app. Money that never left points at the rule or its balance check.\n\n' +
+      'Pay lands in checking, and the bills go out from there. On payday a rule in checking sends a fixed amount on, once a balance check finds enough left in the account. The transfer crosses a link to the savings app, which files it into the savings account. All four have to work every month for the account to grow.\n\n' +
+      'The link between the bank and the savings app was dropping transfers now and then, so some months the money arrived and some months it did not. A pattern like that points to a link that drops some transfers, not one that is dead. A careful saver lines up the checking statement against the account history for each month. Money that left checking but never arrived points at the link or the app. Money that never left points at the rule or its balance check.\n\n' +
       'Look over your savings once a month. A missed transfer is easy to fix when it is fresh and easy to miss for a year.'],
     'm-card': ['How each card can have its own limit',
       'Two cards can draw on one account. Each payment comes through the card network to the bank, which checks the account and then what belongs to that card alone. That is the card, its PIN, and its own limits, such as a daily cap. A phone wallet holds a copy of the card.\n\n' +
@@ -100,19 +100,19 @@
           'Symptom: refund slip issued, nothing on the statement. Check each handoff between the store and the statement.'] } },
       { herring: 'Store register' }),
 
-    // 2. Rent goes out of the same account, so the account and the bank are cleared; only the gym's own path is left.
+    // 2. Rent goes out of the same account, so the account and the bank are fine; only the gym's own path is left.
     job('m-debit', [['Gym', 'dark'], ['Landlord', 'steady']], { title: 'The gym payment bounced',
       story: 'Since I switched banks the gym says its monthly payment bounced, but the landlord got the rent on time from the same account. The gym must have made a mistake.',
       parts: [p('supply', 0, 1, 'New account'), p('wire', 1, 1, 'Payment list', [0]), p('wire', 2, 0, 'Rent order', [1]), p('load', 3, 0, 'Landlord', [2]),
-        p('wire', 2, 2, 'Gym mandate', [1]), p('wire', 3, 2, 'Gym request', [4]), p('wire', 4, 2, 'Clearing', [5]), p('wire', 5, 2, 'Gym bank', [6]), p('load', 6, 2, 'Gym', [7])],
+        p('wire', 2, 2, 'Gym permission', [1]), p('wire', 3, 2, 'Gym request', [4]), p('wire', 4, 2, 'Clearing', [5]), p('wire', 5, 2, 'Gym bank', [6]), p('load', 6, 2, 'Gym', [7])],
       modules: [], fault: [4, 'dead'],
       manual: {
-        system: 'In Riverton the new account holds every payment that goes out. The payment list keeps each standing order and each collection the account allows. The rent goes out as a standing order. The gym collects its fee under a mandate, a signed permission. The switching service copies every order and every permission to the new bank. Each month the gym request passes through clearing to the gym\'s bank and on to the gym.',
+        system: 'In Riverton the new account holds every payment that goes out. The payment list holds the payments the bank sends and the ones companies may collect. The rent goes out as a standing order. The gym collects its fee under a mandate, a signed permission. The switching service copies every order and every permission to the new bank. Each month the gym request passes through clearing to the gym\'s bank and on to the gym.',
         modules: {},
         parts: { 0: 'New account: the account after the switch.', 1: 'Payment list: every payment the account allows.', 2: 'Rent order: the standing order for the rent.',
-          3: 'Landlord: receives the rent.', 4: 'Gym mandate: the permission for the gym to collect.', 5: 'Gym request: the monthly request for the fee.',
+          3: 'Landlord: receives the rent.', 4: 'Gym permission: the permission for the gym to collect.', 5: 'Gym request: the monthly request for the fee.',
           6: 'Clearing: carries collections between banks.', 7: 'Gym bank: the bank that holds the gym\'s account.', 8: 'Gym: receives the membership fee.' },
-        notes: ['Tip: a payment that works from the same account clears everything it shares with the one that does not.',
+        notes: ['Tip: when one payment from the account works, everything it shares with the failed one is fine.',
           'Symptom table: one collection refused after a bank switch, others fine. Causes: its permission, its route, or the payee.'] } },
       { herring: 'Gym' }),
 
@@ -146,40 +146,40 @@
           4: 'Extra logged: the tally of overtime hours.', 5: 'Manager: the team manager.', 6: 'Approval: the manager approves the overtime.',
           7: 'Approval inbox: where the manager\'s overtime approvals are sent.', 8: 'Sign-off: the overtime sign-off. Needs both the hours and the approval.', 9: 'Payroll import: adds signed-off overtime to the pay run.',
           10: 'Overtime pay: the overtime line on the slip.' },
-        notes: ['Tip: a sign-off needs two things. When one is shown to be there, look along the other.',
+        notes: ['Tip: a sign-off needs two things. When you can see that one is there, follow the other.',
           'Symptom: base pay right, no overtime. Causes: anything on the approval side, or the sign-off and the import.'] } },
       { herring: 'Payroll import' }),
 
     // 5. The overdraft cushion pays every bill in full, so the bills hide what reaches checking.
-    job('m-cushion', [['Bills', 'steady'], ['Savings pot', 'dim']], { title: 'Savings only trickle in',
-      story: 'The bills are all paid as usual, so my pay must be fine, but the savings pot only gets a trickle now. The savings rule must be set wrong.',
+    job('m-cushion', [['Bills', 'steady'], ['Savings account', 'dim']], { title: 'Savings only trickle in',
+      story: 'The bills are all paid as usual, so my pay must be fine, but the savings account only gets a trickle now. The savings rule must be set wrong.',
       parts: [p('supply', 0, 1, 'Employer'), p('wire', 1, 1, 'Pay run', [0]), p('wire', 2, 1, 'Checking', [1]), p('regulator', 3, 0, 'Overdraft', [2]), p('load', 4, 0, 'Bills', [3]),
-        p('wire', 3, 1, 'Savings rule', [2]), p('wire', 4, 1, 'Pot transfer', [5]), p('load', 5, 1, 'Savings pot', [6])],
+        p('wire', 3, 1, 'Savings rule', [2]), p('wire', 4, 1, 'Savings transfer', [5]), p('load', 5, 1, 'Savings account', [6])],
       modules: [], fault: [1, 'weak'],
       manual: {
-        system: 'In Riverton pay leaves the employer in the monthly pay run and lands in checking. Bills are paid from checking through an overdraft cushion, which covers every bill in full from any live balance. A savings rule moves what is left on to the savings pot through a transfer.',
+        system: 'In Riverton pay leaves the employer in the monthly pay run and lands in checking. Bills are paid from checking through an overdraft cushion, which covers every bill in full as long as some pay comes in. A savings rule moves what is left on to the savings account through a transfer.',
         modules: {},
         parts: { 0: 'Employer: the new hospital.', 1: 'Pay run: the employer\'s monthly payroll, after tax.', 2: 'Checking: the everyday account.',
-          3: 'Overdraft: covers each bill in full from any live balance.', 4: 'Bills: paid from checking.', 5: 'Savings rule: moves what is left after the bills.',
-          6: 'Pot transfer: checking to the savings pot.', 7: 'Savings pot: what reaches savings.' },
+          3: 'Overdraft: covers each bill in full as long as some pay comes in.', 4: 'Bills: paid from checking.', 5: 'Savings rule: moves what is left after the bills.',
+          6: 'Savings transfer: checking to the savings account.', 7: 'Savings account: what reaches savings.' },
         notes: ['Tip: a cushion that covers every bill makes the bills look fine whatever comes in. A good bill says nothing about the pay behind it.',
           'Symptom: bills fine, savings low. Causes: anything that feeds the savings, from the employer to the transfer.'] } },
       { herring: 'Savings rule' }),
 
     // 6. Pay arrives every month and the bills are paid; only the pattern of the transfers shows where they go missing.
-    job('m-save', [['Savings pot', 'flickering'], ['Bills', 'steady']], { title: 'Savings come and go',
-      story: 'Pay arrives every month and the bills are paid, but the savings pot only grows some months. Maybe the savings app is skimming it.',
+    job('m-save', [['Savings account', 'flickering'], ['Bills', 'steady']], { title: 'Savings come and go',
+      story: 'Pay arrives every month and the bills are paid, but the savings account only grows some months. Maybe the savings app is skimming it.',
       parts: [p('supply', 0, 1, 'Pay'), p('wire', 1, 1, 'Checking', [0]), p('load', 2, 0, 'Bills', [1]), p('wire', 2, 1, 'Payday rule', [1]), p('fuse', 3, 1, 'Balance check', [3]),
-        p('wire', 4, 1, 'Pot link', [4]), p('fuse', 5, 1, 'Savings app', [5]), p('load', 6, 1, 'Savings pot', [6])],
+        p('wire', 4, 1, 'Savings link', [4]), p('fuse', 5, 1, 'Savings app', [5]), p('load', 6, 1, 'Savings account', [6])],
       modules: [], fault: [5, 'gappy'],
       manual: {
-        system: 'In Riverton pay lands in checking on the last working day of the month. The bills go out of checking as usual. A payday rule in checking sends a fixed amount on, once a balance check finds enough left in the account. The transfer then crosses to a separate savings company, whose app files it into the pot.',
+        system: 'In Riverton pay lands in checking on the last working day of the month. The bills go out of checking as usual. A payday rule in checking sends a fixed amount on, once a balance check finds enough left in the account. The transfer then crosses to a separate savings company, whose app files it into the account.',
         modules: {},
         parts: { 0: 'Pay: the monthly salary.', 1: 'Checking: the everyday account.', 2: 'Bills: paid from checking.', 3: 'Payday rule: the automatic transfer on payday.',
-          4: 'Balance check: lets the transfer go only when enough is left in checking.', 5: 'Pot link: the connection from the bank to the savings company.',
-          6: 'Savings app: the savings company\'s app. Files each transfer into the pot.', 7: 'Savings pot: what reaches savings.' },
+          4: 'Balance check: lets the transfer go only when enough is left in checking.', 5: 'Savings link: the connection from the bank to the savings company.',
+          6: 'Savings app: the savings company\'s app. Files each transfer into the account.', 7: 'Savings account: what reaches savings.' },
         notes: ['Tip: when some months work and some do not, a single look at the total says little. Trace the transfers month by month, step by step.',
-          'Symptom table: transfers that arrive some months only. Causes: any step between checking and the pot that keeps dropping them.'] } },
+          'Symptom table: transfers that arrive some months only. Causes: any step between checking and the account that keeps dropping them.'] } },
       { herring: 'Savings app' }),
 
     // 7. Two cards on one account are a pair: his card clears the account and the network, and leaves what is hers alone.
@@ -196,7 +196,7 @@
           3: 'My card: her replacement card, its chip and its number.', 4: 'My wallet: the phone wallet that holds her card.', 5: 'My PIN: the PIN check for her card.',
           6: 'My purchases: her payments that go through.', 7: 'His limit: the daily spending limit the bank holds for his card.', 8: 'His card: his replacement card, its chip and its number.',
           9: 'His wallet: the phone wallet that holds his card.', 10: 'His PIN: the PIN check for his card.', 11: 'His purchases: his payments that go through.' },
-        notes: ['Tip: two cards on one account are a pair. Whatever they share is cleared by the one that works.',
+        notes: ['Tip: two cards on one account are a pair. If one works, everything they share is fine.',
           'Symptom table: one card declined on some days, the other never. Causes: that card\'s limit, the card, its wallet or its PIN.'] } },
       { herring: 'My card', compare: 1 }),
 
@@ -210,7 +210,7 @@
       fault: [5, 'dead'],
       manual: {
         system: 'In Riverton the autopay sends the mortgage payment from checking, and the statement shows it paid out. During a loan sale the old lender\'s intake receives it and forwarding passes it on. A transfer file carries each forwarded payment to the new lender. The new lender\'s intake posts it to the loan ledger and the loan account. Both lenders are closed to you, but you can check what goes in and comes out.',
-        modules: { old: 'Old lender: intake and forwarding. Port: forwarding.', new: 'New lender: intake and loan ledger. Port: the loan ledger.' },
+        modules: { old: 'Old lender: intake and forwarding. Test from outside: forwarding.', new: 'New lender: intake and loan ledger. Test from outside: the loan ledger.' },
         parts: { 0: 'Checking: the everyday account.', 1: 'Autopay: the monthly mortgage payment.', 2: 'Paid out: the statement line for each payment.', 3: 'Old intake: receives payments at the old lender.',
           4: 'Forwarding: passes payments on to the new lender.', 5: 'Transfer file: the batch of forwarded payments sent between the two lenders.',
           6: 'New intake: receives payments at the new lender.', 7: 'Loan ledger: posts payments to the loan.', 8: 'Loan account: what the new lender shows as paid.' },

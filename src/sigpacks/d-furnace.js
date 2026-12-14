@@ -29,7 +29,7 @@
         p('port', 2, 2, 'Line power', [1], { k: 1 }), p('switch', 3, 0, 'Thermostat', [2], { on: 1 }), p('wire', 4, 0, 'Heat wire', [4]),
         p('supply', 0, 4, 'Gas meter'), p('wire', 1, 4, 'Gas shutoff', [6]), p('box', 5, 2, 'Furnace', [3, 2, 5, 7], { b: 2 }),
         p('port', 6, 1, 'Supply air', [8], { k: 0 }), p('port', 6, 3, 'Light signal', [8], { k: 1 }), p('load', 7, 1, 'Room vents', [9]),
-        p('meter', 7, 3, 'Status light', [10]), p('meter', 3, 1, 'Stat screen', [2]), p('load', 1, 5, 'Kitchen stove', [6]),
+        p('meter', 7, 3, 'Status light', [10]), p('meter', 3, 1, 'Wall display', [2]), p('load', 1, 5, 'Kitchen stove', [6]),
         p('port', 6, 4, 'Flame', [8], { k: 2 }), p('port', 6, 5, 'Vent pull', [8], { k: 3 }), p('load', 7, 4, 'Flame window', [15]), p('load', 7, 5, 'Flue draft', [16])] },
       { id: 'POWER', name: 'Power section', outs: [5, 6], parts: [
         p('in', 0, 1, 'House feed', [], { k: 0 }), p('fuse', 1, 1, 'Breaker', [0]), p('switch', 2, 1, 'Service switch', [1], { on: 1 }),
@@ -81,7 +81,7 @@
     'House power': 'House power: the supply from the house panel.', 'Thermostat': 'Thermostat: on the wall; it sends the call for heat when the room is cold.',
     'Heat wire': 'Heat wire: the thin wire that carries the call for heat down to the furnace.', 'Gas meter': 'Gas meter: where gas enters the house.',
     'Gas shutoff': 'Gas shutoff: the hand valve on the gas pipe beside the furnace.', 'Room vents': 'Room vents: the warm air you feel in the rooms.',
-    'Status light': 'Status light: the light on the control board, seen through a window in the door.', 'Stat screen': 'Stat screen: the thermostat display, lit by the low-voltage supply.',
+    'Status light': 'Status light: the light on the control board, seen through a window in the door.', 'Wall display': 'Wall display: the screen of the thermostat, lit by the low-voltage supply.',
     'Kitchen stove': 'Kitchen stove: fed from the gas meter by its own pipe.', 'Flame window': 'Flame window: the small window in the door where the burner flame can be seen.',
     'Flue draft': 'Flue draft: the pull of the inducer, felt with a hand at the vent pipe.', 'Breaker': 'Breaker: the furnace breaker.',
     'Service switch': 'Service switch: the switch on the side of the furnace; it looks like a light switch.', 'Door switch': 'Door switch: passes power only while the blower door is in place.',
@@ -115,7 +115,7 @@
     'Cabinet light': 'Cabinet light: a service light inside the furnace, fed after the service switch.', 'Safety signal': 'Safety signal: says the draft is proven and the safeties are closed.',
     'Board light': 'Board light: the status light on the board.', 'Heat signal': 'Heat signal: the board asking for the blower.', 'Fan feed': 'Fan feed: the wire from the fan relay to the blower motor.'
   };
-  var NOTES = ['Tip: a unit is read at its ports first. Go inside only when the ports point there.',
+  var NOTES = ['Tip: read a unit at its ports, where things go in and out, before you open it.',
     'Tip: every stage needs the one before it. Find the last stage that works.'];
   var SCENES = {
     'fz-call': 'A ranch house in January with a furnace in the hall closet. The owner turned the thermostat up this morning and nothing happened: no click, no fan, no warm air. The thermostat display is lit as usual. In the last week a cable installer pulled a new line through the attic over the hall, and a service man had the furnace cabinet apart for its yearly check.',
@@ -126,7 +126,7 @@
     'fz-cap': 'A furnace in a utility room. The burners light and stay lit, but no air moves at the vents, and the cabinet gets hot to the touch. The furnace was last serviced two winters ago. The owner switched it off at the thermostat after an hour and called.',
     'fp-igniter': 'A furnace with its burner door off, on a service call. The technician before you left a gauge on the manifold, and it shows gas is arriving. There is no flame and no heat. The furnace is twelve years old and has its original parts.',
     'fp-safety': 'A furnace that starts its small fan on every call for heat and then sits there. You can feel the draft at the flue. The control board never tries to light, because it is waiting for a signal that does not come. A wasp nest was cleared from the vent pipe in the fall.',
-    'fp-power': 'A furnace that went quiet overnight. The thermostat screen is blank. The breaker in the house panel is on, and the service light inside the cabinet comes on. Nothing else in the cabinet shows any sign of life.',
+    'fp-power': 'A furnace that went quiet overnight. The wall display is blank. The breaker in the house panel is on, and the service light inside the cabinet comes on. Nothing else in the cabinet shows any sign of life.',
     'fp-valve': 'A furnace on a cold morning. The light on the board is lit, but the burner section gives no heat. The burner cover is still screwed on, and nobody has looked behind it. The homeowner has already bought an igniter, because a video said they always go.',
     'fp-fan': 'A furnace whose burners light and then shut off again after a minute or two. No air moves at the room vents at all. The filter is new and the return grille is clear. The blower was replaced two winters ago, so the homeowner doubts it is the blower.'
   };
@@ -138,7 +138,7 @@
   var HOW = {
     'fz-call': ['How a thermostat calls for heat',
       'A furnace makes its own low voltage, 24 volts, and sends it up one wire to the thermostat. The thermostat is only a switch. When the room is cold it connects that wire to a second one, and the 24 volts come back down to the furnace as the call for heat. Nothing in the furnace starts without it.\n\n' +
-      'The lit thermostat screen showed the 24 volts were reaching the wall, and the board light showed the furnace had power. The call was leaving the thermostat and not arriving at the furnace, so the break was in the wire between them.\n\n' +
+      'The lit wall display showed the 24 volts were reaching the wall, and the board light showed the furnace had power. The call was leaving the thermostat and not arriving at the furnace, so the break was in the wire between them.\n\n' +
       'A technician proves it by joining the two wires at the furnace. If it starts, the furnace is fine and the fault is in the thermostat or the wire to it.'],
     'fz-gas': ['Why a furnace can run all day and not heat',
       'A furnace makes heat in proportion to the gas it burns. The gas valve does not make pressure: it passes on what the pipe gives it. If less gas arrives, the flame is small, the air comes out lukewarm, and the furnace runs and runs.\n\n' +
@@ -170,7 +170,7 @@
       'Pull the hose off and look through it before replacing the switch. A dead insect is enough.'],
     'fp-power': ['Where a furnace gets its low voltage',
       'A furnace takes house power for its motors and makes a second, low voltage for its controls. A transformer in the cabinet does that, and the thermostat, the board and the gas valve all run on its 24 volts. Without it the furnace is dark even though house power is present.\n\n' +
-      'The cabinet light proved house power was coming in past the service switch. The blank thermostat screen said the 24 volts were missing. Power was reaching the transformer and nothing was leaving it.\n\n' +
+      'The cabinet light proved house power was coming in past the service switch. The blank wall display said the 24 volts were missing. Power was reaching the transformer and nothing was leaving it.\n\n' +
       'A transformer that burns out with its fuse still good has usually died of age and heat. A technician still checks the low-voltage wiring for damage before putting in a new one.'],
     'fp-valve': ['What a gas valve needs',
       'A gas valve is an electric tap. It needs two things at once: its 24-volt feed from the board, and gas at its inlet. Give it both and it passes gas to the burners. Take either away and nothing comes out.\n\n' +
@@ -179,7 +179,7 @@
     'fp-fan': ['Why the burners shut off when the blower does not run',
       'The blower is switched by a relay on the control board, which passes line power to the motor once the burners are lit. If the blower does not start, the heat has nowhere to go, the cabinet overheats and the high limit shuts the burners off.\n\n' +
       'The blower motor needs the feed from that relay, and its capacitor sits on the same feed. Nothing was reaching either of them. The board was asking for the blower and line power was at the relay, but nothing came out of it.\n\n' +
-      'When a motor does not run, check that it is being fed before you condemn it.']
+      'When a motor does not run, check that it is getting power before you blame it.']
   };
 
   function deep(id, fault, title, story, says) {
@@ -209,8 +209,8 @@
     deep('fz-filter', [6, 4, 'weak'], 'Not much air, slow to warm', 'There is not much air at the room vents and the house is slow to warm. The flame window looks normal and the status light is lit. The blower must be wearing out.',
       [['Room vents', 'dim'], ['Flame window', 'steady'], ['Status light', 'steady']]),
     // 2. Top level: the screen and the board light clear both ends; no draft says the furnace never got the call.
-    deep('fz-call', [0, 5, 'dead'], 'Nothing when the heat is turned up', 'I turned the heat up and nothing happens. There is no air at the room vents, nothing in the flame window and no flue draft. The status light on the furnace is lit and the stat screen is lit too.',
-      [['Room vents', 'dark'], ['Flame window', 'dark'], ['Flue draft', 'dark'], ['Status light', 'steady'], ['Stat screen', 'steady']]),
+    deep('fz-call', [0, 5, 'dead'], 'Nothing when the heat is turned up', 'I turned the heat up and nothing happens. There is no air at the room vents, nothing in the flame window and no flue draft. The status light on the furnace is lit and the wall display is lit too.',
+      [['Room vents', 'dark'], ['Flame window', 'dark'], ['Flue draft', 'dark'], ['Status light', 'steady'], ['Wall display', 'steady']]),
     // 3. Top level: the stove clears the meter; the furnace has its own valve on its own branch.
     deep('fz-gas', [0, 7, 'weak'], 'Runs all day, house stays cool', 'The furnace runs all day and the air at the room vents is only lukewarm. The flame window shows a small flame. The kitchen stove burns normally and the status light is lit. I blame the new meter.',
       [['Room vents', 'dim'], ['Flame window', 'dim'], ['Kitchen stove', 'steady'], ['Status light', 'steady']]),
@@ -227,12 +227,12 @@
 
   SC.addSet({ id: 'furnaceparts', shop: 'hvac', area: 'Around the house', title: 'Furnace, piece by piece', blurb: 'The units of a gas furnace one at a time, before the whole machine: control power, burners, safeties, the blower and the board. Gas work is for a licensed technician.', jobs: [
     // 1. Control power alone. The transformer sits after everything the cabinet light clears.
-    flat('fp-power', [['Stat screen', 'dark'], ['Cabinet light', 'steady']], { title: 'Furnace out, breaker is on',
-      story: 'The furnace is out cold and the stat screen is blank. The breaker is on and the cabinet light works. I think the board fuse has blown, that is what the last man said.',
+    flat('fp-power', [['Wall display', 'dark'], ['Cabinet light', 'steady']], { title: 'Furnace out, breaker is on',
+      story: 'The furnace is out cold and the wall display is blank. The breaker is on and the cabinet light works. I think the board fuse has blown, that is what the last man said.',
       parts: [p('supply', 0, 1, 'House power'), p('fuse', 1, 1, 'Breaker', [0]), p('switch', 2, 1, 'Service switch', [1], { on: 1 }), p('load', 3, 2, 'Cabinet light', [2]),
-        p('fuse', 3, 1, 'Door switch', [2]), p('regulator', 4, 1, 'Transformer', [4]), p('fuse', 5, 1, 'Board fuse', [5]), p('meter', 6, 1, 'Stat screen', [6])],
-      fault: [5, 'dead'], system: 'House power comes through the breaker and the service switch, which also feeds a service light in the cabinet. A safety on the blower door passes power on only while the door is in place. After it the 24-volt supply for the controls is made, and it leaves through a small fuse on the board and lights the thermostat screen.',
-      notes: ['Tip: a lit lamp clears everything between the supply and that lamp.', 'Tip: when a customer names a part, test it like any other suspect.'] },
+        p('fuse', 3, 1, 'Door switch', [2]), p('regulator', 4, 1, 'Transformer', [4]), p('fuse', 5, 1, 'Board fuse', [5]), p('meter', 6, 1, 'Wall display', [6])],
+      fault: [5, 'dead'], system: 'House power comes through the breaker and the service switch, which also feeds a service light in the cabinet. A safety on the blower door passes power on only while the door is in place. After it the 24-volt supply for the controls is made, and it leaves through a small fuse on the board and lights the wall display.',
+      notes: ['Tip: a lit lamp rules out everything between the supply and that lamp.', 'Tip: when a customer names a part, test it like any other suspect.'] },
       { herring: 'Board fuse' }),
     // 2. The burner section alone. The gauge clears the gas side for free.
     flat('fp-igniter', [['Burner heat', 'dark'], ['Gas gauge', 'steady']], { title: 'Gas in the manifold, no flame',
@@ -241,7 +241,7 @@
         p('and', 1, 3, 'Gas valve', [1, 2]), p('wire', 2, 3, 'Manifold', [4]), p('meter', 3, 4, 'Gas gauge', [5]), p('and', 3, 1, 'Burners', [3, 5]),
         p('wire', 4, 1, 'Flame sensor', [7]), p('load', 5, 1, 'Burner heat', [8])],
       fault: [3, 'dead'], system: 'A ceramic element glows when the board feeds it. The gas valve needs both its feed from the board and gas from the gas line; then it passes gas into the manifold, where a gauge shows it. The burners light when gas meets the glowing element, and a metal rod in the flame proves it before the heat goes on.',
-      notes: ['Tip: read what is free first. A normal gauge clears everything that feeds it.', 'Tip: when two things meet at one part, find out which of them arrived.'] },
+      notes: ['Tip: look at the free readings first. A normal gauge rules out everything that feeds it.', 'Tip: when two things meet at one part, find out which of them arrived.'] },
       { herring: 'Flame sensor' }),
     // 3. The draft section alone. The draft at the flue clears the inducer; the signal stops at the switch, which has its relay.
     flat('fp-safety', [['Draft', 'steady'], ['Ready light', 'dark']], { title: 'A draft, but it never lights',

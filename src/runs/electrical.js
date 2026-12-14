@@ -21,15 +21,15 @@
     ],
     steps: [
       { id: 'kill', name: 'Turn off the main', on: ['you'], dur: 1, line: 'The whole house goes dark: office, freezer and all.' },
-      { id: 'dead', name: 'Test the panel dead', on: ['you'], dur: 1, opt: true, after: ['kill'], line: 'The tester proved on a live outlet before the main went off, then put on every bus and breaker. The big lugs from the meter stay live: hands off.' },
+      { id: 'dead', name: 'Test the panel dead', on: ['you'], dur: 1, opt: true, after: ['kill'], line: 'The tester tried on a live outlet before the main went off, then on every metal bar and breaker. The big terminals from the meter stay live: hands off.' },
       { id: 'drill', name: 'Drill the joists', on: ['you'], dur: 2, line: 'A clear path from the panel to the kitchen wall.' },
       { id: 'pull', name: 'Pull the cable through', on: ['you', 'helper'], dur: 2, after: ['drill'], uses: ['cable'], line: 'The helper feeds from the reel, you pull and staple.' },
       { id: 'outlet', name: 'Wire the range outlet', on: ['you'], dur: 1, after: ['pull'], uses: ['recep'] },
-      { id: 'land', name: 'Land it on a new breaker', on: ['you'], dur: 2, after: ['pull', 'kill'], uses: ['brk', 'cable'], line: 'Inside the panel: the breaker in, the wires landed and torqued.' },
+      { id: 'land', name: 'Land it on a new breaker', on: ['you'], dur: 2, after: ['pull', 'kill'], uses: ['brk', 'cable'], line: 'Inside the panel: the breaker in, the wires connected and tightened to spec.' },
       { id: 'power', name: 'Main on, test the outlet', on: ['you'], dur: 1, after: ['land', 'outlet'] }
     ],
     rules: [
-      { k: 'first', a: 'dead', b: 'land', loss: 6, why: 'A main that is off can still leave something live: a mislabeled feed, a generator back-fed into the panel. Nothing inside is touched until a tester says dead.' },
+      { k: 'first', a: 'dead', b: 'land', loss: 6, why: 'A main that is off can still leave something live: a mislabeled feed, a generator feeding power into the panel. Nothing inside is touched until a tester says dead.' },
       { k: 'gap', a: 'kill', b: 'power', max: 3, loss: 2, why: 'With the main off the freezer warms and the office is down. Keep the house dark for under an hour.' },
       { k: 'by', a: 'power', t: 11, loss: 2, why: 'The customer has a call at 10:45 and needs the power back.' }
     ],
@@ -62,7 +62,7 @@
     ],
     steps: [
       { id: 'set', name: 'Set the generator downwind', on: ['you', 'helper'], dur: 1, line: 'Sixty feet from the tent, the exhaust pointing away from it.' },
-      { id: 'hang', name: 'Hang the string lights', on: ['you', 'helper'], dur: 3, line: 'One on the ladder, one footing it, all the way around.' },
+      { id: 'hang', name: 'Hang the string lights', on: ['you', 'helper'], dur: 3, line: 'One on the ladder, one holding it steady, all the way around.' },
       { id: 'run', name: 'Run the cord and the boxes', on: ['you'], dur: 2, after: ['set'], uses: ['cord', 'boxes'], line: 'From the generator to a box at the caterer and a box at the stage.' },
       { id: 'warm', name: 'Start up the generator', on: ['gen'], dur: 1, after: ['set'], uses: ['fuel'], line: 'It settles to speed before anything is plugged in.' },
       { id: 'food', name: 'Power the food warmers', on: ['helper'], dur: 1, after: ['run', 'warm'] },
@@ -77,7 +77,7 @@
     ],
     faults: [
       { id: 'cut', name: 'The cord was sliced under its tape', k: 'bad', stock: 'cord', loss: 5, why: 'A mower had gone over it once, and somebody taped it. Out on wet grass, with the caterer walking on it, copper showed through.' },
-      { id: 'stale', name: 'The fuel was two years old', k: 'bad', stock: 'fuel', loss: 3, why: 'Old gasoline gums up a carburetor. The engine hunts up and down, the lights pulse with it, and the band\'s gear shuts itself off.' }
+      { id: 'stale', name: 'The fuel was two years old', k: 'bad', stock: 'fuel', loss: 3, why: 'Old gasoline gums up a carburetor. The engine speeds up and slows down, the lights pulse with it, and the band\'s gear shuts itself off.' }
     ],
     checks: [
       { id: 'look', name: 'Look over what the farm lent', dur: 0, cost: 0, line: 'The cord on its reel and the can with its cap on.', reads: { '': 'A dusty cord wound tight on its reel, with a band of tape on it. A red can, two thirds full.', cut: 'A dusty cord wound tight on its reel, with a band of tape on it. A red can, two thirds full.', stale: 'A dusty cord wound tight on its reel, with a band of tape on it. A red can, two thirds full.' } },
@@ -108,8 +108,8 @@
       { id: 'mount', name: 'Mount the garage subpanel', on: ['you'], dur: 2, line: 'On the garage wall, with the ground rods driven.' },
       { id: 'pull', name: 'Lay pipe and pull the feeder', on: ['you', 'helper'], dur: 2, after: ['trench'], uses: ['feeder', 'pipe'] },
       { id: 'fill', name: 'Backfill the trench', on: ['helper'], dur: 2, after: ['pull'] },
-      { id: 'house', name: 'Land the feeder at the house', on: ['you'], dur: 1, after: ['pull', 'kill'], uses: ['brk'], line: 'The panel tested dead first, then a two-pole breaker in and the feeder landed.' },
-      { id: 'garage', name: 'Wire the garage panel', on: ['you'], dur: 2, after: ['pull', 'mount'], uses: ['brk'], line: 'The feeder landed, the branch breakers in.' },
+      { id: 'house', name: 'Land the feeder at the house', on: ['you'], dur: 1, after: ['pull', 'kill'], uses: ['brk'], line: 'The panel tested dead first, then a two-pole breaker in and the feeder connected.' },
+      { id: 'garage', name: 'Wire the garage panel', on: ['you'], dur: 2, after: ['pull', 'mount'], uses: ['brk'], line: 'The feeder connected, a breaker in for each circuit.' },
       { id: 'power', name: 'Power up and test', on: ['you'], dur: 1, after: ['house', 'garage', 'fill'] }
     ],
     rules: [
@@ -128,7 +128,7 @@
       { id: 'ins', name: 'Insulation-test the reel', on: ['you'], dur: 1, cost: 0, line: 'The insulation tester on every wire of the reel.', reads: { '': 'Every wire reads in the high range.', nick: 'One wire reads low to the others.' } },
       { id: 'heft', name: 'Open the box and heft a breaker', on: ['you'], dur: 1, cost: 0, line: 'Side by side with one from your truck.', reads: { '': 'Same weight, crisp printing, a clean case.', fake: 'Light in the hand, blurry printing, a rough seam.' } }
     ],
-    how: ['Why you dig and pull before the main goes off', 'The trench, the pipe and the garage panel need no power off at the house. The main goes off only for the few minutes it takes to land the feeder, so the house is dark briefly. Rock under the topsoil changes the whole day: the trench runs long, and everything waiting on it slides.']
+    how: ['Why you dig and pull before the main goes off', 'The trench, the pipe and the garage panel need no power off at the house. The main goes off only for the few minutes it takes to connect the feeder, so the house is dark briefly. Rock under the topsoil changes the whole day: the trench runs long, and everything waiting on it slides.']
   });
 
   // Real procedure: a main panel change: circuits mapped with the power on, the utility pulls the meter, dead test, old panel out, new one set and landed, city inspection, the meter back, every circuit proved. One long day for two.
@@ -149,16 +149,16 @@
     steps: [
       { id: 'cut', name: 'Utility pulls the meter', on: ['you', 'util'], dur: 1, line: 'The house goes dark here.' },
       { id: 'map', name: 'Map and label the circuits', on: ['you', 'helper'], dur: 2, line: 'One at the panel, one walking the house with a lamp, while the power is still on.' },
-      { id: 'prep', name: 'Mount the backboard', on: ['helper'], dur: 2, uses: ['panel'], line: 'The new panel screwed to its board on the bench, knockouts out, clamps in.' },
+      { id: 'prep', name: 'Mount the backboard', on: ['helper'], dur: 2, uses: ['panel'], line: 'The new panel screwed to its board on the bench, its wire holes punched out, the clamps in.' },
       { id: 'dead', name: 'Test it dead', on: ['you'], dur: 1, opt: true, after: ['cut'], line: 'The tester on a live source, on every bar, then on the live source again.' },
       { id: 'strip', name: 'Take out the old panel', on: ['you', 'helper'], dur: 2, after: ['cut', 'map'] },
-      { id: 'land', name: 'Set and wire the new panel', on: ['you', 'helper'], dur: 3, after: ['strip', 'prep'], uses: ['panel', 'ends', 'brk'], line: 'One holds and feeds, one lands and torques.' },
+      { id: 'land', name: 'Set and wire the new panel', on: ['you', 'helper'], dur: 3, after: ['strip', 'prep'], uses: ['panel', 'ends', 'brk'], line: 'One holds and feeds the wires, one connects and tightens them.' },
       { id: 'insp', name: 'City inspection', on: ['you', 'city'], dur: 1, after: ['land'], line: 'With the cover off, every joint in view.' },
       { id: 'meter', name: 'Utility sets the meter', on: ['util'], dur: 1, after: ['insp'] },
       { id: 'test', name: 'Power up, prove each circuit', on: ['you'], dur: 1, after: ['meter'] }
     ],
     rules: [
-      { k: 'first', a: 'dead', b: 'strip', loss: 6, why: 'A pulled meter kills the house, unless somebody once tied in a second feed. Nothing in an old panel is touched until a tester, proved on a live source, says dead.' },
+      { k: 'first', a: 'dead', b: 'strip', loss: 6, why: 'Pulling the meter cuts all the power, unless somebody once tied in a second feed. Nothing in an old panel is touched until a tester, proved on a live source, says dead.' },
       { k: 'gap', a: 'cut', b: 'meter', max: 9, loss: 3, why: 'The cooler keeps the medicine cold for about five hours. Dark time counts from the meter coming out, whoever is late.' },
       { k: 'by', a: 'test', t: 16, loss: 2, why: 'The utility crew goes off shift at the end of the afternoon. Miss them and the house is dark until tomorrow.' }
     ],
@@ -184,7 +184,7 @@
   R.add({
     id: 'fj-el-neutral', shop: 'electrical', grade: 6,
     title: 'Lights dim, some rooms brighten',
-    story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician logged one outlet for a day and saw 2 to 3 V of swing. Be done by 10:00.',
+    story: 'Every morning the lights dim and the bedroom lamps go bright. The last electrician recorded one outlet for a day and saw it vary by only 2 to 3 V. Be done by 10:00.',
     scene: 'A 1970s house with aluminum service wire. The panel is in the garage, the meter on the wall outside it. The family says breakfast is worst: kettle, toaster, hair dryer. The neighbors have no trouble. You have a meter, a heater on a cord and a thermal camera.',
     goal: { name: 'Safety', max: 10 },
     time: { step: 15, unit: 'min', start: 420 }, ticks: 16,
@@ -193,8 +193,8 @@
     conds: [{ id: 'load', name: 'Big loads running' }],
     stock: [],
     steps: [
-      { id: 'lug', name: 'Remake the neutral lug', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Main off, the aluminum cut back to bright metal, paste on, torqued to the label.' },
-      { id: 'base', name: 'Rebuild the meter base', on: ['you'], dur: 5, opt: true, cost: 450, line: 'The utility pulls the meter; new jaws and lugs, then the meter set and sealed again.' },
+      { id: 'lug', name: 'Remake the neutral lug', on: ['you'], dur: 2, opt: true, cost: 40, line: 'Main off, the aluminum wire cut back to bright metal, paste on, the screw tightened to the number on the label.' },
+      { id: 'base', name: 'Rebuild the meter base', on: ['you'], dur: 5, opt: true, cost: 450, line: 'The utility pulls the meter; new clips and terminals, then the meter set and sealed again.' },
       { id: 'crew', name: 'Call the utility out', on: ['you'], dur: 3, opt: true, cost: 75, line: 'You meet the crew and stand by while they open the splices up the mast: an hour on the bill.' },
       { id: 'box', name: 'Remake the shared splice', on: ['you'], dur: 2, opt: true, cost: 30, line: 'The kitchen box opened, the neutral two circuits share spliced fresh.' },
       { id: 'back', name: 'Load test and hand back', on: ['you'], dur: 1, line: 'Kettle and heater on, every room read, the bill to the family. The job ends here.' }
@@ -204,11 +204,11 @@
     ],
     faults: [
       { id: 'lugf', name: 'The main neutral lug was loose', k: 'cause', when: ['load'], tries: 2, fix: ['lug'], loss: 8,
-        why: 'Aluminum creeps out from under a lug that was never torqued. It arcs under load and gets worse. Until it is remade the lights swing, and one day 240 V reaches the 120 V outlets.' },
+        why: 'Aluminum wire slowly works loose under a terminal that was never tightened to spec. It arcs under load and gets worse. Until it is remade the lights swing, and one day 240 V reaches the 120 V outlets.' },
       { id: 'basef', name: 'The neutral was burnt in the meter base', k: 'cause', when: ['load'], fix: ['base'], loss: 8,
-        why: 'A burnt jaw in the meter base heats under load and burns further. Until the base is rebuilt the lights swing, and it can melt the meter socket.' },
+        why: 'A burnt clip in the meter base heats under load and burns further. Until the base is rebuilt the lights swing, and it can melt the meter socket.' },
       { id: 'dropf', name: 'The utility neutral was failing', k: 'cause', when: ['load'], tries: 2, fix: ['crew'], loss: 8,
-        why: 'A corroded splice in the service drop opens under load. Only the utility can remake it. Until they do, the lights swing and the electronics take the high side.' },
+        why: 'A corroded splice in the service drop opens under load. Only the utility can remake it. Until they do, the lights swing and the electronics get too much voltage.' },
       { id: 'boxf', name: 'A shared neutral was loose in a box', k: 'cause', when: ['load'], fix: ['box'], loss: 8,
         why: 'Two circuits share one neutral through the kitchen box. Loose, it lets one circuit sag and the other rise when the kettle runs. Until it is remade, lamps and chargers burn out.' }
     ],

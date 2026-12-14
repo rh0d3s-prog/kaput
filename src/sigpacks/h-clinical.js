@@ -30,18 +30,18 @@
           p('meter', 7, 2, 'Clinic reading', [10])],
         modules: [], fault: [9, 'high'], modes2: 1,
         manual: {
-          system: 'The heart pushes blood into the arteries, and that pressure is what both monitors try to read. At home he sits at a table and his own monitor squeezes his arm. At the clinic the same pressure passes through more steps: how he feels that day, how he sits, where his arm rests, the band around his arm, and the dial. The kidneys live on the same pressure, and a urine test shows how they are doing.',
+          system: 'The heart pushes blood into the arteries, and that pressure is what both monitors try to read. At home he sits at a table and his own monitor squeezes his arm. At the clinic the same pressure passes through more steps: how he feels that day, how he sits, where his arm rests, the band around his arm, and the dial. The kidneys work on the same pressure, and a urine test shows how they are doing.',
           modules: {},
           parts: { 0: 'Heart: pumps the blood.', 1: 'Arteries: carry the pressure to the arms and the kidneys.', 2: 'Home cuff: the band of his own monitor, bought to fit him.',
-            3: 'Home reading: two weeks of numbers from the kitchen table.', 4: 'Kidney filters: the filters in the kidneys, which live on the same pressure.', 5: 'Urine: the urine test from this morning.',
+            3: 'Home reading: two weeks of numbers from the kitchen table.', 4: 'Kidney filters: the filters in the kidneys, which work on the same pressure.', 5: 'Urine: the urine test from this morning.',
             6: 'Worry: how he feels on the day. A quiet five minutes alone tests it.', 7: 'Posture: his back, his legs and his feet while he is measured.', 8: 'Arm height: where his arm rests, next to the level of his heart.',
             9: 'Clinic cuff: the band on the hook by the exam table, used on every adult who comes in.', 10: 'Clinic dial: the gauge the assistant reads.', 11: 'Clinic reading: the number in his chart.' },
-          notes: ['Tip: two ways of measuring one thing share the thing itself. Where one of them reads right, look only at what the other has to itself.',
-            'Symptom: one number over the other at every visit. Causes: the steps between his arteries and the chart.'] } },
+          notes: ['Tip: when two ways of measuring one thing disagree, and one of them reads right, look only at the steps that belong to the other.',
+            'Symptom: the clinic number is higher at every visit. Causes: the steps between his arteries and the chart.'] } },
       [['Do you sit still before they take it?', 'They sit me down for a few minutes first. I do like to talk.'], ['Does it happen with every nurse?', 'Every one. It is always that same room, though.']],
       ['What a blood pressure cuff really measures',
         'A cuff does not read the pressure in an artery directly. It squeezes the arm until the blood stops, then lets go, and the number is the squeeze it took. If the band is too small for the arm, part of the squeeze is wasted, and it takes more to do the same job. The number comes out too high.\n\n' +
-        'His home numbers and his kidneys were fine, so his heart and arteries were cleared. Being nervous is a real cause, and so are crossed legs, talking and an arm that hangs down. Here the extra first showed at the cuff: one standard band for every adult, on a man with a lifter\'s arms.\n\n' +
+        'His home numbers and his kidneys were fine, so his heart and arteries were ruled out. Being nervous is a real cause, and so are crossed legs, talking and an arm that hangs down. Here the extra first showed at the cuff: one standard band for every adult, on a man with a lifter\'s arms.\n\n' +
         'Clinics keep several sizes for this reason, and measure around the arm to choose one. A number that does not fit the patient is worth taking again a different way.'],
       { herring: 'Worry' }),
 
@@ -49,7 +49,7 @@
     job('hcl-refill', 3, 'ports', [['Pulse', 'steady'], ['Warmth', 'steady'], ['Skin', 'steady']],
       'A family practice on a Monday. A woman of 70 has taken a daily thyroid pill for eleven years without trouble. Last month her pharmacy changed hands, and the refill came in a new bottle with a new label. Her daughter visits on Sundays and sets out the week. The weekly box is in her handbag, half used.',
       { title: 'Racing since the refill',
-        story: 'Since the refill my pulse races and I cannot stand the warmth, even with the windows up. My skin is fine. The new tablets must be stronger.',
+        story: 'Since the refill my pulse races and I cannot stand the warmth, even with the windows open. My skin is fine. The new tablets must be stronger.',
         parts: [p('supply', 0, 2, 'Prescription'), p('wire', 1, 2, 'Tablets', [0]), p('wire', 2, 2, 'Box filling', [1]), p('wire', 3, 2, 'Morning slot', [2]),
           p('wire', 4, 2, 'Absorption', [3]), p('wire', 5, 2, 'Thyroid level', [4]), p('wire', 6, 2, 'Metabolism', [5]), p('meter', 7, 1, 'Pulse', [6]), p('load', 7, 3, 'Warmth', [6]),
           p('supply', 0, 4, 'Diet'), p('wire', 1, 4, 'Gut', [9]), p('load', 2, 4, 'Skin', [10])],
@@ -87,20 +87,20 @@
             3: 'Right loops: the fluid loops deep in the right ear.', 4: 'Right nerve: the balance nerve from the right ear.', 5: 'Exam table: where she lies, on one side or the other.',
             6: 'Right side: she is lying on it now. Turn this off to roll her onto her left side.', 7: 'Balance center: the part of the brain that goes by the ear that is down.', 8: 'Eye muscles: steer the eyes to match the report.', 9: 'Room: whether the room seems to hold still.',
             10: 'Fluids: what she drinks.', 11: 'Blood volume: the fluid in her blood vessels.', 12: 'Blood pressure: taken lying down and again standing.' },
-          notes: ['Tip: if a position brings the trouble on, try the opposite one. What both positions share is cleared when one of them is quiet.',
+          notes: ['Tip: if a position brings the trouble on, try the opposite one. If one of them is quiet, whatever both positions share is fine.',
             'Symptom: the room turns for half a minute after rolling over. Causes: either ear, its nerve, or what the two share.'] } },
       [['How long does each spell last?', 'Half a minute, maybe less. If I lie still it stops.'], ['Any change in your hearing?', 'None. No ringing either.']],
       ['Crystals in the wrong place',
         'The inner ear holds tiny crystals that help sense gravity. With age or after a bump, a few can come free and drift into one of the fluid loops. When the head rolls that way they slide, push the fluid, and tell the brain the head is spinning. They settle in under a minute, so the spinning stops. The name is benign positional vertigo, and it is common.\n\n' +
-        'The pressure reading cleared the fluids she blamed. On her left side the room held still, which cleared the balance center, the eyes and everything else the two sides share. That left the right ear, and the trace of her eye movements showed the gaps starting at the loops, before the nerve.\n\n' +
+        'The pressure reading ruled out the fluids she blamed. On her left side the room held still, which ruled out the balance center, the eyes and everything else the two sides share. That left the right ear, and the trace of her eye movements showed the gaps starting at the loops, before the nerve.\n\n' +
         'A clinician tests each side in turn while watching the eyes, and can often move the crystals back with a set of slow head turns.'],
       { herring: 'Fluids' }),
 
     // 4. Potassium pills that never hold: the mineral that keeps potassium in is on the other input, and the usual panel skips it.
     job('hcl-cramps', 4, 'upstream', [['Legs', 'dim'], ['Grip', 'dim'], ['Appetite', 'steady']],
-      'A family practice in early spring. A man of 66 has had leg cramps since the fall. His potassium came back under the range, so he was given potassium and the number rose. Six weeks later it was under again, and the same thing happened after the second bottle. He has taken an acid pill for heartburn every day for nine years. He eats a banana with breakfast.',
+      'A family practice in early spring. A man of 66 has had leg cramps since the fall. His potassium test came back low, so he was given potassium and the number rose. Six weeks later it was low again, and the same thing happened after the second bottle. He has taken an acid pill for heartburn every day for nine years. He eats a banana with breakfast.',
       { title: 'The low that keeps coming back',
-        story: 'My legs cramp at night and my grip is poor. Twice they topped up my potassium, and twice it fell again. My appetite is fine. Maybe I need more of it.',
+        story: 'My legs cramp at night and my grip is poor. Twice they topped up my potassium, and twice it fell again. My appetite is fine. Maybe I need more potassium.',
         parts: [p('supply', 0, 2, 'Diet'), p('load', 1, 1, 'Appetite', [0]), p('wire', 2, 2, 'Potassium taken', [0]), p('wire', 1, 4, 'Food magnesium', [0]), p('wire', 2, 4, 'Gut uptake', [3]), p('wire', 3, 4, 'Magnesium', [4], { b: 1 }),
           p('and', 4, 3, 'Kidney balance', [2, 5]), p('wire', 5, 3, 'Potassium', [6]), p('wire', 6, 3, 'Body salts', [7]), p('load', 7, 2, 'Legs', [8]), p('load', 7, 4, 'Grip', [8])],
         modules: [], fault: [4, 'weak'], kills: [{ p: 7 }],
@@ -112,12 +112,12 @@
             4: 'Gut uptake: the wall of the gut, drawing magnesium in from food.', 5: 'Magnesium: the magnesium in his body. It is not on the usual blood panel, so it has to be asked for.' + HARDER,
             6: 'Kidney balance: the kidneys keeping potassium in, which takes potassium and magnesium together.', 7: 'Potassium: the potassium in his blood.',
             8: 'Body salts: the minerals that reach the muscles.', 9: 'Legs: how his legs feel at night.', 10: 'Grip: how firmly he can squeeze a hand.' },
-          notes: ['Tip: when the same top-up has worked and worn off twice, it treated a victim. Look for what lets it go.',
+          notes: ['Tip: when the same top-up has worked and worn off twice, it did not reach the cause. Look for what lets it go.',
             'Symptom: cramps and a poor grip, appetite fine. Causes: anything that brings in, keeps or carries the minerals.'] } },
       [['Which pills do you take every day?', 'The one for heartburn, nine years now, and the potassium when they give it to me.'], ['Any stomach upset or water pills?', 'No water pills. My stomach has been good since the heartburn pill.']],
       ['Why some potassium will not stay',
         'The kidneys are always choosing how much potassium to keep. Magnesium works like the stopper in the drain: when it is low, potassium slips out in the urine almost as fast as it comes in. Topping up the potassium lifts the number for a few weeks, and then it falls again.\n\n' +
-        'He was taking in plenty of potassium. Magnesium was the input that was low, and it was already low as it came through the gut wall. Years of some acid-lowering pills can do that in some people. A standard panel lists potassium and leaves magnesium out, so nobody had seen it.\n\n' +
+        'He was taking in plenty of potassium. What he lacked was magnesium, and it was already low as it came through the gut wall. Years of some acid-lowering pills can do that in some people. A standard panel lists potassium and leaves magnesium out, so nobody had seen it.\n\n' +
         'Clinicians check magnesium when potassium keeps falling, and go over every pill with the patient. Nobody stops a regular medicine without talking to the prescriber.'],
       { herring: 'Potassium' }),
 
@@ -131,7 +131,7 @@
           p('filter', 5, 1, 'Three months', [7]), p('meter', 6, 1, 'Long record', [8]), p('meter', 5, 2, 'Home meter', [7]), p('wire', 5, 3, 'Brain fuel', [7]), p('load', 6, 3, 'Focus', [11])],
         modules: [], fault: [1, 'noisy'],
         manual: {
-          system: 'Meals are digested into sugar, and the liver evens out what reaches the blood. Insulin from the pen goes in under the skin and seeps into the blood from there. A steady day needs both sides to arrive on time, so the sugar balance follows whichever is worse. The home meter shows the blood sugar at that moment. The lab number covers about three months at once, so it shows the middle of the days and not the days themselves.',
+          system: 'Meals are digested into sugar, and the liver evens out what reaches the blood. Insulin from the pen goes in under the skin and seeps into the blood from there. A steady day needs both sides to arrive on time, so the sugar balance is only as good as the worse of the two. The home meter shows the blood sugar at that moment. The lab number covers about three months at once, so it shows the average and not the days themselves.',
           modules: {},
           parts: { 0: 'Insulin pen: the pen and the insulin in it.', 1: 'Injection spot: the skin of her stomach, where the insulin goes in and seeps on.', 2: 'Insulin level: the insulin in her blood.',
             3: 'Meals: what she eats and when.', 4: 'Digestion: the gut breaking meals down into sugar.', 5: 'Liver: stores sugar after a meal and lets it out later.',
@@ -151,7 +151,7 @@
       'A family practice on a Friday. A woman of 48, a school cook, has had an ache at the top of her right shoulder for two months. She can lift it, turn it and reach behind her back without making it any worse, which puzzled the last clinic. An injection into the joint did nothing. Some evenings it is bad for an hour or two, and then it is gone. She has not been sick otherwise.',
       { title: 'A shoulder that moves fine',
         story: 'My right shoulder and upper back ache some evenings. My left hand, my breathing and my digestion are all fine. It is all that lifting at work.',
-        parts: [p('supply', 0, 2, 'Spinal cord'), p('load', 1, 1, 'Left hand', [0]), p('wire', 1, 2, 'Neck root', [0]), p('wire', 2, 2, 'Shared nerve', [2]),
+        parts: [p('supply', 0, 2, 'Spinal cord'), p('load', 1, 1, 'Left hand', [0]), p('wire', 1, 2, 'Neck nerve', [0]), p('wire', 2, 2, 'Shared nerve', [2]),
           p('wire', 3, 0, 'Shoulder joint', [3]), p('load', 4, 0, 'Shoulder', [4]), p('wire', 3, 1, 'Back muscles', [3]), p('load', 4, 1, 'Upper back', [6]),
           p('wire', 3, 3, 'Lung base', [3], { b: 1 }), p('wire', 3, 4, 'Liver capsule', [3], { b: 1 }), p('wire', 3, 5, 'Gallbladder', [3], { b: 1 }),
           p('supply', 3, 2, 'Left lung'), p('or', 4, 3, 'Both lungs', [11, 8]), p('load', 5, 3, 'Breathing', [12]), p('or', 4, 4, 'Bile flow', [9, 10]), p('supply', 4, 5, 'Stomach'), p('or', 5, 4, 'Whole gut', [14, 15]), p('load', 6, 4, 'Digestion', [16])],
@@ -159,7 +159,7 @@
         manual: {
           system: 'The nerves that serve the top of the right shoulder leave the neck together with the nerve to the muscle under the lungs. So the shoulder, the upper back and the organs that touch that muscle report along one shared line. The brain cannot always tell who on that line is calling. The left lung covers for the right, and the stomach gets most meals down with whatever bile arrives, so breathing and digestion can feel normal while one organ is in trouble.',
           modules: {},
-          parts: { 0: 'Spinal cord: where the nerves to both sides begin.', 1: 'Left hand: how the left hand feels.', 2: 'Neck root: where the nerve leaves the spine on the right.', 3: 'Shared nerve: the line that serves the shoulder, the back and the organs under the ribs.',
+          parts: { 0: 'Spinal cord: where the nerves to both sides begin.', 1: 'Left hand: how the left hand feels.', 2: 'Neck nerve: where the nerve leaves the spine on the right.', 3: 'Shared nerve: the line that serves the shoulder, the back and the organs under the ribs.',
             4: 'Shoulder joint: the ball and socket and the tendons over it.', 5: 'Shoulder: how the top of the right shoulder feels.', 6: 'Back muscles: the muscles between the shoulder blades.', 7: 'Upper back: how it feels between the shoulder blades.',
             8: 'Lung base: the bottom of the right lung.' + HARDER, 9: 'Liver capsule: the skin around the liver, which makes bile all day.' + HARDER, 10: 'Gallbladder: stores bile and squeezes it out after a rich meal.' + HARDER,
             11: 'Left lung: the other lung.', 12: 'Both lungs: the air the two lungs move. Either one can carry her at rest.', 13: 'Breathing: how easily she breathes.',
@@ -170,7 +170,7 @@
       [['When is it at its worst?', 'In the evening, an hour or so after supper. Fridays mostly. We do fried fish.'], ['Does lifting bring it on?', 'That is the strange part. Not while I lift.']],
       ['Why a gallbladder can hurt in the shoulder',
         'Pain is located by nerve, not by place. The nerve to the diaphragm starts in the neck, next to the nerves for the top of the shoulder. When something under the right ribs irritates it, the brain often reads the message as shoulder pain. Doctors call it referred pain.\n\n' +
-        'The shoulder moved freely, which did not fit a worn joint, and the left hand cleared the spinal cord. The nerve itself read low because something on it was pulling it down. The lung and the liver tested normal. The gallbladder, with a stone at its outlet, passed nothing on. Digestion felt normal because the liver still sends bile straight to the gut.\n\n' +
+        'The shoulder moved freely, which did not fit a worn joint, and the fine left hand ruled out the spinal cord. The nerve itself read low because something on it was pulling it down. The lung and the liver tested normal. The gallbladder, with a stone at its outlet, passed nothing on. Digestion felt normal because the liver still sends bile straight to the gut.\n\n' +
         'An ultrasound shows the stones. Ache after rich meals that comes and goes is the usual story. Fever, yellow skin or pain that will not let up needs care the same day.'],
       { herring: 'Shoulder joint' })
   ] });
