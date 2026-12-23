@@ -155,7 +155,7 @@ AFTER_RENDER.push(function () {
   if (was < 0) { var top = 0, n0 = shStreak(d, sigData(), todayKey()).n; SH_MILES.forEach(function (m) { if (n0 >= m[0]) top = m[0]; }); d.mile = top; }
   else if (tot > was) msg += (msg ? ' ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
   else if (r) msg += (msg ? ' ' : '') + r.trim();
-  if (msg) { if (mile) sfx.chime(); toast(msg.trim()); }
+  if (msg) { if (mile) (sfx.streak || sfx.chime)(); toast(msg.trim()); }
   if (d.seen !== tot) { d.seen = tot; persist(); }
 });
 // A rank is announced once, by whichever payment reaches it: compared with the rank last announced (save.x.shift.rk),
@@ -164,7 +164,7 @@ AFTER_RENDER.push(function () {
 function shAnnounce() {
   var d = shData(), k = shRank(shPts(d));
   if (k.i <= d.rk) { d.rk = k.i; return ''; }
-  d.rk = k.i; persist(); sfx.chime();
+  d.rk = k.i; persist(); (sfx.rank || sfx.chime)();
   return ' Rank: ' + k.name + '.';
 }
 // Points paid from outside the shift's own tasks (the job of the week, a callback closed), announced in the payer's

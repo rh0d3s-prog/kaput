@@ -179,7 +179,7 @@ ACT['ms-buy'] = function (el) {
   // msKit gives a fresh copy each time it is read (msBalance reads it too): take it last, then write to it.
   var it = msItem(el.getAttribute('data-id')), left = msBalance().left, k = msKit();
   if (!it || k.own[it[0]] || left < it[2]) return;
-  k.own[it[0]] = 1; app.msItem = null; persist(); sfx.chime();
+  k.own[it[0]] = 1; app.msItem = null; persist(); (sfx.coin || sfx.chime)();
   toast(it[1] + ' bought. It is in your shop.');
   render();
 };

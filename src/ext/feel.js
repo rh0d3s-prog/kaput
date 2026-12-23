@@ -64,7 +64,18 @@ function fxMoment(g) {
   if (!f.seen) { f.seen = 1; f.wrong = G.wrong | 0; f.end = G.solved || G.failed ? 1 : 0; f.rip = f.end; if (!f.end) fxSting(g); }
   // The ripple waits until the board is in sight: a job opens with its briefing over the board.
   if (!f.rip && !G.solved && !G.failed && g.drawer !== 'brief') { f.rip = 1; return 'in'; }
-  if ((G.solved || G.failed) && !f.end) { if (fxHidden(g)) return ''; f.end = 1; m = G.solved ? (G.verdict === 'proven' || G.verdict === 'cleared' ? 'win' : 'hunch') : 'bust'; }
+  if ((G.solved || G.failed) && !f.end) {
+    var kind = G.solved ? (G.verdict === 'proven' || G.verdict === 'cleared' ? 'win' : 'hunch') : 'bust';
+    if (fxHidden(g)) {
+      // The customer's question opens with the verdict already in sight: the big moment (src/ext/svc-impact.js)
+      // lands now, and the board's own motion follows when the question closes. A pending comeback shows nothing yet.
+      var pend = false;
+      try { pend = g === app.sig && typeof sigPending === 'function' && !!sigPending(g); } catch (e) { pend = false; }
+      if (!pend && !f.big && typeof fxBigMoment === 'function') { f.big = 1; fxBigMoment(kind, g); fxBuzz(FX_BUZZ[kind]); }
+      return '';
+    }
+    f.end = 1; m = kind;
+  }
   else if (!G.solved && !G.failed && (G.wrong | 0) > (f.wrong | 0)) m = 'no';
   f.wrong = G.wrong | 0;
   return m;
@@ -72,6 +83,8 @@ function fxMoment(g) {
 // One press can draw the screen more than once (a medal, a toast). The motion stays on the root for every draw of
 // that press and is gone by the next one.
 var fxHold = { m: '', g: null };
+// The buzz on a phone: a win rolls, a wrong fix is one hard knock, a lost job knocks twice and drags.
+var FX_BUZZ = { win: [30, 50, 70, 50, 130], hunch: 30, no: [110, 40, 60], bust: [120, 50, 120, 50, 260] };
 AFTER_RENDER.push(function () {
   if (fxLess()) { $app.className += ' fx-less'; }
   var g = fxGame(), m = fxMoment(g);
@@ -80,9 +93,8 @@ AFTER_RENDER.push(function () {
   fxHold = { m: m, g: g };
   setTimeout(function () { fxHold = { m: '', g: null }; }, 0);
   if (m === 'in') return;
-  if (m === 'win') fxBuzz([30, 50, 70]);
-  else if (m === 'hunch') fxBuzz(30);
-  else fxBuzz(90);
+  if (typeof fxBigMoment === 'function' && !(g && g.fx && g.fx.big && m !== 'no')) fxBigMoment(m, g);
+  if (!(g && g.fx && g.fx.big && m !== 'no')) fxBuzz(FX_BUZZ[m]);
 });
 // A proven job sounds like its shop. Anything else that plays the fanfare (a right answer to the customer's
 // question, off the bench) keeps the plain one.

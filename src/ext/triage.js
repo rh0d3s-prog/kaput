@@ -199,6 +199,7 @@ function triWrong(r, tapped) {
   r.flash = 'no'; r.lock = true;
   sfx.wrong();
   if (typeof fxBuzz === 'function') fxBuzz(90);
+  if (typeof fxBig === 'function') fxBig('flash');
   var id = triChain;
   setTimeout(function () {
     if (id !== triChain || app.tri !== r || !r.active) return;

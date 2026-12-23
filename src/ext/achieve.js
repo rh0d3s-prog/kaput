@@ -105,7 +105,7 @@ function achAward() {
   });
   if (out.length) {
     toast('Medal: ' + out.join(', '));
-    if (sfx.chime) sfx.chime();
+    if (sfx.medal) sfx.medal(); else if (sfx.chime) sfx.chime();
   }
   return out;
 }

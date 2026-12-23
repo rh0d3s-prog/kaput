@@ -1,0 +1,81 @@
+/* impact (src/ext/svc-impact.js): one layer over the whole screen for the big moments. It takes no taps, sits under
+   the toast, and every piece of it is an animation that ends invisible, so nothing is left on screen. */
+.fxl { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; display: grid; place-items: center; contain: strict; }
+.fxl[hidden] { display: none; }
+.fxl > * { grid-area: 1 / 1; }
+.fxl-edge { position: absolute; inset: 0; opacity: 0; }
+.fxl-word { display: grid; justify-items: center; gap: .1rem; opacity: 0; text-align: center; translate: 0 -8vh; }
+.fxl-word b { font: 700 clamp(2.6rem, 15vw, 6rem)/1 var(--f-head); letter-spacing: .02em; text-transform: uppercase; padding: .12em .4em .16em; border: .09em solid currentColor; border-radius: .22em; rotate: -6deg; background: color-mix(in srgb, var(--sheet) 88%, transparent); white-space: nowrap; }
+.fxl-word i { font: 700 clamp(1.6rem, 8vw, 3rem)/1 var(--f-head); font-style: normal; color: var(--star, #F5B301); letter-spacing: .12em; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.fxl-win .fxl-word { color: var(--ok, #0B7A53); }
+.fxl-hunch .fxl-word { color: var(--ink-2); }
+.fxl-hunch .fxl-word b { font-size: clamp(1.8rem, 9vw, 3.4rem); }
+.fxl-no .fxl-word, .fxl-bust .fxl-word { color: var(--hot, #C62828); }
+.fxl-no .fxl-word b { font-size: clamp(2.2rem, 12vw, 4.6rem); }
+.fxl-rays { width: 190vmax; height: 190vmax; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tool, #FFC42E) 55%, transparent) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 62%); mask-image: radial-gradient(circle, #000 0, transparent 62%); translate: 0 -8vh; }
+.fxl-ring { width: 30vmin; height: 30vmin; border-radius: 50%; border: 1.2vmin solid var(--tool, #FFC42E); opacity: 0; translate: 0 -8vh; }
+.fxl-c { position: absolute; left: 50%; top: 42%; width: 1.9vmin; height: 2.9vmin; min-width: 7px; min-height: 11px; border-radius: 2px; opacity: 0; background: var(--tool, #FFC42E); }
+.fxl-c.r { border-radius: 50%; height: 1.9vmin; min-height: 7px; }
+.fxl-c.c1 { background: #2E7BF6; } .fxl-c.c2 { background: #18B37E; } .fxl-c.c3 { background: #F0506E; } .fxl-c.c4 { background: #9B5DE5; }
+
+.fxl-win .fxl-edge { background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tool, #FFC42E) 70%, #fff) 0, transparent 60%); animation: fxl-flash .7s ease-out both; }
+.fxl-hunch .fxl-edge { background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ink-2) 30%, transparent) 0, transparent 50%); animation: fxl-flash .5s ease-out both; }
+.fxl-no .fxl-edge, .fxl-flash .fxl-edge { box-shadow: inset 0 0 0 6px var(--hot, #C62828), inset 0 0 18vmin 2vmin color-mix(in srgb, var(--hot, #C62828) 75%, transparent); animation: fxl-red .6s ease-out both; }
+.fxl-bust .fxl-edge { background: color-mix(in srgb, #000 30%, transparent); box-shadow: inset 0 0 0 8px var(--hot, #C62828), inset 0 0 26vmin 4vmin color-mix(in srgb, var(--hot, #C62828) 85%, transparent); animation: fxl-red 1.5s ease-out both; }
+.fxl-win .fxl-word { animation: fxl-stamp 1.9s cubic-bezier(.2, 1.5, .4, 1) both; }
+.fxl-hunch .fxl-word { animation: fxl-stamp 1s cubic-bezier(.2, 1.2, .4, 1) both; }
+.fxl-no .fxl-word { animation: fxl-slam .75s cubic-bezier(.2, 1.4, .4, 1) both; }
+.fxl-bust .fxl-word { animation: fxl-slam 1.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.fxl-win .fxl-word i { animation: fxl-starrow .5s cubic-bezier(.2, 1.7, .4, 1) .45s both; }
+.fxl-win .fxl-rays { animation: fxl-rays 2s ease-out both; }
+.fxl-win .fxl-ring { animation: fxl-ring .8s ease-out both; }
+.fxl-win .fxl-c, .fxl-hunch .fxl-c { animation: fxl-throw 1.6s cubic-bezier(.15, .7, .3, 1) var(--d, 0ms) both; }
+.fxl-hunch .fxl-c { background: var(--ink-2); animation-duration: .9s; }
+
+@keyframes fxl-flash { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes fxl-red { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .55; } 45% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes fxl-stamp {
+  0% { opacity: 0; scale: 3.2; }
+  14% { opacity: 1; scale: .9; }
+  22% { scale: 1.06; } 30% { scale: 1; }
+  78% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.12; }
+}
+@keyframes fxl-slam {
+  0% { opacity: 0; scale: 2.6; rotate: 8deg; }
+  16% { opacity: 1; scale: .92; rotate: 0deg; }
+  24% { translate: -10px -8vh; } 32% { translate: 9px -8vh; } 40% { translate: -6px -8vh; } 48% { translate: 3px -8vh; } 56% { translate: 0 -8vh; }
+  75% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: .96; }
+}
+@keyframes fxl-starrow { 0% { opacity: 0; scale: .3; } 100% { opacity: 1; scale: 1; } }
+@keyframes fxl-rays { 0% { opacity: 0; rotate: 0deg; scale: .5; } 15% { opacity: .9; scale: 1; } 70% { opacity: .5; } 100% { opacity: 0; rotate: 40deg; } }
+@keyframes fxl-ring { 0% { opacity: .9; scale: .2; } 100% { opacity: 0; scale: 4.5; border-width: .2vmin; } }
+@keyframes fxl-throw {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; scale: .4; }
+  35% { opacity: 1; translate: var(--dx) var(--dy); scale: 1; }
+  100% { opacity: 0; translate: calc(var(--dx) * 1.15) calc(var(--dy) + 62vmin); rotate: var(--rot); scale: .9; }
+}
+
+/* The board answers harder too (the root's fx- class, src/ext/feel.js). */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-no .sig-board, .fx-no .sig-text-board { animation: fx-jolt .5s ease-in-out both; }
+  .fx-bust .sig-board, .fx-bust .sig-text-board { animation: fx-bust 1.5s ease-out both; }
+  .fx-win .result, .fx-win .sig-result { animation: fx-rise .55s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
+  .fx-win .stars .fx-star { animation: fx-pop-big .5s cubic-bezier(.2, 1.9, .4, 1) both; animation-delay: calc(var(--fx-i, 0) * 220ms + 500ms); }
+}
+@keyframes fx-jolt {
+  0%, 100% { translate: none; rotate: none; }
+  15% { translate: -9px 2px; rotate: -.8deg; } 30% { translate: 8px -2px; rotate: .7deg; } 45% { translate: -6px 1px; rotate: -.4deg; } 60% { translate: 4px 0; } 80% { translate: -2px 0; }
+}
+@keyframes fx-bust {
+  0% { translate: none; filter: none; }
+  6% { translate: -12px 3px; rotate: -1deg; } 12% { translate: 11px -3px; rotate: 1deg; } 18% { translate: -8px 2px; rotate: -.6deg; } 24% { translate: 6px 0; rotate: .3deg; } 30% { translate: -3px 0; rotate: none; }
+  36% { translate: none; filter: grayscale(1) brightness(.8); }
+  80% { filter: grayscale(1) brightness(.8); }
+  100% { translate: none; filter: none; }
+}
+@keyframes fx-rise { 0% { translate: 0 14px; scale: .96; } 100% { translate: none; scale: none; } }
+@keyframes fx-pop-big { 0% { opacity: 0; scale: .1; rotate: -40deg; } 60% { opacity: 1; scale: 1.5; rotate: 8deg; } 100% { opacity: 1; scale: none; rotate: none; } }
