@@ -74,7 +74,7 @@ console.log('record: three tabs, the history five to a page');
   const R = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify({ log: Array.from({ length: 23 }, (_, i) => ({ k: 'service', id: 'g-lamp', co: i % 2, s: 1, p: i % 3 ? 1 : 0, st: 2, c: 6, par: 5, h: 0, at: 1764300000000 + i * 864e5 })) }) } });
   R.click('go', { to: 'record' }); R.sane('record');
   const rh = R.html(), recShown = () => [...R.html().matchAll(/<div class="fit-panel[^"]*" id="fp-record-([a-z]+)"[^>]*?( hidden)?>/g)].filter(m => !m[2]).map(m => m[1]);
-  R.expect((rh.match(/data-act="fit-tab" data-view="record"/g) || []).length === 3 && recShown().join() === 'sum', 'three tabs, Summary first');
+  R.expect((rh.match(/data-act="fit-tab" data-view="record"/g) || []).length === 4 && recShown().join() === 'sum', 'four tabs, Summary first');
   R.click('fit-tab', { view: 'record', tab: 'hist' });
   const pages = [...R.html().matchAll(/id="fp-rec-hist-h\d+"[^>]*>(<ul class="rec-last">[\s\S]*?<\/ul>)/g)].map(m => (m[1].match(/class="rec-when"/g) || []).length);
   R.expect(pages.length === 4 && pages.every(n => n <= 5) && pages.reduce((a, b) => a + b, 0) === 20, 'the last 20 results, at most five to a page (' + pages.join(',') + ')');

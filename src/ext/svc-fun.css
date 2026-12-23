@@ -1,0 +1,12 @@
+/* Titles (src/ext/svc-fun.js): the line on Achievements, the picker, and the title under the rank on You. */
+.fun-title-row { margin: .15rem 0 0; font-size: .9rem; color: var(--ink-2); }
+.fun-title-row .link { font-weight: 700; min-height: 32px; }
+.fun-titles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; margin: .5rem 0; }
+.fun-pick { min-height: 44px; padding: .3rem .6rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); color: var(--ink); font: 700 .88rem/1.2 var(--f-head); text-align: left; cursor: pointer; }
+.fun-pick:hover { border-color: var(--ink); }
+.fun-pick.on { border-color: var(--tool-edge); background: color-mix(in srgb, var(--tool) 30%, var(--sheet)); }
+.fun-title-nav { justify-content: space-between; flex-wrap: wrap; }
+.yo-title { font: 600 .78rem/1.2 var(--f-data); font-style: normal; color: var(--ink-2); margin-left: .3rem; white-space: nowrap; }
+@media (max-width: 520px) and (max-height: 700px) { .fun-pick { min-height: 40px; font-size: .82rem; } .fun-titles { gap: .3rem; } }
+.rec-deep-nav { display: flex; gap: .35rem; flex-wrap: nowrap; margin-bottom: .5rem; } .rec-deep-nav .btn { flex: 1 1 auto; min-width: 0; padding-inline: .4rem; white-space: nowrap; } .rec-tens .rec-bar-label { min-width: 6.2rem; }
+.rec-figs .rec-word dd:not(.rec-sub) { font-size: 1rem; line-height: 1.6; overflow-wrap: normal; white-space: nowrap; }

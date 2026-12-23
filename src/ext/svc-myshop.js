@@ -83,11 +83,16 @@ var MS_ITEMS = [
   ['cat', 'Shop cat', 3500, 'the shop cat', 'Sleeps on the warm machines. Keeps the customers talking.'],
   ['van', 'Van', 6000, 'the van', 'Your name on the side. Now the shop comes to them.']
 ];
+// Paint for the wall: not bought, earned. Each rank opens one. [id, name, color, rank index needed]
+var MS_PAINTS = [['plain', 'Plain', '', 0], ['sky', 'Sky', '#CFE6FF', 1], ['mint', 'Mint', '#CDEFE3', 2], ['sun', 'Sun', '#FFE9B0', 3], ['rose', 'Rose', '#FFD6DE', 4], ['night', 'Night', '#2B3350', 5]];
+function msPaint(id) { for (var i = 0; i < MS_PAINTS.length; i++) if (MS_PAINTS[i][0] === id) return MS_PAINTS[i]; return null; }
+function msRankNow() { try { return shRank(shPts(shData())).i; } catch (e) { return 0; } }
 function msItem(id) { for (var i = 0; i < MS_ITEMS.length; i++) if (MS_ITEMS[i][0] === id) return MS_ITEMS[i]; return null; }
 function msKit() {
   var raw = save.x.shopkit, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, o = r.own && typeof r.own === 'object' && !Array.isArray(r.own) ? r.own : {}, k = { own: {}, told: '' };
   MS_ITEMS.forEach(function (it) { if (Object.prototype.hasOwnProperty.call(o, it[0]) && o[it[0]]) k.own[it[0]] = 1; });
   if (typeof r.told === 'string' && msItem(r.told)) k.told = r.told;
+  k.paint = typeof r.paint === 'string' && msPaint(r.paint) ? r.paint : 'plain';
   k.tipn = typeof r.tipn === 'number' && isFinite(r.tipn) && r.tipn >= 0 ? Math.min(1e7, Math.floor(r.tipn)) : -1;   // the tips last announced
   save.x.shopkit = k;
   return k;
@@ -129,7 +134,7 @@ var MS_ART = {
 function msScene(k) {
   var h = '', n = 0;
   MS_ITEMS.forEach(function (it) { if (k.own[it[0]]) n++; h += '<g class="' + (k.own[it[0]] ? 'on' : 'gh') + '">' + MS_ART[it[0]] + '</g>'; });
-  return '<svg class="ms-scene" viewBox="0 0 360 124" role="img" aria-label="Your shop, with ' + n + ' of ' + MS_ITEMS.length + ' things in it"><rect class="ms-wall" x="4" y="4" width="278" height="112" rx="8"/><path class="ms-floor" d="M0 118h360"/>' +
+  return '<svg class="ms-scene" viewBox="0 0 360 124" role="img" aria-label="Your shop, with ' + n + ' of ' + MS_ITEMS.length + ' things in it"><rect class="ms-wall" x="4" y="4" width="278" height="112" rx="8"' + (msPaint(k.paint) && msPaint(k.paint)[2] && msPaint(k.paint)[3] <= msRankNow() ? ' style="fill:' + msPaint(k.paint)[2] + '"' : '') + '/><path class="ms-floor" d="M0 118h360"/>' +
     '<g class="on"><rect x="100" y="80" width="124" height="7" rx="2" fill="#B98B5E" stroke="#3b4658" stroke-width="1.5"/><path d="M106 87v29M218 87v29M106 104h112" fill="none" stroke="#3b4658" stroke-width="2.5"/></g>' + h + '</svg>';
 }
 function msStore() {
@@ -138,6 +143,7 @@ function msStore() {
     var own = !!k.own[it[0]], can = !own && b.left >= it[2];
     h += '<button class="ms-item' + (own ? ' on' : can ? ' can' : '') + '" data-act="ms-item" data-id="' + it[0] + '"><b>' + it[1] + '</b><span>' + (own ? '✓ Yours' : sigMoney(it[2])) + '</span></button>';
   });
+  h += '<button class="ms-item ms-paint" data-act="ms-paint"><b>Paint</b><span>' + msPaint(k.paint)[1] + '</span></button>';
   return '<div class="ms-store">' + msScene(k) + '<div class="ms-side"><p class="ms-bal"><b>' + sigMoney(b.left) + '</b> to spend' + (b.tips ? ' · ' + sigMoney(b.tips) + ' in tips' : '') + '</p><div class="ms-items">' + h + '</div></div></div>';
 }
 function msItemSheet() {
@@ -149,6 +155,24 @@ function msItemSheet() {
   else h += '<p class="muted">' + sigMoney(it[2]) + '. You need ' + sigMoney(it[2] - b.left) + ' more. Every job you fix pays its bill.</p>';
   return fitSheet('ms-item-close', it[1], h, 'ms-item-sheet');
 }
+function msPaintSheet() {
+  if (!app.msPaint) return '';
+  var k = msKit(), rk = msRankNow(), h = '<p class="muted">A color for the wall. Each rank opens one.</p><div class="ms-paints">';
+  MS_PAINTS.forEach(function (p) {
+    var open = p[3] <= rk;
+    h += '<button class="ms-swatch' + (p[0] === k.paint ? ' on' : '') + '" data-act="ms-paint-pick" data-id="' + p[0] + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (p[0] === k.paint ? 'true' : 'false') + '"><i style="background:' + (p[2] || 'var(--sheet)') + '"></i><b>' + p[1] + '</b><span>' + (open ? (p[0] === k.paint ? 'On the wall' : 'Yours') : 'At ' + SH_RANKS[p[3]][1]) + '</span></button>';
+  });
+  return fitSheet('ms-paint-close', 'Paint', h + '</div>', 'ms-paint-sheet');
+}
+ACT['ms-paint'] = function () { app.msPaint = true; render(); };
+ACT['ms-paint-close'] = function () { if (app.msPaint) { app.msPaint = false; render(); } };
+ACT['ms-paint-pick'] = function (el) {
+  var p = msPaint(el.getAttribute('data-id'));
+  if (!p || p[3] > msRankNow()) return;
+  var k = msKit(); k.paint = p[0]; app.msPaint = false; persist();
+  toast(p[1] + ' is on the wall.');
+  render();
+};
 ACT['ms-item'] = function (el) { var id = el.getAttribute('data-id'); if (typeof id === 'string' && msItem(id)) { app.msItem = id; render(); } };
 ACT['ms-item-close'] = function () { if (app.msItem) { app.msItem = null; render(); } };
 ACT['ms-buy'] = function (el) {
@@ -196,7 +220,7 @@ SCREENS.myshop = function () {
     w += '<button class="shop-tile th-' + esc(id) + (id === cur ? ' on' : '') + (q.cls ? ' ms-' + q.cls : '') + '" data-act="go" data-to="shop-' + esc(id) + '" aria-label="' + esc(p.name + ': ' + (q.name ? q.name + ' plaque, ' : '') + q.done + ' of ' + q.n + ' jobs done') + '">' +
       shellIcon(id) + '<span class="shop-tile-n">' + (q.cls ? '<i class="ms-badge" aria-hidden="true"></i>' : '') + esc(p.name) + '</span><span class="shop-tile-m">' + (q.name ? q.name + ' · ' : '') + q.done + '/' + q.n + '</span></button>';
   });
-  return h + fitPanel('myshop', 'wall', w + '</div>', tab) + '</div>' + msItemSheet();
+  return h + fitPanel('myshop', 'wall', w + '</div>', tab) + '</div>' + msItemSheet() + msPaintSheet();
 };
 BACK_TO.myshop = ['you', 'You'];
 ROW_ICON.myshop = 'M3 10l9-6 9 6v10H3zM9 20v-6h6v6M3 10h18';

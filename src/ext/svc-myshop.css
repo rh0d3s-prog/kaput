@@ -39,3 +39,12 @@
 @media (max-width: 520px) and (max-height: 760px) { .ms-scene { max-height: 22vh; } .ms-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; } .ms-item { padding: .2rem .4rem; min-height: 40px; } }
 @media (max-width: 520px) and (max-height: 760px) { .ms:has(#fp-myshop-wall:not([hidden])) .ms-line { display: none; } }
 @media (max-width: 520px) and (max-height: 700px) { .ms:has(#fp-myshop-wall:not([hidden])) .shell-title { font-size: 1.05rem; line-height: 1.1; margin-block: 0; } .ms .fit-tabs .subtab { min-height: 36px; } }
+/* Paint: a tile among the things, and the swatches it opens. */
+.ms-item.ms-paint { border-style: dotted; }
+.ms-paints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .5rem; }
+.ms-swatch { display: grid; justify-items: center; gap: .15rem; min-height: 44px; padding: .45rem .3rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.ms-swatch i { width: 2rem; height: 1.4rem; border-radius: 6px; border: 1.5px solid var(--line); }
+.ms-swatch b { font: 700 .85rem/1.1 var(--f-head); }
+.ms-swatch span { font: 600 .7rem/1.1 var(--f-data); color: var(--ink-2); text-align: center; }
+.ms-swatch.on { border-color: var(--tool-edge); background: color-mix(in srgb, var(--tool) 30%, var(--sheet)); }
+.ms-swatch:disabled { opacity: .55; cursor: default; }

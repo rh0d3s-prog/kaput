@@ -37,6 +37,7 @@ function shData() {
   // A save with no shift at all is a new player: nothing has been shown, so the first points are news.
   d.seen = typeof r.seen === 'number' && isFinite(r.seen) && r.seen >= 0 ? Math.floor(r.seen) : (r.pts === undefined && r.days === undefined ? 0 : -1);
   d.mile = SH_MILES.some(function (m) { return m[0] === r.mile; }) ? r.mile : 0;
+  d.runBest = Math.max(Math.min(shNum(r.runBest), 9999), Math.min(shNum(r.run), 9999));   // the longest clean run ever
   d.run = Math.min(shNum(r.run), 9999);        // jobs proven in a row with no wrong fix and no hint (shRun)
   save.x.shift = d;
   return d;
@@ -89,6 +90,7 @@ function shRun(g, grew) {
   var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run;
   if (!clean) { d.run = 0; persist(); return was >= 3 ? 'Clean run ended at ' + was + '.' : ''; }
   d.run = was + 1;
+  if (d.run > d.runBest) d.runBest = d.run;
   if (d.run >= 2 && (grew || daily)) d.pts += SH_RUN * Math.min(d.run, 5);
   persist();
   return d.run >= 2 ? 'Clean run of ' + d.run + '.' : '';
@@ -238,7 +240,7 @@ function shShareText() {
   var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(shPts(d)), L = [];
   var done = tasks.filter(function (t) { return t.done; }).length, p = keyParts(key), wk = '';
   L.push('Kaput · ' + key);
-  L.push('Shift ' + done + ' of ' + tasks.length + ' · ' + plural(st.n, 'day', 'days') + ' in a row · ' + rk.name);
+  L.push('Shift ' + done + ' of ' + tasks.length + ' · ' + plural(st.n, 'day', 'days') + ' in a row · ' + rk.name + (typeof funTitle === 'function' && funTitle() ? ', ' + funTitle() : ''));
   var rec = null, tri = null;
   try { rec = sigGet(sd.daily, key); } catch (e) { rec = null; }
   if (rec) {

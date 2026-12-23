@@ -29,7 +29,7 @@ const ach = () => T.saved().x.ach || { got: {}, n: {} };
 T.hash('#achievements');
 let h = T.html();
 T.expect(/<h1>Achievements<\/h1>/.test(h) && /0 of \d+ medals/.test(h), 'the screen opens with nothing earned');
-T.expect((h.match(/class="ach-item ach-hidden"/g) || []).length === 3 && h.includes('Some fixes do not last.'), 'surprises show as silhouettes with their hints');
+T.expect((h.match(/class="ach-item ach-hidden"/g) || []).length === 7 && h.includes('Some fixes do not last.'), 'surprises show as silhouettes with their hints');
 T.expect(!h.includes('Back again') && !h.includes('Night shift'), 'a surprise keeps its name until earned');
 T.sane('achievements empty');
 T.hash('#service');
@@ -74,7 +74,7 @@ T.expect(T.index().includes('data-to="achievements"'), 'a section card links to 
   T.click('sig-leave');
   T.hash('#achievements');
   h = T.html();
-  T.expect(h.includes('<b>Back again</b>') && (h.match(/class="ach-item ach-hidden"/g) || []).length === 2, 'the earned surprise shows its name; the others stay hidden');
+  T.expect(h.includes('<b>Back again</b>') && (h.match(/class="ach-item ach-hidden"/g) || []).length === 6, 'the earned surprise shows its name; the others stay hidden');
   T.sane('achievements after');
 }
 

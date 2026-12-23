@@ -161,14 +161,14 @@ function viewAchievements() {
   var A = achStore(), total = 0, got = 0;
   var h = topBar() + '<header class="section ach-head"><h1>Achievements</h1><p class="lede">Medals for how well you think, not how much you play. Bronze, silver and gold.</p>';
   ACH.forEach(function (D) { total += D.tiers ? 3 : 1; got += A.got[D.id] ? A.got[D.id].t : 0; });
-  h += '<p class="ach-count">' + got + ' of ' + total + ' medals</p></header>';
+  h += '<p class="ach-count">' + got + ' of ' + total + ' medals</p>' + (typeof funTitleRow === 'function' ? funTitleRow() : '') + '</header>';
   // One screen: the families in three tabs.
-  var TABS = [['how', 'Thinking and craft', ['thinking', 'craft', 'senses']], ['range', 'Range and learning', ['range', 'learning']], ['career', 'Career and surprises', ['career', 'surprise']]];
+  var TABS = [['how', 'Thinking and craft', ['thinking', 'craft', 'senses']], ['range', 'Range and shop life', ['range', 'learning', 'life']], ['career', 'Career and surprises', ['career', 'surprise']]];
   var cur = fitCur('ach', TABS.map(function (t) { return t[0]; }), 'how');
   h += fitTabs('ach', TABS.map(function (t) { return [t[0], t[1]]; }), cur, 'Medals');
   var per = achPer();
   TABS.forEach(function (t) { h += fitPanel('ach', t[0], per ? achPagedHTML(A, t[2], t[0], per) : achGridHTML(A, t[2]), cur, 'fit-fill'); });
-  return h;
+  return h + (typeof funTitleSheet === 'function' ? funTitleSheet() : '');
 }
 function achGridHTML(A, fams) {
   var h = '<div class="ach-grid">';

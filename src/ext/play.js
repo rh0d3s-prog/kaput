@@ -143,7 +143,7 @@ SCREENS.you = function () {
   var at = lv.next ? Math.round(100 * (t.sum - MS_LEVELS[lv.i][0]) / span) : 100, set = '';
   shellGroups('you').forEach(function (g) { if (g.name === 'Settings') set = g.rows.map(shellCard).join(''); });
   return topBar() + '<div class="shell-sec yo" data-sec="you"><h1 class="sr-only">You</h1><section class="yo-card" data-group="Record"><button class="yo-who" data-act="go" data-to="myshop"><span class="pl-pic">' + plSvg(ROW_ICON.myshop) + '</span>' +
-    '<span class="yo-words"><b class="yo-name">' + esc(rk.name) + '</b><span class="yo-shop">' + esc(lv.name) + ' · ' + sigMoney(t.sum) + '</span><span class="pl-bar" aria-hidden="true"><i style="width:' + at + '%"></i></span>' +
+    '<span class="yo-words"><b class="yo-name">' + esc(rk.name) + (typeof funTitle === 'function' && funTitle() ? ' <i class="yo-title">' + esc(funTitle()) + '</i>' : '') + '</b><span class="yo-shop">' + esc(lv.name) + ' · ' + sigMoney(t.sum) + '</span><span class="pl-bar" aria-hidden="true"><i style="width:' + at + '%"></i></span>' +
     '<span class="yo-left">' + (rk.next ? rk.left + ' points to ' + esc(rk.next) + ' · ' : '') + (lv.next ? sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : 'The top of the trade') + '</span></span></button>' +
     '<button class="yo-gear" data-act="go" data-to="settings" aria-label="Settings" title="Settings">' + plSvg(PL_ICON.gear) + '<span>Settings</span></button></section>' +
     '<dl class="yo-figs"><div><dd>' + f.solved + '</dd><dt>jobs fixed</dt></div><div><dd>' + f.proven + '</dd><dt>with proof</dt></div><div><dd>' + st.n + '</dd><dt>' + (st.n === 1 ? 'day' : 'days') + ' in a row</dt></div></dl>' +
