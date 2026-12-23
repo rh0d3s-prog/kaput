@@ -10,6 +10,9 @@ function copyBox(text, title, hint) {
   ta.value = text;
   document.getElementById('copybox-h').textContent = title;
   document.getElementById('copybox-hint').textContent = hint;
+  // Send: the phone's own share sheet (messages, mail, any app), where the browser has one.
+  var send = document.getElementById('copybox-send');
+  if (send) { var can = false; try { can = typeof navigator.share === 'function'; } catch (e) { can = false; } send.hidden = !can; }
   box.hidden = false;
   try { ta.focus(); ta.select(); } catch (e) { /* nothing to select in an old browser */ }
 }
@@ -31,6 +34,11 @@ ACT['copybox-copy'] = function () {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { copyBoxClose(); toast('Copied. Paste it anywhere.'); }, function () { if (ta) { ta.focus(); ta.select(); } toast('Copying is blocked here. The text is selected: copy it by hand.'); });
     else { if (ta) { ta.focus(); ta.select(); } toast('Copying is blocked here. The text is selected: copy it by hand.'); }
   } catch (e) { toast('Copying is blocked here. The text is selected: copy it by hand.'); }
+};
+ACT['copybox-send'] = function () {
+  var ta = document.getElementById('copybox-text'), text = ta ? String(ta.value || '') : '';
+  function no(e) { if (e && e.name === 'AbortError') return; toast('Sending is blocked here. Copy it instead.'); }
+  try { navigator.share({ text: text }).then(function () { copyBoxClose(); }, no); } catch (e) { no(e); }
 };
 // Escape and a click on the dimmed backdrop close the box. It sits outside #app, so the app's own close helper
 // does not see it; these run first and stop the event there.

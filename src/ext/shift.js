@@ -31,9 +31,67 @@ function shData() {
     d.pts += SH_TASK * Math.min(n, 4000);
   }
   // rk: the rank last announced. A save from before it existed takes the rank it holds now, without a toast.
-  d.rk = typeof r.rk === 'number' && r.rk >= 0 && r.rk < SH_RANKS.length ? Math.floor(r.rk) : shRank(d.pts).i;
+  d.rk = typeof r.rk === 'number' && r.rk >= 0 && r.rk < SH_RANKS.length ? Math.floor(r.rk) : shRank(shPts(d)).i;
+  // seen: the points last shown to the player (-1 before the first look, so an old save is not paid in a toast).
+  // mile: the longest streak mark already celebrated.
+  // A save with no shift at all is a new player: nothing has been shown, so the first points are news.
+  d.seen = typeof r.seen === 'number' && isFinite(r.seen) && r.seen >= 0 ? Math.floor(r.seen) : (r.pts === undefined && r.days === undefined ? 0 : -1);
+  d.mile = SH_MILES.some(function (m) { return m[0] === r.mile; }) ? r.mile : 0;
+  d.run = Math.min(shNum(r.run), 9999);        // jobs proven in a row with no wrong fix and no hint (shRun)
   save.x.shift = d;
   return d;
+}
+/* One ladder (2026-12-23). The rank counts everything a player does: the shift's points (saved) and SH_STAR points for
+   every star held on a job from a set (worked out from the results, so nothing new is saved and a replay that earns
+   no new star pays nothing). */
+var SH_STAR = 3, shStarMemo = { at: null, n: 0 };
+function shStars() {
+  var n = 0, seen = {}, jobs = null;
+  try { jobs = sigData().jobs; } catch (e) { return 0; }
+  if (shStarMemo.at === jobs && shStarMemo.len === Object.keys(jobs).length && shStarMemo.tick === app.shTick) return shStarMemo.n;
+  try {
+    shellTradeSets().forEach(function (s) {
+      (s.jobs || []).forEach(function (j) {
+        if (!j || typeof j.id !== 'string' || badKey(j.id) || seen['$' + j.id]) return;
+        seen['$' + j.id] = 1;
+        var r = sigGet(jobs, j.id);
+        if (shellJobDone(r)) n += Math.max(0, Math.min(3, shNum(r.stars)));
+      });
+    });
+  } catch (e) { n = 0; }
+  shStarMemo = { at: jobs, len: Object.keys(jobs).length, tick: app.shTick, n: n };
+  return n;
+}
+function shPts(d) { return d.pts + SH_STAR * shStars(); }
+// Streak marks: [days in a row, points]. Each is celebrated once per run of days (save.x.shift.mile).
+var SH_MILES = [[3, 10], [7, 20], [14, 30], [30, 60], [50, 100], [100, 200], [200, 300], [365, 500]];
+function shMileNext(n) { for (var i = 0; i < SH_MILES.length; i++) if (SH_MILES[i][0] > n) return SH_MILES[i][0]; return 0; }
+// Pays the mark the streak has just reached. Returns '7 days in a row.' or ''.
+function shMile() {
+  var d = shData(), n = shStreak(d, sigData(), todayKey()).n, top = 0, pay = 0;
+  SH_MILES.forEach(function (m) { if (n >= m[0]) { top = m[0]; pay = m[1]; } });
+  if (top === d.mile) return '';
+  if (top < d.mile) { d.mile = top; persist(); return ''; }      // the run ended: its marks can be earned again
+  d.mile = top; d.pts += pay; persist();
+  return top + ' days in a row.';
+}
+/* The clean run: jobs proven one after another with no wrong fix and no hint. It is the game's own skill, counted.
+   A set job or the day's real try counts; a practice run or any other kind of job neither adds nor ends it. From the
+   second job on, a clean job that earned something new (a star, or the day's job) pays SH_RUN points for each job in
+   the run, up to five, so replaying a job already mastered keeps the run but pays nothing.
+   Returns the words for the toast, or ''. grew: this result raised the stars held. */
+var SH_RUN = 2;
+function shRun(g, grew) {
+  if (!g || !g.recorded || g.runSeen || !g.G || !g.src) return '';
+  g.runSeen = 1;
+  var daily = g.src.kind === 'daily' && !g.src.practice;
+  if (!(g.src.kind === 'job' || daily)) return '';
+  var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run;
+  if (!clean) { d.run = 0; persist(); return was >= 3 ? 'Clean run ended at ' + was + '.' : ''; }
+  d.run = was + 1;
+  if (d.run >= 2 && (grew || daily)) d.pts += SH_RUN * Math.min(d.run, 5);
+  persist();
+  return d.run >= 2 ? 'Clean run of ' + d.run + '.' : '';
 }
 function shHas(map, k) { return Object.prototype.hasOwnProperty.call(map, k); }
 function shDay(d, key) { if (!shHas(d.days, key)) d.days[key] = { j: 0, t: 0, s: 0, f: 0 }; return d.days[key]; }
@@ -85,17 +143,24 @@ function shWatch(g) {
   persist();
 }
 AFTER_RENDER.push(function () {
-  shData();                                    // reads rk before anything is paid in this render
+  var was = shData().seen;                     // reads rk and seen before anything is paid in this render
+  app.shTick = (app.shTick || 0) + 1;          // a result may have been saved since the last look: count the stars again
+  var s0 = shStarMemo.at ? shStarMemo.n : -1;  // the stars held at the last look (-1: not counted yet)
   shWatch(app.sig); shWatch(app.tree);
   shSync();
-  var r = shAnnounce();
-  if (r) toast(r.trim());
+  var grew = s0 >= 0 && shStars() > s0, run = [shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
+  var mile = [run, was >= 0 ? shMile() : ''].filter(function (x) { return !!x; }).join(' '), r = shAnnounce(), d = shData(), tot = shPts(d), k = shRank(tot), msg = mile;
+  if (was < 0) { var top = 0, n0 = shStreak(d, sigData(), todayKey()).n; SH_MILES.forEach(function (m) { if (n0 >= m[0]) top = m[0]; }); d.mile = top; }
+  else if (tot > was) msg += (msg ? ' ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
+  else if (r) msg += (msg ? ' ' : '') + r.trim();
+  if (msg) { if (mile) sfx.chime(); toast(msg.trim()); }
+  if (d.seen !== tot) { d.seen = tot; persist(); }
 });
 // A rank is announced once, by whichever payment reaches it: compared with the rank last announced (save.x.shift.rk),
 // never with the points at the start of one payer, so points paid by several hooks in one render (the shop task,
 // then the job of the week) still announce the rank they reach. Returns ' Rank: <name>.' or ''.
 function shAnnounce() {
-  var d = shData(), k = shRank(d.pts);
+  var d = shData(), k = shRank(shPts(d));
   if (k.i <= d.rk) { d.rk = k.i; return ''; }
   d.rk = k.i; persist(); sfx.chime();
   return ' Rank: ' + k.name + '.';
@@ -103,8 +168,10 @@ function shAnnounce() {
 // Points paid from outside the shift's own tasks (the job of the week, a callback closed), announced in the payer's
 // own toast (one toast replaces another).
 function shPay(n) {
-  shData().pts += n;
-  return shAnnounce();
+  var d = shData(); d.pts += n;
+  var r = shAnnounce();
+  d = shData(); d.seen = shPts(d);             // the payer's own toast says the points (shData gives a fresh copy)
+  return r;
 }
 function shRank(pts) {
   var i = 0;
@@ -154,13 +221,13 @@ function shTaskHTML(t) {
 // The card on Today, in the streak card's place.
 function shCard() {
   shSync();
-  var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(d.pts);
+  var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(shPts(d)), nm = shMileNext(st.n);
   var done = tasks.filter(function (t) { return t.done; }).length;
   return '<section class="tcard tcard-small tcard-streak tcard-shift"><p class="eyebrow">Shift · ' + done + ' of ' + tasks.length + '</p>' +
     '<p class="shift-tasks">' + tasks.map(shTaskHTML).join('') + '</p>' +
     '<div class="shift-mid"><p class="shift-rank"><b>' + rk.name + '</b> <span class="muted">' + plural(st.n, 'day', 'days') + ' in a row</span></p>' + (done ? '<button class="shift-share" data-act="sh-share" aria-label="Share today" title="Share today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg></button>' : '') + '</div>' +
-    '<p class="muted shift-note">' + (rk.next ? rk.left + ' to ' + rk.next + '. ' : '') + (st.n ? (st.ready ? 'One missed day a week is forgiven.' : 'This week’s missed day is used.') : 'Do one task to start a streak.') + '</p>' +
-    shWeek(d, sd, key, st) + '</section>';
+    '<p class="muted shift-note">' + (d.run >= 2 ? 'Clean run of ' + d.run + '. ' : '') + (rk.next ? rk.left + ' to ' + rk.next + '. ' : '') + (st.n ? (nm ? (nm - st.n) + ' more ' + (nm - st.n === 1 ? 'day' : 'days') + ' to ' + nm + ' in a row. ' : '') + (st.ready ? 'One missed day a week is forgiven.' : 'This week’s missed day is used.') : 'Do one task to start a streak.') + '</p>' +
+    '<div class="shift-foot">' + shWeek(d, sd, key, st) + '<button class="link" data-act="pl-cal">Month</button></div></section>';
 }
 
 /* ---------- the day to share, and tomorrow ----------
@@ -168,7 +235,7 @@ function shCard() {
    Triage score, the week) and where to play. It says how the day went, never an answer. */
 function shSite() { try { var p = String(PT_REPO).split('/'); return p.length === 2 ? 'https://' + p[0] + '.github.io/' + p[1] + '/' : ''; } catch (e) { return ''; } }
 function shShareText() {
-  var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(d.pts), L = [];
+  var d = shData(), sd = sigData(), key = todayKey(), tasks = shTasks(d, key), st = shStreak(d, sd, key), rk = shRank(shPts(d)), L = [];
   var done = tasks.filter(function (t) { return t.done; }).length, p = keyParts(key), wk = '';
   L.push('Kaput · ' + key);
   L.push('Shift ' + done + ' of ' + tasks.length + ' · ' + plural(st.n, 'day', 'days') + ' in a row · ' + rk.name);
@@ -204,4 +271,40 @@ function shTomorrow() {
 function shTomorrowHTML() {
   var tm = shTomorrow();
   return tm ? '<p class="muted tcard-tom">Tomorrow: <b>' + esc(tm.title) + '</b>' + (tm.level ? ' · ' + esc(tm.level) : '') + '</p>' : '';
+}
+
+/* ---------- the month ----------
+   A calendar of worked days, a month at a time, back as far as days are kept. Opens from the shift card (pl-cal,
+   src/ext/play.js). off: months before this one (0 = this month). */
+var SH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function shCalMax() { return 12; }
+function shBest(d, sd) {
+  var keys = {}, best = 0;
+  Object.keys(d.days).forEach(function (k) { if (shActive(d, sd, k)) keys[k] = 1; });
+  try { Object.keys(sd.daily).forEach(function (k) { if (SH_KEY.test(k)) keys[k] = 1; }); } catch (e) { /* no dailies */ }
+  Object.keys(keys).forEach(function (k) {
+    var p = keyParts(k), t = new Date(p[0], p[1], p[2] - 1);
+    if (shHas(keys, keyOf(t))) return;                         // not the first day of its run
+    var n = 0; t = new Date(p[0], p[1], p[2]);
+    while (shHas(keys, keyOf(t)) && n < 4000) { n++; t.setDate(t.getDate() + 1); }
+    if (n > best) best = n;
+  });
+  return best;
+}
+function shMonthHTML(off) {
+  off = Math.max(0, Math.min(shCalMax(), shNum(off)));
+  var d = shData(), sd = sigData(), key = todayKey(), p = keyParts(key), st = shStreak(d, sd, key), first = new Date(p[0], p[1] - off, 1);
+  var y = first.getFullYear(), m = first.getMonth(), len = new Date(y, m + 1, 0).getDate(), h = '', n = 0;
+  'SMTWTFS'.split('').forEach(function (c) { h += '<b aria-hidden="true">' + c + '</b>'; });
+  for (var b = 0; b < first.getDay(); b++) h += '<i class="off"></i>';
+  for (var day = 1; day <= len; day++) {
+    var k = keyOf(new Date(y, m, day)), on = shActive(d, sd, k), ice = !on && shHas(st.ice, k);
+    if (on) n++;
+    h += '<i class="' + (on ? 'on' : ice ? 'ice' : '') + (k === key ? ' now' : '') + '">' + day + '</i>';
+  }
+  var best = Math.max(shBest(d, sd), st.n);
+  return '<div class="cal-nav"><button class="btn small" data-act="pl-cal-go" data-off="' + (off + 1) + '"' + (off >= shCalMax() ? ' disabled' : '') + '>Previous</button><b>' + SH_MONTHS[m] + ' ' + y + '</b>' +
+    '<button class="btn small" data-act="pl-cal-go" data-off="' + (off - 1) + '"' + (off <= 0 ? ' disabled' : '') + '>Next</button></div>' +
+    '<div class="cal" role="img" aria-label="' + plural(n, 'day', 'days') + ' worked in ' + SH_MONTHS[m] + '">' + h + '</div>' +
+    '<p class="muted cal-line">' + plural(n, 'day', 'days') + ' worked this month · ' + plural(st.n, 'day', 'days') + ' in a row now · longest run ' + best + '</p>';
 }

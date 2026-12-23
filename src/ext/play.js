@@ -63,29 +63,47 @@ function plShop() {
 }
 
 /* ---------- Today ---------- */
+// The one ladder and the money in hand, in a line: the rank with its bar (to You) and what there is to spend (to Your
+// shop). Shown once there is anything to show, so a first visit stays bare.
+function plRank() {
+  var d = shData(), tot = shPts(d), rk = shRank(tot), base = SH_RANKS[rk.i][0], span = rk.next ? SH_RANKS[rk.i + 1][0] - base : 1, bal = 0;
+  try { bal = msBalance().left; } catch (e) { bal = 0; }
+  if (!tot && !bal) return '';
+  return '<div class="pl-rank-row"><button class="pl-rank" data-act="go" data-to="you" aria-label="Rank: ' + esc(rk.name) + (rk.next ? ', ' + rk.left + ' points to ' + esc(rk.next) : '') + '"><b>' + esc(rk.name) + '</b>' +
+    '<span class="pl-bar" aria-hidden="true"><i style="width:' + (rk.next ? Math.round(100 * (tot - base) / span) : 100) + '%"></i></span><span class="pl-rank-n">' + (rk.next ? rk.left + ' to ' + esc(rk.next) : 'Top rank') + '</span></button>' +
+    '<button class="pl-coin" data-act="go" data-to="myshop" aria-label="' + sigMoney(bal) + ' to spend on your shop">' + sigMoney(bal) + '</button></div>';
+}
+// Today leads with one thing, the job of the day (the same job for everyone, one real try), and the streak beside it.
+// The other quick things sit under it as extras.
 function plToday() {
   var key = todayKey(), sd = sigData(), day = sigDailyFor(key), rec = sigGet(sd.daily, key), shop = shellShop(), h = '', tri = null, d = shData(), tasks = shTasks(d, key), st = shStreak(d, sd, key);
   var live = typeof sigDayLive === 'function' && sigDayLive('daily', key), done = tasks.filter(function (t) { return t.done; }).length;
+  var left = 24 - new Date().getHours(), risk = st.n > 0 && !shActive(d, sd, key);
   try { tri = triToday(triData()); } catch (e) { tri = null; }
-  h += plTile(rec ? 'data-act="pl-day"' : 'data-act="sig-daily"', PL_ICON.day, 'Daily job', rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level], 'sky');
+  var sub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span> · next in ' + left + ' h' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level] + ' · the same for everyone';
+  var main = '<div class="pl-main-row"><button class="pl-main pl-sky" ' + (rec ? 'data-act="pl-day"' : 'data-act="sig-daily"') + '><span class="pl-pic">' + plSvg(PL_ICON.day) + '</span><span class="pl-main-w"><b>Today’s job</b><span>' + sub + '</span></span></button>' +
+    '<button class="pl-streak' + (risk ? ' risk' : '') + '" data-act="pl-day" aria-label="' + done + ' of ' + tasks.length + ' done today, ' + plural(st.n, 'day', 'days') + ' in a row"><b>' + (st.n ? plural(st.n, 'day', 'days') : 'Day 1') + '</b><span>' + (risk ? 'Play to keep it' : st.n ? 'in a row' : done ? 'done' : 'starts today') + '</span></button></div>';
   h += plTile('data-act="tri-open"', PL_ICON.sprint, 'Sprint', tri ? tri.score + ' points' : (TRI_MS / 1000) + ' seconds', 'sun');
   if (shop) {
     h += plTile('data-act="shp-walk" data-shop="' + esc(shop) + '"', PL_ICON.walk, 'Walk-in', 'Any time', 'mint');
     if (shop === 'auto') { var g = null; try { g = gdData().days[key]; } catch (e) { g = null; } h += plTile('data-act="go" data-to="garage-daily"', PL_ICON.car, 'Garage daily', g ? starStr(g.stars) : 'A car a day', 'rose'); }
     else { var r = shpToday(shop); h += plTile('data-act="shp-day" data-shop="' + esc(shop) + '"', SHELL_ICONS[shop], 'Shop daily', r ? starStr(r.stars) : shpSizeOf(shpDayStep(key)), 'rose'); }
   } else h += plTile('data-act="sig-random" data-level="0"', PL_ICON.dice, 'Random', 'Any time', 'mint');
-  return '<section class="pl-today" aria-labelledby="pl-today-h"><div class="pl-head"><h2 id="pl-today-h">Today</h2><button class="link" data-act="pl-day">' + done + ' of ' + tasks.length + ' done' + (st.n ? ' · ' + plural(st.n, 'day', 'days') + ' in a row' : '') + '</button></div>' +
+  return '<section class="pl-today" aria-labelledby="pl-today-h"><h2 id="pl-today-h" class="sr-only">Today</h2>' + plRank() + main +
     '<div class="pl-tiles pl-quick">' + h + '</div></section>';
-}
-// The day in one sheet: today's result and its share, then the shift with its streak, rank and week (shCard).
+}// The day in one sheet: today's result and its share, then the shift with its streak, rank and week (shCard).
 function plDaySheet() {
   if (!app.plDay) return '';
+  if (app.plDay === 'inst') return fitSheet('pl-day-close', 'On your home screen', instHTML(), 'pl-day-sheet pl-inst-sheet');
+  if (app.plDay === 'cal') return fitSheet('pl-day-close', 'Your days', shMonthHTML(app.plCal || 0), 'pl-day-sheet pl-cal-sheet');
   var key = todayKey(), rec = sigGet(sigData().daily, key), h = '';
   if (rec) h += '<div class="pl-res"><p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. <span class="stars">' + starStr(rec.stars) + '</span></p><div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button>' +
     '<button class="btn small" data-act="sig-daily">Practice run</button></div>' + shTomorrowHTML() + '</div>';
-  return fitSheet('pl-day-close', 'Today', h + shCard(), 'pl-day-sheet');
+  return fitSheet('pl-day-close', 'Today', h + shCard() + (typeof instRow === 'function' ? instRow() : ''), 'pl-day-sheet');
 }
 ACT['pl-day'] = function () { app.plDay = true; render(); };
+ACT['pl-cal'] = function () { app.plDay = 'cal'; app.plCal = 0; render(); };
+ACT['pl-cal-go'] = function (el) { var n = Number(el.getAttribute('data-off')); app.plDay = 'cal'; app.plCal = isFinite(n) ? Math.max(0, Math.min(shCalMax(), Math.floor(n))) : 0; render(); };
 ACT['pl-day-close'] = function () { if (app.plDay) { app.plDay = false; render(); } };
 
 // The shift's shop task: the shop's page, or the picker while there is no shop.
@@ -121,12 +139,12 @@ SCREENS.learn = function () {
 
 /* ---------- You ---------- */
 SCREENS.you = function () {
-  var t = msTakings(), lv = msLevel(t.sum), d = shData(), rk = shRank(d.pts), st = shStreak(d, sigData(), todayKey()), f = recSummary(), span = lv.next ? MS_LEVELS[lv.i + 1][0] - MS_LEVELS[lv.i][0] : 1;
+  var t = msTakings(), lv = msLevel(t.sum), d = shData(), rk = shRank(shPts(d)), st = shStreak(d, sigData(), todayKey()), f = recSummary(), span = lv.next ? MS_LEVELS[lv.i + 1][0] - MS_LEVELS[lv.i][0] : 1;
   var at = lv.next ? Math.round(100 * (t.sum - MS_LEVELS[lv.i][0]) / span) : 100, set = '';
   shellGroups('you').forEach(function (g) { if (g.name === 'Settings') set = g.rows.map(shellCard).join(''); });
   return topBar() + '<div class="shell-sec yo" data-sec="you"><h1 class="sr-only">You</h1><section class="yo-card" data-group="Record"><button class="yo-who" data-act="go" data-to="myshop"><span class="pl-pic">' + plSvg(ROW_ICON.myshop) + '</span>' +
     '<span class="yo-words"><b class="yo-name">' + esc(rk.name) + '</b><span class="yo-shop">' + esc(lv.name) + ' · ' + sigMoney(t.sum) + '</span><span class="pl-bar" aria-hidden="true"><i style="width:' + at + '%"></i></span>' +
-    '<span class="yo-left">' + (lv.next ? sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : 'The top of the trade') + '</span></span></button>' +
+    '<span class="yo-left">' + (rk.next ? rk.left + ' points to ' + esc(rk.next) + ' · ' : '') + (lv.next ? sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : 'The top of the trade') + '</span></span></button>' +
     '<button class="yo-gear" data-act="go" data-to="settings" aria-label="Settings" title="Settings">' + plSvg(PL_ICON.gear) + '<span>Settings</span></button></section>' +
     '<dl class="yo-figs"><div><dd>' + f.solved + '</dd><dt>jobs fixed</dt></div><div><dd>' + f.proven + '</dd><dt>with proof</dt></div><div><dd>' + st.n + '</dd><dt>' + (st.n === 1 ? 'day' : 'days') + ' in a row</dt></div></dl>' +
     plCards('you', ['Settings']) + '<div class="yo-links" data-group="Settings">' + set + '</div></div>';

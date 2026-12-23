@@ -30,7 +30,7 @@ for (const [label, store] of [['fresh', {}], ['old save', { 'kaput.v1': JSON.str
     T.expect(!/\bclassic\b|lamp game|Casebook/i.test(text), label + ' #' + s + ': no screen text speaks of the lamp game');
   }
   T.hash('#home');
-  T.expect(/data-act="shop-pick"/.test(T.html()) && /class="pl-t">Daily job</.test(T.html()), label + ': Play has the daily job, and the shop or a way to pick one');
+  T.expect(/data-act="shop-pick"/.test(T.html()) && /class="pl-main pl-sky" data-act="sig-daily"/.test(T.html()), label + ': Play has the daily job, and the shop or a way to pick one');
   const ix = T.index();
   T.expect(['svc-rated', 'sprint', 'players', 'trades', 'write', 'remix', 'academy', 'primers', 'achievements', 'record', 'settings'].every(to => ix.includes('data-to="' + to + '"')),
     label + ': the sections reach Rated, Sprint, All shops, Write a scenario, the Academy, Shop basics, medals, the record and settings');

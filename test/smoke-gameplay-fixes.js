@@ -29,7 +29,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   T.click('sig-again');
   expect(X.app.sig.src.practice === true, 'Run it again on the daily is practice');
   T.hash('#home');
-  expect(/Daily job<\/span><span class="pl-s">Practice run</.test(T.html()), 'once the try is spent, Today says Practice run');
+  expect(/Today’s job<\/b><span>Practice run</.test(T.html()), 'once the try is spent, Today says Practice run');
 }
 // 1b. The day's real try still on the bench is resumed, never replaced; a practice solve after a spent try keeps the
 // shift's Job task (the streak); the day's own result stays unrecorded.
@@ -38,7 +38,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   T.click('sig-daily');
   const g = X.app.sig;
   T.hash('#home');
-  expect(/data-to="sigplay">Back to the job</.test(T.html()) && /Daily job<\/span><span class="pl-s">In progress/.test(T.html()), 'with the real try on the bench, Today says Back to the job');
+  expect(/data-to="sigplay">Back to the job</.test(T.html()) && /Today’s job<\/b><span>In progress/.test(T.html()), 'with the real try on the bench, Today says Back to the job');
   T.click('sig-daily');
   expect(X.app.sig === g && !g.src.practice, 'Play today’s job goes back to the real try on the bench, not a practice run');
   T.click('sig-leave'); T.click('sig-daily');

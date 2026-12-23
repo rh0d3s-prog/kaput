@@ -29,3 +29,22 @@
 .shift-share:hover { background: var(--tool); color: var(--tool-ink); border-color: var(--tool-edge); }
 .shift-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tcard .tcard-tom { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The week with the way to the month beside it; the month itself (shMonthHTML). */
+.shift-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.cal-nav b { font: 700 1rem/1.1 var(--f-head); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 2.2rem)); gap: .25rem; justify-content: center; margin: .5rem 0; }
+.cal b { font: 600 .7rem/1 var(--f-data); text-align: center; color: var(--ink-2); }
+.cal i { aspect-ratio: 1; display: grid; place-items: center; border: 1.5px solid var(--rule); border-radius: 50%; font: 600 .75rem/1 var(--f-data); font-style: normal; color: var(--ink-2); }
+.cal i.on { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.cal i.ice { border-style: dashed; border-color: var(--tool-edge); color: var(--tool-edge); }
+.cal i.now { border-color: var(--ink); border-width: 2.5px; }
+.cal i.off { border: 0; }
+.cal-line { margin: 0; text-align: center; font-size: .82rem; }
+@media (max-height: 700px) { .cal { grid-template-columns: repeat(7, minmax(0, 1.9rem)); gap: .2rem; } }
+/* Put it on the home screen (src/ext/install.js). */
+.inst-row { margin: .3rem 0 0; text-align: center; }
+.inst-how { display: grid; gap: .5rem; margin: .4rem 0 0; }
+.inst-how dt { font: 700 .9rem/1.2 var(--f-head); }
+.inst-how dd { margin: 0; color: var(--ink-2); font-size: .9rem; }

@@ -37,9 +37,28 @@ fs.writeFileSync(at('dist/site/index.html'),
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
   '<title>Kaput</title><meta name="description" content="' + DESC + '"><meta name="theme-color" content="#E3F0FF">' +
   '<meta property="og:title" content="Kaput"><meta property="og:description" content="' + DESC + '"><meta property="og:type" content="website">' +
-  '<link rel="icon" href="' + ICON + '">' +
+  '<link rel="icon" href="' + ICON + '"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kaput">' +
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + page + '</body></html>');
 fs.writeFileSync(at('dist/site/.nojekyll'), '');
+// Put it on a home screen (src/ext/install.js): a manifest and two icons beside the page. The icons are drawn here,
+// the K of the tab icon on a full square (safe for a round or squircle mask), so the build needs no image tool.
+function iconPng(n) {
+  const zlib = require('zlib'), k = n / 64, raw = Buffer.alloc(n * (n * 4 + 1));
+  const segs = [[18, 14, 18, 50], [18, 33, 40, 14], [26, 27, 42, 50]].map(s => s.map(v => (32 + (v - 32) * 0.72) * k)), half = 4 * 0.72 * k;
+  const dist = (x, y, s) => { const dx = s[2] - s[0], dy = s[3] - s[1], t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - s[0] - t * dx, y - s[1] - t * dy); };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const a = Math.max(0, Math.min(1, half + 0.5 - Math.min(...segs.map(s => dist(x + 0.5, y + 0.5, s))))), o = y * (n * 4 + 1) + 1 + x * 4;
+    raw[o] = Math.round(10 + (255 - 10) * a); raw[o + 1] = Math.round(18 + (195 - 18) * a); raw[o + 2] = Math.round(15 + (31 - 15) * a); raw[o + 3] = 255;
+  }
+  const table = Array.from({ length: 256 }, (_, i) => { let c = i; for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (const v of b) c = table[(c ^ v) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4), body = Buffer.concat([Buffer.from(type), data]), sum = Buffer.alloc(4); len.writeUInt32BE(data.length); sum.writeUInt32BE(crc(body)); return Buffer.concat([len, body, sum]); };
+  const head = Buffer.alloc(13); head.writeUInt32BE(n, 0); head.writeUInt32BE(n, 4); head[8] = 8; head[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+}
+[192, 512].forEach(n => fs.writeFileSync(at('dist/site/icon-' + n + '.png'), iconPng(n)));
+fs.writeFileSync(at('dist/site/manifest.webmanifest'), JSON.stringify({ name: 'Kaput', short_name: 'Kaput', description: DESC, start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#E3F0FF', theme_color: '#E3F0FF',
+  icons: [192, 512].map(n => ({ src: 'icon-' + n + '.png', sizes: n + 'x' + n, type: 'image/png', purpose: 'any maskable' })) }));
 // Music (src/ext/music.js): music/tracks/<id>.mp3 is copied beside each page as music/<id>.mp3, never inlined. A copy
 // already there with the same size is left alone, so a rebuild does not rewrite tens of megabytes.
 const tracks = fs.existsSync(at('music/tracks')) ? fs.readdirSync(at('music/tracks')).filter(f => /^[a-z0-9-]+\.mp3$/.test(f)) : [];

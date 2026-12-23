@@ -145,7 +145,7 @@ function ptReportText(d) {
   // Sprint (src/ext/triage.js) and the shift (src/ext/shift.js), when installed.
   try {
     if (typeof triData === 'function') { var td = triData(); L.push('Sprint: ' + td.runs + ' runs, best ' + td.best + ', ' + td.right + ' boards right, ' + Object.keys(td.days).length + ' daily runs.'); }
-    if (typeof shData === 'function') { var hd = shData(), hs = shStreak(hd, sigData(), todayKey()); L.push('Shift: ' + shRank(hd.pts).name + ', ' + hd.pts + ' points, streak ' + hs.n + '.'); }
+    if (typeof shData === 'function') { var hd = shData(), hs = shStreak(hd, sigData(), todayKey()); L.push('Shift: ' + shRank(shPts(hd)).name + ', ' + shPts(hd) + ' points, streak ' + hs.n + '.'); }
   } catch (e) { /* the report never fails on a feature */ }
   L.push('Per job: id grade plays first-try tests/par explained quits');
   S.jobs.sort(function (a, b) { return a.id < b.id ? -1 : 1; }).forEach(function (j) {
