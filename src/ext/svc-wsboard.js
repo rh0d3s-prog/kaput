@@ -37,9 +37,12 @@ function wbPreview(st) {
     var rig = KS.sanitize2(B.rig);
     if (!rig) { out.kind = 'thin'; return out; }
     rig.skin = B.skin; rig.inspect = 1; rig.fault = null; rig.title = d.title || 'Your scenario';
-    var v0 = KS.validate(rig, WB_BUDGET);
-    if (!v0 || !v0.C) { out.kind = 'thin'; return out; }
-    out.kind = 'rig'; out.rig = rig; out.C = v0.C;
+    var v0 = KS.validate(rig, WB_BUDGET), C0 = v0 && v0.C;
+    // Nothing the customer can see yet: the checker has no job to prove, but the board is still drawn (v94), so the
+    // first parts tapped show at once.
+    if (!C0) { try { C0 = KS.compile(rig); } catch (e2) { C0 = null; } }
+    if (!C0) { out.kind = 'thin'; return out; }
+    out.kind = 'rig'; out.rig = rig; out.C = C0;
     if (f) rig.parts.forEach(function (p, i) { if (String(p.n).toLowerCase() === String(f.part).toLowerCase()) out.fault = i; });
   } catch (e) { out.kind = 'bad'; out.err = ''; }
   return out;
@@ -70,17 +73,17 @@ function wbFaults(st, pv, i) {
 // The one next thing to do, as HTML: [words, button or ''].
 function wbNext(st, pv) {
   var b = function (act, k, label) { return '<button class="btn small tool" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + label + '</button>'; };
-  if (pv.kind === 'empty') return ['<b>Start with where it comes from:</b> power, water, gas, a signal.', b('ws-sheet', 'part', 'Add the first part')];
-  if (pv.kind === 'thin') return ['<b>Now add what it feeds:</b> a wire, a switch, and something the customer can see, like a light.', b('ws-sheet', 'part', 'Add a part')];
+  if (pv.kind === 'empty') return ['<b>Start with where it comes from:</b> tap Supply below. Each part you tap goes on the board.', ''];
+  if (pv.kind === 'thin') return ['<b>Now add what it feeds:</b> tap a wire, a switch, then something the customer can see, like a light.', ''];
   if (pv.kind === 'bad') return ['<b>One line needs fixing.</b> ' + esc(pv.err.slice(0, 220)), b('wb-view', '', 'Show the text').replace('data-act="wb-view"', 'data-act="wb-view" data-v="text"')];
   if (pv.kind === 'json' || pv.kind === 'tree') return ['', ''];
-  if (!wbSees(pv.rig)) return ['<b>Add something the customer can see:</b> a light, a motor or a gauge. That is how a player notices the fault.', b('ws-sheet', 'part', 'Add a part')];
+  if (!wbSees(pv.rig)) return ['<b>Add something the customer can see:</b> tap a light, a motor or a gauge. That is how a player notices the fault.', ''];
   if (pv.fault < 0) return ['<b>Now break something.</b> Tap the part you want to be the fault.', ''];
   var r = wsRes(st);
   if (r && r.ok) {
     var v = r.v, warn = v.par <= 1 ? ' It is very easy: try breaking a part further from what the customer sees.' : v.par > 10 ? ' It is long: try a part nearer the outputs.' : '';
-    if (!r.doc.story) return ['<b>Fair, par ' + v.par + '.</b> Last thing: what does the customer say?' + warn, b('ws-sheet', 'about', 'Title and story')];
-    return ['<b>A fair job, par ' + v.par + '.</b>' + warn, b('ws-check', '', 'Check and play')];
+    // Make, then play at once (v94): the job opens on the bench from here, and Leave comes back to this board.
+    return ['<b>' + (v.par <= 1 ? 'It plays, par ' : 'A fair job, par ') + v.par + '.</b>' + (r.doc.story ? '' : ' Say what the customer says before you share it.') + warn, b('ws-play', '', 'Try it')];
   }
   var e = r && r.errors && r.errors[0];
   return ['<b>Not fair yet.</b> ' + (e ? esc(String(e.msg).slice(0, 220)) : 'Check it to see why.'), b('ws-check', '', 'See why')];
@@ -96,8 +99,8 @@ function wbBoardInner(st) {
   }
   var say = pv.kind === 'json' ? 'This scenario is JSON. Edit it in the text view.'
     : pv.kind === 'tree' ? 'A whole machine of ' + pv.boards + ' boards, with units inside. Machines are edited in the text view; Check and play shows how it plays.'
-    : pv.kind === 'empty' ? 'Your board is empty. Add the first part and it appears here.'
-    : pv.kind === 'thin' ? 'Keep going: the board appears once a part has something to feed.'
+    : pv.kind === 'empty' ? 'Your board is empty. Tap a part below and it appears here.'
+    : pv.kind === 'thin' ? 'The supply is in. Tap what it feeds: a wire or a switch.'
     : 'The board cannot be drawn until that line is fixed.';
   return '<p class="wb-empty">' + say + '</p>';
 }
@@ -114,7 +117,7 @@ function wbBoardHTML(st) {
     (plain ? '<button class="btn small" data-act="ws-sheet" data-k="about">Title and story' + (pv.kind === 'rig' && !story ? ' <span class="bm-dot" aria-label="none yet">!</span>' : '') + '</button>' +
       '<button class="btn small" data-act="ws-sheet" data-k="part">Add a part</button>' : '') +
     '<button class="btn small quiet" data-act="ws-check"' + (st.text.trim() ? '' : ' disabled') + '>Check it</button></div>' +
-    '<div class="bm-board wb-board skin-' + esc(wbSkin(st)) + '">' + wbBoardInner(st) + '</div>' +
+    '<div class="bm-board wb-board skin-' + esc(wbSkin(st)) + '">' + wbMarkCur(st, pv, wbBoardInner(st)) + '</div>' + wbPalette(st, pv) +
     (nx[0] ? '<div class="wb-next" role="status"><p>' + nx[0] + '</p>' + nx[1] + '</div>' : '') + '</div>';
 }
 // In the text view on a wide screen, the board stands beside the text and follows it as you type.
@@ -147,7 +150,7 @@ function wbPartSheet(st) {
   h += '<div class="field bm-rename"><label for="wb-label">Its name</label><span class="bm-rename-row"><input id="wb-label" maxlength="16" value="' + esc(typeof st.wbLab === 'string' ? st.wbLab : p.n) + '">' +
     '<button class="btn small" data-act="wb-rename">Rename</button></span></div>';
   if (p.t === 'switch') h += '<div class="bm-port"><b>Starts ' + (p.on ? 'on' : 'off') + '</b> <button class="btn small" data-act="wb-switch">Start it ' + (p.on ? 'off' : 'on') + '</button></div>';
-  h += '<div class="actions wb-part-acts"><button class="btn small" data-act="wb-after">Add a part after it</button><button class="btn small quiet" data-act="wb-drop">Take it out</button></div>';
+  h += '<div class="actions wb-part-acts">' + (wbEnd(p) ? '' : '<button class="btn small tool" data-act="wb-here">Build from here</button>') + '<button class="btn small" data-act="wb-after">Add a part after it</button><button class="btn small quiet" data-act="wb-drop">Take it out</button></div>';
   return fitSheet('wb-unpick', sigPN(pv.rig, p.n), h, 'bm-block-sheet rx-part-sheet wb-part-sheet');
 }
 // Whether the fault line already says this way of failing (the words the reader would map to the same mode).
@@ -211,6 +214,7 @@ ACT['wb-fault'] = function (el) {
   if (!e) return;
   if (!e.ok) { toast('Nothing on this board would tell that fault apart, so it would not be a fair job. Try another way, or add a light or gauge near it.'); return; }
   var name = p.n;
+  wbPush(st);
   wsSetText(wsSetLine(st.text, 'fault', name + ', ' + e.word));
   st.wbSel = -1; st.wbLab = null;
   render();
@@ -226,6 +230,8 @@ ACT['wb-rename'] = function () {
   if (to === from) return;
   if (to.toLowerCase() !== from.toLowerCase() && wsNames(st.text).some(function (n) { return n.toLowerCase() === to.toLowerCase(); })) { toast('There is already a part called ' + to + '.'); return; }
   var sel = st.wbSel;
+  wbPush(st);
+  if (st.wbCur === from) st.wbCur = to;
   wsSetText(wsRenamePart(st.text, from, to));
   st.wbLab = null; st.wbSel = sel;
   render();
@@ -233,6 +239,7 @@ ACT['wb-rename'] = function () {
 ACT['wb-switch'] = function () {
   var st = wsState(), p = wbPicked(st), sel = st.wbSel;
   if (!p || p.t !== 'switch') return;
+  wbPush(st);
   wsSetText(wsSetSwitch(st.text, p.n, !p.on));
   st.wbSel = sel;
   render();
@@ -250,10 +257,100 @@ ACT['wb-drop'] = function () {
   if (!p) return;
   var r = wsDropPart(st.text, p.n);
   if (!r.ok) { toast(r.why); return; }
+  wbPush(st);
   wsSetText(r.text); st.wbSel = -1; st.wbLab = null;
   var f = wsForm(st), left = wsNames(r.text);
   if (left.indexOf(f.a) < 0) f.a = left[left.length - 1] || '';
   if (left.indexOf(f.b) < 0) f.b = '';
   render();
   toast('Took out ' + r.name + '.');
+};
+
+/* ---------- the parts row (v94): tap a part and it is on the board ----------
+   The owner (2026-12-24): work on the creator, with Mario Maker as the model. What that editor does and this one
+   did not: parts sit in a row under the board and one tap places one, with no form and no typing; undo is always
+   there; and making and playing are one tap apart. A tapped part gets a plain name (Switch, Switch 2) the player can
+   change, and goes after the part the board marks (st.wbCur, a name): the last one placed, or the one picked with
+   Build from here. Something the customer sees (a light, a motor, a gauge) ends a line, so the mark stays where it
+   was and three taps give three lights on one wire. Every tap is still a whole line of the text. */
+var WB_PAL = [['power source', 'Supply', 'supply'], ['wire', 'Wire', 'wire'], ['switch (on)', 'Switch', 'switch'], ['fuse', 'Fuse', 'fuse'], ['relay', 'Relay', 'buffer'], ['regulator', 'Regulator', 'regulator'],
+  ['filter', 'Filter', 'filter'], ['sensor', 'Sensor', 'sensor'], ['light', 'Light', 'load'], ['motor', 'Motor', 'load'], ['gauge', 'Gauge', 'meter']];
+var WB_HIST = 30;
+function wbEnd(p) { return !!p && (p.t === 'load' || p.t === 'meter'); }
+// The words after "=" on a part's line say it ends a line (what the reader takes as a load or a gauge).
+function wbEndLine(text, name) {
+  var L = String(text).split('\n'), at = wsPartLine(L, name);
+  return at >= 0 && /=\s*(light|lamp|motor|fan|heater|output|load|fixture|result|dish|sign|device|gauge|meter|display|indicator|readout|status light)\b/i.test(L[at]);
+}
+// The part the next one goes after: the marked one while it is still there, else the last part that can feed another.
+function wbCurName(st, text) {
+  var names = wsNames(text), ok = function (n) { return !wbEndLine(text, n); };
+  if (typeof st.wbCur === 'string' && names.indexOf(st.wbCur) >= 0 && ok(st.wbCur)) return st.wbCur;
+  for (var i = names.length - 1; i >= 0; i--) if (ok(names[i])) return names[i];
+  return '';
+}
+function wbPush(st) { st.hist = (Array.isArray(st.hist) ? st.hist : []).slice(-(WB_HIST - 1)).concat([st.text]); }
+function wbFreeName(names, base) {
+  var low = names.map(function (n) { return n.toLowerCase(); }), n = base, i = 2;
+  while (low.indexOf(n.toLowerCase()) >= 0 && i < 400) n = base + ' ' + (i++);
+  return n;
+}
+// The board's drawing with the marked part flagged, so the stylesheet can ring it.
+function wbMarkCur(st, pv, svg) {
+  if (pv.kind !== 'rig') return svg;
+  var cur = wbCurName(st, st.text), at = -1;
+  pv.rig.parts.forEach(function (p, i) { if (at < 0 && p.n === cur) at = i; });
+  return at < 0 ? svg : svg.replace(new RegExp('data-s="p' + at + '"'), 'data-s="p' + at + '" data-cur="1"');
+}
+function wbPalette(st, pv) {
+  if (pv.kind === 'json' || pv.kind === 'tree') return '';
+  var sk = wbSkin(st), cur = wbCurName(st, st.text), n = Array.isArray(st.hist) ? st.hist.length : 0;
+  var h = '<div class="wb-pal" role="group" aria-label="Parts. Tap one to put it on the board' + (cur ? ', after ' + esc(cur) : '') + '">';
+  WB_PAL.forEach(function (p) {
+    var ic = '';
+    try { ic = sigPartIcon(p[2], true, 0, sk, { n: p[1], t: p[2], on: 1, i: [] }) || ''; } catch (e) { ic = ''; }
+    h += '<button class="wb-chip' + (!cur && p[0] === 'power source' ? ' first' : '') + '" data-act="wb-put" data-k="' + p[0] + '"><svg class="wb-ic" viewBox="-24 -20 48 40" aria-hidden="true">' + ic + '</svg><span>' + p[1] + '</span></button>';
+  });
+  return h + '<button class="wb-chip wb-undo" data-act="wb-undo"' + (n ? '' : ' disabled') + '><svg class="wb-ic" viewBox="-24 -20 48 40" aria-hidden="true"><path class="gl" d="M-8 -8 L-15 -1 L-8 6 M-15 -1 H6 A9 9 0 0 1 6 15 H-4"/></svg><span>Undo</span></button></div>';
+}
+ACT['wb-put'] = function (el) {
+  var st = wsState(), k = el && el.getAttribute('data-k'), P = WB_PAL.filter(function (p) { return p[0] === k; })[0], pv0 = wbPreview(st);
+  if (!P || pv0.kind === 'json' || pv0.kind === 'tree') return;
+  var before = st.text, text = st.text.trim() ? st.text : WS_BLANK, names = wsNames(text), supply = P[0] === 'power source';
+  if (names.length >= 24) { toast('That is a full board. Take a part out, or make a unit of some in the text view.'); return; }
+  // Nothing on the board yet: whatever was tapped, the line starts at a supply.
+  if (!supply && !names.length) { text = wsAddPart(text, '  Supply = power source'); names = wsNames(text); st.wbCur = 'Supply'; }
+  var feed = supply ? '' : wbCurName(st, text), name = wbFreeName(names, P[1]);
+  if (!supply && !feed) { toast('Tap Supply first: every line starts at one.'); return; }
+  text = wsAddPart(text, '  ' + name + ' = ' + P[0] + (feed ? ', fed by ' + feed : ''));
+  st.hist = (Array.isArray(st.hist) ? st.hist : []).slice(-(WB_HIST - 1)).concat([before]);
+  wsSetText(text);
+  if (wbPreview(st).kind === 'bad') {   // a line the reader refuses is taken back, with its reason
+    var why = wbPreview(st).err;
+    st.hist.pop(); wsSetText(before); render();
+    toast(why ? String(why).slice(0, 200) : P[1] + ' cannot go there.');
+    return;
+  }
+  if (!(P[2] === 'load' || P[2] === 'meter')) st.wbCur = name;
+  else if (feed) st.wbCur = feed;
+  st.wbSel = -1; st.sheet = '';
+  try { sfx.flip(); } catch (e) { /* no sound here */ }
+  render();
+};
+ACT['wb-undo'] = function () {
+  var st = wsState();
+  if (!Array.isArray(st.hist) || !st.hist.length) return;
+  var t = st.hist.pop();
+  wsSetText(typeof t === 'string' ? t : '');
+  st.wbSel = -1; st.wbLab = null; st.sheet = '';
+  try { sfx.swap(); } catch (e) { /* no sound here */ }
+  render();
+};
+// Build from here: the next parts tapped go after this one.
+ACT['wb-here'] = function () {
+  var st = wsState(), p = wbPicked(st);
+  if (!p || wbEnd(p)) return;
+  st.wbCur = p.n; st.wbSel = -1; st.wbLab = null;
+  render();
+  toast('The next part you tap goes after ' + p.n + '.');
 };

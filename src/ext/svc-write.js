@@ -17,7 +17,7 @@
 var WSK = window.KaputSheet;
 var WS_MAX = 8, WS_ERRS = 6;
 function wsState() {
-  if (!app.ws || typeof app.ws !== 'object') app.ws = { text: '', res: null };
+  if (!app.ws || typeof app.ws !== 'object') app.ws = { text: wsDraft(), res: null };
   if (typeof app.ws.text !== 'string') app.ws.text = '';
   return app.ws;
 }
@@ -29,7 +29,24 @@ function wsRes(st) {
   if (!st.res && st.text.trim()) { try { st.res = WSK.read(st.text); } catch (e) { st.res = { ok: false, errors: [{ line: 0, msg: 'The reader stopped on this text. Tell us what you wrote.' }] }; } }
   return st.res;
 }
-function wsSetText(t) { var st = wsState(); st.text = String(t || '').slice(0, WSK.MAX_TEXT + 10); st.res = null; }
+function wsSetText(t) { var st = wsState(); st.text = String(t || '').slice(0, WSK.MAX_TEXT + 10); st.res = null; wsDraftSoon(); }
+/* The scenario being built is kept (save.x.wsdraft, v94), so a reload or a day away does not lose it. Written a moment
+   after the last change, never on every key. */
+function wsDraft() { var d = save.x && save.x.wsdraft, t = d && typeof d === 'object' && !Array.isArray(d) ? d.text : ''; return typeof t === 'string' && t.length <= WSK.MAX_TEXT + 10 ? t : ''; }
+var wsDraftT = 0;
+function wsDraftNow() {
+  wsDraftT = 0;
+  var t = wsState().text;
+  if (t === wsDraft()) return;
+  if (!save.x || typeof save.x !== 'object') return;
+  if (t.trim()) save.x.wsdraft = { v: 1, text: t }; else delete save.x.wsdraft;
+  persist();
+}
+function wsDraftSoon() {
+  if (typeof setTimeout !== 'function') { wsDraftNow(); return; }
+  if (wsDraftT) clearTimeout(wsDraftT);
+  wsDraftT = setTimeout(wsDraftNow, 700);
+}
 /* The format, as topic cards that open as popups (never a scrolling box of prose). SPEC is paragraphs, each opened by
    its heading in capitals. A paragraph of many lines becomes several cards of WS_TOPIC_LINES lines, and a line of the
    shape "  word    what it does" is drawn as a term and its meaning, so nothing depends on a fixed-width font. */
@@ -70,7 +87,8 @@ function wsStarterIds() {
 }
 function wsStartHTML() {
   var saved = wsSaved(), mine = wsMyShop(), n = wsStarterIds().length, h = '<div class="ws-start">' +
-    '<p class="ws-intro">A scenario is a small system with one broken part. Start from nothing, from a working system in your shop, or bring one in. Then break a part, and the game checks it is a fair job.</p>' +
+    (wsState().text.trim() ? '<p class="ws-intro ws-draft"><span><b>Your board is as you left it.</b> ' + plural(wsNames(wsState().text).length, 'part', 'parts') + ' so far.</span><button class="btn small tool" data-act="fit-tab" data-view="write" data-tab="text">Carry on</button></p>'
+      : '<p class="ws-intro">A scenario is a small system with one broken part. Start from nothing, from a working system in your shop, or bring one in. Then break a part, and the game checks it is a fair job.</p>') +
     '<div class="ws-ways">' +
     wsWay('data-act="ws-scratch"', 'Empty board', 'Add parts one at a time and watch the board grow.', '', 'From scratch') +
     (mine ? wsWay('data-act="ws-starter" data-shop="' + esc(mine) + '"', esc(wsShopName(mine)), esc(WST.get(mine).name) + ', working. Break a part to make the job.', '', 'Your shop')
@@ -334,7 +352,7 @@ ACT['ws-replace-yes'] = function () {
   wsSetText(p.text); wsTab('text'); render();
   if (p.note) toast(p.note);
 };
-ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(WS_BLANK, 'An empty board. Add the first part.'); };
+ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(WS_BLANK, 'An empty board. Tap a part to place it.'); };
 ACT['ws-paste'] = function () { wsState().view = 'text'; wsTab('text'); render(); var t = document.getElementById('ws-text'); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } };
 function wsFocus(id) { var t = document.getElementById(id); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } }
 // A shop's template: a working system, opened on the board so the next step (break a part) is in front of the player.
@@ -413,7 +431,9 @@ ACT['ws-part-add'] = function () {
   [f.a, f.b].forEach(function (x) { if (x && names.indexOf(x) >= 0 && feeds.indexOf(x) < 0) feeds.push(x); });
   if (kind === 'power source') feeds = [];
   else if (!feeds.length) { toast(names.length ? 'Say what feeds it.' : 'Begin with where it starts: a supply.'); return; }
+  if (typeof wbPush === 'function') wbPush(st);
   wsSetText(wsAddPart(st.text || WS_BLANK, '  ' + name + ' = ' + kind + (feeds.length ? ', fed by ' + feeds.join(', ') : '')));
+  if (kind !== 'light' && kind !== 'motor' && kind !== 'gauge') st.wbCur = name;
   f.name = ''; f.a = name; f.b = '';
   if (kind === 'power source') f.kind = 'wire';
   render();
