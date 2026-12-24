@@ -126,6 +126,27 @@ function sigBriefPages(g, job, bench) {
   function tab(id, label) { return '<button class="man-tab' + (t === id ? ' on' : '') + '" data-act="' + act + '" data-tab="' + id + '" aria-pressed="' + (t === id ? 'true' : 'false') + '">' + label + '</button>'; }
   return '<div class="man-tabs" role="group" aria-label="Briefing pages">' + tab('job', 'The job') + tab('bench', 'On the bench') + '</div>' + (t === 'job' ? job : bench);
 }
+/* The result's Details in pages too (v93; it was one long scroll): what happened, the move, what else the fault affected,
+   the score, the bill, and the shortest sure way. Whole when SIG_MAN_PAGED is off. g.detTab keeps the page.
+   more is cut at its two fixed landmarks (the score list and the shortest-way line), so the callers stay as they are. */
+var SIG_DET_TABS = { sum: 'What happened', move: 'The move', why: 'What it affected', nums: 'Score', bill: 'The bill', best: 'Shortest way' };
+function sigDetailPages(g, lead, move, more) {
+  if (!SIG_MAN_PAGED) return lead + move + more;
+  var a = more.indexOf('<dl class="score">'), b = more.indexOf('<p class="muted sig-perfect">');
+  if (a < 0 || b < a) { a = more.length; b = more.length; }
+  var nums = more.slice(a, b), c = nums.indexOf('<section class="sig-bill"');
+  if (c < 0) c = nums.length;
+  var pages = [['sum', lead], ['move', move], ['why', more.slice(0, a)], ['nums', nums.slice(0, c)], ['bill', nums.slice(c)], ['best', more.slice(b)]].filter(function (p) { return !!String(p[1]).replace(/\s+/g, ''); });
+  if (pages.length < 2) return lead + move + more;
+  var cur = pages.filter(function (p) { return p[0] === g.detTab; })[0] || pages[0];
+  return '<div class="man-tabs det-tabs" role="group" aria-label="Details pages">' + pages.map(function (p) {
+    return '<button class="man-tab' + (p === cur ? ' on' : '') + '" data-act="det-tab" data-tab="' + p[0] + '" aria-pressed="' + (p === cur ? 'true' : 'false') + '">' + SIG_DET_TABS[p[0]] + '</button>';
+  }).join('') + '</div>' + pages.map(function (p) { return '<div class="det-page"' + (p === cur ? '' : ' hidden') + '>' + p[1] + '</div>'; }).join('');   // every page stays in the markup, one shown
+}
+ACT['det-tab'] = function (el) {
+  var g = app.screen === 'treeplay' ? app.tree : app.sig, t = el && el.getAttribute('data-tab');
+  if (g && typeof t === 'string' && Object.prototype.hasOwnProperty.call(SIG_DET_TABS, t)) { g.detTab = t; render(); }
+};
 ACT['brief-tab'] = function (el) { var g = app.sig, t = el && el.getAttribute('data-tab'); if (g && (t === 'job' || t === 'bench')) { g.briefTab = t; render(); } };
 ACT['tree-brief-tab'] = function (el) { var g = app.tree, t = el && el.getAttribute('data-tab'); if (g && (t === 'job' || t === 'bench')) { g.briefTab = t; render(); } };
 var SIG_MAN_TABS = { overview: 1, notes: 1, blocks: 1, parts: 1, tp: 1, senses: 1 };

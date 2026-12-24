@@ -427,7 +427,7 @@ function rsLessonMap() { var m = save.x.lseen, out = {}; if (m && typeof m === '
 function rsLessonSeen(src) { return !!(src && src.kind === 'job' && src.set === ACAD_SET && typeof src.id === 'string' && rsHas(rsLessonMap(), src.id)); }
 AFTER_RENDER.push(function () {
   var g = app.sig;
-  if (!g || !g.G || g.T || !g.src || g.src.kind !== 'job' || g.src.set !== ACAD_SET || typeof g.src.id !== 'string' || badKey(g.src.id) || !(g.G.steps || []).length || g.shHad === undefined) return;
+  if (!g || !g.G || g.T || !g.src || g.src.kind !== 'job' || g.src.set !== ACAD_SET || typeof g.src.id !== 'string' || badKey(g.src.id) || !((g.G.steps || []).length || g.coached) || g.shHad === undefined) return;   // a step made, or the Coach turned on
   var m = rsLessonMap();
   if (!m[g.src.id]) { m[g.src.id] = 1; save.x.lseen = m; persist(); }
 });

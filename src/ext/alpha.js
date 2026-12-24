@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v93', 'The Details of a finished job come in short pages now, with nothing to scroll: what happened, the score, the bill, the shortest way.'],
   ['v92', 'The Garage daily and each shop’s daily keep your place like the job of the day. A job you have made a mess of can be started over from its briefing (it then counts as played again). Back after a few days away, Play shows where things stand.'],
   ['v91', 'Big systems keep your place too. Leave a system with boards inside boards, or lose the page, and it opens on the board you were on, with every test and opened unit as you left it.'],
   ['v90', 'The three ranks above Master each open a paint for your shop wall: Copper, Teal and Gold.'],

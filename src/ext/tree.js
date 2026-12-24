@@ -629,7 +629,7 @@ function treeResultHTML(g) {
     (g.cul && g.view !== g.cul.b ? '<button class="btn" data-act="tree-show">Show where it was</button>' : '') +
     '<button class="btn" data-act="tree-manual">Manual</button><button class="btn quiet" data-act="tree-leave">Leave</button></div>' + (typeof sigSetDoneNote === 'function' ? sigSetDoneNote(g.src) : '');
   h += '<p class="sig-more"><button class="btn small" data-act="tree-details">Details</button></p>';
-  h += sigClosedSheet(fitSheet('tree-details-close', 'Details', say + lead + sigMoveHTML(g) + more, 'sig-details-sheet'), g.details) + frCardSheet(g);
+  h += sigClosedSheet(fitSheet('tree-details-close', 'Details', sigDetailPages(g, say + lead, sigMoveHTML(g), more), 'sig-details-sheet'), g.details) + frCardSheet(g);
   return h + '</section>';
 }
 

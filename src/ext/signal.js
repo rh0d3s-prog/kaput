@@ -771,7 +771,7 @@ function sigResultHTML(g) {
     '<button class="btn quiet" data-act="sig-leave">Leave</button></div>' + (K.note ? K.note(g) || '' : '') + sigSetDoneNote(g.src);
   // The rest opens as a sheet over the screen, so nothing on the result moves.
   h += '<p class="sig-more"><button class="btn small" data-act="sig-details">Details</button></p>';
-  h += sigClosedSheet(fitSheet('sig-details-close', 'Details', lead + sigMoveHTML(g) + more, 'sig-details-sheet'), g.details) + frCardSheet(g);
+  h += sigClosedSheet(fitSheet('sig-details-close', 'Details', sigDetailPages(g, lead, sigMoveHTML(g), more), 'sig-details-sheet'), g.details) + frCardSheet(g);
   return h + '</section>';
 }
 // The fourth mark: a target, drawn as its own badge beside the stars.
