@@ -166,4 +166,19 @@ const got = T => T.saved().x.ach.got;
   U.click('fit-tab', { view: 'rec-deep', tab: 'd1' });
   U.sane('deep dive, damaged money');
 }
+// The three ranks above Master each open a paint (v90).
+{
+  const T = boot({ hash: '#myshop', store: { 'kaput.v1': JSON.stringify({ x: { shop: { id: 'auto' }, shell: { seen: 1 }, shift: { pts: 5600, seeded: 1, seen: 5600, rk: 7, sv: 5 } } }) }, ext: EXT });
+  const F = T.sandbox.__f;
+  T.expect(F.paints.length === 9 && F.paints.every((p, i) => p[3] === i), 'nine paints, one for each rank');
+  T.click('ms-paint');
+  const h = T.html();
+  T.expect(F.rank() === 7 && /data-id="teal"(?![^>]*disabled)/.test(h) && /data-id="gold"[^>]*disabled[^>]*>[\s\S]*?At Legend/.test(h), 'a Chief tech has Teal; Gold waits at Legend');
+  T.sane('paint sheet, nine paints');
+  T.click('ms-paint-pick', { id: 'gold' });
+  T.expect(F.kit().paint !== 'gold', 'a paint not yet earned cannot be picked');
+  T.click('ms-paint-pick', { id: 'teal' });
+  T.expect(F.kit().paint === 'teal' && /class="ms-wall"[^>]*style="fill:#7CCFC4"/.test(T.html()), 'Teal goes on the wall');
+}
 boot({}).done('fun');
+
