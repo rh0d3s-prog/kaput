@@ -5,7 +5,7 @@
      Triage  today's Triage run (src/ext/triage.js), once Sprint has opened
      Shop    any one job from a set, solved today (an Academy lesson counts)
    Each task done is 10 points, a whole shift 20 more. Points only ever add up, and they make the rank:
-   Trainee, Apprentice, Technician, Journeyman, Senior tech, Master.
+   Trainee, Apprentice, Technician, Journeyman, Senior tech, Master, Foreman, Chief tech, Legend.
 
    The streak is days in a row with at least one task done. One missed day in any seven is forgiven (the freeze), as
    long as the day before it was worked; an unplayed today never breaks it.
@@ -14,7 +14,7 @@
    shift f, has been paid). Days are kept for 400 days. A save from before the shift is paid once for the daily jobs
    it already holds (seeded). Nothing here touches a job, a daily or a result. */
 var SH_TASK = 10, SH_FULL = 20, SH_KEEP = 400, SH_KEY = /^\d{4}-\d{2}-\d{2}$/;
-var SH_RANKS = [[0, 'Trainee'], [50, 'Apprentice'], [150, 'Technician'], [400, 'Journeyman'], [800, 'Senior tech'], [1500, 'Master']];
+var SH_RANKS = [[0, 'Trainee'], [50, 'Apprentice'], [150, 'Technician'], [400, 'Journeyman'], [800, 'Senior tech'], [1500, 'Master'], [3000, 'Foreman'], [5500, 'Chief tech'], [9000, 'Legend']];
 function shNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0; }
 function shBit(v) { return v === 1 || v === true ? 1 : 0; }
 function shData() {
@@ -37,6 +37,9 @@ function shData() {
   // mile: the longest streak mark already celebrated.
   // A save with no shift at all is a new player: nothing has been shown, so the first points are news.
   d.seen = typeof r.seen === 'number' && isFinite(r.seen) && r.seen >= 0 ? Math.floor(r.seen) : (r.pts === undefined && r.days === undefined ? 0 : -1);
+  // sv: what a star was worth when the points were last shown, so a change of SH_STAR is said as what it is.
+  // A save with no shift at all is new: nothing to say, and nothing written for it (Erase leaves nothing behind).
+  d.sv = r.sv === SH_STAR || (r.pts === undefined && r.days === undefined) ? SH_STAR : 0;
   d.mile = SH_MILES.some(function (m) { return m[0] === r.mile; }) ? r.mile : 0;
   // mileAt: the day each mark was last paid, so a clock set forward and back cannot be paid for the same days twice.
   d.mileAt = {};
@@ -52,7 +55,7 @@ function shData() {
 /* One ladder (2026-12-23). The rank counts everything a player does: the shift's points (saved) and SH_STAR points for
    every star held on a job from a set (worked out from the results, so nothing new is saved and a replay that earns
    no new star pays nothing). */
-var SH_STAR = 3, shStarMemo = { at: null, n: 0 };
+var SH_STAR = 5, shStarMemo = { at: null, n: 0 };
 function shStars() {
   var n = 0, seen = {}, jobs = null;
   try { jobs = sigData().jobs; } catch (e) { return 0; }
@@ -98,16 +101,18 @@ function shAsking(g) { try { return typeof frAsking === 'function' && frAsking(g
 function shRun(g, grew) {
   if (!g || !g.recorded || g.runSeen || !g.G || !g.src) return '';
   var daily = g.src.kind === 'daily' && !g.src.practice;
-  // A job already done and played again for nothing new neither adds to the run nor ends it. While the customer's
-  // question is open the third star may still come, so the job is looked at again on the next draw.
-  if (!daily && g.src.kind === 'job' && (g.shOld || g.src.again) && !grew) { if (!shAsking(g)) g.runSeen = 1; return ''; }
+  // A job already done and played again neither adds to the run nor ends it, even when it earns a new star: the
+  // first pass showed the answer (v89; before, a sloppy first pass and a clean second one grew the run).
+  if (!daily && g.src.kind === 'job' && (g.shOld || g.shHad || g.src.again)) { g.runSeen = 1; return ''; }
   g.runSeen = 1;
   if (!(g.src.kind === 'job' || daily)) return '';
   var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run, st = 3;
   if (!clean) { d.run = 0; persist(); return was >= 3 ? 'Clean run ended at ' + was + '.' : ''; }
   // Proven, but with more tests or a bigger bill than it needed: the run holds where it is.
   try { if (typeof g.par === 'number') st = g.T ? KL.stars(G, g.par) : sigStarsOf(g); } catch (e) { st = 3; }
-  if (st < 3) return '';
+  // Nor does a job the Coach marked up add to it: the run is your own work. (A wrong fix or a hint still ends it,
+  // Coach or no Coach: the Coach is no shield.)
+  if (st < 3 || g.coached) return '';
   d.run = was + 1;
   if (d.run > d.runBest) d.runBest = d.run;
   if (d.run >= 2 && (grew || daily)) d.pts += SH_RUN * Math.min(d.run, 5);
@@ -185,16 +190,19 @@ AFTER_RENDER.push(function () {
   [app.sig, app.tree].forEach(function (g) {
     if (!g || !g.G || g.recorded || g.shOld !== undefined) return;
     try { g.shOld = !!(g.src && g.src.kind === 'job' && shellJobDone(sigGet(sigData().jobs, g.src.id))); } catch (e) { g.shOld = false; }
+    // shHad: any result at all, a failure or a job handed back included. For the clean run only: handing a job back
+    // after a good look is a first pass too.
+    try { g.shHad = !!(g.src && g.src.kind === 'job' && sigGet(sigData().jobs, g.src.id)); } catch (e) { g.shHad = false; }
   });
   shWatch(app.sig, grew); shWatch(app.tree, grew);
   shSync();
   var run = [shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
   var mile = [run, was >= 0 ? shMile() : ''].filter(function (x) { return !!x; }).join(' '), r = shAnnounce(), d = shData(), tot = shPts(d), k = shRank(tot), msg = mile;
   if (was < 0) { var top = 0, n0 = shStreak(d, sigData(), todayKey()).n; SH_MILES.forEach(function (m) { if (n0 >= m[0]) top = m[0]; }); d.mile = top; }
-  else if (tot > was) msg += (msg ? ' ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
+  else if (tot > was) msg += (msg ? ' ' : '') + (d.sv !== SH_STAR && shStars() > 0 ? 'A star now counts ' + SH_STAR + ' points. ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
   else if (r) msg += (msg ? ' ' : '') + r.trim();
   if (msg) { if (mile) (sfx.streak || sfx.chime)(); toast(msg.trim()); }
-  if (d.seen !== tot) { d.seen = tot; persist(); }
+  if (d.seen !== tot || d.sv !== SH_STAR) { d.seen = tot; d.sv = SH_STAR; persist(); }
   shStarsLast = shStars();
 });
 // A rank is announced once, by whichever payment reaches it: compared with the rank last announced (save.x.shift.rk),

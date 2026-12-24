@@ -148,7 +148,7 @@ const got = T => T.saved().x.ach.got;
   T.sane('deep dive, habits');
   T.click('fit-tab', { view: 'rec-deep', tab: 'd1' });
   h = T.html();
-  T.expect(/<dt>Points<\/dt><dd>429</.test(h) && /<dt>From stars<\/dt><dd>9</.test(h) && /<dt>From shifts<\/dt><dd>420</.test(h), 'Rank and money: where the points came from');
+  T.expect(/<dt>Points<\/dt><dd>435</.test(h) && /<dt>From stars<\/dt><dd>15</.test(h) && /<dt>From shifts<\/dt><dd>420</.test(h), 'Rank and money: where the points came from');
   T.expect(/<dt>Tips<\/dt><dd>\$90</.test(h) && /<dt>Spent<\/dt><dd>\$60<\/dd><dd class="rec-sub">1 thing for the shop/.test(h), 'and the money: tips and what was spent');
   T.sane('deep dive, money');
   T.click('fit-tab', { view: 'rec-deep', tab: 'd2' });

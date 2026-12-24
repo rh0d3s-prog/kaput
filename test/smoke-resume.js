@@ -117,4 +117,106 @@ for (const dlive of [null, 7, 'x', [], {}, { key: 5, acts: [] }, { key: '<b>', a
   T.expect(a.k === 'meter' && a.p === 3 && a.ok === true && a.seen === undefined && a.o === undefined && a.s === undefined, 'numbers, short words and yes/no are kept; lists, objects and long text are not');
   T.expect(A(null) === null && A([]) === null && A({ p: 1 }) === null && A('x') === null, 'a step with no kind is no action');
 }
+// ---- a job from a shop's list keeps its bench too (v89) ----
+{
+  const SC = require('../src/signal-content.js');
+  const fs = require('fs'), path = require('path');
+  const dir = path.join(__dirname, '..', 'src', 'sigpacks');
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(path.join(dir, f));
+  const job = id => SC.sets().reduce((o, s) => o || s.jobs.find(j => j.id === id), null);
+  const jb = job('g-crank'), v = S.validate(jb.rig, 400000), c2 = S.culprit(v.C);
+  const T = boot({ ext: EXT, store: store({}) }), R = T.sandbox.__r, doAct = player(T);
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-crank' }); T.runTimers();
+  T.expect(T.saved().x.blive === undefined, 'a job with nothing done yet keeps nothing');
+  T.click('sig-drawer', { d: 'brief' });
+  let wf = null;
+  for (let p = 0; p < R.sig().rig.parts.length && !wf; p++) {
+    if (p === c2.p || !S.canFix(R.sig().G, p)) continue;
+    const modes = S.modesFor(R.sig().rig.parts[p].t, R.sig().rig, (R.sig().rig.parts[p].i || []).length);
+    if (modes.length) wf = { k: 'fix', p, mode: modes[0] };
+  }
+  if (wf) doAct(wf);
+  v.line.slice(0, Math.max(1, v.line.length - 1)).forEach(doAct);
+  T.runTimers();
+  const was = snap(R.sig().G), keptJob = JSON.parse(JSON.stringify(T.saved()));
+  T.expect(keptJob.x.blive && keptJob.x.blive['garage/g-crank'] && keptJob.x.blive['garage/g-crank'].acts.length === R.sig().G.steps.length, 'a job under way is kept under its set and id');
+  // Opening it again in the same visit used to be a new game: now it is the same bench.
+  T.click('sig-leave'); T.click('sig-job', { set: 'garage', id: 'g-crank' });
+  T.expect(snap(R.sig().G) === was, 'left and opened again: the same tests and wrong fixes, not a clean start');
+  // And after a reload.
+  const U = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(keptJob) } }), RU = U.sandbox.__r, doU = player(U);
+  U.hash('#service'); U.click('sig-job', { set: 'garage', id: 'g-crank' }); const said = toastText(U); U.runTimers();
+  U.expect(snap(RU.sig().G) === was && /Back where you left this job\./.test(said) && RU.sig().drawer === '', 'after a reload the job opens where it was, and says so: ' + said);
+  U.sane('a set job, rebuilt');
+  v.line.slice(Math.max(1, v.line.length - 1)).concat([{ k: 'fix', p: c2.p, mode: c2.mode }]).forEach(doU);
+  U.runTimers();
+  U.expect(RU.sig().G.solved && (!wf || RU.sig().G.wrong === 1) && U.saved().x.blive === undefined, 'finished, with the wrong fix from before still counted; nothing is kept');
+  // Another job is untouched by it; a list that will not replay gives a new game.
+  const V = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(keptJob) } });
+  V.hash('#service'); V.click('sig-job', { set: 'garage', id: 'g-lamp' });
+  V.expect(V.sandbox.__r.sig().G.steps.length === 0 && V.saved().x.blive['garage/g-crank'], 'another job starts clean and the kept one stays kept');
+  const bad = JSON.parse(JSON.stringify(keptJob)); bad.x.blive['garage/g-crank'].acts = [{ k: 'fix', p: 999, mode: 0 }]; bad.x.blive['garage/g-crank'].at = 5e12;
+  const W = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(bad) } });
+  W.hash('#service'); W.click('sig-job', { set: 'garage', id: 'g-crank' });
+  W.expect(W.sandbox.__r.sig().G.steps.length === 0 && W.saved().x.blive === undefined && W.sandbox.__r.screen() === 'sigplay', 'a list that will not replay is dropped and the job is a new game');
+  for (const blive of [null, 7, 'x', [], { 'garage/g-crank': null }, { 'garage/g-crank': { acts: 'x' } }, { 'garage/g-crank': { acts: [null] } }, { __proto__: { x: 1 }, 'garage/g-crank': { acts: new Array(5000).fill({ k: 'meter', p: 0 }) } }]) {
+    const b2 = JSON.parse(JSON.stringify(keptJob)); b2.x.blive = blive;
+    const X = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(b2) } });
+    X.hash('#service'); X.click('sig-job', { set: 'garage', id: 'g-crank' });
+    X.expect(!!X.sandbox.__r.sig() && X.sandbox.__r.sig().G.steps.length === 0, 'damaged kept benches, the job still opens clean: ' + JSON.stringify(blive).slice(0, 50));
+    X.sane('job, damaged kept benches');
+  }
+  // What lives beside the steps comes back too: calls made and suspects crossed off; hostile extras are dropped.
+  const ex = JSON.parse(JSON.stringify(keptJob));
+  ex.x.blive['garage/g-crank'].x = { calls: { 1: { v: 2, right: true }, '__proto__': { v: 1 }, abc: { v: 1 }, 2: { v: 'x' } }, sus: { x: { p3: 1, ['k'.repeat(99)]: 1, bad: '<script>' }, right: 2, wrong: 1e9 } };
+  const Z = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(ex) } }), gz = () => Z.sandbox.__r.sig();
+  Z.hash('#service'); Z.click('sig-job', { set: 'garage', id: 'g-crank' });
+  Z.expect(snap(gz().G) === was && JSON.stringify(gz().calls) === JSON.stringify({ 1: { v: 2, right: gz().G.steps.find(s => s.n === 1).val === 2 } }) && JSON.stringify(gz().frSus.x) === '{"p3":1}' && gz().frSus.right === 2 && gz().frSus.wrong === 99, 'calls and cross-offs come back, cleaned, a call judged again against its reading: ' + JSON.stringify([gz().calls, gz().frSus]));
+  Z.sane('a set job, rebuilt with extras');
+  // The Coach turned on before any test is kept, so leaving does not un-coach the bench.
+  const Cc = boot({ ext: EXT, store: store({}) });
+  Cc.hash('#service'); Cc.click('sig-job', { set: 'garage', id: 'g-crank' });
+  Cc.sandbox.__r.sig().coach = true; Cc.sandbox.__r.sig().coached = true; Cc.click('sig-drawer', { d: 'brief' });
+  Cc.expect(Cc.saved().x.blive && Cc.saved().x.blive['garage/g-crank'].co === 1 && Cc.saved().x.blive['garage/g-crank'].acts.length === 0, 'a coached bench with no test yet is kept');
+  Cc.click('sig-leave'); Cc.click('sig-job', { set: 'garage', id: 'g-crank' });
+  const saidC = toastText(Cc);
+  Cc.expect(Cc.sandbox.__r.sig().coached === true && Cc.sandbox.__r.sig().G.steps.length === 0, 'and comes back coached');
+  Cc.expect(Cc.sandbox.__r.sig().drawer === 'brief' && !/Back where/.test(saidC), 'with the briefing open and no word about coming back, as nothing was done: ' + saidC);
+  // A comeback waiting for its second visit has not ended: a reload there is no clean start.
+  {
+    const kj = { s: { id: 'garage' }, j: job('g-bulbs') };       // a job whose fault kills a part (rig.kills)
+    if (!(kj.j && Array.isArray(kj.j.rig.kills) && typeof kj.j.rig.kills[0].p === 'number')) boot({}).expect(false, 'g-bulbs no longer kills a part: pick another job for this test');
+    else {
+      const Q = boot({ ext: EXT, store: store({}) }), gq = () => Q.sandbox.__r.sig(), doQ = player(Q);
+      Q.hash('#service'); Q.click('sig-job', { set: kj.s.id, id: kj.j.id }); Q.click('sig-drawer', { d: 'brief' });
+      const kp = kj.j.rig.kills[0].p, km = S.modesFor(gq().rig.parts[kp].t, gq().rig, (gq().rig.parts[kp].i || []).length);
+      doQ({ k: 'fix', p: kp, mode: km[0] }); Q.runTimers();
+      if (gq().G.verdict === 'comeback' && !gq().recorded) {
+        const sv = JSON.stringify(Q.saved()), wasQ = snap(gq().G);
+        Q.expect(!!JSON.parse(sv).x.blive[kj.s.id + '/' + kj.j.id], 'a pending comeback is still kept (' + kj.j.id + ')');
+        const Q2 = boot({ ext: EXT, store: { 'kaput.v1': sv } });
+        Q2.hash('#service'); Q2.click('sig-job', { set: kj.s.id, id: kj.j.id });
+        Q2.expect(snap(Q2.sandbox.__r.sig().G) === wasQ && Q2.sandbox.__r.sig().G.verdict === 'comeback', 'and a reload opens it at the comeback, not clean');
+        Q2.sane('a comeback, rebuilt');
+        const kk = kj.s.id + '/' + kj.j.id;
+        Q2.click('sig-leave');
+        Q2.expect(!(Q2.saved().x.blive && Q2.saved().x.blive[kk]) && Q2.saved().x.signal.jobs[kj.j.id].verdict === 'comeback', 'Leave records the comeback and the kept bench goes');
+        const n1 = Q2.saved().x.signal.jobs[kj.j.id].played;
+        Q2.click('sig-job', { set: kj.s.id, id: kj.j.id });
+        Q2.expect(Q2.sandbox.__r.sig().G.steps.length === 0 && !Q2.sandbox.__r.sig().recorded, 'opened again it is a new game, not the comeback once more');
+        Q2.click('sig-leave');
+        Q2.expect(Q2.saved().x.signal.jobs[kj.j.id].played === n1, 'and it is not recorded a second time');
+      } else Q.expect(false, 'no pending comeback reached on ' + kj.j.id + ' (skipped)');
+    }
+  }
+  // No more than five hundred are kept, the newest first.
+  const many = JSON.parse(JSON.stringify(keptJob));
+  for (let i = 0; i < 700; i++) many.x.blive['garage/x' + i] = { acts: [{ k: 'meter', p: 0 }], co: 0, at: 1000 + i };
+  const Y = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(many) } }), doY = player(Y);
+  Y.hash('#service'); Y.click('sig-job', { set: 'garage', id: 'g-lamp' }); Y.click('sig-drawer', { d: 'brief' });
+  const vl = S.validate(job('g-lamp').rig, 400000);
+  if (vl.line.length) doY(vl.line[0]);
+  const keys = Object.keys(Y.saved().x.blive || {});
+  Y.expect(keys.length <= 500 && keys.length > 40 && keys.includes('garage/g-lamp') && keys.includes('garage/g-crank'), 'at most five hundred benches are kept, the one just played among them: ' + keys.length);
+}
 boot({}).done('resume');

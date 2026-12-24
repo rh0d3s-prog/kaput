@@ -84,7 +84,7 @@ var MS_ITEMS = [
   ['cat', 'Shop cat', 2200, 'the shop cat', 'Sleeps on the warm machines. Keeps the customers talking.'],
   ['van', 'Van', 3000, 'the van', 'Your name on the side. Now the shop comes to them.']
 ];
-// Paint for the wall: not bought, earned. Each rank opens one. [id, name, color, rank index needed]
+// Paint for the wall: not bought, earned. Each rank up to Master opens one. [id, name, color, rank index needed]
 var MS_PAINTS = [['plain', 'Plain', '', 0], ['sky', 'Sky', '#CFE6FF', 1], ['mint', 'Mint', '#CDEFE3', 2], ['sun', 'Sun', '#FFE9B0', 3], ['rose', 'Rose', '#FFD6DE', 4], ['night', 'Night', '#2B3350', 5]];
 function msPaint(id) { for (var i = 0; i < MS_PAINTS.length; i++) if (MS_PAINTS[i][0] === id) return MS_PAINTS[i]; return null; }
 function msRankNow() { try { return shRank(shPts(shData())).i; } catch (e) { return 0; } }
@@ -158,7 +158,7 @@ function msItemSheet() {
 }
 function msPaintSheet() {
   if (!app.msPaint) return '';
-  var k = msKit(), rk = msRankNow(), h = '<p class="muted">A color for the wall. Each rank opens one.</p><div class="ms-paints">';
+  var k = msKit(), rk = msRankNow(), h = '<p class="muted">A color for the wall. Each rank up to Master opens one.</p><div class="ms-paints">';
   MS_PAINTS.forEach(function (p) {
     var open = p[3] <= rk;
     h += '<button class="ms-swatch' + (p[0] === k.paint ? ' on' : '') + '" data-act="ms-paint-pick" data-id="' + p[0] + '"' + (open ? '' : ' disabled') + ' aria-pressed="' + (p[0] === k.paint ? 'true' : 'false') + '"><i style="background:' + (p[2] || 'var(--sheet)') + '"></i><b>' + p[1] + '</b><span>' + (open ? (p[0] === k.paint ? 'On the wall' : 'Yours') : 'At ' + SH_RANKS[p[3]][1]) + '</span></button>';

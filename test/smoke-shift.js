@@ -90,10 +90,10 @@ const card = T => { T.click('pl-day'); const m = (/<section class="tcard[^"]*tca
   const T = boot({ hash: '#home', store: store({}), ext: EXT });
   const X = T.sandbox.__s;
   T.expect(X.rank(0).name === 'Trainee' && X.rank(49).name === 'Trainee' && X.rank(50).name === 'Apprentice' && X.rank(149).left === 1 && X.rank(150).name === 'Technician', 'ranks start at their thresholds');
-  T.expect(X.rank(1500).name === 'Master' && X.rank(1e7).next === '' && X.rank(1e7).left === 0, 'Master is the top');
-  T.expect(X.RANKS.length === 6 && X.RANKS.every((r, i) => i === 0 || r[0] > X.RANKS[i - 1][0]), 'six ranks, rising');
+  T.expect(X.rank(1500).name === 'Master' && X.rank(1e7).next === '' && X.rank(1e7).left === 0, 'Master at 1500; the top has no next');
+  T.expect(X.RANKS.length === 9 && X.rank(1500).next === 'Foreman' && X.rank(8999).name === 'Chief tech' && X.rank(9000).name === 'Legend' && X.RANKS.every((r, i) => i === 0 || r[0] > X.RANKS[i - 1][0]), 'nine ranks, rising; three above Master');
   const M = boot({ hash: '#home', store: store({ shift: { seeded: 1, pts: 99999 } }) });
-  M.expect(/<b>Master<\/b>/.test(card(M)) && !/ to [A-Z][a-z]+\. /.test(card(M)), 'the top rank shows no next');
+  M.expect(/<b>Legend<\/b>/.test(card(M)) && !/ to [A-Z][a-z]+\. /.test(card(M)), 'the top rank shows no next');
 }
 
 /* ---------- the streak and its freeze ---------- */

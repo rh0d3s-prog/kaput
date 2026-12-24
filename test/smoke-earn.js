@@ -137,7 +137,13 @@ const fake = (G, extra) => Object.assign({ G: Object.assign({ solved: true, verd
   S.run(job({}), true);
   T.expect(S.data().run === 3 && S.data().pts === 6, 'three-star work grows it and is paid: ' + S.data().pts);
   S.run(job({}, { shOld: true }), true);
-  T.expect(S.data().run === 4, 'an old job that earned a new star counts');
+  T.expect(S.data().run === 3, 'an old job does not add to it, new star or not');
+  S.run(job({}, { shHad: true }), true);
+  T.expect(S.data().run === 3, 'nor does a job that was handed back or failed before: that was a first pass too');
+  S.run(job({}, { coached: true }), true);
+  T.expect(S.data().run === 3, 'a job proven with the Coach on does not add to the run, and does not end it');
+  S.run(job({}), true);
+  T.expect(S.data().run === 4, 'the next new job, unaided, does');
   S.run(job({ wrong: 1 }), true);
   T.expect(S.data().run === 0, 'a wrong fix on a new job ends it');
   // A streak mark is paid once for its days, whatever the clock does.
@@ -173,10 +179,10 @@ const fake = (G, extra) => Object.assign({ G: Object.assign({ solved: true, verd
   const old = job({}, { shOld: true });
   rp.sandbox.__ask(old);
   rp.sandbox.__w(old, false); rp.sandbox.__s.run(old, false);
-  rp.expect(!old.shSeen && !old.runSeen && rp.sandbox.__s.data().pts === 0, 'an old job with the question open is not settled yet');
+  rp.expect(!old.shSeen && rp.sandbox.__s.data().pts === 0, 'an old job with the question open is not paid yet');
   old.ex.pick = 0; old.ex.ok = true;
   rp.sandbox.__w(old, true); rp.sandbox.__s.run(old, true);
-  rp.expect(rp.sandbox.__s.data().pts === 10 && rp.sandbox.__s.data().run === 1, 'the answer brings the third star: the shop task is paid and the run grows: ' + rp.sandbox.__s.data().pts);
+  rp.expect(rp.sandbox.__s.data().pts === 10 && rp.sandbox.__s.data().run === 0, 'the answer brings the third star: the shop task is paid; the run is for new jobs: ' + rp.sandbox.__s.data().pts);
   const old2 = job({}, { shOld: true });
   const rq = boot({ ext: EX + 'window.__w = shWatch;', hash: '#home', store: store({ shift: { pts: 0, seeded: 1, seen: 0 } }) });
   rq.sandbox.__w(old2, false);

@@ -19,15 +19,15 @@ const keyBack = n => boot({ ext: EXT }).sandbox.__e.keyBack(n);
   jobs['not-a-job'] = { stars: 3 };
   const T = boot({ hash: '#home', store: store({ signal: { jobs }, shift: { pts: 30, seeded: 1, rk: 0, seen: 30 } }), ext: EXT });
   const E = T.sandbox.__e;
-  T.expect(E.stars() === 10 && E.pts() === 30 + 3 * 10, 'the rank counts the shift’s points and three for every star held: ' + E.pts());
-  T.expect(E.rank() === 'Apprentice' && /Rank: Apprentice/.test(toastText(T)) && /\+30 points/.test(toastText(T)), 'points not yet shown are said once, with the rank they reach: ' + toastText(T));
-  T.expect(T.saved().x.shift.pts === 30 && T.saved().x.shift.seen === 60, 'the stars are not saved as points; what was shown is');
-  T.expect(/class="pl-rank"[^>]*aria-label="Rank: Apprentice, 90 points to Technician"/.test(T.html()) && /class="pl-coin"[^>]*>\$420</.test(T.html()), 'Play shows the rank, what the next one needs and the money in hand');
+  T.expect(E.stars() === 10 && E.pts() === 30 + 5 * 10, 'the rank counts the shift’s points and five for every star held: ' + E.pts());
+  T.expect(E.rank() === 'Apprentice' && /Rank: Apprentice/.test(toastText(T)) && /A star now counts 5 points\. \+50 points/.test(toastText(T)), 'points not yet shown are said once, with the rank they reach: ' + toastText(T));
+  T.expect(T.saved().x.shift.pts === 30 && T.saved().x.shift.seen === 80, 'the stars are not saved as points; what was shown is');
+  T.expect(/class="pl-rank"[^>]*aria-label="Rank: Apprentice, 70 points to Technician"/.test(T.html()) && /class="pl-coin"[^>]*>\$420</.test(T.html()), 'Play shows the rank, what the next one needs and the money in hand');
   T.sane('play with a rank');
   const U = boot({ hash: '#home', store: { 'kaput.v1': JSON.stringify(T.saved()) }, ext: EXT });
   U.expect(!/points/.test(toastText(U)), 'nothing new: nothing said again');
   U.hash('#you');
-  U.expect(/class="yo-name">Apprentice</.test(U.html()) && /90 points to Technician/.test(U.html()), 'You shows the same rank');
+  U.expect(/class="yo-name">Apprentice</.test(U.html()) && /70 points to Technician/.test(U.html()), 'You shows the same rank');
   U.sane('you with a rank');
 }
 // A save from before: no toast for points it already held, and no streak mark paid for old days.
