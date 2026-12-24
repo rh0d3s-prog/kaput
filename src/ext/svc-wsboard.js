@@ -83,7 +83,8 @@ function wbNext(st, pv) {
   if (r && r.ok) {
     var v = r.v, warn = v.par <= 1 ? ' It is very easy: try breaking a part further from what the customer sees.' : v.par > 10 ? ' It is long: try a part nearer the outputs.' : '';
     // Make, then play at once (v94): the job opens on the bench from here, and Leave comes back to this board.
-    return ['<b>' + (v.par <= 1 ? 'It plays, par ' : 'A fair job, par ') + v.par + '.</b>' + (r.doc.story ? '' : ' Say what the customer says before you share it.') + warn, b('ws-play', '', 'Try it')];
+    return ['<b>' + (v.par <= 1 ? 'It plays, par ' : 'A fair job, par ') + v.par + '.</b>' + (r.doc.story ? '' : ' Say what the customer says before you share it.') + warn,
+      '<span class="wb-next-acts">' + b('ws-play', '', 'Try it') + (r.doc.story ? '<button class="btn small" data-act="ws-check">Save or share</button>' : '') + '</span>'];
   }
   var e = r && r.errors && r.errors[0];
   return ['<b>Not fair yet.</b> ' + (e ? esc(String(e.msg).slice(0, 220)) : 'Check it to see why.'), b('ws-check', '', 'See why')];

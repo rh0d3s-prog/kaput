@@ -218,7 +218,7 @@ function wsSheetHTML(st) {
   }
   if (st.sheet === 'about') {
     var shops = [['', 'Not said']].concat(Object.keys(WSK.SKIN_SHOP).map(function (k) { return [WSK.SKIN_SHOP[k], WSK.SKIN_SHOP[k]]; }));
-    return fitSheet('ws-sheet-close', 'Title and story', '<div class="field"><label for="ws-f-title">Title</label><input id="ws-f-title" maxlength="40" value="' + esc(f.title) + '"></div>' +
+    return fitSheet('ws-sheet-close', st.askedStory && st.tried && !/^story:[ \t]*\S/im.test(st.text) ? 'It plays. What does the customer say?' : 'Title and story', (st.askedStory && st.tried && !/^story:[ \t]*\S/im.test(st.text) ? '<p class="muted ws-note">Say what they notice, never which part it is. A job needs this before it can be shared.</p>' : '') + '<div class="field"><label for="ws-f-title">Title</label><input id="ws-f-title" maxlength="40" value="' + esc(f.title) + '"></div>' +
       wsSelect('ws-f-shop', shops, f.shop, 'Shop') +
       '<div class="field"><label for="ws-f-story">What the customer says</label><textarea id="ws-f-story" maxlength="200" rows="3">' + esc(f.story) + '</textarea></div>' +
       '<div class="actions"><button class="btn tool" data-act="ws-about-set">Put it in the text</button></div>', 'ws-sheet');
@@ -305,6 +305,11 @@ function viewWrite() {
     // One file input for the whole screen: Open a file on the start step and on the text step are both its labels.
     '<input id="ws-file" class="sr-only" type="file" accept=".txt,.json,.kaput,.md,text/plain,application/json"></div>';
   if (st.sheet === 'replace' ? !st.pending : st.sheet === 'format' ? cur === 'check' : (st.sheet === 'shops' || st.sheet === 'import') ? cur !== 'start' : (['about', 'part', 'fault'].indexOf(st.sheet) < 0 || cur !== 'text')) st.sheet = '';
+  // Back from the first Try it with no story yet (v97): the sheet that asks for it opens by itself, once. Closing it
+  // writes nothing.
+  if (cur === 'text' && st.tried && !st.askedStory && !st.sheet && !(st.wbSel >= 0) && st.view !== 'text' && st.text.trim() && !wsIsJSON(st.text) && !/^story:[ \t]*\S/im.test(st.text)) {
+    st.askedStory = true; st.sheet = 'about'; wsAboutFill(st);
+  }
   if (cur !== 'text' || st.sheet) st.wbSel = -1;
   if (st.sheet) h += wsSheetHTML(st);
   else if (st.wbSel >= 0 && typeof wbPicked === 'function' && wbPicked(st)) h += wbPartSheet(st);
@@ -404,15 +409,17 @@ ACT['ws-imp-go'] = function () {
   wsLoad(txt, c ? 'Opened the job code. Its broken part is outlined. ' + (c.lost ? 'Left out, as this form cannot hold it: ' + c.lost + '.' : 'Change anything.') : 'Brought in. Check it when it is ready.');
 };
 ACT['ws-try'] = function (el) { wsLoad(el && el.getAttribute('data-k') === 'example' ? WSK.EXAMPLE : WSK.TEMPLATE, 'An example. Change it to your system, then check it.'); };
+function wsAboutFill(st) {
+  var f = wsForm(st);
+  ['title', 'shop', 'story'].forEach(function (key) { var m = new RegExp('^' + key + ':[ \\t]*(.*)$', 'im').exec(st.text); f[key] = m ? wsClean(m[1], key === 'story' ? 200 : 40) : ''; });
+}
 ACT['ws-sheet'] = function (el) {
   var st = wsState(), k = el && el.getAttribute('data-k'), f = wsForm(st);
   if (['about', 'part', 'fault', 'format', 'shops', 'import'].indexOf(k) < 0) return;
   if (k === 'shops' || k === 'import') { st.sheet = k; wsTab('start'); render(); if (k === 'import') wsFocus('ws-imp'); return; }
   if (k === 'format') { st.sheet = k; render(); return; }
   if (wsIsJSON(st.text)) { toast('These write lines of the text form. Your scenario is JSON, so edit it by hand.'); return; }
-  if (k === 'about') {
-    ['title', 'shop', 'story'].forEach(function (key) { var m = new RegExp('^' + key + ':[ \\t]*(.*)$', 'im').exec(st.text); f[key] = m ? wsClean(m[1], key === 'story' ? 200 : 40) : ''; });
-  }
+  if (k === 'about') wsAboutFill(st);
   if (k === 'part' && !wsNames(st.text).length) { f.kind = 'power source'; f.a = ''; f.b = ''; }
   if (k === 'fault') { var m = /^fault:[ \t]*([^,\n]*),?[ \t]*(.*)$/im.exec(st.text), names = wsNames(st.text); f.fp = m && names.indexOf(m[1].trim()) >= 0 ? m[1].trim() : (names[names.length - 1] || ''); }
   st.sheet = k;
@@ -424,6 +431,7 @@ ACT['ws-sheet-close'] = function () { var st = wsState(); st.sheet = ''; st.pend
 ['kind', 'a', 'b', 'fp', 'fm', 'shop'].forEach(function (k) { ON_CHANGE['ws-f-' + k] = function (t) { wsForm(wsState())[k] = String(t.value || '').slice(0, 80); }; });
 ACT['ws-about-set'] = function () {
   var st = wsState(), f = wsForm(st), t = st.text || WS_BLANK;
+  if (typeof wbPush === 'function') wbPush(st);
   t = wsSetLine(t, 'title', wsClean(f.title, 40));
   if (f.shop || /^shop:/im.test(t)) t = wsSetLine(t, 'shop', wsClean(f.shop, 40));
   t = wsSetLine(t, 'story', wsClean(f.story, 200));
@@ -517,6 +525,7 @@ ACT['ws-json'] = function () {
 ACT['ws-play'] = function () {
   var r = wsRes(wsState()), okd = false;
   if (!r || !r.ok) return;
+  wsState().tried = true;
   try {
     if (r.kind === 'tree') okd = typeof treeStart === 'function' && treeStart({ tree: JSON.parse(JSON.stringify(r.tree)) }, { kind: 'sheet' });
     else okd = sigStart(JSON.parse(JSON.stringify(r.rig)), { kind: 'sheet', scene: r.meta && r.meta.scene || '', ask: r.meta && Array.isArray(r.meta.ask) ? r.meta.ask.slice(0, 12) : [], how: r.meta && r.meta.how || null });

@@ -57,8 +57,22 @@ T.sane('the job, tried');
 T.click('sig-leave');
 if (T.has('sig-leave-yes')) T.click('sig-leave-yes');
 T.expect(/screen-write/.test(T.els.app.className) && /data-act="wb-put"/.test(T.html()), 'Leave comes back to the board and its parts row');
-T.click('wb-undo');
-T.expect(lines(T) === pre, 'Undo takes the fault back too');
+// v97: back from the first Try it, the story is asked for, once; closing it writes nothing.
+T.expect(/data-dismissible="ws-sheet-close"/.test(T.html()) && /What does the customer say\?/.test(T.html()) && /id="ws-f-story"/.test(T.html()), 'back from the first Try it, the sheet asks what the customer says');
+T.sane('the story asked for');
+const pre2 = lines(T);
+T.click('ws-sheet-close');
+T.expect(lines(T) === pre2 && !/data-dismissible="ws-sheet-close"/.test(T.html()), 'closing it writes nothing');
+T.click('ws-play'); T.click('sig-leave'); if (T.has('sig-leave-yes')) T.click('sig-leave-yes');
+T.expect(!/data-dismissible="ws-sheet-close"/.test(T.html()), 'and it does not open by itself a second time');
+T.click('ws-sheet', { k: 'about' }); T.input('ws-f-title', 'No water upstairs'); T.input('ws-f-story', 'The tap upstairs gives nothing since Monday.'); T.click('ws-about-set');
+T.expect(/\nstory: The tap upstairs gives nothing since Monday\./.test(lines(T)) && /data-act="ws-play"[^>]*>Try it</.test(T.html()) && /data-act="ws-check">Save or share</.test(T.html()), 'with a story the board offers Try it and Save or share');
+T.sane('a finished job on the board');
+T.click('ws-check');
+T.expect(/is a fair job/.test(T.html()) && /data-act="ws-save"/.test(T.html()), 'Save or share opens the check with its ways out');
+T.click('fit-tab', { view: 'write', tab: 'text' });
+for (let i = 0; i < 2; i++) T.click('wb-undo');
+T.expect(lines(T) === pre, 'Undo takes the story and the fault back too');
 
 // A line too long for the board is refused in the reader's words and not kept; a board stops at 24 parts.
 {
