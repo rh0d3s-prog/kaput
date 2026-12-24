@@ -12,7 +12,7 @@ let T = H.boot({ hash: 'write', ext });
 const st = () => T.sandbox.__ws.state();
 T.click('ws-scratch');
 let h = T.html();
-T.expect((h.match(/data-act="wb-put"/g) || []).length === 11 && /data-act="wb-undo" disabled/.test(h), 'an empty board shows eleven parts to tap, and Undo with nothing to undo');
+T.expect((h.match(/data-act="wb-put"/g) || []).length === 13 && /data-act="wb-undo" disabled/.test(h), 'an empty board shows thirteen parts to tap, and Undo with nothing to undo');
 T.expect(/class="wb-chip first" data-act="wb-put" data-k="power source"/.test(h), 'Supply is marked as the place to start');
 T.sane('empty board with the parts row');
 
@@ -31,7 +31,7 @@ put(T, 'fuse');
 T.expect(/\n  Fuse = fuse, fed by Switch\n/.test(lines(T)), 'a fuse goes on');
 T.click('wb-undo');
 T.expect(lines(T) === before, 'Undo takes the last part off again');
-for (const bad of ['__proto__', 'constructor', 'needs both', '', 'light<script>']) { put(T, bad); T.expect(lines(T) === before, 'a part that is not in the row changes nothing: ' + JSON.stringify(bad)); }
+for (const bad of ['__proto__', 'constructor', 'unit', '', 'light<script>']) { put(T, bad); T.expect(lines(T) === before, 'a part that is not in the row changes nothing: ' + JSON.stringify(bad)); }
 
 // Build from here: the mark moves, and the next part branches off that part.
 T.click('wb-sel', { s: 'p1' });
@@ -97,6 +97,104 @@ for (const bad of [7, 'text', [], { text: 9 }, { text: 'x'.repeat(400000) }, nul
   T4.expect(typeof t === 'string' && t.length < 300000 && !/<script>alert/.test(T4.html()), 'a damaged kept board does no harm: ' + JSON.stringify(bad).slice(0, 40));
   T4.sane('start, damaged kept board');
   T4.click('fit-tab', { view: 'write', tab: 'text' }); T4.sane('board, damaged kept board');
+}
+
+// v95: drop a part on a part, connect two parts, the name first.
+{
+  const T6 = H.boot({ hash: 'write', ext });
+  const txt = () => T6.sandbox.__ws.state().text, say = () => (T6.els.toast && T6.els.toast.textContent) || '';
+  T6.click('ws-scratch');
+  for (const k of ['wire', 'switch (on)', 'light']) T6.click('wb-put', { k });
+  // parts: p0 Supply, p1 Wire, p2 Switch, p3 Light
+  T6.click('wb-put', { k: 'fuse', on: 'p0' });
+  T6.expect(/\n  Fuse = fuse, fed by Supply\n/.test(txt()), 'a part dropped on a part goes after that part');
+  T6.click('wb-put', { k: 'motor', on: 'p3' });
+  T6.expect(/\n  Motor = motor, fed by Fuse\n/.test(txt()), 'dropped on a light, which ends its line, it goes after the marked part instead');
+  for (const bad of ['p99', 'x', '__proto__', 'p-1']) { const b = txt(); T6.click('wb-put', { k: 'gauge', on: bad }); T6.expect(/Gauge[^\n]* = gauge, fed by Fuse\n/.test(txt()) && txt() !== b, 'a drop target that is no part falls back to the marked one: ' + bad); T6.click('wb-undo'); }
+  const idx = n => { const m = new RegExp('data-act="wb-sel" data-s="p(\\d+)"[^>]*aria-label="' + n + ',').exec(T6.html()) || new RegExp('aria-label="' + n + ',[^>]*data-s="p(\\d+)"').exec(T6.html()); return m ? 'p' + m[1] : ''; };
+  T6.expect(idx('Supply') && idx('Light') && idx('Fuse'), 'the parts are found on the board');
+  // connect: a one-feed part moves to the new feed
+  T6.click('wb-link', { a: idx('Fuse'), b: idx('Light') });
+  T6.expect(/\n  Light = light, fed by Fuse\n/.test(txt()) && /Light is fed by Fuse now/.test(say()), 'dragging Fuse onto Light moves the light onto the fuse');
+  T6.click('wb-link', { a: idx('Fuse'), b: idx('Light') });
+  T6.expect(/already feeds/.test(say()), 'connecting them again says they already are');
+  let b0 = txt();
+  T6.click('wb-link', { a: idx('Light'), b: idx('Fuse') });
+  T6.expect(txt() === b0 && /ends its line/.test(say()), 'a light cannot feed another part, in words');
+  T6.click('wb-link', { a: idx('Fuse'), b: idx('Supply') });
+  T6.expect(txt() === b0 && /where it starts/.test(say()), 'nothing feeds a supply, in words');
+  T6.click('wb-link', { a: idx('Switch'), b: idx('Wire') });
+  T6.expect(txt() === b0 && /circle/.test(say()), 'a circle is refused with the reason and nothing changes');
+  for (const bad of [['p99', 'p1'], ['', ''], ['__proto__', 'p1'], ['p1', 'p1']]) { T6.click('wb-link', { a: bad[0], b: bad[1] }); T6.expect(txt() === b0, 'a connection that names no two parts changes nothing: ' + bad.join('>')); }
+  // a part that joins feeds takes a second one
+  T6.click('wb-put', { k: 'needs both', on: idx('Switch') });
+  T6.expect(/\n  Both = needs both, fed by Switch\n/.test(txt()), 'Both goes on with its first feed');
+  T6.click('wb-link', { a: idx('Fuse'), b: idx('Both') });
+  T6.expect(/\n  Both = needs both, fed by Switch, Fuse\n/.test(txt()) && /fed by Fuse too/.test(say()), 'a second part dragged onto it becomes its second feed');
+  T6.sane('a board with a join');
+  T6.click('wb-undo');
+  T6.expect(/\n  Both = needs both, fed by Switch\n/.test(txt()), 'Undo takes the connection back');
+  // the name first
+  T6.click('wb-sel', { s: idx('Fuse') });
+  const sh = T6.html().slice(T6.html().indexOf('data-dismissible="wb-unpick"'));
+  T6.expect(sh.indexOf('id="wb-label"') >= 0 && sh.indexOf('id="wb-label"') < sh.indexOf('rx-faults'), 'a tapped part shows its name first, then the ways to break it');
+  T6.input('wb-label', 'Main fuse'); T6.click('wb-rename');
+  T6.expect(/\n  Main fuse = fuse, fed by Supply\n/.test(txt()) && /fed by Main fuse/.test(txt()), 'renaming it renames it everywhere it feeds');
+  // a line with a note keeps its note when it is rewired
+  T6.click('wb-unpick'); T6.click('wb-view', { v: 'text' });
+  T6.input('ws-text', txt().replace('  Light = light, fed by Main fuse', '  Light = light, fed by Main fuse -- over the bench'));
+  T6.click('wb-view', { v: 'board' });
+  T6.click('wb-link', { a: idx('Wire'), b: idx('Light') });
+  T6.expect(/\n  Light = light, fed by Wire -- over the bench\n/.test(txt()), 'rewiring a line keeps the note after it');
+}
+
+// v96: before a part, back to the row, a connection off again, and the shop's own words.
+{
+  const T7 = H.boot({ hash: 'write', ext });
+  const txt = () => T7.sandbox.__ws.state().text, say = () => (T7.els.toast && T7.els.toast.textContent) || '';
+  T7.click('ws-scratch');
+  for (const k of ['wire', 'light']) T7.click('wb-put', { k });   // p0 Supply, p1 Wire, p2 Light
+  T7.click('wb-put', { k: 'switch (on)', on: 'p2', side: 'before' });
+  T7.expect(/\n  Light = light, fed by Switch\n/.test(txt()) && /\n  Switch = switch \(on\), fed by Wire\n/.test(txt()), 'a part dropped on the near side of the light goes into the line before it');
+  T7.sane('a part put in before another');
+  let b = txt();
+  T7.click('wb-put', { k: 'gauge', on: 'p2', side: 'before' });
+  T7.expect(txt() === b && /ends a line/.test(say()), 'a gauge cannot go in front of a part, in words');
+  T7.click('wb-put', { k: 'fuse', on: 'p0', side: 'before' });
+  T7.expect(/\n  Fuse = fuse, fed by Supply\n/.test(txt()), 'nothing goes before a supply: it goes after it');
+  T7.click('wb-undo');
+  // back to the row
+  const at = n => { const m = new RegExp('aria-label="' + n + ',[^>]*data-s="p(\\d+)"').exec(T7.html()) || new RegExp('data-s="p(\\d+)"[^>]*aria-label="' + n + ',').exec(T7.html()); return m ? 'p' + m[1] : ''; };
+  b = txt();
+  T7.click('wb-bin', { s: at('Wire') });
+  T7.expect(txt() === b && /Wire feeds another part/.test(say()) && !/in the text/.test(say()), 'a part that feeds another is not taken out, and the reason does not send anyone to the text');
+  T7.click('wb-bin', { s: at('Light') });
+  T7.expect(!/Light = light/.test(txt()) && /Took out Light/.test(say()), 'a part at the end of a line, dragged back to the row, is taken out');
+  T7.click('wb-undo');
+  T7.expect(txt() === b, 'and Undo puts it back');
+  for (const bad of ['p99', '', '__proto__']) { T7.click('wb-bin', { s: bad }); T7.expect(txt() === b, 'taking out no part changes nothing: ' + JSON.stringify(bad)); }
+  // a connection off again
+  T7.click('wb-put', { k: 'either', on: at('Wire') });
+  T7.click('wb-link', { a: at('Switch'), b: at('Either') });
+  T7.expect(/\n  Either = either, fed by Wire, Switch\n/.test(txt()), 'Either takes a second feed');
+  T7.click('wb-link', { a: at('Switch'), b: at('Either') });
+  T7.expect(/\n  Either = either, fed by Wire\n/.test(txt()) && /no longer feeds/.test(say()), 'dragged on again, that connection comes off');
+  T7.click('wb-link', { a: at('Wire'), b: at('Either') });
+  T7.expect(/\n  Either = either, fed by Wire\n/.test(txt()) && /already feeds/.test(say()), 'its last feed stays');
+}
+{
+  // The player's shop names the parts.
+  const T8 = H.boot({ hash: 'write', ext, store: { 'kaput.v1': JSON.stringify({ sound: false, x: { shop: { id: 'plumbing' }, shell: { seen: 1 } } }) } });
+  const txt = () => T8.sandbox.__ws.state().text;
+  T8.click('ws-scratch');
+  if (/\nshop: Home plumbing\n/.test(txt())) {
+    T8.expect(/aria-label="Pipe"/.test(T8.html()) && /aria-label="Valve"/.test(T8.html()), 'in the plumbing shop the row offers a pipe and a valve');
+    T8.click('wb-put', { k: 'wire' }); T8.click('wb-put', { k: 'switch (on)' }); T8.click('wb-put', { k: 'light' });
+    T8.expect(!/data-k="motor"/.test(T8.html()) && /data-k="light" aria-label="Outlet"/.test(T8.html()), 'a shop with one word for what the customer sees has one part for it');
+    const b8 = txt(); T8.click('wb-put', { k: 'motor' }); T8.expect(txt() === b8, 'and the part it leaves out cannot be placed');
+    T8.expect(/\n  Source = power source\n  Pipe = wire, fed by Source\n  Valve = switch \(on\), fed by Pipe\n  Outlet = light, fed by Valve\n/.test(txt()), 'and the parts placed are named Source, Pipe, Valve, Outlet');
+    T8.sane('a plumbing board');
+  } else T8.expect(false, 'the plumbing shop should set the shop line: ' + JSON.stringify(txt().slice(0, 60)));
 }
 
 // JSON and whole machines are edited as text: no parts row there.

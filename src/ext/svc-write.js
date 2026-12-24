@@ -352,7 +352,14 @@ ACT['ws-replace-yes'] = function () {
   wsSetText(p.text); wsTab('text'); render();
   if (p.note) toast(p.note);
 };
-ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(WS_BLANK, 'An empty board. Tap a part to place it.'); };
+// An empty board starts in the player's own shop when the text form knows it (v96), so its parts look and are named
+// as that shop's.
+function wsBlank() {
+  var p = typeof shellShop === 'function' && typeof shellShopOf === 'function' ? shellShopOf(shellShop()) : null, n = p && typeof p.name === 'string' ? p.name : '';
+  var ok = n && Object.keys(WSK.SKIN_SHOP).some(function (k) { return WSK.SKIN_SHOP[k] === n; });
+  return ok ? WS_BLANK.replace('shop: ', 'shop: ' + n) : WS_BLANK;
+}
+ACT['ws-scratch'] = function () { wsState().view = 'board'; wsLoad(wsBlank(), 'An empty board. Tap a part to place it.'); };
 ACT['ws-paste'] = function () { wsState().view = 'text'; wsTab('text'); render(); var t = document.getElementById('ws-text'); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } };
 function wsFocus(id) { var t = document.getElementById(id); if (t && t.focus) { try { t.focus(); } catch (e) { /* not focusable here */ } } }
 // A shop's template: a working system, opened on the board so the next step (break a part) is in front of the player.

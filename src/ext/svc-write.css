@@ -102,8 +102,11 @@
 }
 
 /* The parts row under the board (v94): two rows of six, a picture over a word. */
-.wb-pal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem; flex: 0 0 auto; }
-.wb-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 46px; padding: .12rem .1rem .18rem; border: 1.5px solid var(--line, #c9d3ea); border-radius: 10px; background: var(--card, #fff); color: var(--ink); font: inherit; font-size: .6rem; letter-spacing: -.01em; font-weight: 700; line-height: 1.1; cursor: pointer; touch-action: manipulation; }
+.wb-pal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; flex: 0 0 auto; }
+.wb-chip, .wb-board svg { touch-action: none; }
+.wb-ghost { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; padding: .3rem .6rem; border-radius: 999px; background: var(--ink); color: var(--paper, #fff); font-size: .8rem; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+.wb-board [data-drop] { filter: drop-shadow(0 0 4px #1e9e5a) drop-shadow(0 0 2px #1e9e5a); }
+.wb-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 46px; padding: .12rem .1rem .18rem; border: 1.5px solid var(--line, #c9d3ea); border-radius: 10px; background: var(--card, #fff); color: var(--ink); font: inherit; font-size: .56rem; letter-spacing: -.02em; font-weight: 700; line-height: 1.1; cursor: grab; }
 .wb-chip:active { transform: scale(.94); }
 .wb-chip[disabled] { opacity: .4; cursor: default; }
 .wb-chip.first { border-color: var(--hot); box-shadow: 0 0 0 2px var(--hot); }
@@ -112,4 +115,4 @@
 .wb-ic { width: 34px; height: 26px; flex: 0 0 auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wb-board [data-cur] { filter: drop-shadow(0 0 3px var(--hot)) drop-shadow(0 0 1px var(--hot)); }
 .ws-draft { display: flex; gap: .6rem; align-items: center; justify-content: space-between; border-left: 3px solid var(--hot); padding-left: .65rem; }
-@media (min-width: 900px) { .wb-pal { grid-template-columns: repeat(12, minmax(0, 1fr)); } .wb-chip { font-size: .72rem; min-height: 54px; } }
+@media (min-width: 900px) { .wb-pal { grid-template-columns: repeat(14, minmax(0, 1fr)); } .wb-chip { font-size: .72rem; min-height: 54px; } }

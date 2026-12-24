@@ -78,7 +78,7 @@ function wbNext(st, pv) {
   if (pv.kind === 'bad') return ['<b>One line needs fixing.</b> ' + esc(pv.err.slice(0, 220)), b('wb-view', '', 'Show the text').replace('data-act="wb-view"', 'data-act="wb-view" data-v="text"')];
   if (pv.kind === 'json' || pv.kind === 'tree') return ['', ''];
   if (!wbSees(pv.rig)) return ['<b>Add something the customer can see:</b> tap a light, a motor or a gauge. That is how a player notices the fault.', ''];
-  if (pv.fault < 0) return ['<b>Now break something.</b> Tap the part you want to be the fault.', ''];
+  if (pv.fault < 0) return ['<b>Now break something.</b> Tap the part you want to be the fault. Drag one part onto another to connect them.', ''];
   var r = wsRes(st);
   if (r && r.ok) {
     var v = r.v, warn = v.par <= 1 ? ' It is very easy: try breaking a part further from what the customer sees.' : v.par > 10 ? ' It is long: try a part nearer the outputs.' : '';
@@ -99,12 +99,35 @@ function wbBoardInner(st) {
   }
   var say = pv.kind === 'json' ? 'This scenario is JSON. Edit it in the text view.'
     : pv.kind === 'tree' ? 'A whole machine of ' + pv.boards + ' boards, with units inside. Machines are edited in the text view; Check and play shows how it plays.'
-    : pv.kind === 'empty' ? 'Your board is empty. Tap a part below and it appears here.'
+    : pv.kind === 'empty' ? 'Your board is empty. Tap a part below, or drag it up here.'
     : pv.kind === 'thin' ? 'The supply is in. Tap what it feeds: a wire or a switch.'
     : 'The board cannot be drawn until that line is fixed.';
   return '<p class="wb-empty">' + say + '</p>';
 }
-function wbSkin(st) { var pv = wbPreview(st); return pv.rig && wbOwn(SKIN_LABEL, pv.rig.skin) ? pv.rig.skin : 'electric'; }
+function wbSkin(st) {
+  var pv = wbPreview(st);
+  if (pv.rig && wbOwn(SKIN_LABEL, pv.rig.skin)) return pv.rig.skin;
+  // No board yet: the shop line already says whose parts these are.
+  var m = /^shop:[ \t]*(.+)$/im.exec(st.text), want = m ? m[1].trim().toLowerCase() : '', sk = '';
+  if (want) Object.keys(WSK.SKIN_SHOP).forEach(function (k) { if (!sk && WSK.SKIN_SHOP[k].toLowerCase() === want && wbOwn(SKIN_LABEL, k)) sk = k; });
+  return sk || 'electric';
+}
+// What this shop calls a part of the row (a pipe, a valve), when it has a short plain word for it; else the row's own.
+function wbWord(sk, P) {
+  if (sk === 'electric') return P[1];
+  var w = '';
+  try { w = String(KS.typeName(sk, P[2]) || ''); } catch (e) { w = ''; }
+  // What the customer sees has two parts in the row; a shop that names two things (Motor or lamp) names one each,
+  // and a shop with one word for it (Outlet, Dish) has one part there (wbPalette leaves the second out).
+  if (P[2] === 'load') {
+    var two = w.split(/\s*,\s*|\s+or\s+/).filter(Boolean);
+    w = two.length > 1 ? two[P[0] === 'motor' ? 0 : 1] : P[0] === 'motor' ? '' : w;
+    if (two.length > 1 && /^(light|lamp)$/i.test(two[0])) w = two[P[0] === 'motor' ? 1 : 0];
+    w = w ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+    if (!w) return P[0] === 'motor' && two.length === 1 ? '' : P[1];
+  }
+  return w && w.length <= 16 && !/[=,;|:<>&]/.test(w) && !/ or /.test(w) ? w : P[1];
+}
 function wbToggle(st) {
   var v = wbView(st);
   return '<div class="wb-seg" role="group" aria-label="How to edit">' +
@@ -138,6 +161,8 @@ function wbLiveSoon() {
 /* ---------- the part sheet ---------- */
 function wbPartSheet(st) {
   var pv = wbPreview(st), p = pv.rig.parts[st.wbSel], i = st.wbSel, sk = pv.rig.skin, h = '';
+  h += '<div class="field bm-rename"><label for="wb-label">Its name</label><span class="bm-rename-row"><input id="wb-label" maxlength="16" value="' + esc(typeof st.wbLab === 'string' ? st.wbLab : p.n) + '">' +
+    '<button class="btn small" data-act="wb-rename">Rename</button></span></div>';
   var list = wbFaults(st, pv, i);
   if (list.length) {
     h += '<p class="muted wb-sub">Break it one way. Par is the fewest tests that prove it.</p><div class="rx-faults" role="group" aria-label="Ways it can fail">';
@@ -147,8 +172,6 @@ function wbPartSheet(st) {
     });
     h += '</div>';
   } else h += '<p class="muted">This part cannot be the fault.</p>';
-  h += '<div class="field bm-rename"><label for="wb-label">Its name</label><span class="bm-rename-row"><input id="wb-label" maxlength="16" value="' + esc(typeof st.wbLab === 'string' ? st.wbLab : p.n) + '">' +
-    '<button class="btn small" data-act="wb-rename">Rename</button></span></div>';
   if (p.t === 'switch') h += '<div class="bm-port"><b>Starts ' + (p.on ? 'on' : 'off') + '</b> <button class="btn small" data-act="wb-switch">Start it ' + (p.on ? 'off' : 'on') + '</button></div>';
   h += '<div class="actions wb-part-acts">' + (wbEnd(p) ? '' : '<button class="btn small tool" data-act="wb-here">Build from here</button>') + '<button class="btn small" data-act="wb-after">Add a part after it</button><button class="btn small quiet" data-act="wb-drop">Take it out</button></div>';
   return fitSheet('wb-unpick', sigPN(pv.rig, p.n), h, 'bm-block-sheet rx-part-sheet wb-part-sheet');
@@ -170,7 +193,11 @@ function wsRenamePart(text, from, to) {
   return String(text).split('\n').map(function (ln) {
     if (!/^\s+\S/.test(ln) && !/^(fault|box\s[^:]*|in|out):/i.test(ln)) return ln;
     var dd = ln.indexOf(' -- '), head = dd >= 0 ? ln.slice(0, dd) : ln, tail = dd >= 0 ? ln.slice(dd) : '';
-    return head.replace(re, function (all, pre) { return pre + to; }) + tail;
+    // On a part's own line the words that say what it is are left alone (v95): a fuse called Fuse stays a fuse.
+    var sub = function (s) { return s.replace(re, function (all, pre) { return pre + to; }); }, eq = /^\s+\S/.test(head) ? head.indexOf('=') : -1;
+    if (eq < 0) return sub(head) + tail;
+    var after = head.slice(eq + 1), k = after.search(/,\s*fed by\b|;/i), kind = k < 0 ? after : after.slice(0, k), rest = k < 0 ? '' : after.slice(k);
+    return sub(head.slice(0, eq + 1)).replace(/=$/, '') + '=' + kind + sub(rest) + tail;
   }).join('\n');
 }
 // The line of the part called name: its index, or -1.
@@ -274,7 +301,7 @@ ACT['wb-drop'] = function () {
    Build from here. Something the customer sees (a light, a motor, a gauge) ends a line, so the mark stays where it
    was and three taps give three lights on one wire. Every tap is still a whole line of the text. */
 var WB_PAL = [['power source', 'Supply', 'supply'], ['wire', 'Wire', 'wire'], ['switch (on)', 'Switch', 'switch'], ['fuse', 'Fuse', 'fuse'], ['relay', 'Relay', 'buffer'], ['regulator', 'Regulator', 'regulator'],
-  ['filter', 'Filter', 'filter'], ['sensor', 'Sensor', 'sensor'], ['light', 'Light', 'load'], ['motor', 'Motor', 'load'], ['gauge', 'Gauge', 'meter']];
+  ['filter', 'Filter', 'filter'], ['sensor', 'Sensor', 'sensor'], ['needs both', 'Both', 'and'], ['either', 'Either', 'or'], ['light', 'Light', 'load'], ['motor', 'Motor', 'load'], ['gauge', 'Gauge', 'meter']];
 var WB_HIST = 30;
 function wbEnd(p) { return !!p && (p.t === 'load' || p.t === 'meter'); }
 // The words after "=" on a part's line say it ends a line (what the reader takes as a load or a gauge).
@@ -307,9 +334,10 @@ function wbPalette(st, pv) {
   var sk = wbSkin(st), cur = wbCurName(st, st.text), n = Array.isArray(st.hist) ? st.hist.length : 0;
   var h = '<div class="wb-pal" role="group" aria-label="Parts. Tap one to put it on the board' + (cur ? ', after ' + esc(cur) : '') + '">';
   WB_PAL.forEach(function (p) {
+    if (!wbWord(sk, p)) return;
     var ic = '';
     try { ic = sigPartIcon(p[2], true, 0, sk, { n: p[1], t: p[2], on: 1, i: [] }) || ''; } catch (e) { ic = ''; }
-    h += '<button class="wb-chip' + (!cur && p[0] === 'power source' ? ' first' : '') + '" data-act="wb-put" data-k="' + p[0] + '"><svg class="wb-ic" viewBox="-24 -20 48 40" aria-hidden="true">' + ic + '</svg><span>' + p[1] + '</span></button>';
+    h += '<button class="wb-chip' + (!cur && p[0] === 'power source' ? ' first' : '') + '" data-act="wb-put" data-k="' + p[0] + '" aria-label="' + esc(wbWord(sk, p)) + '"><svg class="wb-ic" viewBox="-24 -20 48 40" aria-hidden="true">' + ic + '</svg><span>' + esc(wbWord(sk, p).length <= 9 ? wbWord(sk, p) : p[1]) + '</span></button>';
   });
   return h + '<button class="wb-chip wb-undo" data-act="wb-undo"' + (n ? '' : ' disabled') + '><svg class="wb-ic" viewBox="-24 -20 48 40" aria-hidden="true"><path class="gl" d="M-8 -8 L-15 -1 L-8 6 M-15 -1 H6 A9 9 0 0 1 6 15 H-4"/></svg><span>Undo</span></button></div>';
 }
@@ -317,12 +345,25 @@ ACT['wb-put'] = function (el) {
   var st = wsState(), k = el && el.getAttribute('data-k'), P = WB_PAL.filter(function (p) { return p[0] === k; })[0], pv0 = wbPreview(st);
   if (!P || pv0.kind === 'json' || pv0.kind === 'tree') return;
   var before = st.text, text = st.text.trim() ? st.text : WS_BLANK, names = wsNames(text), supply = P[0] === 'power source';
+  // Dropped on a part (data-on, v95): it goes after that one.
+  var on = /^p(\d+)$/.exec(String(el.getAttribute('data-on') || '')), tp = on && pv0.kind === 'rig' ? pv0.rig.parts[Number(on[1])] : null;
+  if (tp && !wbEnd(tp)) st.wbCur = tp.n;
   if (names.length >= 24) { toast('That is a full board. Take a part out, or make a unit of some in the text view.'); return; }
   // Nothing on the board yet: whatever was tapped, the line starts at a supply.
-  if (!supply && !names.length) { text = wsAddPart(text, '  Supply = power source'); names = wsNames(text); st.wbCur = 'Supply'; }
-  var feed = supply ? '' : wbCurName(st, text), name = wbFreeName(names, P[1]);
+  var sk = wbSkin(st), sup0 = wbWord(sk, WB_PAL[0]);
+  if (!wbWord(sk, P)) return;
+  if (!supply && !names.length) { text = wsAddPart(text, '  ' + sup0 + ' = power source'); names = wsNames(text); st.wbCur = sup0; }
+  var feed = supply ? '' : wbCurName(st, text), name = wbFreeName(names, wbWord(sk, P));
+  // Dropped on the near side of a part (data-side before, v96): it goes into the line just before that part.
+  var into = '';
+  if (!supply && tp && el.getAttribute('data-side') === 'before' && tp.t !== 'supply' && tp.t !== 'clock') {
+    var L0 = text.split('\n'), a0 = wsPartLine(L0, tp.n), s0 = a0 >= 0 ? wsFeedSpan(L0[a0]) : null;
+    if (P[2] === 'load' || P[2] === 'meter') { toast(P[1] + ' ends a line, so it cannot go in front of ' + tp.n + '.'); return; }
+    if (s0 && s0.list.length === 1 && names.indexOf(s0.list[0]) >= 0) { feed = s0.list[0]; into = tp.n; }
+  }
   if (!supply && !feed) { toast('Tap Supply first: every line starts at one.'); return; }
   text = wsAddPart(text, '  ' + name + ' = ' + P[0] + (feed ? ', fed by ' + feed : ''));
+  if (into) text = wsSetFeeds(text, into, [name]);
   st.hist = (Array.isArray(st.hist) ? st.hist : []).slice(-(WB_HIST - 1)).concat([before]);
   wsSetText(text);
   if (wbPreview(st).kind === 'bad') {   // a line the reader refuses is taken back, with its reason
@@ -353,4 +394,139 @@ ACT['wb-here'] = function () {
   st.wbCur = p.n; st.wbSel = -1; st.wbLab = null;
   render();
   toast('The next part you tap goes after ' + p.n + '.');
+};
+/* ---------- drag, drop and connect (v95) ----------
+   The owner (2026-12-24): a simple make-your-own where they drag and drop, connect things and label them.
+     - drag a part from the row onto the board: dropped on a part it goes after that part, anywhere else after the
+       marked one (a tap still does that)
+     - drag one part of the board onto another: the first now feeds the second. A part that joins feeds (Both,
+       Either) takes it as one more feed; any other part has one feed, so it is moved to the new one
+     - tap a part: its name is the first thing on its sheet
+   The drag is a layer over the same two actions a test can press: wb-put (data-on) and wb-link (data-a, data-b). */
+// The feeds a part's line names: { s, e, list } (where the list sits in the line), or null when it has none.
+function wsFeedSpan(ln) {
+  var m = /,\s*fed by\s+/i.exec(ln);
+  if (!m) return null;
+  var s = m.index + m[0].length, e = ln.length;
+  [/;/, / -- /, /\s{6,}\S/].forEach(function (re) { var k = ln.slice(s).search(re); if (k >= 0 && s + k < e) e = s + k; });
+  return { s: s, e: e, list: ln.slice(s, e).split(/\s*,\s*|\s+and\s+/i).map(function (x) { return x.trim(); }).filter(Boolean) };
+}
+function wsSetFeeds(text, name, list) {
+  var L = String(text).split('\n'), at = wsPartLine(L, name);
+  if (at < 0) return text;
+  var ln = L[at], sp = wsFeedSpan(ln);
+  if (sp) L[at] = ln.slice(0, sp.s) + list.join(', ') + ln.slice(sp.e);
+  else {
+    var cut = ln.length;
+    [/;/, / -- /].forEach(function (re) { var k = ln.search(re); if (k >= 0 && k < cut) cut = k; });
+    L[at] = ln.slice(0, cut).replace(/\s+$/, '') + ', fed by ' + list.join(', ') + ln.slice(cut);
+  }
+  return L.join('\n');
+}
+var WB_JOINS = { and: 1, or: 1, nand: 1, nor: 1, xor: 1 };
+ACT['wb-link'] = function (el) {
+  var st = wsState(), pv = wbPreview(st);
+  if (pv.kind !== 'rig' || !el) return;
+  var ma = /^p(\d+)$/.exec(String(el.getAttribute('data-a') || '')), mb = /^p(\d+)$/.exec(String(el.getAttribute('data-b') || ''));
+  var A = ma ? pv.rig.parts[Number(ma[1])] : null, B = mb ? pv.rig.parts[Number(mb[1])] : null;
+  if (!A || !B || A === B) return;
+  if (wbEnd(A)) { toast(A.n + ' ends its line: it cannot feed another part. Drag from the part before it.'); return; }
+  if (B.t === 'supply' || B.t === 'clock') { toast(B.n + ' is where it starts. Nothing feeds it.'); return; }
+  var L = String(st.text).split('\n'), at = wsPartLine(L, B.n), sp = at >= 0 ? wsFeedSpan(L[at]) : null, have = sp ? sp.list : [];
+  if (at < 0) return;
+  if (have.some(function (n) { return n.toLowerCase() === A.n.toLowerCase(); })) {
+    // Dragged again onto a join with another feed left: that connection comes off (v96).
+    if (!(wbOwn(WB_JOINS, B.t) && have.length > 1)) { toast(A.n + ' already feeds ' + B.n + '.'); return; }
+    wbPush(st);
+    wsSetText(wsSetFeeds(st.text, B.n, have.filter(function (n) { return n.toLowerCase() !== A.n.toLowerCase(); })));
+    st.wbSel = -1; render();
+    toast(A.n + ' no longer feeds ' + B.n + '.');
+    return;
+  }
+  var join = wbOwn(WB_JOINS, B.t) && have.length < 3, before = st.text;
+  wbPush(st);
+  wsSetText(wsSetFeeds(st.text, B.n, join ? have.concat([A.n]) : [A.n]));
+  var now = wbPreview(st);
+  if (now.kind !== 'rig') {   // a circle, or a line the reader refuses: taken back, with the reason
+    var why = now.err;
+    st.hist.pop(); wsSetText(before); render();
+    toast(why ? String(why).slice(0, 200) : 'Those two cannot be connected that way.');
+    return;
+  }
+  st.wbSel = -1; st.sheet = '';
+  try { sfx.flip(); } catch (e) { /* no sound here */ }
+  render();
+  toast(join ? B.n + ' is fed by ' + A.n + ' too now.' : B.n + ' is fed by ' + A.n + ' now.');
+};
+var wbDrag = null, wbDragEnd = 0;
+function wbFake(o) { return { getAttribute: function (k) { return wbOwn(o, k) ? o[k] : null; } }; }
+function wbDragTarget(x, y) {
+  var e = document.elementFromPoint ? document.elementFromPoint(x, y) : null, part = e && e.closest ? e.closest('.wb-board [data-act="wb-sel"]') : null, side = 'after';
+  if (part && part.getBoundingClientRect) { var r = part.getBoundingClientRect(); if (x < r.left + r.width * 0.42) side = 'before'; }
+  return { part: part, side: side, board: !!(e && e.closest && e.closest('.wb-board')), row: !!(e && e.closest && e.closest('.wb-pal')) };
+}
+function wbPartWord(el) { return String(el && el.getAttribute('aria-label') || '').split(',')[0]; }
+function wbDragStop() {
+  var d = wbDrag;
+  wbDrag = null;
+  if (!d) return null;
+  if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  if (d.over && d.over.removeAttribute) d.over.removeAttribute('data-drop');
+  return d;
+}
+if (typeof document !== 'undefined' && document.addEventListener && document.createElement) {
+  document.addEventListener('pointerdown', function (ev) {
+    if (app.screen !== 'write' || ev.button > 0 || !ev.target || !ev.target.closest) return;
+    var t = ev.target.closest('.wb-chip[data-act="wb-put"], .wb-board [data-act="wb-sel"]');
+    wbDragStop();
+    if (t) wbDrag = { el: t, chip: t.getAttribute('data-act') === 'wb-put', x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, ghost: null, over: null };
+  });
+  document.addEventListener('pointermove', function (ev) {
+    var d = wbDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    if (!d.on) {
+      if (Math.abs(ev.clientX - d.x) + Math.abs(ev.clientY - d.y) < 12) return;
+      d.on = true;
+      d.ghost = document.createElement('div');
+      d.ghost.className = 'wb-ghost';
+      d.word = wbPartWord(d.el) || (d.el.textContent || '').trim();
+      document.body.appendChild(d.ghost);
+    }
+    d.ghost.style.transform = 'translate(' + Math.round(ev.clientX) + 'px,' + Math.round(ev.clientY) + 'px) translate(-50%, -130%)';
+    var tg = wbDragTarget(ev.clientX, ev.clientY), o = tg.part;
+    if (o === d.el) o = null;
+    // The tag under the finger says what letting go will do.
+    var say = d.word;
+    if (d.chip && o) say = d.word + (tg.side === 'before' && !/supply/.test(String(o.getAttribute('aria-label'))) ? ' before ' : ' after ') + wbPartWord(o);
+    else if (!d.chip && o) say = d.word + ' feeds ' + wbPartWord(o);
+    else if (!d.chip && tg.row) say = 'Take out ' + d.word;
+    if (d.ghost.textContent !== say) d.ghost.textContent = say;
+    if (o !== d.over) { if (d.over) d.over.removeAttribute('data-drop'); if (o) o.setAttribute('data-drop', '1'); d.over = o; }
+  });
+  document.addEventListener('pointerup', function (ev) {
+    var d = wbDrag;
+    if (!d || ev.pointerId !== d.id) return;
+    wbDragStop();
+    if (!d.on) return;
+    wbDragEnd = Date.now();
+    var t = wbDragTarget(ev.clientX, ev.clientY), s = t.part && t.part !== d.el ? t.part.getAttribute('data-s') : '';
+    if (d.chip) { if (t.board) ACT['wb-put'](wbFake({ 'data-k': d.el.getAttribute('data-k'), 'data-on': s || '', 'data-side': s ? t.side : '' })); }
+    else if (s) ACT['wb-link'](wbFake({ 'data-a': d.el.getAttribute('data-s'), 'data-b': s }));
+    else if (t.row) ACT['wb-bin'](wbFake({ 'data-s': d.el.getAttribute('data-s') }));
+  });
+  document.addEventListener('pointercancel', function () { wbDragStop(); });
+  // The click a finished drag leaves behind must not also tap what is under it.
+  document.addEventListener('click', function (ev) { if (Date.now() - wbDragEnd < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+}
+// A part dragged off the board onto the parts row is taken out (v96), under the same rule as Take it out.
+ACT['wb-bin'] = function (el) {
+  var st = wsState(), pv = wbPreview(st), m = /^p(\d+)$/.exec(String(el && el.getAttribute('data-s') || '')), p = m && pv.kind === 'rig' ? pv.rig.parts[Number(m[1])] : null;
+  if (!p) return;
+  var r = wsDropPart(st.text, p.n);
+  if (!r.ok) { toast(r.why.replace(' Change that line in the text first.', ' Take out what it feeds first, or connect that to another part.')); return; }
+  wbPush(st);
+  wsSetText(r.text); st.wbSel = -1; st.wbLab = null;
+  try { sfx.swap(); } catch (e) { /* no sound here */ }
+  render();
+  toast('Took out ' + r.name + '.');
 };
