@@ -219,4 +219,63 @@ for (const dlive of [null, 7, 'x', [], {}, { key: 5, acts: [] }, { key: '<b>', a
   const keys = Object.keys(Y.saved().x.blive || {});
   Y.expect(keys.length <= 500 && keys.length > 40 && keys.includes('garage/g-lamp') && keys.includes('garage/g-crank'), 'at most five hundred benches are kept, the one just played among them: ' + keys.length);
 }
+// ---- a deep system keeps its bench too (v91): the level engine's action list, moves between boards included ----
+{
+  const L = require('../src/levels.js'), SC2 = require('../src/signal-content.js');
+  require('../src/sigpacks/9-pc.js');
+  const pj = SC2.sets().find(s => s.id === 'pc').jobs.find(j => j.id === 'pc-restart');
+  const v = L.validate(pj.tree, 200000), NAMES = v.T.B.map(b => b.name);
+  const EXT2 = EXT + 'window.__t = function () { return app.tree; };';
+  const here = T => (/aria-current="location">([^<]*)</.exec(T.html()) || [])[1];
+  const pick = (T, s) => { T.click('tree-unsel'); T.click('tree-sel', { s }); };
+  const play = (T, a) => {
+    if (here(T) !== NAMES[a.b]) T.click('tree-go', { b: a.b });
+    if (a.k === 'enter') { pick(T, 'p' + a.box); T.click('tree-enter'); return; }
+    if (a.k === 'open') { pick(T, 'm' + a.m); T.click('tree-open'); return; }
+    pick(T, 'p' + a.p);
+    T.click(a.k === 'meter' ? 'tree-meter' : a.k === 'scope' ? 'tree-scope' : 'tree-flip');
+  };
+  const tsnap = G => JSON.stringify({ t: G.tests, w: G.wrong, h: G.hints, cur: G.cur, vis: G.vis, cfg: G.cfg, opn: G.opn, H: G.H, solved: !!G.solved, failed: !!G.failed, bill: G.bill ? G.bill.total : 0 });
+  const st = { 'kaput.v1': JSON.stringify({ sound: false, x: { shop: { id: 'pc' }, shell: { seen: 1 } } }) };
+  const T = boot({ ext: EXT2, store: st, manAll: true }), g = () => T.sandbox.__t();
+  T.expect(v.ok && v.line.length >= 3, 'the PC system has a line to follow');
+  T.click('go', { to: 'jobs-pc' }); T.click('sig-job', { set: 'pc', id: 'pc-restart' }); T.key('Escape');
+  T.expect(!!g() && T.saved().x.blive === undefined, 'a deep system just opened keeps nothing');
+  v.line.slice(0, v.line.length - 1).forEach(a => play(T, a));
+  T.runTimers();
+  const was = tsnap(g().G), kept2 = JSON.stringify(T.saved());
+  T.expect(g().G.actions.length > 0 && JSON.parse(kept2).x.blive && JSON.parse(kept2).x.blive['pc/pc-restart'].acts.length === g().G.steps.filter(s => s.k !== 'up' && !(s.k === 'enter' && s.free)).length && JSON.parse(kept2).x.blive['pc/pc-restart'].cur === g().G.cur, 'a deep system under way is kept: what changed the job, and the board on screen');
+  T.click('tree-leave'); T.click('sig-job', { set: 'pc', id: 'pc-restart' });
+  T.expect(!!g() && tsnap(g().G) === was, 'left and opened again: the same board, tests and boards opened');
+  const U = boot({ ext: EXT2, store: { 'kaput.v1': kept2 }, manAll: true }), gu = () => U.sandbox.__t();
+  U.click('go', { to: 'jobs-pc' }); U.click('sig-job', { set: 'pc', id: 'pc-restart' }); const saidT = toastText(U);
+  U.expect(!!gu() && tsnap(gu().G) === was && /Back where you left this job\./.test(saidT) && gu().drawer === '', 'after a reload the deep system opens where it was, and says so: ' + saidT);
+  U.sane('a deep system, rebuilt');
+  play(U, v.line[v.line.length - 1]);
+  const cu = L.culprit(v.T);
+  if (here(U) !== NAMES[cu.b]) U.click('tree-go', { b: cu.b });
+  pick(U, 'p' + cu.p); U.click('tree-fix'); if (U.has('tree-mode')) U.click('tree-mode', { mode: cu.mode }); U.click('tree-fix-yes');
+  U.runTimers();
+  U.expect(gu().G.solved && !(U.saved().x.blive && U.saved().x.blive['pc/pc-restart']), 'finished: nothing is kept');
+  // Walking up and down adds nothing to the kept list, so it cannot be filled to hide a later wrong fix.
+  {
+    const N = boot({ ext: EXT2, store: { 'kaput.v1': kept2 }, manAll: true }), gn = () => N.sandbox.__t();
+    N.click('go', { to: 'jobs-pc' }); N.click('sig-job', { set: 'pc', id: 'pc-restart' });
+    const deep = gn().G.cur, n0 = N.saved().x.blive['pc/pc-restart'].acts.length;
+    for (let i = 0; i < 200; i++) { N.click('tree-go', { b: 0 }); N.click('tree-go', { b: deep }); }
+    N.expect(gn().G.actions.length > 300 && N.saved().x.blive['pc/pc-restart'].acts.length === n0, 'four hundred free moves: the kept list has not grown (' + gn().G.actions.length + ' engine actions)');
+    const cu2 = L.culprit(v.T), bd = v.T.B[gn().G.cur];
+    let wp = -1;
+    for (let p = 0; p < bd.parts.length && wp < 0; p++) if (!(gn().G.cur === cu2.b && p === cu2.p) && !/^(box|port|in)$/.test(bd.parts[p].t)) wp = p;
+    pick(N, 'p' + wp); N.click('tree-fix'); if (N.has('tree-mode')) N.click('tree-mode', { mode: 0 }); N.click('tree-fix-yes'); N.runTimers();
+    const w1 = gn().G.wrong, s1 = tsnap(gn().G);
+    N.click('tree-leave'); N.click('sig-job', { set: 'pc', id: 'pc-restart' });
+    N.expect(w1 >= 1 && tsnap(gn().G) === s1, 'a wrong fix made after all that walking is still there on reopening: wrong ' + w1 + ' then ' + gn().G.wrong);
+  }
+  const bad = JSON.parse(kept2); bad.x.blive['pc/pc-restart'].acts = [{ k: 'enter', b: 0, box: 999 }];
+  const W = boot({ ext: EXT2, store: { 'kaput.v1': JSON.stringify(bad) }, manAll: true });
+  W.click('go', { to: 'jobs-pc' }); W.click('sig-job', { set: 'pc', id: 'pc-restart' });
+  W.expect(!!W.sandbox.__t() && W.sandbox.__t().G.actions.length === 0 && W.saved().x.blive === undefined && W.sandbox.__r.screen() === 'treeplay', 'a deep list that will not replay is dropped and the system opens new');
+  W.sane('a deep system, damaged list');
+}
 boot({}).done('resume');

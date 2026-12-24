@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v91', 'Big systems keep your place too. Leave a system with boards inside boards, or lose the page, and it opens on the board you were on, with every test and opened unit as you left it.'],
   ['v90', 'The three ranks above Master each open a paint for your shop wall: Copper, Teal and Gold.'],
   ['v89', 'Stars count for more. Every star you hold is now worth 5 points toward your rank, not 3, and there are three ranks above Master: Foreman, Chief tech and Legend. A job from a shop’s list keeps its bench: leave it or lose the page, and it opens where you left it, tests and wrong fixes included. The clean run counts your own work: a job proven with the Coach on does not add to it.'],
   ['v88', 'The job of the day keeps your place. A reload, a closed tab or a phone that drops the page no longer spends your one try: open it again and you are back where you were, tests and wrong fixes included. And until you have proven three jobs, the fix question says what three stars takes.'],

@@ -82,12 +82,12 @@ AFTER_RENDER.push(function () {
    x holds what lives beside the engine's steps: the calls made with Call your shot and the suspects crossed off.
    RS_JOBS is more than there are jobs, on purpose: with a small one, a job looked over could be pushed out by
    touching a few others. Known and left: a second tab opened before the first one tests (its bench in memory is
-   older), a private window, and a progress code taken before the look. Deep systems are not kept yet.
+   older), a private window, and a progress code taken before the look.
 
-   Flat jobs only: not lessons (the guide walks them from the start) and not deep systems. A job with nothing done yet
+   Not lessons (the guide walks them from the start). Deep systems: see rsTree below. A job with nothing done yet
    keeps nothing (unless the Coach was turned on). The entry goes when the job ends; a comeback still waiting for its
    second visit has not ended. */
-var RS_JOBS = 500, rsJobLast = '';
+var RS_JOBS = 500;
 function rsHas(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function rsExtra(x) {
   var out = { calls: {}, sus: { x: {}, right: 0, wrong: 0 } };
@@ -116,6 +116,7 @@ function rsJobs() {
     var acts = e.acts.map(rsAct);
     if (acts.some(function (a) { return !a; })) return;
     out[k] = { acts: acts, co: co, x: rsExtra(e.x), at: typeof e.at === 'number' && isFinite(e.at) && e.at > 0 ? e.at : 0 };
+    if (typeof e.cur === 'number' && e.cur >= 0 && e.cur < 64 && e.cur === Math.floor(e.cur)) out[k].cur = e.cur;
   });
   return out;
 }
@@ -136,37 +137,69 @@ function rsJobKept(src) { var k = rsJobKey(src); return k ? rsJobs()[k] || null 
       for (var i = 0; ok && i < e.acts.length; i++) if (!KS.act(g.G, e.acts[i])) ok = false;
       if (ok && (g.G.solved || g.G.failed) && g.G.verdict !== 'comeback') ok = false;
     } catch (x) { ok = false; }
-    if (!ok) { var m = rsJobs(); delete m[key]; rsJobsStore(m); rsJobLast = ''; open(el); return; }   // not replayable: a new game
+    if (!ok) { var m = rsJobs(); delete m[key]; rsJobsStore(m); rsJobLast2[0] = ''; open(el); return; }   // not replayable: a new game
     g.coached = !!e.co;
     if (e.acts.length) g.drawer = '';                     // nothing done yet: the briefing opens as on any first look
     // A call is right when it matches the reading it was made for: worked out again, never taken from the save.
     g.calls = {};
     g.G.steps.forEach(function (st) { var c = st && rsHas(e.x.calls, String(st.n)) ? e.x.calls[String(st.n)] : null; if (c) g.calls[st.n] = { v: c.v, right: c.v >= 0 && c.v === st.val }; });
     if (Object.keys(e.x.sus.x).length || e.x.sus.right || e.x.sus.wrong) g.frSus = { x: e.x.sus.x, right: e.x.sus.right, wrong: e.x.sus.wrong, pick: '' };
-    rsJobLast = rsJobSig(key, g);
+    rsJobLast2[0] = rsJobSig(key, g);
     if (e.acts.length) toast('Back where you left this job.');
     render();
   };
 })();
-function rsJobActs(g) { return (g.G.steps || []).map(rsAct).filter(function (a) { return !!a; }); }
-function rsJobSig(key, g) { return key + JSON.stringify(rsJobActs(g)) + JSON.stringify(rsExtraOf(g)) + (g.coached ? '+' : ''); }
-var rsJobPrev = null;
-AFTER_RENDER.push(function () {
-  var g = app.sig, key = g && g.G && !g.T ? rsJobKey(g.src) : '', m;
+// A deep system (src/ext/tree.js) keeps its bench the same way. Only what changes the job is kept: free moves
+// between boards (up, and entering a unit already opened) are left out and made again on replay, each action going
+// to the board it names, and the board on screen is kept beside the list (cur). With the moves in the list, walking
+// up and down could fill it and freeze it before a wrong fix. Calls and cross-offs are not kept (other shapes there).
+function rsTree(g) { return !!(g && g.T && g.G && Array.isArray(g.G.actions)); }
+function rsTreeStep(s) { return !!s && s.k !== 'up' && !(s.k === 'enter' && s.free); }
+(function () {
+  var open = ACT['sig-job'];
+  ACT['sig-job'] = function (el) {
+    open(el);
+    var g = app.screen === 'treeplay' ? app.tree : null, key = rsTree(g) ? rsJobKey(g.src) : '', e = key ? rsJobs()[key] : null, ok = true;
+    if (!e || g.G.actions.length) return;
+    try {
+      for (var i = 0; ok && i < e.acts.length; i++) {
+        var a = e.acts[i];
+        if (typeof a.b === 'number' && g.G.cur !== a.b && !treeNav(g, a.b)) ok = false;
+        else if (!KL.act(g.G, a)) ok = false;
+      }
+      if (ok && (g.G.solved || g.G.failed)) ok = false;
+      if (ok && typeof e.cur === 'number' && g.G.cur !== e.cur) treeNav(g, e.cur);   // an odd board number: stay put
+    } catch (x) { ok = false; }
+    if (!ok) { var m = rsJobs(); delete m[key]; rsJobsStore(m); rsJobLast2[1] = ''; app.tree = null; open(el); return; }
+    g.coached = !!e.co;
+    if (e.acts.length) { g.drawer = ''; toast('Back where you left this job.'); }
+    rsJobLast2[1] = rsJobSig(key, g);
+    render();
+  };
+})();
+function rsJobActs(g) { return (rsTree(g) ? (g.G.steps || []).filter(rsTreeStep) : (g.G.steps || [])).map(rsAct).filter(function (a) { return !!a; }); }
+function rsJobSig(key, g) { return key + JSON.stringify(rsJobActs(g)) + (rsTree(g) ? '@' + g.G.cur : JSON.stringify(rsExtraOf(g))) + (g.coached ? '+' : ''); }
+// Two benches can be in memory, the flat one (app.sig) and a deep system (app.tree): slot 0 and slot 1.
+var rsJobPrev2 = [null, null], rsJobLast2 = ['', ''];
+function rsJobWatch(slot, g) {
+  var key = g && g.G && (slot ? rsTree(g) : !g.T) ? rsJobKey(g.src) : '', m, prev = rsJobPrev2[slot];
   // The bench that was on screen last time has gone (Leave, or another job opened over it): if it was recorded on
   // the way out, as a comeback left waiting is, its entry goes too.
-  if (rsJobPrev && rsJobPrev !== g) {
-    var pk = rsJobPrev.recorded ? rsJobKey(rsJobPrev.src) : '';
-    rsJobPrev = null;
+  if (prev && prev !== g) {
+    var pk = prev.recorded ? rsJobKey(prev.src) : '';
+    rsJobPrev2[slot] = null;
     if (pk && save.x.blive !== undefined) { m = rsJobs(); if (m[pk]) { delete m[pk]; rsJobsStore(m); } }
   }
   if (!key) return;
-  rsJobPrev = g;
+  rsJobPrev2[slot] = g;
   var done = g.recorded || ((g.G.solved || g.G.failed) && g.G.verdict !== 'comeback');
-  if (done) { if (save.x.blive !== undefined) { m = rsJobs(); if (m[key]) { delete m[key]; rsJobsStore(m); } } rsJobLast = ''; return; }
+  if (done) { if (save.x.blive !== undefined) { m = rsJobs(); if (m[key]) { delete m[key]; rsJobsStore(m); } } rsJobLast2[slot] = ''; return; }
   var acts = rsJobActs(g);
   if ((!acts.length && !g.coached) || acts.length > RS_MAX) return;   // past the cap the last full bench stays kept
   var sig = rsJobSig(key, g);
-  if (sig === rsJobLast) return;
-  m = rsJobs(); m[key] = { acts: acts, co: g.coached ? 1 : 0, x: rsExtraOf(g), at: Date.now() }; rsJobsStore(m); rsJobLast = sig;
-});
+  if (sig === rsJobLast2[slot]) return;
+  m = rsJobs(); m[key] = { acts: acts, co: g.coached ? 1 : 0, x: rsTree(g) ? rsExtra(null) : rsExtraOf(g), at: Date.now() };
+  if (rsTree(g)) m[key].cur = g.G.cur;
+  rsJobsStore(m); rsJobLast2[slot] = sig;
+}
+AFTER_RENDER.push(function () { rsJobWatch(0, app.sig); rsJobWatch(1, app.tree); });
