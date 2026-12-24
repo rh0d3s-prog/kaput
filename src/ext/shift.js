@@ -22,7 +22,8 @@ function shData() {
   var d = { pts: Math.min(shNum(r.pts), 1e7), seeded: shBit(r.seeded), days: {} };
   var ds = r.days && typeof r.days === 'object' && !Array.isArray(r.days) ? r.days : {};
   Object.keys(ds).filter(function (k) { return SH_KEY.test(k) && ds[k] && typeof ds[k] === 'object'; }).sort().slice(-SH_KEEP).forEach(function (k) {
-    d.days[k] = { j: shBit(ds[k].j), t: shBit(ds[k].t), s: shBit(ds[k].s), f: shBit(ds[k].f) };
+    // a: turned up (played something that day) without earning a task: it keeps the streak and pays nothing.
+    d.days[k] = { j: shBit(ds[k].j), t: shBit(ds[k].t), s: shBit(ds[k].s), f: shBit(ds[k].f), a: shBit(ds[k].a) };
   });
   if (!d.seeded) {
     d.seeded = 1;
@@ -37,6 +38,12 @@ function shData() {
   // A save with no shift at all is a new player: nothing has been shown, so the first points are news.
   d.seen = typeof r.seen === 'number' && isFinite(r.seen) && r.seen >= 0 ? Math.floor(r.seen) : (r.pts === undefined && r.days === undefined ? 0 : -1);
   d.mile = SH_MILES.some(function (m) { return m[0] === r.mile; }) ? r.mile : 0;
+  // mileAt: the day each mark was last paid, so a clock set forward and back cannot be paid for the same days twice.
+  d.mileAt = {};
+  var ma = r.mileAt && typeof r.mileAt === 'object' && !Array.isArray(r.mileAt) ? r.mileAt : {};
+  SH_MILES.forEach(function (m) { var v = shHas(ma, String(m[0])) ? ma[String(m[0])] : null; if (typeof v === 'string' && SH_KEY.test(v)) d.mileAt[String(m[0])] = v; });
+  // A save from before the days were noted holds a mark already paid: it is taken as paid today.
+  if (r.mileAt === undefined && d.mile > 0) d.mileAt[String(d.mile)] = todayKey();
   d.runBest = Math.max(Math.min(shNum(r.runBest), 9999), Math.min(shNum(r.run), 9999));   // the longest clean run ever
   d.run = Math.min(shNum(r.run), 9999);        // jobs proven in a row with no wrong fix and no hint (shRun)
   save.x.shift = d;
@@ -73,7 +80,12 @@ function shMile() {
   SH_MILES.forEach(function (m) { if (n >= m[0]) { top = m[0]; pay = m[1]; } });
   if (top === d.mile) return '';
   if (top < d.mile) { d.mile = top; persist(); return ''; }      // the run ended: its marks can be earned again
-  d.mile = top; d.pts += pay; persist();
+  // A mark pays again only after as many days as it stands for have really passed since it last paid.
+  var key = todayKey(), last = d.mileAt[String(top)], gap = top;
+  try { if (last) { var a = keyParts(last), b = keyParts(key); gap = Math.round((new Date(b[0], b[1], b[2]) - new Date(a[0], a[1], a[2])) / 86400000); } } catch (e) { gap = 0; }
+  d.mile = top;
+  if (gap < top) { if (gap < 0) d.mileAt[String(top)] = key; persist(); return ''; }   // a day noted in the future is brought back to today
+  d.mileAt[String(top)] = key; d.pts += pay; persist();
   return top + ' days in a row.';
 }
 /* The clean run: jobs proven one after another with no wrong fix and no hint. It is the game's own skill, counted.
@@ -81,14 +93,21 @@ function shMile() {
    second job on, a clean job that earned something new (a star, or the day's job) pays SH_RUN points for each job in
    the run, up to five, so replaying a job already mastered keeps the run but pays nothing.
    Returns the words for the toast, or ''. grew: this result raised the stars held. */
-var SH_RUN = 2;
+var SH_RUN = 2, shStarsLast = -1;
+function shAsking(g) { try { return typeof frAsking === 'function' && frAsking(g); } catch (e) { return false; } }
 function shRun(g, grew) {
   if (!g || !g.recorded || g.runSeen || !g.G || !g.src) return '';
-  g.runSeen = 1;
   var daily = g.src.kind === 'daily' && !g.src.practice;
+  // A job already done and played again for nothing new neither adds to the run nor ends it. While the customer's
+  // question is open the third star may still come, so the job is looked at again on the next draw.
+  if (!daily && g.src.kind === 'job' && (g.shOld || g.src.again) && !grew) { if (!shAsking(g)) g.runSeen = 1; return ''; }
+  g.runSeen = 1;
   if (!(g.src.kind === 'job' || daily)) return '';
-  var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run;
+  var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run, st = 3;
   if (!clean) { d.run = 0; persist(); return was >= 3 ? 'Clean run ended at ' + was + '.' : ''; }
+  // Proven, but with more tests or a bigger bill than it needed: the run holds where it is.
+  try { if (typeof g.par === 'number') st = g.T ? KL.stars(G, g.par) : sigStarsOf(g); } catch (e) { st = 3; }
+  if (st < 3) return '';
   d.run = was + 1;
   if (d.run > d.runBest) d.runBest = d.run;
   if (d.run >= 2 && (grew || daily)) d.pts += SH_RUN * Math.min(d.run, 5);
@@ -96,39 +115,45 @@ function shRun(g, grew) {
   return d.run >= 2 ? 'Clean run of ' + d.run + '.' : '';
 }
 function shHas(map, k) { return Object.prototype.hasOwnProperty.call(map, k); }
-function shDay(d, key) { if (!shHas(d.days, key)) d.days[key] = { j: 0, t: 0, s: 0, f: 0 }; return d.days[key]; }
+function shDay(d, key) { if (!shHas(d.days, key)) d.days[key] = { j: 0, t: 0, s: 0, f: 0, a: 0 }; return d.days[key]; }
 function shTriOpen() { try { return typeof triOpen === 'function' && triOpen(); } catch (e) { return false; } }
 // Today's tasks and whether each is done. Triage is left out until Sprint has opened.
 function shTasks(d, key) {
   var day = shHas(d.days, key) ? d.days[key] : { j: 0, t: 0, s: 0, f: 0 }, out = [];
-  var job = false, tri = false;
-  try { job = !!sigGet(sigData().daily, key); } catch (e) { job = false; }
-  try { tri = typeof triData === 'function' && shHas(triData().days, key); } catch (e) { tri = false; }
-  out.push({ k: 'j', name: 'Job', done: job || !!day.j });
-  if (shTriOpen() || tri) out.push({ k: 't', name: 'Triage', done: tri || !!day.t });
+  var job = false, tri = false, jobPay = true, triPay = true;
+  // A task is done by turning up; it pays only for something got right (the day's job fixed, one right call in Sprint).
+  try { var jr = sigGet(sigData().daily, key); job = !!jr; if (jr) jobPay = shellJobDone(jr); } catch (e) { job = false; }
+  try { tri = typeof triData === 'function' && shHas(triData().days, key); if (tri) { var tr = triData().days[key]; triPay = !!tr && (tr.right > 0 || tr.score > 0); } } catch (e) { tri = false; }
+  out.push({ k: 'j', name: 'Job', done: job || !!day.j, pay: jobPay });
+  if (shTriOpen() || tri) out.push({ k: 't', name: 'Triage', done: tri || !!day.t, pay: triPay });
   out.push({ k: 's', name: 'Shop', done: !!day.s });
   return out;
 }
 // Pay for what has been done today and not yet paid. Returns the points just earned. The shop job is paid where it
 // is seen (shWatch): its bit is the only record that it was done.
 function shSync() {
-  var d = shData(), key = todayKey(), tasks = shTasks(d, key), got = 0, all = true;
+  var d = shData(), key = todayKey(), tasks = shTasks(d, key), got = 0, all = true, up = false;
   tasks.forEach(function (t) {
     if (!t.done) { all = false; return; }
     var day = shDay(d, key);
-    if (!day[t.k]) { day[t.k] = 1; got += SH_TASK; }
+    // Done but not earned (a Sprint still running, or with nothing right; a lost daily): the day counts as worked
+    // and the task stays open to be paid if it is earned later.
+    if (!day[t.k]) { if (t.pay !== false) { day[t.k] = 1; got += SH_TASK; } else if (!day.a) { day.a = 1; up = true; } }
   });
-  if (all && tasks.length && !shDay(d, key).f) { d.days[key].f = 1; got += SH_FULL; }
+  // The full shift is paid when every task was paid: a day of only turning up does not earn it.
+  if (all && tasks.length && tasks.every(function (t) { return t.pay !== false; }) && !shDay(d, key).f) { d.days[key].f = 1; got += SH_FULL; }
   // A daily started before midnight and finished after it is saved under the day it started: pay its Job task there.
   try {
     var kp = keyParts(key), yk = keyOf(new Date(kp[0], kp[1], kp[2] - 1));
-    if (sigGet(sigData().daily, yk) && !(shHas(d.days, yk) && d.days[yk].j)) { shDay(d, yk).j = 1; got += SH_TASK; }
+    var yr = sigGet(sigData().daily, yk);
+    if (yr && !(shHas(d.days, yk) && d.days[yk].j)) { shDay(d, yk).j = 1; if (shellJobDone(yr)) got += SH_TASK; }
   } catch (e) { /* no daily data */ }
-  if (got) { d.pts += got; persist(); }
+  if (got) d.pts += got;
+  if (got || up) persist();
   return got;
 }
 // A job from a set, solved: today's shop task. Seen once per job, after its result is recorded.
-function shWatch(g) {
+function shWatch(g, grew) {
   if (!g || !g.recorded || g.shSeen) return;
   g.shSeen = 1;
   // Today's job solved as practice because its one real try was spent (left, or lost to a reload): the day's result
@@ -139,6 +164,13 @@ function shWatch(g) {
     return;
   }
   if (!(g.G && g.G.solved && g.src && g.src.kind === 'job')) return;
+  // A job already done, played again for nothing new. The third star may still come with the customer's answer.
+  if ((g.shOld || g.src.again) && !grew) {
+    if (shAsking(g)) { g.shSeen = 0; return; }
+    var d0 = shData(), y0 = shDay(d0, todayKey());
+    if (!y0.a) { y0.a = 1; persist(); }                  // the day was worked, so the streak holds; nothing is paid
+    return;
+  }
   var d = shData(), day = shDay(d, todayKey());
   if (day.s) return;
   day.s = 1; d.pts += SH_TASK;
@@ -147,16 +179,23 @@ function shWatch(g) {
 AFTER_RENDER.push(function () {
   var was = shData().seen;                     // reads rk and seen before anything is paid in this render
   app.shTick = (app.shTick || 0) + 1;          // a result may have been saved since the last look: count the stars again
-  var s0 = shStarMemo.at ? shStarMemo.n : -1;  // the stars held at the last look (-1: not counted yet)
-  shWatch(app.sig); shWatch(app.tree);
+  // The stars held when this hook last ran (-1: not yet). Its own count: the result's strip reads the stars during the
+  // draw, so the shared memo is already new by now.
+  var s0 = shStarsLast, grew = s0 >= 0 && shStars() > s0;
+  [app.sig, app.tree].forEach(function (g) {
+    if (!g || !g.G || g.recorded || g.shOld !== undefined) return;
+    try { g.shOld = !!(g.src && g.src.kind === 'job' && shellJobDone(sigGet(sigData().jobs, g.src.id))); } catch (e) { g.shOld = false; }
+  });
+  shWatch(app.sig, grew); shWatch(app.tree, grew);
   shSync();
-  var grew = s0 >= 0 && shStars() > s0, run = [shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
+  var run = [shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
   var mile = [run, was >= 0 ? shMile() : ''].filter(function (x) { return !!x; }).join(' '), r = shAnnounce(), d = shData(), tot = shPts(d), k = shRank(tot), msg = mile;
   if (was < 0) { var top = 0, n0 = shStreak(d, sigData(), todayKey()).n; SH_MILES.forEach(function (m) { if (n0 >= m[0]) top = m[0]; }); d.mile = top; }
   else if (tot > was) msg += (msg ? ' ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
   else if (r) msg += (msg ? ' ' : '') + r.trim();
   if (msg) { if (mile) (sfx.streak || sfx.chime)(); toast(msg.trim()); }
   if (d.seen !== tot) { d.seen = tot; persist(); }
+  shStarsLast = shStars();
 });
 // A rank is announced once, by whichever payment reaches it: compared with the rank last announced (save.x.shift.rk),
 // never with the points at the start of one payer, so points paid by several hooks in one render (the shop task,
@@ -184,7 +223,7 @@ function shRank(pts) {
 // A day counts when any task was done on it.
 function shActive(d, sd, key) {
   var x = shHas(d.days, key) ? d.days[key] : null;
-  return !!(x && (x.j || x.t || x.s)) || !!sigGet(sd.daily, key);
+  return !!(x && (x.j || x.t || x.s || x.a)) || !!sigGet(sd.daily, key);
 }
 // The streak, walking back from today. ice: the days a freeze covered. ready: no freeze used in the last seven days.
 function shStreak(d, sd, key) {

@@ -307,6 +307,8 @@ function sigBillStars(g) {
   if (G.verdict !== 'repaired' && b <= Math.ceil(f * 1.5)) return 2;
   return 1;
 }
+// The count on the bench: tests made, and what each wrong fix cost. It is the number the stars compare with par.
+function sigCount(G) { return G.tests + KS.WRONG_COST * (G.wrong | 0); }
 function sigStarsOf(g) { return sigBillScored(g) ? sigBillStars(g) : KS.stars(g.G, g.par); }
 // The better of two saved results: more stars, then (both scored by the bill) the lower bill, else fewer tests.
 function sigBetter(prev, r) {
@@ -360,7 +362,7 @@ function sigHudHTML(g) {
   // The starter bench (src/ext/starter.js) counts tests alone until the bill has been taught, calls par the target,
   // and drops "causes left" once the job is solved.
   var G = g.G, done = G.solved || G.failed, st = stBench(g), show = g.coach || (done && !(st && G.solved)), b = G.bill || { min: 0, usd: 0, total: 0 };
-  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>' + (st ? 'to aim for' : 'par') + '</span></div>' +
+  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div' + (G.wrong > 0 ? ' title="' + G.tests + ' tested, and ' + KS.WRONG_COST + ' for each wrong fix"' : '') + '><b>' + sigCount(G) + '</b><span>' + (sigCount(G) === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>' + (st ? 'to aim for' : 'par') + '</span></div>' +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
     (stBillShown(g) ? '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' : '') + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
@@ -732,7 +734,7 @@ function sigResultHTML(g) {
   // Up front: the stamp, the stars, what was wrong in one line, the bill line and the buttons. Everything else folds
   // away under Details, so the result fits on a phone without scrolling.
   var br = sigBrokenHTML(g), cut = br.indexOf('</h2>') + 5, lead = br.slice(cut);
-  h += '</div>' + br.slice(0, cut) + frAfterHTML(g);
+  h += '</div>' + br.slice(0, cut) + frAfterHTML(g) + (typeof earnWhy === 'function' ? earnWhy(g) : '');
   var more = sigWhyHTML(g);
   if (cs.made || g.call) {
     more += '<p class="sig-calls">' + (cs.made ? 'Called ' + cs.right + ' of ' + plural(cs.made, 'reading', 'readings') + ' right.' : 'You made no calls.') +
@@ -764,6 +766,7 @@ function sigResultHTML(g) {
   var extra = frCardButton(g) + '<button class="btn" data-act="sig-share">Share result</button>', man = '<button class="btn" data-act="sig-manual">Manual</button>';
   // The starter result keeps three buttons; the card, Share and the manual move into Details.
   if (starter) more += '<div class="actions st-more">' + extra + man + '</div>';
+  if (typeof earnHTML === 'function') h += earnHTML(g);
   h += '<div class="actions">' + (K.buttons ? K.buttons(g) || '' : '') + sigNextButton(g.src) + (starter ? again : extra + again + man) +
     '<button class="btn quiet" data-act="sig-leave">Leave</button></div>' + (K.note ? K.note(g) || '' : '') + sigSetDoneNote(g.src);
   // The rest opens as a sheet over the screen, so nothing on the result moves.
@@ -1081,6 +1084,7 @@ ACT['sig-again'] = function () {
   if (!g || sigKind(g.src).again === false) return;
   var src = JSON.parse(JSON.stringify(g.src));
   if (src.kind === 'daily' || src.kind === 'gdaily' || src.kind === 'shpday') src.practice = true;
+  src.again = true;                                       // played again: practice, never paid twice (shift.js, z-earn.js)
   sigStart(g.rig, src);
 };
 // A sheet kept in the markup while closed: hidden, and not counted as an open panel (no data-dismissible).

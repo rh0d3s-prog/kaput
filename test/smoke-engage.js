@@ -4,7 +4,7 @@
 'use strict';
 const { boot } = require('./harness.js');
 
-const EXT = 'window.__e = { pts: function () { return shPts(shData()); }, rank: function () { return shRank(shPts(shData())).name; }, stars: shStars, bal: msBalance, kit: msKit, items: MS_ITEMS, miles: SH_MILES, ids: function (shop) { var o = []; shellShopSets(shop).forEach(function (s) { (s.jobs || []).forEach(function (j) { o.push(j.id); }); }); return o; }, key: todayKey, keyBack: function (n) { var p = keyParts(todayKey()); return keyOf(new Date(p[0], p[1], p[2] - n)); }, can: instCan, run: shRun, data: shData, tip: msTipWatch, save: function () { return save; } };';
+const EXT = 'window.__e = { pts: function () { return shPts(shData()); }, rank: function () { return shRank(shPts(shData())).name; }, stars: shStars, bal: msBalance, kit: msKit, items: MS_ITEMS, miles: SH_MILES, ids: function (shop) { var o = []; shellShopSets(shop).forEach(function (s) { (s.jobs || []).forEach(function (j) { o.push(j.id); }); }); return o; }, key: todayKey, keyBack: function (n) { var p = keyParts(todayKey()); return keyOf(new Date(p[0], p[1], p[2] - n)); }, can: instCan, run: shRun, data: shData, tip: function (g) { app.screen = "sigplay"; app.sig = g; return msTipWatch(g); }, save: function () { return save; } };';
 const store = x => ({ 'kaput.v1': JSON.stringify({ sound: false, x: Object.assign({ shop: { id: 'logic' }, shell: { seen: 1 } }, x) }) });
 const toastText = U => (U.els.toast && U.els.toast.textContent) || '';
 const escape = U => U.key('Escape', { preventDefault() { this.defaultPrevented = true; } });
@@ -88,7 +88,7 @@ const keyBack = n => boot({ ext: EXT }).sandbox.__e.keyBack(n);
   T.expect(/id="fp-myshop-wall" data-panel="wall" hidden/.test(T.html()), 'the plaques are the other tab');
   T.sane('your shop, the store');
   T.click('ms-item', { id: 'van' });
-  T.expect(/data-dismissible="ms-item-close"/.test(T.html()) && /You need \$5,670 more/.test(T.html()) && !/data-act="ms-buy"/.test(T.html()), 'a thing out of reach says what is missing and cannot be bought');
+  T.expect(/data-dismissible="ms-item-close"/.test(T.html()) && /You need \$2,670 more/.test(T.html()) && !/data-act="ms-buy"/.test(T.html()), 'a thing out of reach says what is missing and cannot be bought');
   T.click('ms-buy', { id: 'van' });
   T.expect(!E.kit().own.van && E.bal().left === 330, 'a forged press buys nothing');
   T.click('ms-item-close');
@@ -138,13 +138,20 @@ const keyBack = n => boot({ ext: EXT }).sandbox.__e.keyBack(n);
   const jobs = { [ids[0]]: { stars: 3, total: 2, verdict: 'proven', bill: 100, fair: 100 }, [ids[1]]: { stars: 2, total: 4, verdict: 'proven', bill: 220, fair: 200 } };
   const T = boot({ hash: '#home', store: store({ signal: { jobs }, shift: { pts: 0, seeded: 1, rk: 0, seen: 15 } }), ext: EXT });
   const E = T.sandbox.__e;
-  T.expect(E.bal().tips === 10 && E.bal().sum === 320 && E.bal().left === 330 && !/tipped/.test(toastText(T)), 'a three-star job leaves a tenth; two stars leave nothing; old tips are not news');
+  T.expect(E.bal().tips === 10 && E.bal().sum === 300 && E.bal().left === 310 && !/tipped/.test(toastText(T)), 'a three-star job leaves a tenth of its fair bill; two stars leave nothing; a bill run up counts as the fair one; old tips are not news');
   E.save().x.signal.jobs[ids[1]] = { stars: 3, total: 2, verdict: 'proven', bill: 200, fair: 200 };
   const g = { recorded: true };
   E.tip(g);
   T.expect(/Three stars: the customer tipped \$20\./.test(toastText(T)) && E.kit().tipn === 30, 'a new one is said, with the sum: ' + toastText(T));
-  E.tip(g); E.tip({ recorded: true });
-  T.expect(E.kit().tipn === 30 && E.bal().left === 350, 'once');
+  E.tip(g); E.tip({ recorded: true }); E.tip(g);
+  T.expect(E.kit().tipn === 30 && E.bal().left === 330, 'once');
+  // The third star can come a draw later (the customer's question): the same finished job is looked at again.
+  E.save().x.signal.jobs[ids[2]] = { stars: 2, total: 2, verdict: 'proven', bill: 50, fair: 50 };
+  const late = { recorded: true };
+  E.tip(late);
+  E.save().x.signal.jobs[ids[2]].stars = 3;
+  E.tip(late);
+  T.expect(/tipped \$5\./.test(toastText(T)) && E.kit().tipn === 35, 'a tip that comes with the answer is said then, on the job that earned it: ' + toastText(T));
 }
 // ---- onto the home screen: only on a page of its own ----
 {

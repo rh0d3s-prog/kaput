@@ -39,7 +39,8 @@ function msTakings() {
       if (!shellJobDone(r)) return;
       // A result saved before bills has no fair bill: the job's own is worked out, once (msFairOf), so a better
       // replay (which saves it) pays the same. The most a job ever counted is kept, so the takings never shrink.
-      var b = Math.max(pay(r.bill), pay(r.fair) || pay(msFairOf(j))) || MS_FLAT, kept = pay(paid[j.id]);
+      // A job counts for its fair bill, never for more: running the bill up earns nothing.
+      var b = pay(r.fair) || pay(msFairOf(j)) || pay(r.bill) || MS_FLAT, kept = pay(paid[j.id]);
       if (b > kept) { paid[j.id] = b; grew = true; } else b = kept;
       sum += b; n++;
     });
@@ -78,10 +79,10 @@ var MS_ITEMS = [
   ['kettle', 'Kettle', 400, 'the kettle', 'A hot drink for you and for whoever is waiting.'],
   ['sign', 'Painted sign', 700, 'the painted sign', 'Now people can find the place.'],
   ['stool', 'Good stool', 1000, 'the good stool', 'Your back says thank you.'],
-  ['chest', 'Tool chest', 1600, 'the tool chest', 'Drawers that roll. Room for the tools to come.'],
-  ['plant', 'Plant', 2400, 'the plant', 'It lives on the light from the door.'],
-  ['cat', 'Shop cat', 3500, 'the shop cat', 'Sleeps on the warm machines. Keeps the customers talking.'],
-  ['van', 'Van', 6000, 'the van', 'Your name on the side. Now the shop comes to them.']
+  ['chest', 'Tool chest', 1200, 'the tool chest', 'Drawers that roll. Room for the tools to come.'],
+  ['plant', 'Plant', 1600, 'the plant', 'It lives on the light from the door.'],
+  ['cat', 'Shop cat', 2200, 'the shop cat', 'Sleeps on the warm machines. Keeps the customers talking.'],
+  ['van', 'Van', 3000, 'the van', 'Your name on the side. Now the shop comes to them.']
 ];
 // Paint for the wall: not bought, earned. Each rank opens one. [id, name, color, rank index needed]
 var MS_PAINTS = [['plain', 'Plain', '', 0], ['sky', 'Sky', '#CFE6FF', 1], ['mint', 'Mint', '#CDEFE3', 2], ['sun', 'Sun', '#FFE9B0', 3], ['rose', 'Rose', '#FFD6DE', 4], ['night', 'Night', '#2B3350', 5]];
@@ -152,7 +153,7 @@ function msItemSheet() {
   var k = msKit(), b = msBalance(), own = !!k.own[it[0]], h = '<p>' + it[4] + '</p>';
   if (own) h += '<p class="muted">It is in your shop.</p>';
   else if (b.left >= it[2]) h += '<p class="muted">' + sigMoney(it[2]) + '. You have ' + sigMoney(b.left) + ' to spend.</p><div class="actions"><button class="btn tool" data-act="ms-buy" data-id="' + it[0] + '">Buy for ' + sigMoney(it[2]) + '</button></div>';
-  else h += '<p class="muted">' + sigMoney(it[2]) + '. You need ' + sigMoney(it[2] - b.left) + ' more. Every job you fix pays its bill.</p>';
+  else h += '<p class="muted">' + sigMoney(it[2]) + '. You need ' + sigMoney(it[2] - b.left) + ' more. Every job you fix from a shop’s list pays its fair bill.</p>';
   return fitSheet('ms-item-close', it[1], h, 'ms-item-sheet');
 }
 function msPaintSheet() {
@@ -186,8 +187,10 @@ ACT['ms-buy'] = function (el) {
 // On Play, say once when the cheapest thing not yet owned comes within reach.
 // A tip is said once, when a job that has just ended raised the tips.
 function msTipWatch(g) {
-  if (!g || !g.recorded || g.tipSeen) return;
-  g.tipSeen = 1;
+  // Looked at on every draw of a finished job: the third star, and the tip with it, can come with the answer to the
+  // customer's question, a draw or two after the result.
+  if (!g || !g.recorded) return;
+  try { if (typeof fxGame === 'function' && fxGame() !== g) return; } catch (e) { /* no bench on screen */ }   // only while its result is on screen
   var tips = msBalance().tips, k = msKit(), was = k.tipn;
   if (tips === was) return;
   k.tipn = tips; persist();
@@ -211,7 +214,7 @@ SCREENS.myshop = function () {
   var t = msTakings(), lv = msLevel(t.sum), cur = shellShop(), c = msPlaques(), tab = fitCur('myshop', ['shop', 'wall'], 'shop');
   var wall = [c.g ? c.g + ' gold' : '', c.s ? c.s + ' silver' : '', c.b ? c.b + ' bronze' : ''].filter(function (x) { return !!x; }).join(', ');
   var h = topBar() + '<div class="shell-sec ms" data-sec="you"><h1 class="shell-title">Your shop</h1>' +
-    '<p class="ms-line"><b>' + esc(lv.name) + '</b><span>' + sigMoney(t.sum) + ' in bills' + (lv.next ? ' · ' + sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : '') + (wall ? ' · ' + wall : '') + '</span></p>' +
+    '<p class="ms-line"><b>' + esc(lv.name) + '</b><span>' + sigMoney(t.sum) + ' earned' + (lv.next ? ' · ' + sigMoney(lv.left) + ' more to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : '') + (wall ? ' · ' + wall : '') + '</span></p>' +
     '<div class="ms-steps" role="img" aria-label="Step ' + (lv.i + 1) + ' of ' + MS_LEVELS.length + '">' + MS_LEVELS.map(function (x, i) { return '<i class="' + (i <= lv.i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
     fitTabs('myshop', [['shop', 'Shop'], ['wall', 'Plaques']], tab, 'Your shop') + fitPanel('myshop', 'shop', msStore(), tab);
   var w = '<div class="shop-tiles ms-tiles">';

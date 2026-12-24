@@ -9,7 +9,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
 {
   const T = boot({ hash: '#myshop', store: store({}), ext: EXT });
   const M = T.sandbox.__m, ids = M.ids('logic');
-  T.expect(/<h1 class="shell-title">Your shop<\/h1>/.test(T.html()) && /A bench in the shed/.test(T.html()) && /\$0 in bills · \$150 to a stall at the market/.test(T.html()), 'a new player has a bench in the shed and sees what the next step needs');
+  T.expect(/<h1 class="shell-title">Your shop<\/h1>/.test(T.html()) && /A bench in the shed/.test(T.html()) && /\$0 earned · \$150 more to a stall at the market/.test(T.html()), 'a new player has a bench in the shed and sees what the next step needs');
   T.expect(M.takings().sum === 0 && !/ms-[bsg]"/.test(T.html()) && (T.html().match(/class="shop-tile /g) || []).length >= 15, 'no takings, no plaques, every shop on the wall');
   T.sane('your shop, new');
   T.expect(M.level(0).i === 0 && M.level(149).i === 0 && M.level(150).i === 1 && M.level(9000).next === '' && M.LEVELS.every((l, i) => i === 0 || l[0] > M.LEVELS[i - 1][0]), 'six sizes, rising');
@@ -21,8 +21,8 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   // A result saved before bills (ids[1]) counts its job's own fair bill, the same a replay would save (2026-12-08 QA).
   const own = F.sandbox.__m.fairOf(ids[1]);
   F.expect(own > 0, 'a job with no bill on record has a fair bill of its own: ' + own);
-  const want = 60 + own + (ids.length - 3) * 100;
-  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'each solved job counts the larger of its bill and its fair bill; no bill counts its own fair bill; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
+  const want = 60 + own + (ids.length - 3) * 60;       // a bill run up past the fair one counts as the fair one
+  F.expect(F.sandbox.__m.takings().sum === want && F.sandbox.__m.takings().jobs === ids.length - 1, 'each solved job counts its fair bill, never a bill run up past it; no bill counts its own fair bill; an unsolved job and an unknown id count nothing: ' + F.sandbox.__m.takings().sum);
   // A cheaper replay is the better result and replaces the saved bill: the most a job ever counted is kept in
   // save.x.paid, so the shop never shrinks (2026-12-08).
   const saved = F.saved(), jobs2 = JSON.parse(JSON.stringify(jobs)); jobs2[ids[3]] = { stars: 3, total: 2, verdict: 'proven', bill: 40, fair: 60 };
@@ -30,7 +30,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   const F2 = boot({ hash: '#myshop', store: { 'kaput.v1': JSON.stringify(saved) }, ext: EXT });
   F2.expect(!!saved.x.paid && F2.sandbox.__m.takings().sum === want, 'a cheaper replay leaves the takings as they were: ' + F2.sandbox.__m.takings().sum);
   const F3 = boot({ hash: '#myshop', store: store({ signal: { jobs: jobs2 }, paid: { [ids[3]]: 'x', __proto__: null } }), ext: EXT });
-  F3.expect(F3.sandbox.__m.takings().sum === want - 40, 'without a record of what was paid, a job counts its fair bill when its bill is lower; a bad record is ignored: ' + F3.sandbox.__m.takings().sum);
+  F3.expect(F3.sandbox.__m.takings().sum === want, 'without a record of what was paid, a job counts its fair bill whatever its bill; a bad record is ignored: ' + F3.sandbox.__m.takings().sum);
   const q = F.sandbox.__m.plaque('logic');
   F.expect(q.cls === 's' && q.name === 'Silver' && /class="shop-tile th-logic on ms-s"/.test(F.html()) && new RegExp('Silver · ' + (ids.length - 1) + '/' + ids.length).test(F.html()), 'most of a shop done: a silver plaque');
   F.sane('your shop, in work');

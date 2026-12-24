@@ -70,7 +70,7 @@ function plRank() {
   try { bal = msBalance().left; } catch (e) { bal = 0; }
   if (!tot && !bal) return '';
   return '<div class="pl-rank-row"><button class="pl-rank" data-act="go" data-to="you" aria-label="Rank: ' + esc(rk.name) + (rk.next ? ', ' + rk.left + ' points to ' + esc(rk.next) : '') + '"><b>' + esc(rk.name) + '</b>' +
-    '<span class="pl-bar" aria-hidden="true"><i style="width:' + (rk.next ? Math.round(100 * (tot - base) / span) : 100) + '%"></i></span><span class="pl-rank-n">' + (rk.next ? rk.left + ' to ' + esc(rk.next) : 'Top rank') + '</span></button>' +
+    '<span class="pl-bar" aria-hidden="true"><i style="width:' + (rk.next ? Math.round(100 * (tot - base) / span) : 100) + '%"></i></span><span class="pl-rank-n">' + (rk.next ? rk.left + ' points to ' + esc(rk.next) : 'Top rank') + '</span></button>' +
     '<button class="pl-coin" data-act="go" data-to="myshop" aria-label="' + sigMoney(bal) + ' to spend on your shop">' + sigMoney(bal) + '</button></div>';
 }
 // Today leads with one thing, the job of the day (the same job for everyone, one real try), and the streak beside it.

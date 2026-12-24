@@ -270,7 +270,7 @@ function treeLegendHTML(g) {
 function treeLabel(g) { var K = sigKind(g.src); if (K.label) return esc(K.label(g.src)); return esc(g.src && g.src.setTitle ? g.src.setTitle : 'Service job'); }
 function treeHudHTML(g) {
   var G = g.G, show = g.coach || treeOver(g), b = G.bill || { min: 0, usd: 0, total: 0 };
-  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + G.tests + '</b><span>' + (G.tests === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
+  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + sigCount(G) + '</b><span>' + (sigCount(G) === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
     '<div class="sig-billhud"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
     (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
@@ -611,7 +611,7 @@ function treeResultHTML(g) {
   // The customer asks first; nothing about the fault shows until the answer (src/ext/framing.js).
   if (frAsking(g)) return h + '</div>' + frAskHTML(g) + '</section>';
   var br = treeBrokenHTML(g), cut = br.indexOf('</h2>') + 5, lead = br.slice(cut), say;
-  h += '</div>' + br.slice(0, cut) + frAfterHTML(g);
+  h += '</div>' + br.slice(0, cut) + frAfterHTML(g) + (typeof earnWhy === 'function' ? earnWhy(g) : '');
   if (v === 'proven') say = '<p>When you fixed it, no other fault still fit what you had measured. That is proof.</p>';
   else if (v === 'hunch') say = '<p>Right part, right fault. But ' + plural(Math.max(1, (last.before || 2) - 1), 'other explanation', 'other explanations') + ' still fit when you made the call. You guessed well. You did not know.</p>';
   else if (v === 'misdiagnosed') say = '<p>You found the right part but named the wrong fault. The system works again, but the diagnosis on the ticket is wrong.</p>';
@@ -623,6 +623,7 @@ function treeResultHTML(g) {
   var fix = g.cul ? treeActText(g, { k: 'fix', b: g.cul.b, p: g.cul.p, mode: g.cul.mode }) : '', line = treeCleanLine(g);
   more += '<p class="muted sig-perfect">The shortest sure way to solve this job: ' + (line.length ? line.map(function (a) { return treeActText(g, a); }).join(', then ') + ', then ' + fix : fix + ' straight away') +
     '. Par is the number of tests that is always enough to be sure, whatever the readings turn out to be' + (g.parKind === 'exact' ? '' : g.parKind === 'level' ? ', looking inside one unit at a time' : ', as a careful player would') + '.</p>';
+  if (typeof earnHTML === 'function') h += earnHTML(g);
   h += '<div class="actions">' + (g.src && g.src.kind === 'player' && typeof plyVoteHTML === 'function' ? plyVoteHTML(g) : '') +
     (typeof sigNextButton === 'function' ? sigNextButton(g.src) : '') + frCardButton(g) + '<button class="btn" data-act="tree-share">Share result</button><button class="btn" data-act="tree-again">Run it again</button>' +
     (g.cul && g.view !== g.cul.b ? '<button class="btn" data-act="tree-show">Show where it was</button>' : '') +

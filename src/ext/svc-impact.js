@@ -124,6 +124,8 @@ function fxBig(m, o) {
   fxbT = setTimeout(function () { el.hidden = true; el.innerHTML = ''; el.className = 'fxl'; }, FXB_MS[m]);
   return did;
 }
+// The stars the result on screen shows now.
+function fxbStars() { try { return ($app.innerHTML.match(/class="fx-star"/g) || []).length; } catch (e) { return 0; } }
 // feel.js calls this with the moment of the draw and the job on screen.
 function fxBigMoment(m, g) {
   if (m !== 'win' && m !== 'hunch' && m !== 'no' && m !== 'bust') return null;

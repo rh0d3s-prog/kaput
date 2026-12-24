@@ -101,7 +101,7 @@ function achAward() {
   var A = achStore(), out = [], now = Date.now();
   ACH.forEach(function (D) {
     var t = achTier(D, achValue(D, A)), had = A.got[D.id] ? A.got[D.id].t : 0;
-    if (t > had) { A.got[D.id] = { t: t, at: now }; out.push((D.tiers ? ACH_TIERS[t] + ': ' : '') + D.title); }
+    if (t > had) { A.got[D.id] = { t: t, at: now }; out.push(D.title + (D.tiers ? ' (' + String(ACH_TIERS[t]).toLowerCase() + ')' : '')); }
   });
   if (out.length) {
     toast('Medal: ' + out.join(', '));
@@ -159,7 +159,7 @@ function achTally() {
 function viewAchievements() {
   if (achAward().length) persist();
   var A = achStore(), total = 0, got = 0;
-  var h = topBar() + '<header class="section ach-head"><h1>Achievements</h1><p class="lede">Medals for how well you think, not how much you play. Bronze, silver and gold.</p>';
+  var h = topBar() + '<header class="section ach-head"><h1>Achievements</h1><p class="lede">Medals for how well you think, and a few for turning up. Bronze, silver and gold.</p>';
   ACH.forEach(function (D) { total += D.tiers ? 3 : 1; got += A.got[D.id] ? A.got[D.id].t : 0; });
   h += '<p class="ach-count">' + got + ' of ' + total + ' medals</p>' + (typeof funTitleRow === 'function' ? funTitleRow() : '') + '</header>';
   // One screen: the families in three tabs.

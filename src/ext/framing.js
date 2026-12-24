@@ -238,7 +238,7 @@ function frRestoreStar(g) {
 function frAskHTML(g) {
   var h = '<div class="fr-head"><p class="fr-found"><span class="fr-said">“So what was it?”</span> You found it: ' + g.ex.cause + '.</p><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip and lose the third star' : 'Skip') + '</button></div>' +
     '<h2 class="fr-q">' + g.ex.q + '</h2>' +
-    '<p class="muted fr-sub">' + (g.ex.gate ? 'Pick the best answer. You get one try, and the right one earns your third star.' : 'Pick the best answer. You get one try.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
+    '<p class="muted fr-sub">' + (g.ex.gate ? 'Pick the best answer. You get one try, and the right one earns your third star.' : 'Pick the best answer. One try, and nothing to lose.') + '</p><div class="fr-opts" role="group" aria-label="What happened">';
   g.ex.opts.forEach(function (o, i) { h += '<button class="btn fr-opt" data-act="fr-ex" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + o.html + '</span></button>'; });
   return h + '</div>';
 }

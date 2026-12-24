@@ -71,7 +71,7 @@ function fxMoment(g) {
       // lands now, and the board's own motion follows when the question closes. A pending comeback shows nothing yet.
       var pend = false;
       try { pend = g === app.sig && typeof sigPending === 'function' && !!sigPending(g); } catch (e) { pend = false; }
-      if (!pend && !f.big && typeof fxBigMoment === 'function') { f.big = 1; fxBigMoment(kind, g); fxBuzz(FX_BUZZ[kind]); }
+      if (!pend && !f.big && typeof fxBigMoment === 'function') { f.big = 1; fxBigMoment(kind, g); f.bigStars = typeof fxbStars === 'function' ? fxbStars() : 3; fxBuzz(FX_BUZZ[kind]); }
       return '';
     }
     f.end = 1; m = kind;
@@ -95,6 +95,9 @@ AFTER_RENDER.push(function () {
   if (m === 'in') return;
   if (typeof fxBigMoment === 'function' && !(g && g.fx && g.fx.big && m !== 'no')) fxBigMoment(m, g);
   if (!(g && g.fx && g.fx.big && m !== 'no')) fxBuzz(FX_BUZZ[m]);
+  // The verdict landed while the customer's question was open, a star short. A right answer brings the third: the
+  // full show plays now, once.
+  else if (m === 'win' && g.fx.bigStars < 3 && typeof fxbStars === 'function' && fxbStars() >= 3 && typeof fxBig === 'function') { g.fx.bigStars = 3; fxBig('win', { stars: 3, word: 'Three stars' }); fxBuzz(FX_BUZZ.win); }
 });
 // A proven job sounds like its shop. Anything else that plays the fanfare (a right answer to the customer's
 // question, off the bench) keeps the plain one.
