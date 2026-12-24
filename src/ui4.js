@@ -219,14 +219,19 @@ function go(screen) {
 }
 // Another tab of the game saved: take its progress, so this tab's next save does not write over it (and the day's one
 // real try, save.x.dstart, holds across tabs). A job in progress here stays in memory and is recorded on top.
-window.addEventListener('storage', function (e) {
-  if (!e || e.key !== SAVE_KEY || typeof e.newValue !== 'string') return;
+var ON_STORAGE = [];   // run after another tab's save is taken, before the screen is drawn (src/ext/svc-resume.js)
+function takeSave(str) {
+  if (typeof str !== 'string') return;
   var n;
-  try { n = cleanSave(JSON.parse(e.newValue)); } catch (x) { return; }
+  try { n = cleanSave(JSON.parse(str)); } catch (x) { return; }
   Object.keys(save).forEach(function (k) { delete save[k]; });
   Object.keys(n).forEach(function (k) { save[k] = n[k]; });
+  ON_STORAGE.forEach(function (f) { try { f(); } catch (x) { /* a courtesy */ } });
   try { render(); } catch (x) { /* the next action draws it */ }
-});
+}
+window.addEventListener('storage', function (e) { if (e && e.key === SAVE_KEY) takeSave(e.newValue); });
+// A page brought back whole by the Back button heard nothing while it was away: read the save again.
+window.addEventListener('pageshow', function (e) { if (e && e.persisted) { try { takeSave(localStorage.getItem(SAVE_KEY)); } catch (x) { /* storage can be blocked */ } } });
 window.addEventListener('hashchange', function () {
   var s = location.hash.replace('#', '') || 'home';
   if (s === app.screen) return;

@@ -103,7 +103,16 @@ function shRun(g, grew) {
   var daily = g.src.kind === 'daily' && !g.src.practice;
   // A job already done and played again neither adds to the run nor ends it, even when it earns a new star: the
   // first pass showed the answer (v89; before, a sloppy first pass and a clean second one grew the run).
-  if (!daily && g.src.kind === 'job' && (g.shOld || g.shHad || g.src.again)) { g.runSeen = 1; return ''; }
+  if (!daily && g.src.kind === 'job' && (g.shOld || g.shHad || g.src.again)) {
+    g.runSeen = 1;
+    // Started over with no result yet (v92): it cannot add to the run, but a wrong fix, a hint or handing it back
+    // still ends it, or Start over before the mess would be a shield.
+    if (g.src.again && !g.shOld && !g.shHad) {
+      var G0 = g.G, d0 = shData(), was0 = d0.run;
+      if (was0 > 0 && !(G0.solved && (G0.verdict === 'proven' || G0.verdict === 'cleared') && !(G0.wrong > 0) && !(G0.hints > 0))) { d0.run = 0; persist(); return was0 >= 3 ? 'Clean run ended at ' + was0 + '.' : ''; }
+    }
+    return '';
+  }
   g.runSeen = 1;
   if (!(g.src.kind === 'job' || daily)) return '';
   var G = g.G, v = G.verdict, clean = !!G.solved && (v === 'proven' || v === 'cleared') && !(G.wrong > 0) && !(G.hints > 0), d = shData(), was = d.run, st = 3;
@@ -192,7 +201,7 @@ AFTER_RENDER.push(function () {
     try { g.shOld = !!(g.src && g.src.kind === 'job' && shellJobDone(sigGet(sigData().jobs, g.src.id))); } catch (e) { g.shOld = false; }
     // shHad: any result at all, a failure or a job handed back included. For the clean run only: handing a job back
     // after a good look is a first pass too.
-    try { g.shHad = !!(g.src && g.src.kind === 'job' && sigGet(sigData().jobs, g.src.id)); } catch (e) { g.shHad = false; }
+    try { g.shHad = !!(g.src && g.src.kind === 'job' && (sigGet(sigData().jobs, g.src.id) || (typeof rsLessonSeen === 'function' && rsLessonSeen(g.src)))); } catch (e) { g.shHad = false; }
   });
   shWatch(app.sig, grew); shWatch(app.tree, grew);
   shSync();

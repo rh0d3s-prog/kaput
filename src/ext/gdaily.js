@@ -78,7 +78,7 @@ function viewGarageDaily() {
     if (rec) {
       h += '<p><b>' + esc(SIG_VERDICT[rec.verdict] || rec.verdict) + '</b> <span class="stars">' + starStr(rec.stars) + '</span> · bill ' + sigMoney(rec.bill) + ' · ' + plural(rec.total, 'test', 'tests') + ' against par ' + rec.par + '</p>' +
         '<div class="actions"><button class="btn tool" data-act="gd-share">Share result</button><button class="btn" data-act="gd-play" data-key="' + today + '">Practice run</button></div>';
-    } else h += '<p class="tcard-line">' + esc(day.rig.story || '') + '</p><div class="actions"><button class="btn tool" data-act="gd-play" data-key="' + today + '">Take today’s car</button></div>';
+    } else h += '<p class="tcard-line">' + esc(day.rig.story || '') + '</p><div class="actions"><button class="btn tool" data-act="gd-play" data-key="' + today + '">' + (typeof rsDayWord === 'function' ? rsDayWord('gdaily', 'Take today’s car') : 'Take today’s car') + '</button></div>';
   }
   h += '</section>';
   // The past week: each day's result, and a practice run.

@@ -827,7 +827,7 @@ function viewTreePlay() {
   if (g.drawer === 'brief' && !over) {
     h += '<aside class="sig-drawer sig-brief" role="dialog" aria-label="Briefing" data-dismissible="tree-drawer-close"><div class="tray-head"><h3>Briefing</h3>' + closeX('tree-drawer-close') + '</div>' +
       sigBriefPages(g, (g.rig.story ? '<p class="complaint">' + esc(g.rig.story) + '</p>' : '') + (g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : '') +
-      '<p class="muted">This system is ' + plural(T.nB, 'board', 'boards') + ', ' + plural(g.depth, 'level', 'levels') + ' deep. You start at the top: ' + esc(treeBName(g, 0)) + '. A unit has its own board inside. Read its ports before you look inside.</p>', treeNowHTML(g)) + '</aside>';
+      '<p class="muted">This system is ' + plural(T.nB, 'board', 'boards') + ', ' + plural(g.depth, 'level', 'levels') + ' deep. You start at the top: ' + esc(treeBName(g, 0)) + '. A unit has its own board inside. Read its ports before you look inside.</p>', treeNowHTML(g)) + (typeof rsBriefGo === 'function' ? rsBriefGo(g, '') : '') + '</aside>';
   }
   if (g.drawer === 'sus' && !over) h += frSusHTML(g, 'tree-drawer-close');
   h += treeFixSheetHTML(g);

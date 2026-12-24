@@ -823,7 +823,7 @@ function viewSigPlay() {
     h += '<aside class="sig-drawer sig-brief" role="dialog" aria-label="Briefing" data-dismissible="sig-drawer-close"><div class="tray-head"><h3>Briefing</h3>' + (typeof fxIntroButton === 'function' ? fxIntroButton(g) : '') + closeX('sig-drawer-close') + '</div>' +
       sigBriefPages(g, (rig.story ? '<p class="complaint">' + esc(rig.story) + '</p>' : '') + (g.scene ? '<p class="sig-scene">' + esc(g.scene) + '</p>' : ''), sigBenchNowHTML(g) + sigWorkOrderHTML(g)) +
       // One plain way out, so no one has to find the x to begin.
-      '<div class="actions sig-brief-go"><button class="btn tool" data-act="sig-drawer-close">' + (G.steps.length ? 'Back to the bench' : 'Start the job') + '</button></div></aside>';
+      (function (row) { return typeof rsBriefGo === 'function' ? rsBriefGo(g, row) : row; })('<div class="actions sig-brief-go"><button class="btn tool" data-act="sig-drawer-close">' + (G.steps.length ? 'Back to the bench' : 'Start the job') + '</button></div>') + '</aside>';
   }
   if (g.drawer === 'sus' && !done) h += frSusHTML(g, 'sig-drawer-close');
   h += sigFixSheetHTML(g);
@@ -1101,6 +1101,9 @@ function sigDayGate(kind, key, practice) {
   if (practice) return true;
   if (sigDayStarted(kind, key)) { toast('Today’s try was already started. This run is practice.'); return true; }
   var m = save.x.dstart;
+  // A later day's try already started (the clock was ahead): the mark is not moved back, so that day's try stays spent.
+  // Only a day or two ahead: a mark further off (a damaged save, a clock once set wrong) is written over.
+  if (m && typeof m === 'object' && typeof m[kind] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m[kind]) && m[kind] > key && typeof gdShift === 'function' && m[kind] <= gdShift(key, 2)) { toast('A later day’s try was already started. This run is practice.'); return true; }
   if (!m || typeof m !== 'object' || Array.isArray(m)) m = save.x.dstart = {};
   m[kind] = key; persist();
   return false;

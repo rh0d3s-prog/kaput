@@ -86,8 +86,8 @@ function plToday() {
   h += plTile('data-act="tri-open"', PL_ICON.sprint, 'Sprint', tri ? tri.score + ' points' : (TRI_MS / 1000) + ' seconds', 'sun');
   if (shop) {
     h += plTile('data-act="shp-walk" data-shop="' + esc(shop) + '"', PL_ICON.walk, 'Walk-in', 'Any time', 'mint');
-    if (shop === 'auto') { var g = null; try { g = gdData().days[key]; } catch (e) { g = null; } h += plTile('data-act="go" data-to="garage-daily"', PL_ICON.car, 'Garage daily', g ? starStr(g.stars) : 'A car a day', 'rose'); }
-    else { var r = shpToday(shop); h += plTile('data-act="shp-day" data-shop="' + esc(shop) + '"', SHELL_ICONS[shop], 'Shop daily', r ? starStr(r.stars) : shpSizeOf(shpDayStep(key)), 'rose'); }
+    if (shop === 'auto') { var g = null; try { g = gdData().days[key]; } catch (e) { g = null; } h += plTile('data-act="go" data-to="garage-daily"', PL_ICON.car, 'Garage daily', g ? starStr(g.stars) : shpDayState('gdaily') || 'A car a day', 'rose'); }
+    else { var r = shpToday(shop); h += plTile('data-act="shp-day" data-shop="' + esc(shop) + '"', SHELL_ICONS[shop], 'Shop daily', r ? starStr(r.stars) : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(key)), 'rose'); }
   } else h += plTile('data-act="sig-random" data-level="0"', PL_ICON.dice, 'Random', 'Any time', 'mint');
   return '<section class="pl-today" aria-labelledby="pl-today-h"><h2 id="pl-today-h" class="sr-only">Today</h2>' + plRank() + main +
     '<div class="pl-tiles pl-quick">' + h + '</div></section>';

@@ -77,7 +77,7 @@ const lit = T => (/<button class="tab" data-act="go" data-to="(\w+)" aria-curren
   U.expect(/^v\d+$/.test(newest || '') && count(U.html(), /class="al-ver"/g) === 1 && /data-act="al-ver" data-d="-1" disabled/.test(U.html()), 'What is new shows the newest version alone (' + newest + '), and cannot go newer');
   U.click('al-ver', { d: '1' });
   U.expect(ver() && ver() !== newest && /fit-topic-sheet/.test(U.html()), 'Older shows the version before it, in the same popup');
-  for (let i = 0; i < 60; i++) U.click('al-ver', { d: '1' });
+  for (let i = 0; i < 300; i++) U.click('al-ver', { d: '1' });
   U.expect(/data-act="al-ver" data-d="1" disabled/.test(U.html()), 'Older stops at the first version');
   U.sane('changelog last page');
   for (let i = 0; i < 80; i++) U.click('al-ver', { d: '-1' });

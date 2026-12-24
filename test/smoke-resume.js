@@ -168,10 +168,10 @@ for (const dlive of [null, 7, 'x', [], {}, { key: 5, acts: [] }, { key: '<b>', a
   }
   // What lives beside the steps comes back too: calls made and suspects crossed off; hostile extras are dropped.
   const ex = JSON.parse(JSON.stringify(keptJob));
-  ex.x.blive['garage/g-crank'].x = { calls: { 1: { v: 2, right: true }, '__proto__': { v: 1 }, abc: { v: 1 }, 2: { v: 'x' } }, sus: { x: { p3: 1, ['k'.repeat(99)]: 1, bad: '<script>' }, right: 2, wrong: 1e9 } };
+  ex.x.blive['garage/g-crank'].x = { calls: { 1: { v: 2, right: true }, '__proto__': { v: 1 }, abc: { v: 1 }, 2: { v: 'x' } }, sus: { x: { 3: 1, hasOwnProperty: 1, p3: 1, ['k'.repeat(99)]: 1, bad: '<script>' }, right: 2, wrong: 1e9 } };
   const Z = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify(ex) } }), gz = () => Z.sandbox.__r.sig();
   Z.hash('#service'); Z.click('sig-job', { set: 'garage', id: 'g-crank' });
-  Z.expect(snap(gz().G) === was && JSON.stringify(gz().calls) === JSON.stringify({ 1: { v: 2, right: gz().G.steps.find(s => s.n === 1).val === 2 } }) && JSON.stringify(gz().frSus.x) === '{"p3":1}' && gz().frSus.right === 2 && gz().frSus.wrong === 99, 'calls and cross-offs come back, cleaned, a call judged again against its reading: ' + JSON.stringify([gz().calls, gz().frSus]));
+  Z.expect(snap(gz().G) === was && JSON.stringify(gz().calls) === JSON.stringify({ 1: { v: 2, right: gz().G.steps.find(s => s.n === 1).val === 2 } }) && JSON.stringify(gz().frSus.x) === '{"3":1}' && gz().frSus.right === 2 && gz().frSus.wrong === 99, 'calls and cross-offs come back, cleaned, a call judged again against its reading: ' + JSON.stringify([gz().calls, gz().frSus]));
   Z.sane('a set job, rebuilt with extras');
   // The Coach turned on before any test is kept, so leaving does not un-coach the bench.
   const Cc = boot({ ext: EXT, store: store({}) });

@@ -207,6 +207,11 @@ function shpData() {
   });
   return out;
 }
+// A daily's try under way or spent, in a tile's words ('' while it is untouched). The try is kept by svc-resume.js.
+function shpDayState(gate) {
+  var w = typeof rsDayWord === 'function' ? rsDayWord(gate, '') : '';
+  return w === 'Back to the job' ? 'In progress' : w;
+}
 function shpToday(shop) { var D = shpData()[shop]; return D && D[todayKey()] ? D[todayKey()] : null; }
 function shpRecord(g, res) {
   var s = g.src, D = shpData();
@@ -296,12 +301,12 @@ function shpStripHTML(shop) {
   var day, rec, dsub;
   if (shop === 'auto') {
     rec = typeof gdData === 'function' ? gdData().days[todayKey()] : null;
-    dsub = rec ? starStr(rec.stars) : 'Garage car';
+    dsub = rec ? starStr(rec.stars) : shpDayState('gdaily') || 'Garage car';
     day = '<button class="shp-tile" data-act="go" data-to="garage-daily"><span class="shp-t">Daily</span><span class="shp-m">' + dsub + '</span></button>';
   } else {
     rec = shpToday(shop);
     var st = shpStreak(shop);
-    dsub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' + (st > 1 ? ' · ' + st + ' days' : '') : shpSizeOf(shpDayStep(todayKey())) + ' today';
+    dsub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' + (st > 1 ? ' · ' + st + ' days' : '') : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(todayKey())) + ' today';
     day = '<button class="shp-tile" data-act="shp-day" data-shop="' + esc(shop) + '" title="One job a day for everyone in this shop. The first try counts."><span class="shp-t">' + 'Daily' + '</span><span class="shp-m">' + dsub + '</span></button>';
   }
   var n = 0;
