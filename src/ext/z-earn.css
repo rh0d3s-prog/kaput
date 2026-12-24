@@ -29,3 +29,4 @@
   .earn-why ~ .sig-billline { display: none; }
   .sig-result .fr-exline.miss { font-size: .84rem; line-height: 1.3; padding-top: .3rem; padding-bottom: .3rem; margin-top: .3rem; margin-bottom: .3rem; }
 }
+.earn-fixline { display: block; margin-top: .35rem; padding: .3rem .5rem; border-radius: 8px; background: color-mix(in srgb, var(--tool) 16%, transparent); font-size: .86rem; line-height: 1.3; }

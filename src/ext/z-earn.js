@@ -73,6 +73,16 @@ function earnHTML(g) {
   var s = earnStripHTML(g);
   return s ? '<div class="earn" id="earn-strip">' + s + '</div>' : '';
 }
+// Before a fix, for a player who has not yet proven EARN_TEACH jobs: what the stars go by. The same words on every
+// board, whatever has been tested, so it says nothing about this one.
+var EARN_TEACH = 3;
+function earnFixLine(g) {
+  try {
+    if (!g || !g.src || g.T || (g.src.kind === 'job' && g.src.set === ACAD_SET)) return '';
+    if (sigData().proven >= EARN_TEACH) return '';
+    return '<span class="earn-fixline">Sure it can be nothing else? That is <b>three stars</b>. A right guess is two.</span>';
+  } catch (e) { return ''; }
+}
 // A proven walk-in pays, a few times a day.
 function earnWalkPay(g) {
   if (!g || !g.recorded || g.earnSeen) return;

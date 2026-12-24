@@ -77,7 +77,7 @@ function plRank() {
 // The other quick things sit under it as extras.
 function plToday() {
   var key = todayKey(), sd = sigData(), day = sigDailyFor(key), rec = sigGet(sd.daily, key), shop = shellShop(), h = '', tri = null, d = shData(), tasks = shTasks(d, key), st = shStreak(d, sd, key);
-  var live = typeof sigDayLive === 'function' && sigDayLive('daily', key), done = tasks.filter(function (t) { return t.done; }).length;
+  var live = (typeof sigDayLive === 'function' && sigDayLive('daily', key)) || (typeof rsCan === 'function' && rsCan(key)), done = tasks.filter(function (t) { return t.done; }).length;
   var left = 24 - new Date().getHours(), risk = st.n > 0 && !shActive(d, sd, key);
   try { tri = triToday(triData()); } catch (e) { tri = null; }
   var sub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span> · next in ' + left + ' h' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level] + ' · the same for everyone';

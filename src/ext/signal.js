@@ -548,7 +548,7 @@ function sigFixSheetHTML(g) {
   var triedFix = G.steps.some(function (s) { return s.k === 'fix' && s.ok === false && !s.comeback && s.p === i; });
   if (!KS.canFix(G, i) || triedFix) return '';
   // Once a fault is picked, the choices shrink to their names so the confirm fits under them on a small phone.
-  var auto = sigFixAuto(g), wrongLine = sigWrongLine(g, i);
+  var auto = sigFixAuto(g), wrongLine = sigWrongLine(g, i) + (typeof earnFixLine === 'function' ? earnFixLine(g) : '');
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet, keep testing</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
@@ -1113,7 +1113,7 @@ function sigDayLive(kind, key) {
 // The words on a button that starts today's job: back to a live try, practice once the try is spent, else play.
 function sigDayBtn(play) {
   var key = todayKey();
-  return sigDayLive('daily', key) ? 'Back to the job' : sigDayStarted('daily', key) ? 'Practice run' : play;
+  return sigDayLive('daily', key) || (typeof rsCan === 'function' && rsCan(key)) ? 'Back to the job' : sigDayStarted('daily', key) ? 'Practice run' : play;
 }
 ACT['sig-daily'] = function () {
   var key = todayKey(), d = sigDailyFor(key);

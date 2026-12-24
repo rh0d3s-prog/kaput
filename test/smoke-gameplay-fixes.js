@@ -17,14 +17,19 @@ const EXT = 'window.__t = []; var __ot = toast; toast = function (m) { window.__
   'window.__x = { app: app, save: function () { return save; }, sets: sigSets, next: sigNextJob, done: sigSetDoneNote, ms: msTakings, wkNow: wkNow, sh: shData, sbTriage: sbTriage, KS: KS };';
 const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id: 'auto' }, shell: { seen: 1 } }, x) }) });
 
-// 1. The service daily: leave it unfinished, and the next start the same day is practice, and says so.
+// 1. The service daily: left unfinished, the next start the same day goes back to the same try (svc-resume.js, v88).
+// Before that it was practice; it still is when the kept try is gone, and says so.
 {
   const T = H.boot({ hash: '#home', ext: EXT }), X = T.sandbox.__x;
   T.click('sig-daily');
   expect(X.app.sig && !X.app.sig.src.practice, 'the first start of the daily is the real try');
   T.click('sig-leave');
   T.click('sig-daily');
-  expect(X.app.sig && X.app.sig.src.practice === true, 'a daily left unfinished is practice when started again');
+  expect(X.app.sig && X.app.sig.src.practice === false && T.sandbox.__t.some(m => /Back to today/.test(m)), 'a daily left unfinished is picked up again as the real try');
+  T.click('sig-leave');
+  delete X.save().x.dlive;                                     // the kept try is gone (an older save, a damaged one)
+  T.click('sig-daily');
+  expect(X.app.sig && X.app.sig.src.practice === true, 'with no try kept, a daily left unfinished is practice when started again');
   expect(T.sandbox.__t.some(m => /already started/.test(m)), 'the player is told the replay is practice');
   T.click('sig-again');
   expect(X.app.sig.src.practice === true, 'Run it again on the daily is practice');
@@ -41,7 +46,7 @@ const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shop: { id
   expect(/data-to="sigplay">Back to the job</.test(T.html()) && /Today’s job<\/b><span>In progress/.test(T.html()), 'with the real try on the bench, Today says Back to the job');
   T.click('sig-daily');
   expect(X.app.sig === g && !g.src.practice, 'Play today’s job goes back to the real try on the bench, not a practice run');
-  T.click('sig-leave'); T.click('sig-daily');
+  T.click('sig-leave'); delete X.save().x.dlive; T.click('sig-daily');   // the try spent and nothing kept: practice
   const p = X.app.sig, v = S.validate(p.rig, 200000);
   v.line.forEach(a => {
     if (a.k === 'open') { T.click('sig-sel', { s: 'm' + a.m }); T.click('sig-open'); }

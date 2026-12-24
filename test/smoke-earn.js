@@ -206,4 +206,26 @@ const fake = (G, extra) => Object.assign({ G: Object.assign({ solved: true, verd
   T.expect(E.sig().src.again === true && !E.sig().G.solved, 'Run it again marks the new play: practice');
   void wrongP;
 }
+// ---- before a fix, a new player is told what the stars go by ----
+{
+  const EF = 'window.__f = earnFixLine;';
+  const fresh = boot({ ext: EF, hash: '#home', store: store({}) }), F = fresh.sandbox.__f;
+  const line = F({ src: { kind: 'random' }, G: {} });
+  fresh.expect(/three stars/.test(line) && /A right guess is two/.test(line), 'a player who has proven little is told: ' + line.replace(/<[^>]+>/g, ''));
+  fresh.expect(F({ src: { kind: 'random' }, G: { tests: 0 } }) === F({ src: { kind: 'job', set: 'garage', id: 'x' }, G: { tests: 9, wrong: 2 } }), 'the same words whatever the board or what was tested: it says nothing about this job');
+  fresh.expect(F({ src: { kind: 'job', set: 'academy' }, G: {} }) === '' && F({ src: { kind: 'job' }, G: {}, T: {} }) === '' && F(null) === '', 'not in a lesson, not on a deep job, not without a job');
+  const seen = boot({ ext: EF, hash: '#home', store: store({ signal: { proven: 3, played: 5, solved: 5 } }) });
+  seen.expect(seen.sandbox.__f({ src: { kind: 'random' }, G: {} }) === '', 'gone once three jobs have been proven');
+  // On the bench: the confirm carries it.
+  const T = boot({ ext: EXT, store: store({}) }), doAct2 = player(T);
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-crank' }); T.runTimers(); T.click('sig-drawer', { d: 'brief' });
+  T.click('sig-sel', { s: 'p0' }); T.click('sig-fix');
+  const modes = (T.html().match(/data-act="sig-mode" data-mode="(\d+)"/) || [])[1];
+  if (modes !== undefined) T.click('sig-mode', { mode: modes });
+  T.expect(/data-act="sig-fix-yes"/.test(T.html()) && /class="earn-fixline"/.test(T.html()), 'the confirm says it before the first fix');
+  T.click('sig-fix-no');
+  T.expect(!/class="earn-fixline"/.test(T.html()), 'and closing the confirm takes it away');
+  T.sane('fix confirm with the stars line');
+  void doAct2;
+}
 boot({}).done('earn');
