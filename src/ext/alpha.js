@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v98', 'A helper in the shop: stop for a while on a job and it asks if you need a hand, with a thought on method and what each help costs. It never gives the answer. On Play it points at your next job. Settings, Play turns it off.'],
   ['v97', 'Build a scenario: after your first Try it the game asks what the customer says, and a finished job can be saved or shared straight from the board.'],
   ['v96', 'Build a scenario: parts are named as your shop names them, a part dropped on the near side of another goes in before it, and a part dragged back to the row is taken out.'],
   ['v95', 'Build a scenario: drag a part onto the board, drag one part onto another to connect them, and name a part first thing when you tap it.'],

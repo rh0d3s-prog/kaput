@@ -19,7 +19,7 @@ const got = T => T.saved().x.ach.got;
   B.ach.forEach(a => { if (seen[a.id]) dup++; seen[a.id] = 1; if (!a.title || !a.how || (a.surprise && !a.hint) || !B.fams.some(f => f.id === a.fam)) bad++; });
   const T = boot({ hash: '#achievements', ext: EXT });
   T.expect(!dup && !bad, 'every medal has its own id, a title, a way to earn it and a family');
-  T.expect(B.ach.filter(a => a.fam === 'life').length === 8 && B.ach.filter(a => a.surprise).length === 7, 'eight Shop life medals and seven surprises');
+  T.expect(B.ach.filter(a => a.fam === 'life').length === 8 && B.ach.filter(a => a.surprise).length === 8, 'eight Shop life medals and eight surprises');
   T.expect(T.html().includes('Range and shop life') && T.html().includes('<h2>Shop life</h2>') && T.html().includes('Regular hours'), 'Shop life is drawn with Range and learning');
   T.expect(!T.saved() || !T.saved().x || !T.saved().x.ach || !Object.keys(T.saved().x.ach.got || {}).length, 'a new player holds no medal');
   T.expect(/Your title: <button class="link" data-act="fun-title">none yet</.test(T.html()), 'Achievements says there is no title yet');

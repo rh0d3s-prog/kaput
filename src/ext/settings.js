@@ -52,7 +52,7 @@ function viewSettings() {
   var play = '', look = '', snd = '', prog = '', over = '';
   look += '<section class="section"><h2 class="sr-only">Look</h2><div class="set-list">' + (typeof themeSettingHTML === 'function' ? themeSettingHTML() : '') + '</div></section>';
   play += '<section class="section"><h2 class="sr-only">Play</h2><div class="set-list">' +
-    (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + (typeof stSettingHTML === 'function' ? stSettingHTML() : '') + '</div></section>';
+    (typeof fxSettingHTML === 'function' ? fxSettingHTML() : '') + (typeof icSettingHTML === 'function' ? icSettingHTML() : '') + (typeof stSettingHTML === 'function' ? stSettingHTML() : '') + (typeof hdSettingHTML === 'function' ? hdSettingHTML() : '') + '</div></section>';
   // The speaker at the top mutes everything; these say what plays when it is not muted.
   snd += '<section class="section"><h2 class="sr-only">Sound</h2>' +
     '<p class="muted set-mute-note">' + (save.sound ? 'What plays while the speaker at the top is on.' : 'Muted now. The speaker at the top turns these back on.') + '</p><div class="set-list">' +
