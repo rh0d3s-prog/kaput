@@ -79,3 +79,25 @@
 }
 @keyframes fx-rise { 0% { translate: 0 14px; scale: .96; } 100% { translate: none; scale: none; } }
 @keyframes fx-pop-big { 0% { opacity: 0; scale: .1; rotate: -40deg; } 60% { opacity: 1; scale: 1.5; rotate: 8deg; } 100% { opacity: 1; scale: none; rotate: none; } }
+
+/* The held beat before a verdict (FXB_HOLD, src/ext/svc-impact.js). */
+.fxl-hold { background: color-mix(in srgb, var(--tray, #2C3184) 90%, transparent); animation: fxl-veil .16s ease-out both; }
+.fxl-wait { display: flex; gap: 2.4vmin; translate: 0 -8vh; }
+.fxl-wait i { width: 3.6vmin; height: 3.6vmin; min-width: 14px; min-height: 14px; border-radius: 50%; background: var(--tool, #FFC42E); animation: fxl-dot .44s ease-in-out infinite alternate; }
+.fxl-wait i:nth-child(2) { animation-delay: .14s; }
+.fxl-wait i:nth-child(3) { animation-delay: .28s; }
+@keyframes fxl-veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fxl-dot { from { transform: scale(.55); opacity: .5; } to { transform: scale(1.15); opacity: 1; } }
+:root[data-fx-hold] #app * { animation-play-state: paused !important; }
+
+/* The proof line on a result (sigFunnelHTML, src/ext/signal.js). */
+.fxl.fxl-hold { pointer-events: auto; }
+.sig-funnel { display: flex; align-items: center; flex-wrap: nowrap; gap: .3rem; margin: .15rem 0 .1rem; font: 600 .78rem/1 var(--f-body); color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.sig-funnel span { margin-right: .15rem; }
+.sig-funnel b { display: inline-block; min-width: 1.5rem; padding: .22rem .34rem; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); font: 700 .82rem/1 var(--f-data); text-align: center; }
+.sig-funnel b.gap { background: none; min-width: 0; padding: 0; }
+.sig-funnel i { font-style: normal; opacity: .55; }
+.sig-funnel.sure b:last-child { background: var(--ok); color: var(--sheet); }
+@media (prefers-reduced-motion: no-preference) {
+  .fx-win .sig-funnel b, .fx-hunch .sig-funnel b, .fx-bust .sig-funnel b { animation: fx-pop .3s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(var(--fx-i, 0) * 130ms + 250ms); }
+}

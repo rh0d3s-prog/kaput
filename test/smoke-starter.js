@@ -20,7 +20,7 @@ T.expect(/class="shell-sec pl[^"]*\bpl-new\b/.test(h), 'Play knows the player is
 T.expect(h.indexOf('pl-hero-lesson') >= 0 && h.indexOf('pl-hero-lesson') < h.indexOf('data-act="sig-daily"'), 'the lesson is the first card, before today\'s job');
 T.expect(/Fix your first machine/.test(h) && /data-act="acad-lesson" data-i="0">Start lesson 1/.test(h), 'it starts lesson 1');
 T.expect(/class="pl-main[^"]*" data-act="sig-daily"/.test(h), 'today\'s job is still one press away, as a tile');
-T.expect(!/Triage/.test(h) && /class="pl-t">Sprint<[\s\S]*?\d+ seconds/.test(h), 'Sprint reads in plain words');
+T.expect(!/Triage/.test(h) && /class="pl-later"/.test(h), 'no Triage, and Sprint waits for a newcomer (v99)');
 T.expect((h.match(/class="btn[^"]*\btool\b/g) || []).length === 1, 'one bright button on Today: the lesson\'s');
 
 T.click('acad-lesson', { i: 0 }); T.click('sig-drawer-close');

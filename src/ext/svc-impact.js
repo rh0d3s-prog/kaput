@@ -87,6 +87,41 @@ sfx.medal = function () { return sfx.voice('medal') || sfx.chime(); };
 
 var FXB_WORDS = { win: 'Proven', cleared: 'Cleared', hunch: 'Fixed', no: 'Not it', bust: 'Job lost' };
 var FXB_MS = { win: 2100, hunch: 1100, no: 800, bust: 1700, flash: 500 };
+/* The held beat (v99). A fix is tried before it is judged: for FXB_HOLD ms the screen waits behind a veil with three
+   dots and a short climbing tick, and everything that moves on the page stands still. Then the veil lifts on the
+   verdict, whatever it is: the wait is the same for a right fix and a wrong one, so it says nothing. Only with
+   motion on; with Motion on Less the verdict lands at once, as before. */
+var FXB_HOLD = 650;
+(function () {
+  if (!SYNTH || typeof SYNTH.addVoice !== 'function') return;
+  SYNTH.addVoice('big-hold', function (k, out, t) {
+    for (var i = 0; i < 5; i++) k.tone('triangle', 196 * Math.pow(1.122, i), t + i * 0.115, 0.08, 0.045, out);
+    return 0.62;
+  });
+})();
+/* Nothing tells the verdict early. While a bench action runs (fxbGate, set in src/ext/z-beat.js) and while the
+   screen is held, every sound, buzz and toast waits in a line and plays when the veil lifts. With no hold the line
+   empties as the action returns, in order, so nothing changes. The tick of the wait itself passes (fxbPass). */
+var fxbQ = [], fxbGate = 0, fxbHoldOn = false, fxbPass = 0;
+function fxbDefer(fn) {
+  return function () {
+    if ((fxbGate || fxbHoldOn) && !fxbPass && fxbQ.length < 40) { fxbQ.push([fn, this, arguments]); return 1; }
+    return fn.apply(this, arguments);
+  };
+}
+function fxbFlush() {
+  if (fxbGate || fxbHoldOn || !fxbQ.length) return;
+  var q = fxbQ; fxbQ = [];
+  q.forEach(function (c) { try { c[0].apply(c[1], c[2]); } catch (e) { /* one sound less */ } });
+}
+Object.keys(sfx).forEach(function (k) { if (typeof sfx[k] === 'function') sfx[k] = fxbDefer(sfx[k]); });
+fxBuzz = fxbDefer(fxBuzz);
+toast = fxbDefer(toast);
+function fxbHolding(on) {
+  fxbHoldOn = !!on;
+  if (!on) fxbFlush();
+  try { var r = document.documentElement; if (r && r.setAttribute) { if (on) r.setAttribute('data-fx-hold', '1'); else r.removeAttribute('data-fx-hold'); } } catch (e) { /* no root here */ }
+}
 var fxbT = 0;
 function fxbLayer() { try { return typeof document !== 'undefined' && document.getElementById ? document.getElementById('fx-layer') : null; } catch (e) { return null; } }
 function fxbRand(seed) { var s = seed % 2147483647 || 7; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -107,12 +142,31 @@ function fxBig(m, o) {
   var stars = m === 'win' ? Math.max(1, Math.min(3, o.stars | 0 || 1)) : 0, word = m === 'flash' ? '' : String(o.word || FXB_WORDS[m]);
   var did = { m: m, stars: stars, word: word };
   app.fxBig = did;
-  if (m === 'win') sfx.voice('big-win', stars << 3);
-  else if (m === 'hunch') sfx.voice('big-hunch');
-  else if (m === 'bust') sfx.voice('big-bust');
-  else sfx.voice('big-no');
-  var el = fxbLayer();
-  if (!el || fxLess() || !fxMotionOK()) return did;
+  function sound() {
+    if (m === 'win') sfx.voice('big-win', stars << 3);
+    else if (m === 'hunch') sfx.voice('big-hunch');
+    else if (m === 'bust') sfx.voice('big-bust');
+    else sfx.voice('big-no');
+  }
+  var el = fxbLayer(), moving = !!el && !fxLess() && fxMotionOK(), hold = moving && o.hold > 0 ? Math.min(1500, o.hold) : 0;
+  did.hold = hold;
+  if (!hold) sound();
+  if (!moving) return did;
+  if (hold) {
+    fxbPass++; try { sfx.voice('big-hold'); } finally { fxbPass--; }
+    el.className = 'fxl fxl-hold';
+    el.innerHTML = '<span class="fxl-wait"><i></i><i></i><i></i></span>';
+    el.hidden = false;
+    fxbHolding(true);
+    clearTimeout(fxbT);
+    fxbT = setTimeout(function () { fxbHolding(false); sound(); fxbShow(el, m, stars, word); }, hold);
+    return did;
+  }
+  fxbShow(el, m, stars, word);
+  return did;
+}
+function fxbShow(el, m, stars, word) {
+  if (fxbHoldOn) fxbHolding(false);
   var h = '<b class="fxl-edge"></b>';
   if (m === 'win') h += (stars === 3 ? '<b class="fxl-rays"></b>' : '') + '<b class="fxl-ring"></b>' + fxbConfetti([0, 14, 26, 44][stars], Date.now());
   else if (m === 'hunch') h += fxbConfetti(6, Date.now());
@@ -122,7 +176,6 @@ function fxBig(m, o) {
   el.hidden = false;
   clearTimeout(fxbT);
   fxbT = setTimeout(function () { el.hidden = true; el.innerHTML = ''; el.className = 'fxl'; }, FXB_MS[m]);
-  return did;
 }
 // The stars the result on screen shows now.
 function fxbStars() { try { return ($app.innerHTML.match(/class="fx-star"/g) || []).length; } catch (e) { return 0; } }
@@ -132,5 +185,5 @@ function fxBigMoment(m, g) {
   var stars = 0, word = '';
   try { stars = ($app.innerHTML.match(/class="fx-star"/g) || []).length; } catch (e) { stars = 0; }
   if (m === 'win' && g && g.G && g.G.verdict === 'cleared') word = FXB_WORDS.cleared;
-  return fxBig(m, { stars: stars, word: word });
+  return fxBig(m, { stars: stars, word: word, hold: FXB_HOLD });
 }

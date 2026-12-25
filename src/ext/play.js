@@ -41,18 +41,30 @@ function plHero(n) {
     (n.line ? '<p class="pl-line">' + esc(n.line) + '</p>' : '') + '</div><div class="actions"><button class="btn tool" ' + n.act + '>' + esc(n.label) + '</button>' + (n.alt || '') + '</div></section>';
 }
 
+/* ---------- a newcomer's Play (v99) ----------
+   Until a player has finished three jobs of any kind (and while the starter bench is on, src/ext/starter.js), Play keeps to one goal: the
+   big card, the shop's jobs and a walk-in, and today's job. The things on a clock (Sprint, full jobs), the other
+   dailies, projects and the streak chip wait; a line says when they come. Nothing is locked: every one of them is
+   still on the shop's page and under More ways to play. */
+// Counted here: any finished job with a star, lessons too, so a player who follows the big card through the lessons
+// gets the whole page after three.
+function plNewDone() { try { return typeof kpCount === 'function' ? kpCount() : 0; } catch (e) { return 0; } }
+function plNew() { try { return typeof stNewcomer === 'function' && stNewcomer() && plNewDone() < 3; } catch (e) { return false; } }
+function plNewLeft() { return Math.max(1, 3 - plNewDone()); }
+
 /* ---------- your shop ---------- */
 function plCount(jobs, d) { var n = 0; (jobs || []).forEach(function (j) { if (shellJobDone(sigGet(d.jobs, j.id))) n++; }); return n; }
 function plShop() {
-  var id = shellShop(), p = id ? shellShopOf(id) : null, d = sigData(), all = 0, done = 0, tiles = '';
+  var id = shellShop(), p = id ? shellShopOf(id) : null, d = sigData(), all = 0, done = 0, tiles = '', fresh = plNew();
   if (!p) return '<section class="pl-shop pl-noshop"><span class="pl-pic">' + plSvg(PL_ICON.shop) + '</span><div><h2>Pick your shop</h2><p>Cars, kitchens, plumbing and more. Your jobs come from it.</p></div>' +
     '<button class="btn" data-act="shop-pick">Pick a shop</button></section>';
   var sets = shellShopSets(id);
   sets.forEach(function (s) { all += (s.jobs || []).length; done += plCount(s.jobs, d); });
   // One set: straight to its jobs. More: the shop's page lists them.
   tiles += plTile('data-act="go" data-to="' + esc(sets.length === 1 ? 'jobs-' + sets[0].id : 'shop-' + id) + '"', SHELL_ICONS[id], 'Jobs', done + '/' + all + ' done', 'shopt');
-  if (SCREENS['full-' + id]) tiles += plTile('data-act="go" data-to="full-' + esc(id) + '"', PL_ICON.full, 'Full jobs', 'On the clock', 'shopt');
-  if (SCREENS['proj-' + id]) {
+  if (fresh) tiles += plTile('data-act="shp-walk" data-shop="' + esc(id) + '"', PL_ICON.walk, 'Walk-in', 'Any time', 'shopt');
+  if (!fresh && SCREENS['full-' + id]) tiles += plTile('data-act="go" data-to="full-' + esc(id) + '"', PL_ICON.full, 'Full jobs', 'On the clock', 'shopt');
+  if (!fresh && SCREENS['proj-' + id]) {
     var o = null;
     try { o = pjCur(id); } catch (e) { o = null; }
     tiles += plTile('data-act="go" data-to="proj-' + esc(id) + '"', PL_ICON.proj, 'Projects', o && !o.c.done ? 'In progress' : 'Start one', 'shopt');
@@ -82,7 +94,12 @@ function plToday() {
   try { tri = triToday(triData()); } catch (e) { tri = null; }
   var sub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span> · next in ' + left + ' h' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level] + ' · the same for everyone';
   var main = '<div class="pl-main-row"><button class="pl-main pl-sky" ' + (rec ? 'data-act="pl-day"' : 'data-act="sig-daily"') + '><span class="pl-pic">' + plSvg(PL_ICON.day) + '</span><span class="pl-main-w"><b>Today’s job</b><span>' + sub + '</span></span></button>' +
-    '<button class="pl-streak' + (risk ? ' risk' : '') + '" data-act="pl-day" aria-label="' + done + ' of ' + tasks.length + ' done today, ' + plural(st.n, 'day', 'days') + ' in a row"><b>' + (st.n ? plural(st.n, 'day', 'days') : 'Day 1') + '</b><span>' + (risk ? 'Play to keep it' : st.n ? 'in a row' : done ? 'done' : 'starts today') + '</span></button></div>';
+    (plNew() && !st.n && !done ? '' : '<button class="pl-streak' + (risk ? ' risk' : '') + '" data-act="pl-day" aria-label="' + done + ' of ' + tasks.length + ' done today, ' + plural(st.n, 'day', 'days') + ' in a row"><b>' + (st.n ? plural(st.n, 'day', 'days') : 'Day 1') + '</b><span>' + (risk ? 'Play to keep it' : st.n ? 'in a row' : done ? 'done' : 'starts today') + '</span></button>') + '</div>';
+  if (plNew()) {
+    var left = plNewLeft();
+    return '<section class="pl-today pl-today-new" aria-labelledby="pl-today-h"><h2 id="pl-today-h" class="sr-only">Today</h2>' + plRank() + main +
+      '<p class="pl-later">Finish ' + plural(left, 'more job', 'more jobs') + ' and more ways to play join this page.</p></section>';
+  }
   h += plTile('data-act="tri-open"', PL_ICON.sprint, 'Sprint', tri ? tri.score + ' points' : (TRI_MS / 1000) + ' seconds', 'sun');
   if (shop) {
     h += plTile('data-act="shp-walk" data-shop="' + esc(shop) + '"', PL_ICON.walk, 'Walk-in', 'Any time', 'mint');

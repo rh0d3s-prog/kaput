@@ -721,6 +721,22 @@ ACT['sig-comeback'] = function () {
   toast('The phone rings. The new ' + sigTargetName(g, t) + ' has died, and the problem is back.');
   render();
 };
+/* The proof in one line (v99): how many possible causes were left after each step that narrowed them (a wrong fix narrows too), in the order
+   the player took them. It is the player's own path, shown only on a finished job, where the review already tells
+   it step by step. At most six numbers: a long trace keeps its start and its last four. */
+function sigFunnelHTML(g) {
+  var G = g.G, seq = [], last = Number(G.hyps0), v = G.verdict, i, h, out;
+  if (!(last > 1) || !isFinite(last) || v === 'cleared' || (G.C && G.C.inspect)) return '';   // an inspection has no cause to find
+  seq.push(last);
+  (G.steps || []).forEach(function (s) {
+    if (typeof s.after === 'number' && s.after >= 1 && s.after < last) { last = s.after; seq.push(last); }
+  });
+  if (seq.length < 2) return '';
+  out = seq.length > 6 ? [seq[0], 0].concat(seq.slice(-4)) : seq;
+  h = '<p class="sig-funnel' + (last === 1 && (v === 'proven' || v === 'cleared') ? ' sure' : '') + '" role="img" aria-label="Possible causes left after each step: ' + seq.join(', ') + '"><span>Causes left</span>';
+  for (i = 0; i < out.length; i++) h += (i ? '<i aria-hidden="true">›</i>' : '') + (out[i] ? '<b style="--fx-i:' + i + '">' + out[i] + '</b>' : '<b class="gap">…</b>');
+  return h + '</p>';
+}
 function sigResultHTML(g) {
   var G = g.G, st = frStars(g), v = G.verdict || 'failed', last = G.steps[G.steps.length - 1] || {};
   var cls = v === 'proven' || v === 'cleared' ? 'proven' : v === 'failed' || v === 'misdiagnosed' || v === 'missed' || v === 'false-alarm' || v === 'gave-up' ? 'bust' : 'hunch';
@@ -734,7 +750,7 @@ function sigResultHTML(g) {
   // Up front: the stamp, the stars, what was wrong in one line, the bill line and the buttons. Everything else folds
   // away under Details, so the result fits on a phone without scrolling.
   var br = sigBrokenHTML(g), cut = br.indexOf('</h2>') + 5, lead = br.slice(cut);
-  h += '</div>' + br.slice(0, cut) + frAfterHTML(g) + (typeof earnWhy === 'function' ? earnWhy(g) : '');
+  h += '</div>' + sigFunnelHTML(g) + br.slice(0, cut) + frAfterHTML(g) + (typeof earnWhy === 'function' ? earnWhy(g) : '');
   var more = sigWhyHTML(g);
   if (cs.made || g.call) {
     more += '<p class="sig-calls">' + (cs.made ? 'Called ' + cs.right + ' of ' + plural(cs.made, 'reading', 'readings') + ' right.' : 'You made no calls.') +

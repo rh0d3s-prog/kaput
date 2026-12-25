@@ -1,0 +1,5 @@
+/* Keep it safe (src/ext/z-keep.js) and the newcomer's line on Play (plToday, src/ext/play.js). */
+.kp-lead { margin: 0 0 .8rem; line-height: 1.45; }
+.kp-acts { flex-wrap: wrap; }
+.kp-note { margin: .7rem 0 0; font-size: .85rem; }
+.pl-later { margin: .5rem .2rem 0; font-size: .85rem; line-height: 1.35; color: var(--ink-2); text-align: center; }
