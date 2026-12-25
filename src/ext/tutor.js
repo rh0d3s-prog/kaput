@@ -103,7 +103,7 @@ function viewAcad() {
   js.forEach(function (j, i) {
     var r = acadRec(j, d);
     h += fitTile('acad-lesson', ' data-i="' + i + '"' + (i === nx ? ' aria-current="step"' : ''), pad2(i + 1), esc(j.idea || j.rig.title),
-      r && r.stars > 0 ? '<span class="stars">' + starStr(r.stars) + '</span>' : esc(j.rig.title), r && r.stars > 0 ? 'Field note: ' + j.note.h : j.rig.story);
+      r && r.stars > 0 ? '<span class="stars">' + starStr(r.stars) + '</span>' : esc(j.rig.title), acadPassed(r) ? 'Field note: ' + j.note.h : j.rig.story);
   });
   h += '</div><p class="muted acad-foot"><button class="link" data-act="go" data-to="guide">Field notes</button> · <button class="link" data-act="go" data-to="rules">How it works</button></p>';
   return h;
@@ -247,7 +247,7 @@ function acadGuideStep(g, j) {
 // the part that failed; it says how to tell.
 function acadEndText(g) {
   var P = g.rig.parts, S = g.G.steps, rd = null, i;
-  for (i = S.length - 1; i >= 0 && !rd; i--) if ((S[i].k === 'meter' || S[i].k === 'scope') && S[i].p !== undefined) rd = S[i];
+  for (i = S.length - 1; i >= 0 && !rd; i--) if ((S[i].k === 'meter' || S[i].k === 'scope') && S[i].p !== undefined) rd = acadNow(g, S[i]);
   var tail = 'When you are sure which part failed, tap it and press <b>Fix this part</b>.';
   var rule = 'The part that failed is where right turns to wrong: what goes in is right, what comes out is not. ';
   if (!rd) return rule + tail + ' Not sure? Test a part first.';
@@ -255,13 +255,34 @@ function acadEndText(g) {
   // One part left: the readings have proved it. The guide says so without naming it: finding it is the player's.
   if (sus.length === 1) return 'Your readings now leave only one part that could explain everything: the one that gets the right thing in and gives the wrong thing out. ' + tail;
   var doubt = sus.length ? ' Still in doubt: ' + sigAnd(sus.map(function (i) { return '<b>' + esc(P[i].n) + '</b>'; })) + '.' : '';
-  if (rd.val === rd.exp) return nm + ' reads right, so the trouble is after it.' + doubt + ' Test the one in the middle: one reading clears half of them. ' + tail;
-  if (src) return nm + ' reads wrong, and nothing comes before it, so nothing else can be making it wrong. ' + tail;
+  // The engine's count decides what a reading leaves open, not the wiring alone: a part can hide trouble before it
+  // (a right reading that clears nothing upstream), and from Bad neighbors on a part can pull its line down (a wrong
+  // reading whose cause is neither at the point nor before it).
+  var up = acadUp(g, rd.p), before = sus.filter(function (k) { return up[k] === 1; });
+  var spill = acadSpillTaught(g) && sus.some(function (k) { return k !== rd.p && up[k] !== 1; });
+  if (rd.val === rd.exp) {
+    if (before.length) return nm + ' reads right. That does not clear every part before it.' + doubt + ' Test one of them. ' + tail;
+    // The part itself is still in doubt (a meter reads the level alone): the trouble is not known to be after it.
+    if (sus.indexOf(rd.p) >= 0) return nm + ' reads right. That does not clear it: some trouble does not show in this reading.' + doubt + ' ' + tail;
+    return nm + ' reads right, so the trouble is after it.' + doubt + ' Test the one in the middle: one reading clears half of them. ' + tail;
+  }
+  if (src) return spill ? nm + ' reads wrong, and nothing comes before it, so the trouble is at it or in a part that pulls its line down.' + doubt + ' Test the others to tell which. ' + tail
+    : nm + ' reads wrong, and nothing comes before it, so nothing else can be making it wrong. ' + tail;
+  if (spill) return nm + ' reads wrong, so the trouble is at it, before it, or in a part that pulls its line down.' + doubt + ' Test the others to tell which. ' + tail;
   var feed = acadFeedNames(g, rd.p);
   return nm + ' reads wrong, so the trouble is at it or before it.' + doubt + (feed ? ' Test what feeds it, ' + feed + ': if that reads right, ' + nm + ' is where right turns to wrong.' : '') + ' ' + tail;
 }
 // The parts that could still explain every reading, by the engine's own count.
 function acadSuspects(g) { try { return KS.suspectParts(g.G.C, g.G.H) || []; } catch (e) { return []; } }
+// Every part before part i, following the wires back: { index: 1 }.
+function acadUp(g, i) {
+  var P = g.rig.parts, seen = {}, q = [i], n = 0;
+  while (q.length && n++ < 500) {
+    var k = q.pop(), ins = P[k] && Array.isArray(P[k].i) ? P[k].i : [];
+    ins.forEach(function (x) { if (P[x] && seen[x] !== 1) { seen[x] = 1; q.push(x); } });
+  }
+  return seen;
+}
 // The names of the parts that feed part i, as bold text ('' when there are none).
 function acadFeedNames(g, i) {
   var P = g.rig.parts, ins = Array.isArray(P[i].i) ? P[i].i : [], out = [];
@@ -289,10 +310,24 @@ function acadUnchecked(g) {
   g.acadCmp = g.acadCmp || {};
   for (i = S.length - 1; i >= 0; i--) {
     var s = S[i];
-    if ((s.k === 'meter' || s.k === 'scope') && s.p !== undefined) return g.acadCmp[s.p] ? null : s;
+    if ((s.k === 'meter' || s.k === 'scope') && s.p !== undefined) return g.acadCmp[s.p] ? null : acadNow(g, s);
     if (s.k === 'fix' || s.k === 'swap') return null;
   }
   return null;
+}
+// A reading step as it stands now. A step keeps what the point read when it was taken; after a switch is flipped the
+// bench reads the point again and the manual's table is drawn for the new setting, so the guide quotes those values,
+// not the old ones. The step itself is never changed: a copy is returned when the values moved.
+function acadNow(g, s) {
+  try {
+    var G = g.G, C = G.C, R = KS.readings(G), L = s.k === 'scope' ? R.scope : R.meter, e = C.healthy[G.cfg * C.n + s.p], i;
+    for (i = 0; i < L.length; i++) if (L[i].p === s.p) {
+      var val = s.k === 'scope' ? L[i].code : L[i].level, exp = s.k === 'scope' ? e : KS.lvl(e);
+      if (typeof val !== 'number' || typeof exp !== 'number' || (val === s.val && exp === s.exp)) return s;
+      return { k: s.k, p: s.p, val: val, exp: exp };
+    }
+  } catch (err) { /* the step as taken */ }
+  return s;
 }
 // Opening the manual from the guide opens it on the test point table, at the page that holds the reading's row.
 (function () {
@@ -314,10 +349,14 @@ function acadUnchecked(g) {
 function acadCmpCard(g, rd) {
   var P = g.rig.parts, sk = g.rig.skin, nm = esc(P[rd.p].n), same = rd.val === rd.exp;
   var S = sigManState(g);
+  // A right reading clears the part only where the engine's count says so: a meter reads the level alone, and a part
+  // can hide trouble before it. Then the card says the reading is right and no more, as the bench guide does.
+  var sus = acadSuspects(g), up = acadUp(g, rd.p), open = sus.some(function (k) { return k === rd.p || up[k] === 1; });
   if (S.tab !== 'tp') return '<div class="acad-guide acad-inman" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">Guide</p></div><p class="acad-guide-text">Tap <b>Test points</b> and find the row for <b>' + nm + '</b>.</p></div>';
   return '<div class="acad-guide acad-inman" role="note" aria-label="Guide"><div class="acad-guide-head"><p class="eyebrow">Guide · check it</p></div><p class="acad-guide-text">' +
     'The lit row is what a working <b>' + nm + '</b> reads: <b>' + sigWords(rd.k, rd.exp, sk, P[rd.p]) + '</b>. You read <b>' + sigWords(rd.k, rd.val, sk, P[rd.p]) + '</b>. ' +
-    (same ? 'They match: ' + nm + ' is working, so look further along.'
+    (same ? (open ? 'They match: the reading at ' + nm + ' is right. That does not clear every part up to here: some trouble does not show in this reading.'
+        : 'They match: ' + nm + ' is working, so look further along.')
       : 'They differ: the trouble is at ' + nm + (P[rd.p].t === 'supply' || P[rd.p].t === 'clock' ? ', where it all starts: nothing comes before it' : ' or before it') + (acadSpillTaught(g) ? ', or a part after it is pulling it down' : '') + '.') +
     '<span class="acad-next">Then close the manual.</span></p></div>';
 }
@@ -368,7 +407,7 @@ function acadFixCard(g) {
   var sel = sigSel(g);
   if (!sel || sel.k !== 'p') return '';
   var P = g.rig.parts, sk = g.rig.skin, i = sel.i, nm = esc(P[i].n), got = [];
-  g.G.steps.forEach(function (s) { if ((s.k === 'meter' || s.k === 'scope') && s.p === i) got.push(sigWords(s.k, s.val, sk, P[i])); });
+  g.G.steps.forEach(function (s) { if ((s.k === 'meter' || s.k === 'scope') && s.p === i) got.push(sigWords(s.k, acadNow(g, s).val, sk, P[i])); });
   var read = got.length ? 'You read <b>' + got[got.length - 1] + '</b> at ' + nm + '.' : 'You have not tested ' + nm + ' itself.';
   var feed = acadFeedNames(g, i), src = P[i].t === 'supply' || P[i].t === 'clock';
   // Whether what feeds it is cleared, by the engine's count of parts still in doubt: the player is told which, never
@@ -378,9 +417,15 @@ function acadFixCard(g) {
   var inLine = src ? ' Nothing feeds it: it is where it all starts.'
     : !feed ? ''
     : !open.length ? ' What goes in comes from ' + feed + ', and your readings have already cleared ' + (ins.length > 1 ? 'them' : 'it') + '.'
+    // One part left in doubt and it feeds this one: naming it would be the answer, so the card says only what feeds it.
+    : sus.length < 2 ? ' What goes in comes from ' + feed + '.'
     : ' What goes in comes from ' + feed + ', and ' + sigAnd(open.map(function (k) { return '<b>' + esc(P[k].n) + '</b>'; })) + ' could still be the trouble: tap <b>Not yet</b> and test ' + (open.length > 1 ? 'them' : 'it') + ' first to be sure.';
   if (g.mode < 0) return acadCard('Guide · fix it', read + ' Pick the choice that would give that reading. Each one says what it does. If more than one would, what the part just before it reads tells them apart.', 'acad-fix');
-  if (open.length) return acadCard('Guide · fix it', read + inLine, 'acad-fix');
+  if (open.length && sus.length > 1) return acadCard('Guide · fix it', read + inLine, 'acad-fix');
+  // From Bad neighbors on, a part that is neither this one nor before it can still explain the readings (it may be
+  // pulling the line down). With more than one part in doubt the guide says which others, never which one it is.
+  var up = acadUp(g, i), els = sus.length > 1 && acadSpillTaught(g) ? sus.filter(function (k) { return k !== i && up[k] !== 1 && P[k]; }) : [];
+  if (els.length) return acadCard('Guide · fix it', read + inLine + ' But ' + sigAnd(els.map(function (k) { return '<b>' + esc(P[k].n) + '</b>'; })) + ' could still be the trouble: tap <b>Not yet</b> and test ' + (els.length > 1 ? 'them' : 'it') + ' first to be sure.', 'acad-fix');
   return acadCard('Guide · fix it', read + inLine + (src ? ' If what comes out is wrong, say yes.' : ' A part that gets the right thing in and gives the wrong thing out is the one that failed: if that is this one, say yes.') + ' Not sure? <b>Not yet</b> costs nothing.', 'acad-fix');
 }
 var ACAD_EX_FADE = 2;
@@ -485,12 +530,16 @@ function acadWhyLine(g) {
     : v === 'cleared' ? '<b>' + word + '</b> means your checks left nothing that could be wrong.'
     : '<b>' + word + '</b> means you signed it off before everything was ruled out.';
   var G = g.G, n = typeof frStars === 'function' ? frStars(g) : sigStarsOf(g), miss = [];
-  if (n >= 3) return lead + ' <b>Three stars</b>: proven, no wrong fix, no more tests than the number to aim for, and the question answered right.';
-  if (v !== 'proven' && v !== 'cleared') miss.push('Proven');
+  // The question holds the third star only where it is gated (g.ex.gate): never in a lesson.
+  var gate = !!(g.ex && g.ex.gate);
+  // An inspection is signed off, never Proven: the stamp to aim for there is Signed off.
+  var insp = v === 'cleared' || v === 'cleared-hunch';
+  if (n >= 3) return lead + ' <b>Three stars</b>: ' + (insp ? 'signed off with everything ruled out' : 'proven') + ', no wrong fix' + (gate ? ', no more tests than the number to aim for, and the question answered right.' : ' and no more tests than the number to aim for.');
+  if (v !== 'proven' && v !== 'cleared') miss.push(insp ? esc(SIG_VERDICT.cleared) : 'Proven');
   if (G.wrong) miss.push('no wrong fix');
   if (G.tests > g.par) miss.push('no more than ' + g.par + ' ' + (g.par === 1 ? 'test' : 'tests'));
-  if (g.ex && !g.ex.skip && !g.ex.ok) miss.push('the question answered right');
-  else if (g.ex && g.ex.skip) miss.push('the question answered');
+  if (gate && !g.ex.skip && !g.ex.ok) miss.push('the question answered right');
+  else if (gate && g.ex.skip) miss.push('the question answered');
   return lead + ' <b>' + plural(n, 'star', 'stars') + '</b>' + (miss.length ? '. Three need ' + sigAnd(miss) + '.' : '.');
 }
 // A "So what was it?" answered (or skipped) with the guide beside it counts toward the guide stepping back.

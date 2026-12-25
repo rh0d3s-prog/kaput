@@ -358,3 +358,7 @@ button, .btn, select, textarea, input { font-family: var(--f-body); } .btn { fon
 @media (max-width: 520px) and (max-height: 760px) { .pl-main { min-height: 3rem; padding-block: .25rem; } .pl-rank, .pl-coin { min-height: 28px; } .pl-quick .pl-tile { min-height: 3.4rem; } .pl-shop > .pl-bar { display: none; } .pl > .pl-today { gap: .3rem; } .pl-main { min-height: 2.8rem; } }
 @media (prefers-reduced-motion: reduce) { .pl-main, .pl-streak { transition: none; } .pl-main:active, .pl-streak:active { transform: none; } }
 @media (max-width: 520px) and (max-height: 700px) { .pl-rank, .pl-coin { min-height: 24px; } .pl-main { min-height: 2.7rem; } }
+
+/* A long one-word job title breaks instead of pushing the page sideways. */
+.pl-hero h2 { overflow-wrap: anywhere; min-width: 0; }
+

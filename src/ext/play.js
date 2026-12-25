@@ -48,7 +48,8 @@ function plHero(n) {
    still on the shop's page and under More ways to play. */
 // Counted here: any finished job with a star, lessons too, so a player who follows the big card through the lessons
 // gets the whole page after three.
-function plNewDone() { try { return typeof kpCount === 'function' ? kpCount() : 0; } catch (e) { return 0; } }
+// A walk-in keeps no result, so the ones fixed are added from the log (stWalks, src/ext/starter.js).
+function plNewDone() { try { return (typeof kpCount === 'function' ? kpCount() : 0) + (typeof stWalks === 'function' ? stWalks() : 0); } catch (e) { return 0; } }
 function plNew() { try { return typeof stNewcomer === 'function' && stNewcomer() && plNewDone() < 3; } catch (e) { return false; } }
 function plNewLeft() { return Math.max(1, 3 - plNewDone()); }
 
@@ -81,8 +82,8 @@ function plRank() {
   var d = shData(), tot = shPts(d), rk = shRank(tot), base = SH_RANKS[rk.i][0], span = rk.next ? SH_RANKS[rk.i + 1][0] - base : 1, bal = 0;
   try { bal = msBalance().left; } catch (e) { bal = 0; }
   if (!tot && !bal) return '';
-  return '<div class="pl-rank-row"><button class="pl-rank" data-act="go" data-to="you" aria-label="Rank: ' + esc(rk.name) + (rk.next ? ', ' + rk.left + ' points to ' + esc(rk.next) : '') + '"><b>' + esc(rk.name) + '</b>' +
-    '<span class="pl-bar" aria-hidden="true"><i style="width:' + (rk.next ? Math.round(100 * (tot - base) / span) : 100) + '%"></i></span><span class="pl-rank-n">' + (rk.next ? rk.left + ' points to ' + esc(rk.next) : 'Top rank') + '</span></button>' +
+  return '<div class="pl-rank-row"><button class="pl-rank" data-act="go" data-to="you" aria-label="Rank: ' + esc(rk.name) + (rk.next ? ', ' + plural(rk.left, 'point', 'points') + ' to ' + esc(rk.next) : '') + '"><b>' + esc(rk.name) + '</b>' +
+    '<span class="pl-bar" aria-hidden="true"><i style="width:' + (rk.next ? Math.round(100 * (tot - base) / span) : 100) + '%"></i></span><span class="pl-rank-n">' + (rk.next ? plural(rk.left, 'point', 'points') + ' to ' + esc(rk.next) : 'Top rank') + '</span></button>' +
     '<button class="pl-coin" data-act="go" data-to="myshop" aria-label="' + sigMoney(bal) + ' to spend on your shop">' + sigMoney(bal) + '</button></div>';
 }
 // Today leads with one thing, the job of the day (the same job for everyone, one real try), and the streak beside it.
@@ -90,9 +91,10 @@ function plRank() {
 function plToday() {
   var key = todayKey(), sd = sigData(), day = sigDailyFor(key), rec = sigGet(sd.daily, key), shop = shellShop(), h = '', tri = null, d = shData(), tasks = shTasks(d, key), st = shStreak(d, sd, key);
   var live = (typeof sigDayLive === 'function' && sigDayLive('daily', key)) || (typeof rsCan === 'function' && rsCan(key)), done = tasks.filter(function (t) { return t.done; }).length;
-  var left = 24 - new Date().getHours(), risk = st.n > 0 && !shActive(d, sd, key);
+  // Hours to the next local midnight, counted from the clock and not as 24 minus the hour, so it holds on the days the clocks change.
+  var now = new Date(), left = Math.max(1, Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()) / 36e5)), risk = st.n > 0 && !shActive(d, sd, key);
   try { tri = triToday(triData()); } catch (e) { tri = null; }
-  var sub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span> · next in ' + left + ' h' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level] + ' · the same for everyone';
+  var sub = rec ? shellStars(rec.stars) + ' · next in ' + left + ' h' : live ? 'In progress' : typeof sigDayStarted === 'function' && sigDayStarted('daily', key) ? 'Practice run' : LEVELS[day.level] + ' · the same for everyone';
   var main = '<div class="pl-main-row"><button class="pl-main pl-sky" ' + (rec ? 'data-act="pl-day"' : 'data-act="sig-daily"') + '><span class="pl-pic">' + plSvg(PL_ICON.day) + '</span><span class="pl-main-w"><b>Today’s job</b><span>' + sub + '</span></span></button>' +
     (plNew() && !st.n && !done ? '' : '<button class="pl-streak' + (risk ? ' risk' : '') + '" data-act="pl-day" aria-label="' + done + ' of ' + tasks.length + ' done today, ' + plural(st.n, 'day', 'days') + ' in a row"><b>' + (st.n ? plural(st.n, 'day', 'days') : 'Day 1') + '</b><span>' + (risk ? 'Play to keep it' : st.n ? 'in a row' : done ? 'done' : 'starts today') + '</span></button>') + '</div>';
   if (plNew()) {
@@ -103,8 +105,8 @@ function plToday() {
   h += plTile('data-act="tri-open"', PL_ICON.sprint, 'Sprint', tri ? tri.score + ' points' : (TRI_MS / 1000) + ' seconds', 'sun');
   if (shop) {
     h += plTile('data-act="shp-walk" data-shop="' + esc(shop) + '"', PL_ICON.walk, 'Walk-in', 'Any time', 'mint');
-    if (shop === 'auto') { var g = null; try { g = gdData().days[key]; } catch (e) { g = null; } h += plTile('data-act="go" data-to="garage-daily"', PL_ICON.car, 'Garage daily', g ? starStr(g.stars) : shpDayState('gdaily') || 'A car a day', 'rose'); }
-    else { var r = shpToday(shop); h += plTile('data-act="shp-day" data-shop="' + esc(shop) + '"', SHELL_ICONS[shop], 'Shop daily', r ? starStr(r.stars) : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(key)), 'rose'); }
+    if (shop === 'auto') { var g = null; try { g = gdData().days[key]; } catch (e) { g = null; } h += plTile('data-act="go" data-to="garage-daily"', PL_ICON.car, 'Garage daily', g ? shellStars(g.stars) :shpDayState('gdaily') || 'A car a day', 'rose'); }
+    else { var r = shpToday(shop); h += plTile('data-act="shp-day" data-shop="' + esc(shop) + '"', SHELL_ICONS[shop], 'Shop daily', r ? shellStars(r.stars) : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(key)), 'rose'); }
   } else h += plTile('data-act="sig-random" data-level="0"', PL_ICON.dice, 'Random', 'Any time', 'mint');
   return '<section class="pl-today" aria-labelledby="pl-today-h"><h2 id="pl-today-h" class="sr-only">Today</h2>' + plRank() + main +
     '<div class="pl-tiles pl-quick">' + h + '</div></section>';
@@ -114,7 +116,7 @@ function plDaySheet() {
   if (app.plDay === 'inst') return fitSheet('pl-day-close', 'On your home screen', instHTML(), 'pl-day-sheet pl-inst-sheet');
   if (app.plDay === 'cal') return fitSheet('pl-day-close', 'Your days', shMonthHTML(app.plCal || 0), 'pl-day-sheet pl-cal-sheet');
   var key = todayKey(), rec = sigGet(sigData().daily, key), h = '';
-  if (rec) h += '<div class="pl-res"><p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. <span class="stars">' + starStr(rec.stars) + '</span></p><div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button>' +
+  if (rec) h += '<div class="pl-res"><p><b>' + SIG_VERDICT[rec.verdict] + '</b> ' + sigRecLine(rec) + '. ' + shellStars(rec.stars) + '</p><div class="actions"><button class="btn tool small" data-act="sig-share-daily">Share result</button>' +
     '<button class="btn small" data-act="sig-daily">Practice run</button></div>' + shTomorrowHTML() + '</div>';
   return fitSheet('pl-day-close', 'Today', h + shCard() + (typeof instRow === 'function' ? instRow() : ''), 'pl-day-sheet');
 }
@@ -161,8 +163,8 @@ SCREENS.you = function () {
   shellGroups('you').forEach(function (g) { if (g.name === 'Settings') set = g.rows.map(shellCard).join(''); });
   return topBar() + '<div class="shell-sec yo" data-sec="you"><h1 class="sr-only">You</h1><section class="yo-card" data-group="Record"><button class="yo-who" data-act="go" data-to="myshop"><span class="pl-pic">' + plSvg(ROW_ICON.myshop) + '</span>' +
     '<span class="yo-words"><b class="yo-name">' + esc(rk.name) + (typeof funTitle === 'function' && funTitle() ? ' <i class="yo-title">' + esc(funTitle()) + '</i>' : '') + '</b><span class="yo-shop">' + esc(lv.name) + ' · ' + sigMoney(t.sum) + '</span><span class="pl-bar" aria-hidden="true"><i style="width:' + at + '%"></i></span>' +
-    '<span class="yo-left">' + (rk.next ? rk.left + ' points to ' + esc(rk.next) + ' · ' : '') + (lv.next ? sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : 'The top of the trade') + '</span></span></button>' +
+    '<span class="yo-left">' + (rk.next ? plural(rk.left, 'point', 'points') + ' to ' + esc(rk.next) + ' · ' : '') + (lv.next ? sigMoney(lv.left) + ' to ' + esc(lv.next.charAt(0).toLowerCase() + lv.next.slice(1)) : 'The top of the trade') + '</span></span></button>' +
     '<button class="yo-gear" data-act="go" data-to="settings" aria-label="Settings" title="Settings">' + plSvg(PL_ICON.gear) + '<span>Settings</span></button></section>' +
-    '<dl class="yo-figs"><div><dd>' + f.solved + '</dd><dt>jobs fixed</dt></div><div><dd>' + f.proven + '</dd><dt>with proof</dt></div><div><dd>' + st.n + '</dd><dt>' + (st.n === 1 ? 'day' : 'days') + ' in a row</dt></div></dl>' +
+    '<dl class="yo-figs"><div><dd>' + f.solved + '</dd><dt>' + (f.solved === 1 ? 'job' : 'jobs') + ' fixed</dt></div><div><dd>' + f.proven + '</dd><dt>with proof</dt></div><div><dd>' + st.n + '</dd><dt>' + (st.n === 1 ? 'day' : 'days') + ' in a row</dt></div></dl>' +
     plCards('you', ['Settings']) + '<div class="yo-links" data-group="Settings">' + set + '</div></div>';
 };

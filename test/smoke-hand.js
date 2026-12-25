@@ -69,8 +69,12 @@ function solve(T) {
   T.expect(g().rig.parts.every(p => !say.includes(p.n)), 'the thought names no part');
   T.sane('the helper sheet');
   T.click('hd-close'); T.expect(!sheet(T) && same(), 'the x closes it, nothing changed');
-  idle(T, 41000); T.click('hd-open'); T.key('Escape'); T.expect(!sheet(T) && same(), 'Escape closes it, nothing changed');
-  idle(T, 41000); T.click('hd-open'); outside(T); T.expect(!sheet(T) && same(), 'a click outside closes it, nothing changed');
+  // keyDown marks a handled key as a browser does: the Escape that closed the sheet must not also leave the job
+  // (with the plain key() it did, and every check after it ran on the job list, with no sheet to test).
+  idle(T, 41000); T.click('hd-open'); T.expect(sheet(T), 'open again');
+  T.keyDown('Escape'); T.expect(!sheet(T) && same() && T.sandbox.__r.screen() === 'sigplay', 'Escape closes it, nothing changed, and the job stays open');
+  idle(T, 41000); T.click('hd-open'); T.expect(sheet(T), 'and again');
+  outside(T); T.expect(!sheet(T) && same() && T.sandbox.__r.screen() === 'sigplay', 'a click outside closes it, nothing changed');
   for (const bad of ['__proto__', 'constructor', 'zzz', '']) {
     g().hdJ.n = 0; idle(T, 400000); T.click('hd-open'); T.click('hd-do', { k: bad });
     T.expect(!sheet(T) && same(), 'a help that is not one only closes the sheet: ' + JSON.stringify(bad));
@@ -119,21 +123,62 @@ function opened(k) {
   idle(T, 41000); T.click('hd-open');
   T.expect(/class="hd-say">Look for the join/.test(T.html()), 'with a reading taken: look for the join');
   T.click('hd-close');
-  const wrongPart = g().rig.parts.findIndex((p, i) => i !== cul.p && S.canFix(g().G, i));
-  const wrong = () => { pick(T, 'p' + wrongPart); T.click('sig-fix'); const m = /data-act="sig-mode" data-mode="(\d+)"/.exec(T.html()); if (m) T.click('sig-mode', { mode: m[1] }); T.click('sig-fix-yes'); T.runTimers(); if (sel(T)) T.click('sig-unsel'); };
-  wrong();
+  // Parts that can be replaced in vain: not the fault, and not one whose replacement brings a comeback. A part
+  // replaced once has no fix sheet any more, so the second wrong fix is made on another part.
+  const spare = g().rig.parts.map((p, i) => i).filter(i => i !== cul.p && S.canFix(g().G, i) && !((v.C.killP >> i) & 1) && S.modesFor(g().rig.parts[i].t, g().rig, S.mainIns(g().rig.parts[i])).length > 0);
+  const wrongPart = spare[0];
+  const wrong = i => { pick(T, 'p' + i); T.click('sig-fix'); const m = /data-act="sig-mode" data-mode="(\d+)"/.exec(T.html()); if (m) T.click('sig-mode', { mode: m[1] }); T.click('sig-fix-yes'); T.runTimers(); if (sel(T)) T.click('sig-unsel'); };
+  T.expect(spare.length >= 2, 'the job has two parts to replace in vain: ' + spare.length);
+  wrong(wrongPart);
   T.expect(g().G.wrong === 1, 'a wrong fix was made');
   g().hdJ.n = 0; idle(T, 41000); T.click('hd-open');
   T.expect(/class="hd-say">A fix that changed nothing/.test(T.html()), 'after a wrong fix: what it told you');
   T.click('hd-close');
-  if (!g().G.failed) {
-    wrong();
-    if (g().G.wrong === 2 && !g().G.failed) {
-      g().hdJ.n = 0; g().hdJ.no = 0;
-      idle(T, 13000);
-      T.expect(bub(T) && /Two wrong fixes\. Need a hand\?/.test(T.html()), 'two wrong fixes: it asks after twelve seconds');
-    }
-  }
+  wrong(wrongPart);
+  T.expect(g().G.wrong === 1, 'the same part cannot be replaced in vain twice');
+  wrong(spare[1]);
+  T.expect(g().G.wrong === 2 && !g().G.failed && !g().G.solved, 'a second wrong fix, on another part, and the job is still open');
+  g().hdJ.n = 0; g().hdJ.no = 0;
+  idle(T, 11000);
+  T.expect(!bub(T), 'two wrong fixes, eleven seconds: not yet');
+  idle(T, 2000);
+  T.expect(bub(T) && /Two wrong fixes\. Need a hand\?/.test(T.html()), 'two wrong fixes: it asks after twelve seconds');
+}
+
+/* ---------- the bench's keys are held while the sheet is open ---------- */
+{
+  const T = boot({ ext: EXT, store: store() });
+  start(T);
+  const g = () => T.sandbox.__r.sig(), a = v.line[0], at = 'p' + a.p;
+  pick(T, at); T.click('hd-open');
+  T.expect(sheet(T) && sel(T) === at && (a.k === 'meter' || a.k === 'scope'), 'the sheet is open over a picked part that can be measured');
+  const held = ['h', 'H', 'm', 's', 'x', 'f', 'o', '1', 'ArrowRight', 'ArrowDown'].map(k => T.keyDown(k));
+  T.expect(g().G.steps.length === 0 && !(g().G.hints > 0) && !g().fixing && sel(T) === at && sheet(T), 'H, M, S, X, F, O, a digit and the arrows do nothing to the job under the sheet');
+  T.expect(held.every(e => e.defaultPrevented === true), 'each is marked handled before the bench hears it');
+  const ctrl = T.keyDown('h', { ctrlKey: true });
+  T.expect(!ctrl.defaultPrevented && !(g().G.hints > 0) && sheet(T), 'a key with Ctrl is left to the browser');
+  T.click('hd-close');
+  const after = T.keyDown(a.k === 'scope' ? 's' : 'm');
+  T.expect(!sheet(T) && g().G.steps.length === 1 && g().G.steps[0].k === a.k && after.defaultPrevented === true, 'with the sheet closed the same key takes the reading, as before');
+}
+
+/* ---------- what a help costs follows the job; the sheet stays with the visit it was opened in ---------- */
+{
+  const T = boot({ ext: EXT, store: store({ signal: { jobs: { 'g-crank': { verdict: 'proven', stars: 3, total: 2, par: 2 } } } }) });
+  start(T); T.click('hd-open');
+  const h = T.html(), from = Math.max(0, h.indexOf('data-dismissible="hd-close"')), tail = h.slice(from, h.indexOf('</section>', from));   // the sheet alone
+  T.expect(sheet(T) && /data-k="coach"/.test(tail) && /data-k="hint"/.test(tail), 'a job proven before: the sheet opens with the same helps');
+  T.expect(/<span>Dims what your readings rule out\.<\/span>/.test(tail) && /<span>A hint\. Costs 1 test\.<\/span>/.test(tail) && !/clean run/.test(tail), 'the clean run is not at stake there, and the sheet does not say it is');
+  T.sane('the helper sheet, job proven before');
+  const U = boot({ ext: EXT, store: store() });
+  start(U); U.click('hd-open');
+  const g0 = U.sandbox.__r.sig();
+  U.expect(sheet(U) && U.sandbox.__r.hand().open === true, 'the sheet is open on a job');
+  U.click('go', { to: 'home' });                               // by the tab bar: the job stays on the bench
+  U.expect(U.sandbox.__r.screen() === 'home' && U.sandbox.__r.sig() === g0 && !sheet(U) && U.sandbox.__r.hand().open === false, 'away from the job the sheet is closed');
+  U.click('sig-back');
+  U.expect(U.sandbox.__r.screen() === 'sigplay' && U.sandbox.__r.sig() === g0 && !sheet(U), 'and it does not come up unasked when the player goes back to the job');
+  U.expect(g0.G.steps.length === 0 && !(g0.G.hints > 0) && !g0.coached, 'nothing was bought on the way');
 }
 
 /* ---------- where it stays away ---------- */

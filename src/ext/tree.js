@@ -128,7 +128,7 @@ function treePartAria(g, b, i, R) {
 
 /* ---------- the board ---------- */
 /* o: sel ('p3' or 'm1'), act (parts can be picked), reveal (every cover drawn open: the job is over), cleared (map of
-   parts to dim), culprit (part index to mark on this board), culBox (the unit on this board that holds the culprit),
+   parts to dim: 1 ruled out, 2 crossed off by the player; the label says so too), culprit (part index to mark on this board), culBox (the unit on this board that holds the culprit),
    culpritCls. Everything that can be picked carries data-act="tree-sel" and data-s. */
 function treeBoardSVG(g, b, o) {
   o = o || {};
@@ -221,7 +221,7 @@ function treeBoardDraw(g, b, o) {
     var kind = vis[i] === 'port' ? 'sig-port-g' : p.t === 'port' ? 'sig-port-g tree-port' : p.t === 'in' ? 'sig-port-g tree-in' :
       'sig-part t-' + p.t + (p.t === 'box' ? ' tree-box' + (treeVisited(g, p.b) || o.reveal ? ' entered' : '') : '');
     var gg = '<g class="' + kind + cls + '"' + (o.act ? ' data-act="tree-sel" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + treePartAria(g, b, i, R) +
-      (vis[i] === 'port' ? ', port of ' + esc(M[T.modOf[b][i]].name) : '') + '" transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + Math.max(0, p.x - x0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
+      (vis[i] === 'port' ? ', port of ' + esc(M[T.modOf[b][i]].name) : '') + (o.cleared && o.cleared[i] ? (o.cleared[i] === 2 ? ', crossed off' : ', ruled out') : '') + '" transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + Math.max(0, p.x - x0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
     gg += up ? '<rect class="hit" x="' + (-up.tx) + '" y="' + (-up.ty) + '" width="' + up.w + '" height="' + up.h + '"/>' : '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += p.t === 'box' && vis[i] === 'full' ? '<rect class="selbox" x="-35" y="-35" width="70" height="70" rx="13"/>' : '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';
     if (vis[i] === 'port' || p.t === 'port') gg += '<circle class="sig-port" r="9"/><circle class="gl-dot" r="2.6"/>';
@@ -256,7 +256,7 @@ function treeBoardDraw(g, b, o) {
   return s.join('');
 }
 function treeLegendHTML(g) {
-  var sk = g.rig.skin, P = g.T.B[g.G.cur].parts, mt = sigToolWords({ skin: sk, parts: P }, 'meter'), sc = sigToolWords({ skin: sk, parts: P }, 'scope');
+  var sk = g.rig.skin, P = (g.T.B[treeCur(g)] || g.T.B[g.G.cur]).parts, mt = sigToolWords({ skin: sk, parts: P }, 'meter'), sc = sigToolWords({ skin: sk, parts: P }, 'scope');
   return '<div class="legend sig-legend">' +
     '<span>' + sigChipSVG('meter', 2, 'Example ' + mt + ' chip: ' + sigWords('meter', 2, sk), 'chip-key', sk) + esc(mt) + ': level</span>' +
     '<span>' + sigChipSVG('scope', 17, 'Example ' + sc + ' chip: ' + sigWords('scope', 17, sk), 'chip-key', sk) + esc(sc) + ': level and pattern</span>' +
@@ -270,7 +270,9 @@ function treeLegendHTML(g) {
 function treeLabel(g) { var K = sigKind(g.src); if (K.label) return esc(K.label(g.src)); return esc(g.src && g.src.setTitle ? g.src.setTitle : 'Service job'); }
 function treeHudHTML(g) {
   var G = g.G, show = g.coach || treeOver(g), b = G.bill || { min: 0, usd: 0, total: 0 };
-  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + sigCount(G) + '</b><span>' + (sigCount(G) === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
+  // A swap that ended the job counts as tests too, so the count agrees with the result's Total and the share text.
+  var n = sigCount(G) + (G.repaired ? (G.swapCost || KS.SWAP_PENALTY) : 0);
+  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div><b>' + n + '</b><span>' + (n === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>par</span></div>' +
     '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
     '<div class="sig-billhud"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
     (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
@@ -308,10 +310,10 @@ function treeReadingHTML(g, b, i, R) {
   return '<p class="reading">' + t + '</p>';
 }
 function treeMeansHTML(g, b, i, R) {
-  var sk = g.rig.skin, out = sigIsOut(g.T.B[b].parts[i].t), t = '';
-  if (R.scope[i] !== undefined) t = out ? sigMeansCode(sk, R.scope[i]) : sigMeansPoint(sk, R.scope[i] >> 3, g.T.B[b].parts[i]) + (R.scope[i] >> 3 ? ' ' + sigMeans(sk).shapes[R.scope[i] & 7] : '');
-  else if (R.meter[i] !== undefined) t = (out ? sigMeans(sk).levels[R.meter[i]] : sigMeansPoint(sk, R.meter[i], g.T.B[b].parts[i])) + (R.meter[i] ? ' The ' + esc(sigTool(sk, 'meter', g.T.B[b].parts[i])) + ' shows only the level, not the pattern.' : '');
-  else if (R.free[i] !== undefined) t = sigMeansFree(sk, R.free[i]);
+  var sk = g.rig.skin, P = g.T.B[b].parts, out = sigIsOut(P[i].t), t = '', M = sigMeansFor(sk, P[i], P);
+  if (R.scope[i] !== undefined) t = out ? sigMeansCode(sk, R.scope[i], P[i], P) : sigMeansPoint(sk, R.scope[i] >> 3, g.T.B[b].parts[i]) + (R.scope[i] >> 3 ? ' ' + M.shapes[R.scope[i] & 7] : '');
+  else if (R.meter[i] !== undefined) t = (out ? M.levels[R.meter[i]] : sigMeansPoint(sk, R.meter[i], g.T.B[b].parts[i])) + (R.meter[i] ? ' The ' + esc(sigTool(sk, 'meter', g.T.B[b].parts[i])) + ' shows only the level, not the pattern.' : '');
+  else if (R.free[i] !== undefined) t = sigMeansFree(sk, R.free[i], P[i], P);
   return t ? '<p class="sig-means"><b>What this tells you.</b> ' + esc(t) + '</p>' : '';
 }
 // With Coach on, a measured point also says what a healthy system reads there. Coach off: the manual has it.
@@ -346,7 +348,7 @@ function treeAboutHTML(g, b, i) {
     h += '<p class="sig-info-k">What it costs</p><p>Looking inside the first time: 1 test and ' + T.bill.enter[p.b] + ' minutes. A new one: ' + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to fit.</p>';
     return h + '</section>';
   }
-  var real = sigInfoText(sk, p.t);
+  var real = sigInfoText(sk, p.t, p, g.T.B[b].parts);
   if (real) h += '<p class="sig-info-k">What it is</p><p>' + esc(real) + '</p>';
   if (here) h += '<p class="sig-info-k">In this system</p><p>' + esc(here) + '</p>';
   h += '<p class="sig-info-k">How it behaves</p><p>' + esc(sigTypeLineFor(sk, p.t, p)) + '</p>' +
@@ -360,7 +362,7 @@ function treeAboutHTML(g, b, i) {
 function treeSpares(g) { var left = KS.MAX_WRONG - g.G.wrong; return left === 1 ? 'your last spare.' : 'one of your ' + left + ' spares.'; }
 function treeSwapConfirm(name, pen, sw, g) {
   return '<div class="confirm" data-dismissible="tree-swap-no"><div><p>Swap <b>' + esc(name) + '</b>? It counts as ' + pen + ' tests, and adds ' + sigMoney(sw.usd) + ' in parts and ' + sw.min + ' minutes to the bill. If the fault is outside it, it is a wrong fix: ' +
-    KS.WRONG_COST + ' more tests, the new one is still charged, and it uses ' + treeSpares(g) + '</p>' +
+    KS.WRONG_COST + ' tests instead, the new one is still charged, and it uses ' + treeSpares(g) + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="tree-swap-yes">Yes, swap it</button><button class="btn" data-act="tree-swap-no">Not yet</button></div></div></div>';
 }
 // The question takes the whole panel, as on the bench (sigTrayHTML).
@@ -470,6 +472,13 @@ function treeGrade(s) {
   if (s.k === 'flip' || s.k === 'open' || s.k === 'enter') return 'setup';
   return s.before <= 1 ? 'extra' : 'none';
 }
+// The grade as the log and the share text word it. One cause was left before a flip: the proof was already there, and
+// a flip brings no part within reach (a cover opened or a first look inside still may, so those stay a setup).
+// treeGrade itself is left as it was: the skills earned (frGains, src/ext/framing.js) are counted from it.
+function treeGradeShown(s) {
+  var q = treeGrade(s);
+  return q === 'setup' && s.k === 'flip' && s.before <= 1 ? 'extra' : q;
+}
 function treeStepText(g, s) {
   var T = g.T, sk = g.rig.skin, bd = s.b !== undefined ? T.B[s.b] : null, P = bd ? bd.parts : [], nm = s.p !== undefined && P[s.p] ? '<b>' + esc(P[s.p].n) + '</b>' : '';
   var cost = s.c > (s.k === 'scope' ? KS.SCOPE_COST : 1) ? ' for ' + s.c + ' tests' : '', tgt;
@@ -501,10 +510,10 @@ function treeLogHTML(g, review) {
     var tag = '', sub = '';
     if (show) {
       if (s.k === 'fix') tag = !s.ok ? '<span class="q miss">Wrong part</span>' : !s.rightMode ? '<span class="q miss">Wrong diagnosis</span>' : '<span class="q ' + (s.verdict === 'proven' ? 'sharp' : 'soft') + '">' + esc(SIG_VERDICT[s.verdict] || '') + '</span>';
-      else if (s.k === 'swap') tag = s.ok ? '<span class="q soft">Swapped</span>' : '<span class="q miss">Wrong unit</span>';
+      else if (s.k === 'swap') tag = s.ok ? '<span class="q soft">Swapped</span>' : '<span class="q miss">' + (s.box !== undefined ? 'Wrong unit' : 'Wrong module') + '</span>';
       else if (s.k === 'hint') tag = '<span class="q soft">Hint</span>';
       else {
-        var q = treeGrade(s);
+        var q = treeGradeShown(s);
         tag = '<span class="q ' + q + '">' + QLABEL[q] + '</span>';
         sub = 'Possible causes ' + s.before + ' → ' + s.after + '.';
         if (q === 'none') sub += ' Every fault still possible gives this same reading, so it could not tell them apart.';
@@ -519,6 +528,12 @@ function treeLogHTML(g, review) {
 }
 
 /* ---------- the result ---------- */
+// The verdict in words. A swap that fixed the job says what was swapped: a unit (a board inside) or a module (a cover).
+function treeVerdictWord(g) {
+  var G = g.G, S = G.steps || [], i;
+  if (G.verdict === 'repaired') for (i = S.length - 1; i >= 0; i--) if (S[i].k === 'swap' && S[i].ok) return S[i].box !== undefined ? 'Unit swapped' : SIG_VERDICT.repaired;
+  return SIG_VERDICT[G.verdict] || SIG_VERDICT.failed;
+}
 function treeShare(g) {
   var G = g.G, st = frStars(g), sq = '';
   treeLogSteps(g).forEach(function (s) {
@@ -526,9 +541,9 @@ function treeShare(g) {
     else if (s.k === 'swap') sq += s.ok ? '🔁' : '❌';
     else if (s.k === 'hint') sq += '💡';
     else if (s.k === 'enter') sq += '🔽';
-    else sq += { sharp: '🟩', solid: '🟨', soft: '🟧', setup: '🟦', none: '⬜', extra: '⬜' }[treeGrade(s)] || '⬜';
+    else sq += { sharp: '🟩', solid: '🟨', soft: '🟧', setup: '🟦', none: '⬜', extra: '⬜' }[treeGradeShown(s)] || '⬜';
   });
-  return 'Kaput: ' + g.rig.title + '\n' + (SIG_VERDICT[G.verdict] || SIG_VERDICT.failed).toUpperCase() + ' ' + '★★★'.slice(0, st) + '☆☆☆'.slice(0, 3 - st) + '  ' + KL.score(G) + ' vs par ' + g.par +
+  return 'Kaput: ' + g.rig.title + '\n' + treeVerdictWord(g).toUpperCase() + ' ' + '★★★'.slice(0, st) + '☆☆☆'.slice(0, 3 - st) + '  ' + KL.score(G) + ' vs par ' + g.par +
     (g.coached ? '' : '  (no coach)') + '\n' + sq;
 }
 function treeFinish(g) {
@@ -544,7 +559,13 @@ function treeFinish(g) {
   if (G.verdict === 'proven') d.proven++;
   if (s.kind === 'job' && !badKey(String(s.id))) {
     var prev = sigGet(d.jobs, s.id);
-    if (better(prev, res)) { if (prev && prev.mark) res.mark = 1; d.jobs[s.id] = res; }
+    if (better(prev, res)) {
+      if (prev && prev.mark) res.mark = 1;
+      // A proof replaces a result without one whatever its stars: the stars already held for the job stay (as sigFinish).
+      var keep = res;
+      if (prev && typeof prev.stars === 'number' && prev.stars > res.stars && prev.stars <= 3) { keep = JSON.parse(JSON.stringify(res)); keep.stars = prev.stars; }
+      d.jobs[s.id] = keep;
+    }
   }
   save.x.signal = d;
   save.log.push({ k: 'service', id: String(sigKind(s).logId ? sigKind(s).logId(g) : s.kind === 'job' ? s.id : g.rig.title), at: Date.now(), s: G.solved ? 1 : 0, p: G.verdict === 'proven' ? 1 : 0, c: res.total, par: g.par, st: res.stars,
@@ -605,7 +626,7 @@ function treeCleanLine(g) {
 function treeResultHTML(g) {
   var G = g.G, st = frStars(g), v = G.verdict || 'failed', last = G.steps[G.steps.length - 1] || {};
   var cls = v === 'proven' ? 'proven' : v === 'failed' || v === 'misdiagnosed' ? 'bust' : 'hunch';
-  var h = '<section class="result sig-result"><div class="result-top"><div class="stamp ' + cls + (g.stamped ? '' : ' in') + '">' + esc(SIG_VERDICT[v] || SIG_VERDICT.failed) + '</div>';
+  var h = '<section class="result sig-result"><div class="result-top"><div class="stamp ' + cls + (g.stamped ? '' : ' in') + '">' + esc(treeVerdictWord(g)) + '</div>';
   g.stamped = true;
   if (G.solved) h += '<p class="stars" role="img" aria-label="' + st + ' of 3 stars">' + fxStarStr(st) + '</p>';
   // The customer asks first; nothing about the fault shows until the answer (src/ext/framing.js).
@@ -627,7 +648,8 @@ function treeResultHTML(g) {
   h += '<div class="actions">' + (g.src && g.src.kind === 'player' && typeof plyVoteHTML === 'function' ? plyVoteHTML(g) : '') +
     (typeof sigNextButton === 'function' ? sigNextButton(g.src) : '') + frCardButton(g) + '<button class="btn" data-act="tree-share">Share result</button><button class="btn" data-act="tree-again">Run it again</button>' +
     (g.cul && g.view !== g.cul.b ? '<button class="btn" data-act="tree-show">Show where it was</button>' : '') +
-    '<button class="btn" data-act="tree-manual">Manual</button><button class="btn quiet" data-act="tree-leave">Leave</button></div>' + (typeof sigSetDoneNote === 'function' ? sigSetDoneNote(g.src) : '');
+    '<button class="btn" data-act="tree-manual">Manual</button><button class="btn quiet" data-act="tree-leave">Leave</button></div>' +
+    (g.src && g.src.kind === 'player' && typeof plyNoteHTML === 'function' ? plyNoteHTML(g) || '' : '') + (typeof sigSetDoneNote === 'function' ? sigSetDoneNote(g.src) : '');
   h += '<p class="sig-more"><button class="btn small" data-act="tree-details">Details</button></p>';
   h += sigClosedSheet(fitSheet('tree-details-close', 'Details', sigDetailPages(g, say + lead, sigMoveHTML(g), more), 'sig-details-sheet'), g.details) + frCardSheet(g);
   return h + '</section>';
@@ -755,7 +777,7 @@ ACT['tree-man-unit'] = function (el) { var g = app.tree, n = Number(el && el.get
 ACT['tree-man-part'] = function (el) { var g = app.tree, n = Number(el && el.getAttribute('data-i')); if (g && n >= 0 && n < 64 && n === Math.floor(n)) { treeManState(g).part = n; render(); } };
 ACT['tree-man-tp'] = function (el) { var g = app.tree, n = Number(el && el.getAttribute('data-p')); if (g && n >= 0 && n < 64 && n === Math.floor(n)) { treeManState(g).tp = n; render(); } };
 // A new board starts its parts and its table at the top.
-ON_CHANGE['tree-man-b'] = function (t) { var g = app.tree, b = Number(t && t.value); if (g && b >= 0 && b < g.T.nB && b === Math.floor(b)) { g.manB = b; g.manual = true; var S = treeManState(g); S.part = 0; S.tp = 0; render(); } };
+ON_CHANGE['tree-man-b'] = function (t) { var g = app.tree, b = Number(t && t.value); if (g && b >= 0 && b < g.T.nB && b === Math.floor(b)) { g.manB = b; g.manual = true; var S = treeManState(g); S.part = 0; S.tp = 0; S.unit = 0; render(); } };
 
 /* ---------- the map and the briefing ---------- */
 // The map drawer: the boards, and the key to the symbols, as two pages (whole when SIG_MAN_PAGED is off).
@@ -785,7 +807,8 @@ function treeNowHTML(g) {
     var k = R.free[q];
     if (k === undefined) return;
     var word = (p.t === 'meter' ? 'reads ' : '') + sigDevWord(sk, p, k);
-    rows += '<li><b>' + esc(p.n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) ? ', ' + esc(W.flicker) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k)) + '</span></li>';
+    var F = sigLook(sk, p), odd = F && F.dish && k === 5 ? '' : F && F.odd ? F.odd : W.flicker;
+    rows += '<li><b>' + esc(p.n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) && odd ? ', ' + esc(odd) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k, p, T.B[0].parts)) + '</span></li>';
   });
   return rows ? '<section class="sig-now"><h4>On the bench now: what you can see</h4><ul>' + rows + '</ul></section>' : '';
 }
@@ -800,7 +823,7 @@ function viewTreePlay() {
     if (p.t === 'box') { if (!treeBoxSuspect(g, S, p.b)) cleared[q] = 1; }
     else if (!treeIsLevelPart(p.t) && n >= 0 && !S.nodes[n]) cleared[q] = 1;
   });
-  if (!over) { var xo = frCrossedOn(g); Object.keys(xo).forEach(function (q) { cleared[q] = 1; }); }   // the suspects the player crossed off
+  if (!over) { var xo = frCrossedOn(g); Object.keys(xo).forEach(function (q) { if (!cleared[q]) cleared[q] = 2; }); }   // the suspects the player crossed off (2: the board's label says which)
   // After the job, the culprit is marked on its board, and the unit that leads to it on every board above.
   // While the customer's question is open, nothing is revealed yet.
   var shown = over && !frAsking(g);
@@ -811,7 +834,7 @@ function viewTreePlay() {
     '<button class="link" data-act="tree-leave">← Leave</button><span>' + treeLabel(g) + '</span>' +
     '<label class="coach" for="tree-coach"><input type="checkbox" id="tree-coach"' + (g.coach ? ' checked' : '') + (over ? ' disabled' : '') + '> Coach</label>' + sndBtn('play-snd') + '</div>' +
     '<h1>' + esc(g.rig.title) + '</h1>' + (g.rig.story ? '<p class="complaint sig-complaint">' + esc(g.rig.story) + '</p>' : '') +
-    '<p class="sig-verdict">' + (over ? 'Verdict: <b>' + esc(SIG_VERDICT[G.verdict] || SIG_VERDICT.failed) + '</b>' : 'Not solved yet. When you are sure, fix the part and say what was wrong with it.') + '</p>' +
+    '<p class="sig-verdict">' + (over ? 'Verdict: <b>' + esc(treeVerdictWord(g)) + '</b>' : 'Not solved yet. When you are sure, fix the part and say what was wrong with it.') + '</p>' +
     '<div class="actions sig-bar">' + (over ? '' : '<button class="btn small" data-act="tree-drawer" data-d="brief" aria-expanded="' + (g.drawer === 'brief' ? 'true' : 'false') + '">Briefing</button>' + frSusButton(g, 'tree-drawer')) +
     '<button class="btn small" data-act="tree-manual" aria-expanded="' + (g.manual ? 'true' : 'false') + '">Manual</button>' +
     '<button class="btn small" data-act="tree-drawer" data-d="map" aria-expanded="' + (g.drawer === 'map' ? 'true' : 'false') + '">Map</button>' +
@@ -852,6 +875,7 @@ function treeDo(a, sound) {
   g.hint = null; g.fixing = false; g.mode = -1; g.swapArm = false;
   if (treeOver(g)) {
     g.view = g.G.cur; g.sel = ''; g.info = false;
+    if (g.drawer === 'sus') g.drawer = '';      // the suspects drawer is not drawn on the result: do not leave it open unseen
     treeFinish(g);
     (g.G.verdict === 'proven' ? sfx.proven : g.G.solved ? sfx.hunch : sfx.wrong)();
   } else if (sound) sound();
@@ -923,6 +947,12 @@ ACT['tree-swap'] = function () {
   if (!sel || (sel.k === 'p' && g.T.B[g.G.cur].parts[sel.i].t !== 'box')) return;
   g.swapArm = true; g.fixing = false; g.mode = -1;
   render();
+  // Asked by keyboard, the pressed button is gone and the focus falls on the first button of the question, which is
+  // Yes: a held or doubled Enter would swap. It goes to "Not yet" instead, as a sheet parks it on Close.
+  try {
+    var a = document.activeElement, no = a && a.getAttribute && a.getAttribute('data-act') === 'tree-swap-yes' ? $app.querySelector('[data-act="tree-swap-no"]') : null;
+    if (no && typeof no.focus === 'function') no.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
 };
 ACT['tree-swap-no'] = function () { var g = treeLive(); if (g) { g.swapArm = false; render(); } };
 ACT['tree-swap-yes'] = function () {
@@ -932,7 +962,9 @@ ACT['tree-swap-yes'] = function () {
   if (st && !st.ok && !g.G.failed) { sfx.wrong(); toast('The fault was not in it. That cost ' + KS.WRONG_COST + ' tests.'); }
   render();
 };
-ACT['tree-fix'] = function () { var g = treeLive(), sel = g && treeSel(g); if (sel && sel.k === 'p' && KL.canFix(g.G, sel.i, g.G.cur)) { g.fixing = true; g.mode = -1; g.swapArm = false; render(); } };
+// A part already fixed in vain has no Fix button and no sheet (treeTrayHTML, treeFixSheetHTML): the act refuses it too.
+function treeTriedFix(g, b, i) { return g.G.steps.some(function (s) { return s.k === 'fix' && !s.ok && s.b === b && s.p === i; }); }
+ACT['tree-fix'] = function () { var g = treeLive(), sel = g && treeSel(g); if (sel && sel.k === 'p' && KL.canFix(g.G, sel.i, g.G.cur) && !treeTriedFix(g, g.G.cur, sel.i)) { g.fixing = true; g.mode = -1; g.swapArm = false; render(); } };
 ACT['tree-mode'] = function (el) {
   var g = treeLive(), sel = g && treeSel(g), m = Number(el && el.getAttribute('data-mode'));
   if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.T.B[g.G.cur].parts[sel.i].t, treeModeRig(g), (g.T.B[g.G.cur].parts[sel.i].i || []).length).indexOf(m) < 0) return;
@@ -964,6 +996,22 @@ ACT['tree-hint'] = function () {
   render();
   treeReveal();
 };
+/* A double tap must not spend tests twice. The button that was pressed is redrawn under the finger: "Switch it on"
+   becomes "Switch it off", the second tool takes the first one's place, Hint stays where it is. So for TREE_TAP_MS
+   after a press on one of these, a second press on any of them is dropped (as Sprint does, TRI_TAP_MS in triage.js).
+   Only presses that carry a time count (real clicks): the keys call the acts bare and refuse a held key themselves.
+   The time is kept here, not on the job, so nothing is added to what is saved. */
+var TREE_TAP_MS = 300, treeTap = { g: null, t: null };
+function treeEvT(ev) { var t = ev ? ev.timeStamp : null; return typeof t === 'number' && isFinite(t) ? t : null; }
+['tree-meter', 'tree-scope', 'tree-flip', 'tree-open', 'tree-enter', 'tree-hint'].forEach(function (name) {
+  var f = ACT[name];
+  ACT[name] = function (el, ev) {
+    var g = treeLive(), t = treeEvT(ev);
+    if (g && t !== null && treeTap.g === g && typeof treeTap.t === 'number' && t >= treeTap.t && t - treeTap.t < TREE_TAP_MS) return;
+    if (g) treeTap = { g: g, t: t };
+    return f(el, ev);
+  };
+});
 ACT['tree-info'] = function () { var g = app.tree; if (g) { g.info = !g.info; render(); } };
 ACT['tree-manual'] = function () {
   var g = app.tree;
@@ -972,7 +1020,7 @@ ACT['tree-manual'] = function () {
   if (g.manual) { g.manB = treeCur(g); g.drawer = ''; if (treeLive()) sigAchHook('manual', g); }
   render();
 };
-ACT['tree-man'] = function (el) { var g = app.tree, b = Number(el && el.getAttribute('data-b')); if (g && b >= 0 && b < g.T.nB && b === Math.floor(b)) { g.manB = b; g.manual = true; var S = treeManState(g); S.part = 0; S.tp = 0; render(); } };
+ACT['tree-man'] = function (el) { var g = app.tree, b = Number(el && el.getAttribute('data-b')); if (g && b >= 0 && b < g.T.nB && b === Math.floor(b)) { g.manB = b; g.manual = true; var S = treeManState(g); S.part = 0; S.tp = 0; S.unit = 0; render(); } };
 ACT['tree-drawer'] = function (el) {
   var g = app.tree, d = el && el.getAttribute('data-d');
   if (!g || ['brief', 'log', 'map', 'sus'].indexOf(d) < 0) return;
@@ -985,7 +1033,13 @@ ACT['tree-unsel'] = function () { var g = app.tree; if (g) { treeClearPick(g); r
 ACT['tree-show'] = function () { var g = app.tree; if (g && treeOver(g) && g.cul) { g.view = g.cul.b; render(); } };
 function treeListScreen(g) { var K = sigKind(g && g.src); if (K.leave) return K.leave; if (g && g.src && g.src.kind === 'player') return 'players'; return g && g.src && g.src.kind === 'job' && g.src.set && SCREENS['jobs-' + g.src.set] ? 'jobs-' + g.src.set : 'home'; }
 ACT['tree-leave'] = function () { var back = treeListScreen(app.tree); app.tree = null; go(back); };
-ACT['tree-again'] = function () { var g = app.tree; if (g) treeStart(g.job, JSON.parse(JSON.stringify(g.src))); };
+ACT['tree-again'] = function () {
+  var g = app.tree;
+  if (!g) return;
+  var src = JSON.parse(JSON.stringify(g.src || {}));
+  src.again = true;                                       // played again: practice, as ACT['sig-again'] (a Surprise run neither grows nor ends)
+  treeStart(g.job, src);
+};
 ACT['tree-details'] = function () { var g = app.tree; if (g) { g.details = !g.details; render(); } };
 ACT['tree-details-close'] = function () { var g = app.tree; if (g && g.details) { g.details = false; render(); } };
 ACT['tree-share'] = function () { if (app.tree) shareText(treeShare(app.tree)); };
@@ -1050,17 +1104,23 @@ function treeKeys(ev) {
     return;
   }
   // The customer's question: 1 to 3 pick a chain.
-  if (!live && frAsking(g) && /^[1-9]$/.test(key) && Number(key) <= g.ex.opts.length) { used(); if (!ev.repeat) ACT['fr-ex']({ getAttribute: function () { return String(Number(key) - 1); } }); return; }
+  // Not while the manual, the map or the bench log is open over it: a key pressed in a panel must not commit an answer.
+  if (!live && frAsking(g) && !g.manual && g.drawer !== 'map' && g.drawer !== 'log' && /^[1-9]$/.test(key) && Number(key) <= g.ex.opts.length) { used(); if (!ev.repeat) ACT['fr-ex']({ getAttribute: function () { return String(Number(key) - 1); } }); return; }
   // On the result, N opens the next job of the set (the Next job button, src/ext/signal.js).
-  if (!live && !frAsking(g) && String(key).toLowerCase() === 'n' && !g.drawer && typeof sigNextJob === 'function') {
+  // Not while the copy box (Share result) is open over it: it sits outside #app and would stay up over the next job.
+  if (!live && !frAsking(g) && String(key).toLowerCase() === 'n' && !g.drawer && !g.manual && !g.details && !g.frCard && !(typeof copyBoxOpen === 'function' && copyBoxOpen()) && typeof sigNextJob === 'function') {
     var nx = sigNextJob(g.src);
     if (nx) { used(); if (!ev.repeat) ACT['sig-job']({ getAttribute: function (a) { return a === 'data-set' ? nx.set : a === 'data-id' ? nx.id : null; } }); }
     return;
   }
   if (!live) return;
   var dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[key];
+  // Not while the manual, the map, the suspects or the fault sheet is open over the board: a key pressed in a panel
+  // must not spend a test or move the board behind it. (The bench log is left out: on a wide screen it is no overlay.)
+  var panel = g.manual || g.drawer === 'map' || g.drawer === 'sus' || g.fixing;
   if (dir) {
     used();
+    if (panel) { if (!ev.repeat) toast('Close the panel first.'); return; }   // an arrow must not close the sheet or move the pick behind it
     var next = treeMove(g, dir);
     if (next !== g.sel) { treeClearPick(g); g.sel = next; render(); treeReveal(); }
     return;
@@ -1068,6 +1128,9 @@ function treeKeys(ev) {
   if ('msfxoiuh'.indexOf(k) < 0 || k.length !== 1) return;
   if (ev.repeat) return;                        // a held key must not spend tests
   used();
+  if (panel) { toast('Close the panel first.'); return; }
+  // The swap question is open in the tray: a key must not spend a test or drop the question (as on a flat job, sigKeys).
+  if (g.swapArm) { toast('Answer the question first.'); return; }
   if (k === 'h') { ACT['tree-hint'](); return; }
   if (k === 'u') { if (g.T.parent[g.G.cur] >= 0) ACT['tree-up'](); else toast('This is the top board.'); return; }
   var sel = treeSel(g), b = g.G.cur, P = g.T.B[b].parts;
@@ -1097,6 +1160,7 @@ function treeKeys(ev) {
     if (p.t === 'box') toast('A unit is swapped, not fixed. Look inside to fix a part in it.');
     else if (treeIsLevelPart(p.t)) toast('The part behind ' + p.n + ' is on another board.');
     else if (!KL.canFix(g.G, sel.i, b)) toast(p.n + ' is behind a closed cover. Open it first.');
+    else if (treeTriedFix(g, b, sel.i)) toast('You already replaced ' + p.n + ', and it was not the fault.');
     else ACT['tree-fix']();
   }
 }
@@ -1116,6 +1180,15 @@ AFTER_RENDER.push(function () {
   if (!el || !g) return;
   el.scrollTop = g.G.solved || g.G.failed ? 0 : el.scrollHeight;
 });
+// A phone turned on its side (or back) draws this board the other way round too: the listener in signal-board.js
+// redraws only the flat job screen, and treeBoardSVG chooses upright or lying down when it draws.
+try {
+  var treeWasPhone = sgPhone();
+  window.addEventListener('resize', function () {
+    var now = sgPhone();
+    if (now !== treeWasPhone) { treeWasPhone = now; if (app.screen === 'treeplay' && app.tree) render(); }
+  });
+} catch (e) { /* no window to watch */ }
 /* A machine's board is bigger than a phone and pans in its own box, both ways. Every press draws the page again, which put
    the board back at its corner and the part just tapped off the edge: the pan is kept per board, and the picked part
    is brought inside. */

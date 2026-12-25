@@ -72,3 +72,7 @@
 }
 /* Short phones: the stars note (How it works says the same) gives its room to the figures. */
 @media (max-width: 899px) and (max-height: 700px) { .rec-sum .section + .section > p.muted { display: none; } }
+
+/* A long name (a player's job can run to 60 characters) keeps to two lines, so four rows still fit a phone. */
+.rec-what b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+

@@ -12,7 +12,8 @@ function bmCheckHTML(st, A, v) {
   if (v.par > 10) notes.push('<li class="warn"><b>Too tedious.</b> Par is ' + v.par + ' tests. Put some parts in a box, or pick a fault nearer the outputs.</li>');
   if (!st.story) notes.push('<li class="warn"><b>No complaint yet.</b> Write what the customer says, or draft it.</li>');
   return '<dl class="sig-kv bm-check"><div><dt>Fair</dt><dd>Yes: every suspect can be told apart.</dd></div><div><dt>Par</dt><dd>' + plural(v.par, 'test', 'tests') + '</dd></div>' +
-    (v.parBill ? '<div><dt>Par bill</dt><dd>' + sigMoney(v.parBill.total) + '</dd></div>' : '') +
+    // The figure the bench shows for the same job (as in Build a scenario's check): the fair bill when there is one.
+    (v.parBill ? '<div><dt>' + (v.parBill.fair ? 'Fair bill' : 'Par bill') + '</dt><dd>' + sigMoney(v.parBill.fair ? v.parBill.fair.total : v.parBill.total) + '</dd></div>' : '') +
     '<div><dt>Suspects at the start</dt><dd>' + v.suspects0 + '</dd></div></dl>' + (notes.length ? '<ul class="bm-notes">' + notes.join('') + '</ul>' : '<p class="bm-ok">Ready to play.</p>');
 }
 HOME_ROWS.push({ section: 'make', group: 'Play', order: 20, when: function () { return typeof SCREENS.players === 'function'; }, html: function () {

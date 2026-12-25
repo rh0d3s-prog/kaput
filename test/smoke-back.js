@@ -28,6 +28,10 @@ const g = (J, verdict, kind) => ({ recorded: true, G: { verdict, solved: true },
   T.expect(!/Callback/.test(next(T)) && B.due() === null, 'not the same day: the customer comes back later');
   B.watch(g(J, 'proven'));
   T.expect(B.data().list.length === 0 && B.data().closed === 0 && B.sh().pts === 0, 'proving it the same day clears it and pays nothing');
+  B.watch(g(J, 'cleared-hunch'));
+  T.expect(B.data().list.length === 1 && B.data().list[0].v === 'hunch', 'an inspection signed off on a hunch is written down as never proven');
+  B.watch(g(J, 'cleared'));
+  T.expect(B.data().list.length === 0, 'and proving it sound clears it');
 }
 {
   const P = boot({ hash: '#home', store: store({}), ext: EXT }), J = P.sandbox.__b.pick();
@@ -55,5 +59,28 @@ const g = (J, verdict, kind) => ({ recorded: true, G: { verdict, solved: true },
     T.sane('damaged callback data ' + i);
     T.expect(T.sandbox.__b.data().list.length <= 5 && !/Callback/.test(next(T)) && !!next(T), 'damaged callback data ' + i + ': Today still draws its next job');
   });
+}
+/* ---------- a job proven before is no customer coming back: closing it loosely again writes no callback ---------- */
+{
+  const P = boot({ hash: '#home', store: store({}), ext: EXT }), J = P.sandbox.__b.pick();
+  const T = boot({ hash: '#home', store: store({ signal: { jobs: { [J.id]: { verdict: 'proven', stars: 3, total: 2, par: 2 } } } }), ext: EXT });
+  const B = T.sandbox.__b;
+  B.watch(g(J, 'hunch')); B.watch(g(J, 'misdiagnosed')); B.watch(g(J, 'failed')); B.watch(g(J, 'comeback')); B.watch(g(J, 'cleared-hunch'));
+  T.expect(B.data().list.length === 0, 'a job already proven, played again and closed without proof, is not written down: ' + JSON.stringify(B.data().list));
+  const C = boot({ hash: '#home', store: store({ signal: { jobs: { [J.id]: { verdict: 'cleared', stars: 2, total: 3, par: 2 } } } }), ext: EXT });
+  C.sandbox.__b.watch(g(J, 'hunch'));
+  C.expect(C.sandbox.__b.data().list.length === 0, 'nor is an inspection already proven sound');
+  const U = boot({ hash: '#home', store: store({ signal: { jobs: { [J.id]: { verdict: 'hunch', stars: 1, total: 4, par: 2 } } } }), ext: EXT });
+  U.sandbox.__b.watch(g(J, 'hunch'));
+  U.expect(U.sandbox.__b.data().list.length === 1 && U.sandbox.__b.data().list[0].id === J.id, 'a job whose best result is no proof is still written down');
+}
+/* ---------- at most five wait, in the save too: a sixth pushes the oldest out as it is written ---------- */
+{
+  const P = boot({ hash: '#home', store: store({}), ext: EXT }), J = P.sandbox.__b.pick();
+  const T = boot({ hash: '#home', store: store({}), ext: EXT }), B = T.sandbox.__b;
+  for (let i = 0; i < 7; i++) B.watch(g({ set: J.set, id: 'y' + i }, 'hunch'));
+  const kept = T.saved().x.back.list.map(x => x.id).join(',');
+  T.expect(kept === 'y2,y3,y4,y5,y6', 'seven jobs closed on a hunch: the save holds the last five: ' + kept);
+  T.expect(B.data().list.map(x => x.id).join(',') === 'y2,y3,y4,y5,y6', 'and so does the list in use');
 }
 boot({}).done('back');

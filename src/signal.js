@@ -146,7 +146,8 @@
    TIME LIMIT (opt-in, any rig). rig.limit = { min }, 1 to LIMIT_MAX bill minutes. An action that would take G.bill.min
      past it is refused (act returns null); canAfford(G, action) tells that refusal apart and timeLeft(G) gives the
      minutes left (null without a limit). validate refuses a limit below the minutes of any line of the par-bill
-     strategy (res.needMin, at least parBill.min). Without a limit nothing changes.
+     strategy (res.needMin, at least parBill.min). A hint never points at a step the minutes left cannot pay for: it
+     gives the sharpest single test that still fits, or nothing (and then costs nothing). Without a limit nothing changes.
 
    SENSES (opt-in: a rig with rig.senses = 1 or a rig.free list). Faults leave traces besides the signal: a shorted part
      gets hot and smells burnt, a part running high gets warm, corrosion and a loose contact can be seen, a motor that
@@ -1391,6 +1392,19 @@
     if (G.solved || G.failed) return null;
     var a = suggest(G);
     if (a && (a.k === 'meter' || a.k === 'scope') && portionsLeft(G) === 0) a = null;   // PORTIONS: nothing left to probe with
+    // TIME LIMIT: never point at (and charge for) a step the minutes left cannot pay for. Point at the sharpest
+    // single test that still fits instead; with none, the hint suggests nothing and costs nothing.
+    if (a && !canAfford(G, a)) {
+      var st = stOf(G), acts = G.H.length > 1 ? listActions(G.C, st) : [], pick = null;
+      for (var i = 0; i < acts.length; i++) {
+        if (!canAfford(G, acts[i])) continue;
+        var e = evalAction(G.C, G.H, st, acts[i]);
+        if (!e.splits) continue;
+        e.score = (G.H.length - e.exp) / e.c;
+        if (!pick || e.score > pick.score + 1e-9 || (Math.abs(e.score - pick.score) < 1e-9 && e.worst < pick.worst)) pick = e;
+      }
+      a = pick ? pick.a : null;
+    }
     if (a) G.tests += 1;
     G.hints++;
     var step = { n: G.steps.length + 1, k: 'hint', a: a, c: a ? 1 : 0, before: G.H.length, after: G.H.length, cost: { min: 0, usd: 0 } };
@@ -2411,7 +2425,7 @@
       var mods = [];
       if (r.modules !== undefined && r.modules !== null) {
         if (!Array.isArray(r.modules) || r.modules.length > LIMITS2.modules) return null;
-        var owner = {}, ids = {};
+        var owner = {}, ids = Object.create(null);   // no prototype: an id of 'constructor' is not a repeat, two of '__proto__' are
         for (i = 0; i < r.modules.length; i++) {
           var M = r.modules[i];
           var sub = null;
@@ -2928,7 +2942,8 @@
   /* generate2(seed, level, { inspect: true }): an inspection rig (see INSPECTIONS) with a time limit. The system comes
      from generate2 with the other options (seed, then seed + 7919 t on later tries), so it is the same kind of rig.
      About a third are healthy (rig.fault null); for the rest, a quiet fault (nothing shows on a free reading at the
-     start) is wanted three times in five, and taken when the tries allow it. The rig must validate with an exact par;
+     start) is wanted three times in five, and taken when the tries allow it. The rig must validate with an exact par
+     of at least 1 (a rig the free readings already settle is passed over);
      its limit is the par-bill strategy's longest line (needMin) plus INSPECT_MARGIN by level, rounded up. Comebacks are
      not combined with it. */
   /* generate2(seed, level, { senses: true }): a sense rig (rig.senses = 1, so every load is heard for free). The system
@@ -3000,7 +3015,8 @@
       for (i = 0; i < cands.length; i++) {
         rig.fault = cands[i];
         var v = check(rig, budget, true);
-        if (!v.ok || !v.exact || !v.parBill || !inRange(v.needMin, 0, LIMIT_MAX)) continue;
+        // A par of 0 is no inspection: the free readings already settle it, and the limit leaves no time for a test.
+        if (!v.ok || !v.exact || v.par < 1 || !v.parBill || !inRange(v.needMin, 0, LIMIT_MAX)) continue;
         var lim = Math.ceil(v.needMin * (1 + INSPECT_MARGIN[lv]));
         rig.limit = { min: Math.max(1, Math.min(LIMIT_MAX, lim)) };
         var outs = [];

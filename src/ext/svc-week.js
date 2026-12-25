@@ -18,8 +18,11 @@ function wkDaysLeft(key) { var p = keyParts(key); return 7 - ((new Date(p[0], p[
 function wkData() {
   var raw = save.x.week, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, d = { weeks: {} };
   var ws = r.weeks && typeof r.weeks === 'object' && !Array.isArray(r.weeks) ? r.weeks : {};
-  Object.keys(ws).filter(function (k) { var x = ws[k]; return WK_KEY.test(k) && x && typeof x === 'object' && typeof x.set === 'string' && typeof x.id === 'string' && x.set.length <= 80 && x.id.length <= 80 && !badKey(x.id); })
-    .sort().slice(-WK_KEEP).forEach(function (k) { d.weeks[k] = { set: ws[k].set, id: ws[k].id, done: ws[k].done === 1 || ws[k].done === true ? 1 : 0 }; });
+  // The latest weeks up to this one are kept first, so keys dated after this Monday (a damaged or imported save, a
+  // clock set back) can never push this week's job out; whatever room is left goes to the nearest later weeks.
+  var mon = wkMonday(todayKey()), wk = Object.keys(ws).filter(function (k) { var x = ws[k]; return WK_KEY.test(k) && x && typeof x === 'object' && typeof x.set === 'string' && typeof x.id === 'string' && x.set.length <= 80 && x.id.length <= 80 && !badKey(x.id); }).sort();
+  var wPast = wk.filter(function (k) { return k <= mon; }).slice(-WK_KEEP), wLater = wk.filter(function (k) { return k > mon; });
+  wPast.concat(wLater.slice(0, WK_KEEP - wPast.length)).forEach(function (k) { d.weeks[k] = { set: ws[k].set, id: ws[k].id, done: ws[k].done === 1 || ws[k].done === true ? 1 : 0 }; });
   save.x.week = d;
   return d;
 }

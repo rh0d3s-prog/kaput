@@ -47,6 +47,13 @@ T.click('ws-starter', { shop: 'auto' });
 T.expect(/Replace your text\?/.test(T.html()), 'another template asks before replacing the draft');
 T.click('ws-sheet-close');
 T.expect(T.sandbox.__ws.state().text === ST.get('plumbing').text, 'and Keep mine keeps it');
+// Left open and walked away from by Back: the question is closed, not open again on the next visit, and nothing is replaced.
+T.click('ws-sheet', { k: 'shops' });
+T.click('ws-starter', { shop: 'auto' });
+T.expect(/Replace your text\?/.test(T.html()), 'the question is open again');
+T.hash('make'); T.hash('write');
+st = T.sandbox.__ws.state();
+T.expect(!/data-dismissible=/.test(T.html()) && !st.sheet && !st.pending && st.text === ST.get('plumbing').text, 'left by Back, Replace your text? is closed on the next visit and the draft is kept');
 
 /* ---------- the player's own shop leads ---------- */
 const M = H.boot({ hash: 'write', ext, store: store('electrical') });
@@ -56,7 +63,7 @@ M.sane('start with a shop');
 /* ---------- bringing one in ---------- */
 const I = H.boot({ hash: 'make', ext, store: store('') });
 I.click('ws-go', { k: 'import' });
-I.expect(/id="ws-imp"/.test(I.html()) && /for="ws-file"/.test(I.html()), 'Bring one in opens a box to paste into, and a file button');
+I.expect(/id="ws-imp"/.test(I.html()) && /data-act="ws-file-pick">Open a file instead</.test(I.html()), 'Bring one in opens a box to paste into, and a file button');
 I.sane('import sheet');
 for (const close of [U => U.click('ws-sheet-close'), outside, escape]) {
   I.click('ws-sheet', { k: 'import' }); I.input('ws-imp', K.TEMPLATE); close(I);

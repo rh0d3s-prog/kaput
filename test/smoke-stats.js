@@ -31,6 +31,7 @@ T.expect(/data-fig="on-n">1</.test(h) && /data-fig="off-n">3</.test(h) && /After
 T.click('fit-tab', { view: 'record', tab: 'hist' }); T.sane('record history');
 h = T.html();
 T.expect((h.match(/class="rec-when"/g) || []).length === 4 && /<b>Rated service job<\/b>/.test(h) && !/<b>a01<\/b>/.test(h), 'the history lists the four jobs, newest first, and no lamp-game line');
+T.expect((h.match(/class="rec-when">Jan 10</g) || []).length === 4, 'each line shows the day the job was finished, not a clamped time');
 T.expect(/<span class="q miss">Not fixed<\/span>/.test(h) && /<span class="q soft">Hunch<\/span>/.test(h) && /1 hint/.test(h), 'each line says how it ended, and the hints');
 
 /* ---------- twenty or more: the last ten against the ten before ---------- */

@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const SC = require('../src/signal-content.js');
 fs.readdirSync(path.join(__dirname, '../src/sigpacks')).sort().forEach(f => require('../src/sigpacks/' + f));
 const H = require('./harness.js');
-const ext = 'window.__th = { art: TH_ART, shops: SHELL_SHOPS, of: thShopOfSet, panels: thOpenPanels, sets: function (id) { return shellShopSets(id).map(function (s) { return s.id; }); } };';
+const ext = 'window.__th = { at: function () { return app.screen + "/" + (app.sig && app.sig.src ? app.sig.src.set : ""); }, art: TH_ART, shops: SHELL_SHOPS, of: thShopOfSet, panels: thOpenPanels, sets: function (id) { return shellShopSets(id).map(function (s) { return s.id; }); } };';
 const css = fs.readFileSync(path.join(__dirname, '../src/ext/svc-themes.css'), 'utf8');
 const store = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shell: { seen: 1 } }, x || {}) }) });
 const cls = T => ' ' + T.els.app.className + ' ';
@@ -71,8 +71,12 @@ T.hash('#work'); T.expect(theme(T) === '', 'Work has no look before a shop is pi
 }
 {
   const U = H.boot({ store: store(), ext, hash: '#academy' });
-  const a = SC.sets().find(s => s.id === 'academy');
-  if (a && U.has('sig-job')) { U.click('sig-job', { set: 'academy', id: a.jobs[0].id }); U.expect(theme(U) === '', 'an Academy lesson has no shop look'); }
+  // The Academy draws its lessons as acad-lesson tiles (src/ext/tutor.js). Its set sits in no shop's list, so without
+  // the Academy test in thShopFor a lesson would take the look of the shop every stray set falls back to.
+  U.expect(U.has('acad-lesson'), 'the Academy lists its lessons');
+  U.click('acad-lesson', { i: 0 });
+  U.expect(U.sandbox.__th.at() === 'sigplay/academy', 'lesson 1 opens on the bench: ' + U.sandbox.__th.at());
+  U.expect(theme(U) === '', 'an Academy lesson has no shop look (' + theme(U) + ')');
 }
 
 /* ---------- the player's shop: Work, Today, and a set shared by two shops ---------- */

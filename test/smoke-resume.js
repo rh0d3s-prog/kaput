@@ -62,6 +62,7 @@ let kept = null, before = '', line = null, cul = null, wrongFix = null;
   T.expect(g && g.src.kind === 'daily' && g.src.practice === false && snap(g.G) === before, 'opening it rebuilds the try: the same tests, wrong fixes and causes left');
   T.expect(/Back to today’s job, where you left it\./.test(said) && !/practice/i.test(said) && g.drawer === '', 'it says so, and opens on the board, not the briefing: ' + said);
   T.expect(R.screen() === 'sigplay' && !R.can(), 'the bench is on screen, so there is nothing more to pick up');
+  T.expect(T.saved().x.dlive && JSON.stringify(T.saved().x.dlive.acts) === JSON.stringify(kept.x.dlive.acts), 'picked up, the kept list is still the whole try (a second reload is no clean board): ' + (T.saved().x.dlive && T.saved().x.dlive.acts.length));
   T.sane('the try, rebuilt');
   // Finish it: the result is the day's real one, and the kept try is dropped.
   const doAct = player(T);

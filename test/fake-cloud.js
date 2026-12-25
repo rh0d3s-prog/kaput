@@ -17,7 +17,9 @@ function makeCloud() {
   function put(path, body) { store.set(path, typeof body === 'string' ? body : JSON.stringify(body)); fire(collOf(path)); }
   function client(uid, opts) {
     opts = opts || {};
-    const c = { uid, subs: [], writes: 0 };
+    // opts.failWrites: '<code>' refuses every write with that code; with opts.failN: n, only the first n of them
+    // (a store that is busy for a moment, then takes the write). c.writes counts the writes asked for, c.refused those refused.
+    const c = { uid, subs: [], writes: 0, refused: 0 };
     clients.push(c);
     function query(coll, lim) {
       return {
@@ -42,7 +44,7 @@ function makeCloud() {
           get: () => Promise.resolve(store.has(path) ? { id: seg[1], exists: true, data: () => JSON.parse(store.get(path)), metadata: {} } : { id: seg[1], exists: false, data: () => undefined, metadata: {} }),
           set(body) {
             c.writes++;
-            if (opts.failWrites) return Promise.reject({ code: opts.failWrites, message: 'refused' });
+            if (opts.failWrites && (opts.failN === undefined || c.refused < opts.failN)) { c.refused++; return Promise.reject({ code: opts.failWrites, message: 'refused' }); }
             if (!allowed() || !body || typeof body !== 'object' || Array.isArray(body)) return Promise.reject({ code: 'invalid_argument', message: 'not allowed' });
             put(path, JSON.stringify(body));
             return Promise.resolve();
@@ -58,7 +60,8 @@ function makeCloud() {
     c.claude = { use: name => Promise.resolve(name === 'db' ? (opts.noDb ? null : db) : name === 'user' ? (opts.noDb ? null : user) : null) };
     return c;
   }
-  return { store, put, client, get: p => (store.has(p) ? JSON.parse(store.get(p)) : null), clients };
+  // people: the names user.profiles() answers with, by id. A test may add its own before they are first asked for.
+  return { store, put, client, get: p => (store.has(p) ? JSON.parse(store.get(p)) : null), clients, people };
 }
 
 module.exports = { makeCloud };

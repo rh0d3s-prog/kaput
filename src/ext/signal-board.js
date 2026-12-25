@@ -239,6 +239,9 @@ function sigSenseChips(skin, list, cx, y, where) {
    reading order (by column, then row), are the parts you can pick; readers (loads) and proofreaders (meters) sit
    under it with what they notice for free. The engine is the same, so par, fairness and every action carry over.
    Only a rig without modules is drawn this way; anything else falls back to the board. */
+// The picked part, port or module says so to a screen reader: picking is a toggle (pressing it again unpicks it).
+// Only where the press is a pick (sig-sel); a board with another act (a tap in Sprint) has no pressed state.
+function sigPickAttr(o, s) { return o.actName ? '' : ' aria-pressed="' + (o.sel === s ? 'true' : 'false') + '"'; }
 function sigIsText(rig) { return !!rig && rig.skin === 'text' && !(rig.modules || []).length; }
 function sigTextBoard(g, o) {
   var rig = g.rig, P = rig.parts, G = g.G, R = o.fixed ? sigFixedMap(G) : sigReadMap(G), sk = rig.skin, words = [], outs = [];
@@ -246,7 +249,7 @@ function sigTextBoard(g, o) {
   words.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
   outs.sort(function (a, b) { return P[a].x - P[b].x || P[a].y - P[b].y; });
   function cls(i) { return (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (o.sel === 'p' + i ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : ''); }
-  function attrs(i) { return (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + '"'; }
+  function attrs(i) { return (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' + sigPickAttr(o, 'p' + i) : '') + ' aria-label="' + sigPartAria(g, i, R) + '"'; }
   function chip(i) {
     if (R.scope[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('scope', R.scope[i], sigCap(sigTool(sk, 'scope', P[i])) + ' on ' + P[i].n + ': ' + sigWords('scope', R.scope[i], sk, P[i]), 'chip-read', sk) + '</span>';
     if (R.meter[i] !== undefined) return '<span class="sig-wchip">' + sigChipSVG('meter', R.meter[i], sigCap(sigTool(sk, 'meter', P[i])) + ' on ' + P[i].n + ': ' + sigWords('meter', R.meter[i], sk, P[i]), 'chip-read', sk) + '</span>';
@@ -524,7 +527,7 @@ function sigBoardDraw(g, o) {
     if (closed(k2) || !shown(k2)) return;
     var b = sigModCells(rig, k2, C), ins2 = 3 + (C.mods[k2].depth - 1) * 5, br = sgRect(b.x0, b.y0, b.x1, b.y1);
     var on = modNameAt(M[k2].name, modNameXs(M[k2].name, br.x + br.w / 2, br), [br.y + br.h + 4 - ins2, br.y + 6 + ins2, br.y + br.h + 19 - ins2]);
-    s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k2 + '" tabindex="0" role="button"' : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
+    s.push('<g class="sig-mod open d' + C.mods[k2].depth + (o.sel === 'm' + k2 ? ' sel' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k2 + '" tabindex="0" role="button"' + sigPickAttr(o, 'm' + k2) : '') + ' aria-label="' + esc(M[k2].name) + ', open module">' +
       '<rect class="sig-mod-open" x="' + (br.x + ins2) + '" y="' + (br.y + ins2) + '" width="' + (br.w - 2 * ins2) + '" height="' + (br.h - 2 * ins2) + '" rx="8"/>' +
       // The name sits on the outline's bottom edge, like a legend: inside the box, a part's name of two or three lines
       // ran into it.
@@ -587,7 +590,7 @@ function sigBoardDraw(g, o) {
     // Two closed blocks side by side: the second name steps clear of the first (the top edge, then a line lower).
     var cn = modNameAt(M[k].name, modNameXs(M[k].name, lx, nb), [ly, nb.y + 8, ly + 16, nb.y + 24]);
     lx = cn.x; ly = cn.y;
-    s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' : '') +
+    s.push('<g class="sig-mod closed' + (o.sel === 'm' + k ? ' sel' : '') + (o.culMod === k ? ' sig-culprit' : '') + '"' + (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="m' + k + '" tabindex="0" role="button"' + sigPickAttr(o, 'm' + k) : '') +
       ' aria-label="' + esc(M[k].name) + ', closed module, ' + plural(nPorts, 'port', 'ports') + '">' + body + '<text class="sig-mod-name" x="' + lx + '" y="' + ly + '">' + esc(M[k].name) + '</text></g>');
   }
   // Parts and ports.
@@ -595,7 +598,9 @@ function sigBoardDraw(g, o) {
     if (vis[i] === 'hidden') continue;
     var p = P[i], on = p.t === 'switch' ? (G.cfg >> C.swBit[i]) & 1 : 0, sel = o.sel === 'p' + i;
     var cls = (((o.cleared | 0) >> i) & 1 ? ' sig-cleared' : '') + (sel ? ' sel' : '') + (o.culprit === i ? ' sig-culprit ' + (o.culpritCls || '') : '') + (o.sym && o.sym[i] ? ' fx-sym' : '');
-    var attrs = (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[C.modOf[i]].name) : '') + '"';
+    // A port is named for the block drawn on the board: the outermost closed module around it, not the innermost.
+    var pm = vis[i] === 'port' ? sigOuterClosed(G, sigChain(C, i)) : -1;
+    var attrs = (o.act ? ' data-act="' + (o.actName || 'sig-sel') + '" data-s="p' + i + '" tabindex="0" role="button"' + sigPickAttr(o, 'p' + i) : '') + ' aria-label="' + sigPartAria(g, i, R) + (vis[i] === 'port' ? ', port of ' + esc(M[pm >= 0 ? pm : C.modOf[i]].name) : '') + '"';
     var gg = '<g class="' + (vis[i] === 'port' ? 'sig-port-g' : 'sig-part t-' + p.t) + cls + '"' + attrs + ' transform="translate(' + sgx(p) + ' ' + sgy(p) + ')" style="--fx-i:' + (p.x - bx0) + ';--fx-x:' + sgx(p) + 'px;--fx-y:' + sgy(p) + 'px">';
     gg += up ? '<rect class="hit" x="' + (-up.tx) + '" y="' + (-up.ty) + '" width="' + up.w + '" height="' + up.h + '"/>' : '<rect class="hit" x="' + (-SG_W / 2) + '" y="' + (-SG_TY) + '" width="' + SG_W + '" height="' + SG_H + '"/>';
     if (sel) gg += '<rect class="selbox" x="-31" y="-31" width="62" height="62" rx="11"/>';

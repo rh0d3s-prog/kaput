@@ -11,9 +11,10 @@
    long as the day before it was worked; an unplayed today never breaks it.
 
    Saved in save.x.shift = { pts, seeded, days: { 'YYYY-MM-DD': { j, t, s, f } } } (1 when that task, or the whole
-   shift f, has been paid). Days are kept for 400 days. A save from before the shift is paid once for the daily jobs
+   shift f, has been paid). The last 4000 days worked are kept, as far back as the streak is ever walked, so a long run
+   of days never shrinks because its early days aged out. A save from before the shift is paid once for the daily jobs
    it already holds (seeded). Nothing here touches a job, a daily or a result. */
-var SH_TASK = 10, SH_FULL = 20, SH_KEEP = 400, SH_KEY = /^\d{4}-\d{2}-\d{2}$/;
+var SH_TASK = 10, SH_FULL = 20, SH_KEEP = 4000, SH_KEY = /^\d{4}-\d{2}-\d{2}$/;
 var SH_RANKS = [[0, 'Trainee'], [50, 'Apprentice'], [150, 'Technician'], [400, 'Journeyman'], [800, 'Senior tech'], [1500, 'Master'], [3000, 'Foreman'], [5500, 'Chief tech'], [9000, 'Legend']];
 function shNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(v) : 0; }
 function shBit(v) { return v === 1 || v === true ? 1 : 0; }
@@ -21,7 +22,11 @@ function shData() {
   var raw = save.x.shift, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   var d = { pts: Math.min(shNum(r.pts), 1e7), seeded: shBit(r.seeded), days: {} };
   var ds = r.days && typeof r.days === 'object' && !Array.isArray(r.days) ? r.days : {};
-  Object.keys(ds).filter(function (k) { return SH_KEY.test(k) && ds[k] && typeof ds[k] === 'object'; }).sort().slice(-SH_KEEP).forEach(function (k) {
+  // The latest days up to today are kept first, so keys dated after today (a damaged or imported save, a clock set
+  // back) can never push today's record out; whatever room is left goes to the nearest later days.
+  var tk = todayKey(), dk = Object.keys(ds).filter(function (k) { return SH_KEY.test(k) && ds[k] && typeof ds[k] === 'object'; }).sort();
+  var dPast = dk.filter(function (k) { return k <= tk; }).slice(-SH_KEEP), dLater = dk.filter(function (k) { return k > tk; });
+  dPast.concat(dLater.slice(0, SH_KEEP - dPast.length)).forEach(function (k) {
     // a: turned up (played something that day) without earning a task: it keeps the streak and pays nothing.
     d.days[k] = { j: shBit(ds[k].j), t: shBit(ds[k].t), s: shBit(ds[k].s), f: shBit(ds[k].f), a: shBit(ds[k].a) };
   });
@@ -96,7 +101,7 @@ function shMile() {
    second job on, a clean job that earned something new (a star, or the day's job) pays SH_RUN points for each job in
    the run, up to five, so replaying a job already mastered keeps the run but pays nothing.
    Returns the words for the toast, or ''. grew: this result raised the stars held. */
-var SH_RUN = 2, shStarsLast = -1;
+var SH_RUN = 2, shStarsLast = -1, shPrevSig = null;   // shPrevSig: the flat bench at the last draw
 function shAsking(g) { try { return typeof frAsking === 'function' && frAsking(g); } catch (e) { return false; } }
 function shRun(g, grew) {
   if (!g || !g.recorded || g.runSeen || !g.G || !g.src) return '';
@@ -157,10 +162,18 @@ function shSync() {
   // The full shift is paid when every task was paid: a day of only turning up does not earn it.
   if (all && tasks.length && tasks.every(function (t) { return t.pay !== false; }) && !shDay(d, key).f) { d.days[key].f = 1; got += SH_FULL; }
   // A daily started before midnight and finished after it is saved under the day it started: pay its Job task there.
+  // Yesterday is always looked at; a bench left open for longer (a phone keeps the page) is paid under the day of the
+  // job on it, however old, once its result is recorded.
   try {
-    var kp = keyParts(key), yk = keyOf(new Date(kp[0], kp[1], kp[2] - 1));
-    var yr = sigGet(sigData().daily, yk);
-    if (yr && !(shHas(d.days, yk) && d.days[yk].j)) { shDay(d, yk).j = 1; if (shellJobDone(yr)) got += SH_TASK; }
+    var kp = keyParts(key), late = [keyOf(new Date(kp[0], kp[1], kp[2] - 1))], sdd = sigData().daily;
+    [app.sig, app.tree].forEach(function (g) {
+      var k = g && g.recorded && g.src && g.src.kind === 'daily' && !g.src.practice ? g.src.key : '';
+      if (typeof k === 'string' && SH_KEY.test(k) && k < key && late.indexOf(k) < 0) late.push(k);
+    });
+    late.forEach(function (yk) {
+      var yr = sigGet(sdd, yk);
+      if (yr && !(shHas(d.days, yk) && d.days[yk].j)) { shDay(d, yk).j = 1; if (shellJobDone(yr)) got += SH_TASK; }
+    });
   } catch (e) { /* no daily data */ }
   if (got) d.pts += got;
   if (got || up) persist();
@@ -173,7 +186,13 @@ function shWatch(g, grew) {
   // Today's job solved as practice because its one real try was spent (left, or lost to a reload): the day's result
   // stays unrecorded, but the shift's Job task is done, so a slip does not end the streak.
   if (g.G && g.G.solved && g.src && g.src.kind === 'daily' && g.src.practice && g.src.key === todayKey() && typeof sigDayStarted === 'function' && sigDayStarted('daily', g.src.key)) {
+    // Not when the real try has a result (a lost daily showed what was broken; shSync has the day as worked), and
+    // not for a practice run played again: that one is worked, never paid.
+    var lost = true;
+    try { lost = !!sigGet(sigData().daily, g.src.key); } catch (e) { lost = true; }
+    if (lost) return;
     var dd = shData(), dj = shDay(dd, g.src.key);
+    if (g.src.again) { if (!dj.j && !dj.a) { dj.a = 1; persist(); } return; }
     if (!dj.j) { dj.j = 1; dd.pts += SH_TASK; persist(); }
     return;
   }
@@ -203,9 +222,15 @@ AFTER_RENDER.push(function () {
     // after a good look is a first pass too.
     try { g.shHad = !!(g.src && g.src.kind === 'job' && (sigGet(sigData().jobs, g.src.id) || (typeof rsLessonSeen === 'function' && rsLessonSeen(g.src)))); } catch (e) { g.shHad = false; }
   });
+  // A comeback left waiting is recorded on the way out (Leave, or another job opened over it: sigSettle in
+  // src/ext/signal.js) and its bench is gone before this draw. It is seen here once, as it is when it stays on the
+  // bench under a deep system.
+  var gone = shPrevSig && shPrevSig !== app.sig && shPrevSig.recorded ? shPrevSig : null;
+  shPrevSig = app.sig || null;
+  shWatch(gone, grew);
   shWatch(app.sig, grew); shWatch(app.tree, grew);
   shSync();
-  var run = [shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
+  var run = [shRun(gone, grew), shRun(app.sig, grew), shRun(app.tree, grew)].filter(function (x) { return !!x; }).join(' ');
   var mile = [run, was >= 0 ? shMile() : ''].filter(function (x) { return !!x; }).join(' '), r = shAnnounce(), d = shData(), tot = shPts(d), k = shRank(tot), msg = mile;
   if (was < 0) { var top = 0, n0 = shStreak(d, sigData(), todayKey()).n; SH_MILES.forEach(function (m) { if (n0 >= m[0]) top = m[0]; }); d.mile = top; }
   else if (tot > was) msg += (msg ? ' ' : '') + (d.sv !== SH_STAR && shStars() > 0 ? 'A star now counts ' + SH_STAR + ' points. ' : '') + '+' + (tot - was) + ' points.' + (r || (k.next ? ' ' + k.left + ' to ' + k.next + '.' : ''));
@@ -336,16 +361,25 @@ function shTomorrowHTML() {
    src/ext/play.js). off: months before this one (0 = this month). */
 var SH_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function shCalMax() { return 12; }
+// The longest run of worked days ever, counted the way the streak is (shStreak): one missed day is forgiven when the
+// day before it was worked, and the forgiven day nearer the end of the run is at least seven days on. So a streak
+// that used a forgiven day keeps its length here after it ends. One pass over the days, oldest first: run is the
+// unbroken days up to this one, carry the worked days joined on before them across a forgiven day.
 function shBest(d, sd) {
-  var keys = {}, best = 0;
+  var keys = {}, best = 0, run = 0, carry = 0;
   Object.keys(d.days).forEach(function (k) { if (shActive(d, sd, k)) keys[k] = 1; });
   try { Object.keys(sd.daily).forEach(function (k) { if (SH_KEY.test(k)) keys[k] = 1; }); } catch (e) { /* no dailies */ }
-  Object.keys(keys).forEach(function (k) {
-    var p = keyParts(k), t = new Date(p[0], p[1], p[2] - 1);
-    if (shHas(keys, keyOf(t))) return;                         // not the first day of its run
-    var n = 0; t = new Date(p[0], p[1], p[2]);
-    while (shHas(keys, keyOf(t)) && n < 4000) { n++; t.setDate(t.getDate() + 1); }
-    if (n > best) best = n;
+  Object.keys(keys).sort().forEach(function (k) {
+    var p = keyParts(k);
+    if (keyOf(new Date(p[0], p[1], p[2])) !== k) { if (best < 1) best = 1; return; }   // not a real date: a day alone
+    if (shHas(keys, keyOf(new Date(p[0], p[1], p[2] - 1)))) run++;
+    else {
+      // The first day of a run. The run before it joins on when exactly one day was missed between them; what that
+      // run carried comes too when it was six days or more (its two missed days are then seven apart).
+      carry = run && shHas(keys, keyOf(new Date(p[0], p[1], p[2] - 2))) ? run + (run >= 6 ? carry : 0) : 0;
+      run = 1;
+    }
+    if (run + carry > best) best = run + carry;
   });
   return best;
 }
@@ -364,5 +398,5 @@ function shMonthHTML(off) {
   return '<div class="cal-nav"><button class="btn small" data-act="pl-cal-go" data-off="' + (off + 1) + '"' + (off >= shCalMax() ? ' disabled' : '') + '>Previous</button><b>' + SH_MONTHS[m] + ' ' + y + '</b>' +
     '<button class="btn small" data-act="pl-cal-go" data-off="' + (off - 1) + '"' + (off <= 0 ? ' disabled' : '') + '>Next</button></div>' +
     '<div class="cal" role="img" aria-label="' + plural(n, 'day', 'days') + ' worked in ' + SH_MONTHS[m] + '">' + h + '</div>' +
-    '<p class="muted cal-line">' + plural(n, 'day', 'days') + ' worked this month · ' + plural(st.n, 'day', 'days') + ' in a row now · longest run ' + best + '</p>';
+    '<p class="muted cal-line">' + plural(n, 'day', 'days') + ' worked ' + (off ? 'in ' + SH_MONTHS[m] : 'this month') + ' · ' + plural(st.n, 'day', 'days') + ' in a row now · longest run ' + best + '</p>';
 }

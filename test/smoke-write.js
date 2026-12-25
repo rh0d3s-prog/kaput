@@ -21,7 +21,7 @@ T.expect(typeof T.sandbox.__ws.screens.write === 'function' && T.sandbox.__ws.sc
 T.hash('#write');
 let h = T.html();
 T.expect(/screen-write/.test(T.els.app.className) && /<h1>Build a scenario<\/h1>/.test(h), 'the screen opens');
-T.expect(/data-act="ws-scratch">(<i[^>]*>[^<]*<\/i>)?<b>Empty board</.test(h) && /<label class="btn ws-way" for="ws-file">(<i[^>]*>[^<]*<\/i>)?<b>Open a file</.test(h) && /data-act="ws-sheet" data-k="import">(<i[^>]*>[^<]*<\/i>)?<b>Paste it</.test(h) &&
+T.expect(/data-act="ws-scratch">(<i[^>]*>[^<]*<\/i>)?<b>Empty board</.test(h) && /<button class="btn ws-way" data-act="ws-file-pick">(<i[^>]*>[^<]*<\/i>)?<b>Open a file</.test(h) && /data-act="ws-sheet" data-k="import">(<i[^>]*>[^<]*<\/i>)?<b>Paste it</.test(h) &&
   /data-act="ws-try" data-k="template">(<i[^>]*>[^<]*<\/i>)?<b>A finished job</.test(h) && /data-act="ws-sheet" data-k="shops">(<i[^>]*>[^<]*<\/i>)?<b>Every shop</.test(h) && /data-act="ws-copy" data-k="prompt">(<i[^>]*>[^<]*<\/i>)?<b>Have an AI write it</.test(h),
   'the start offers six ways in: an empty board, a finished example, every shop\'s template, a file, pasted text or a code, an AI prompt');
 T.expect(/data-act="ws-copy" data-k="template">Copy the template</.test(h) && /data-k="example">Copy the machine example</.test(h) && (h.match(/id="ws-file"/g) || []).length === 1, 'the template and the example can still be copied, and there is one file input');
@@ -117,7 +117,7 @@ T.click('ws-try', { k: 'template' });
 T.expect(/class="wb-next"/.test(T.html()) && /data-act="wb-sel"/.test(T.html()) && !/<textarea id="ws-text"/.test(T.html()), 'an example opens on the board view, drawn');
 T.click('wb-view', { v: 'text' });
 T.expect(T.sandbox.__ws.state().text === K.TEMPLATE && /id="wb-live"/.test(T.html()) && /<textarea id="ws-text"[^>]*>KAPUT SCENARIO/.test(T.html()), 'Try the template puts it in the text box');
-T.expect(/It is not sent anywhere/.test(T.html()) && /<input id="ws-file" class="sr-only" type="file"/.test(T.html()) && /for="ws-file">Open a file</.test(T.html()), 'the text step says a file stays on the device, and has Open a file');
+T.expect(/It is not sent anywhere/.test(T.html()) && /<input id="ws-file" class="sr-only" type="file"/.test(T.html()) && /<button class="btn ws-filebtn" data-act="ws-file-pick">Open a file</.test(T.html()) && !/<label[^>]*for="ws-file"/.test(T.html()), 'the text step says a file stays on the device, and has Open a file');
 T.sane('write text');
 T.click('ws-check');
 h = T.html();

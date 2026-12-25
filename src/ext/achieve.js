@@ -18,6 +18,9 @@ var ACH_FAMILIES = [
 ];
 function achNum(v, max) { v = Number(v); return v >= 0 && v < (max || 1e9) ? Math.floor(v) : 0; }
 function achObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+// A medal with no tiers (a career set, a surprise) is held at 1 whatever the save says, so the count of medals can
+// never pass what there is to earn.
+function achOne(id) { return Array.isArray(ACH) && ACH.some(function (D) { return D.id === id && !D.tiers; }); }
 function achStore() {
   var a = save.x.ach;
   if (!achObj(a)) a = save.x.ach = {};
@@ -25,7 +28,7 @@ function achStore() {
   if (!achObj(a.n)) a.n = {};
   if (!achObj(a.parts)) a.parts = {};
   if (!achObj(a.moves)) a.moves = {};
-  Object.keys(a.got).forEach(function (k) { var x = a.got[k]; if (badKey(k) || !achObj(x) || !(x.t >= 1 && x.t <= 3)) delete a.got[k]; else { x.t = Math.floor(x.t); x.at = achNum(x.at, 1e15); } });
+  Object.keys(a.got).forEach(function (k) { var x = a.got[k]; if (badKey(k) || !achObj(x) || !(x.t >= 1 && x.t <= 3)) delete a.got[k]; else { x.t = achOne(k) ? 1 : Math.floor(x.t); x.at = achNum(x.at, 1e15); } });
   Object.keys(a.n).forEach(function (k) { if (badKey(k)) delete a.n[k]; else a.n[k] = achNum(a.n[k]); });
   Object.keys(a.parts).forEach(function (k) { if (badKey(k) || k.length > 120) delete a.parts[k]; });
   Object.keys(a.moves).forEach(function (k) { if (badKey(k) || !achObj(a.moves[k])) delete a.moves[k]; });
@@ -112,37 +115,84 @@ function achAward() {
 function achBump(A, k, by) { A.n[k] = (A.n[k] || 0) + (by === undefined ? 1 : by); }
 function achRun(A, k, ok) { if (ok) { achBump(A, k); if (A.n[k] > (A.n[k + 'Best'] || 0)) A.n[k + 'Best'] = A.n[k]; } else A.n[k] = 0; }
 
+// A board whose answer the player already has, though nothing on it says "again": a board of your own on trial (you
+// chose the fault), or a player's board opened a second time in this visit (from the shelf, or the same code pasted
+// again). Like a job played again, it adds to no count and no run. Decided once per bench; nothing is saved.
+var ACH_OWN = { remix: 1, sheet: 1 };
+function achKnown(g) {
+  if (g.achKnown !== undefined) return g.achKnown;
+  var s = g.src || {}, k = String(s.kind), id = '';
+  if (Object.prototype.hasOwnProperty.call(ACH_OWN, k)) return (g.achKnown = true);
+  if (k !== 'player') return (g.achKnown = false);
+  try { id = typeof s.key === 'string' && s.key ? 'k' + s.key : 'c' + JSON.stringify(g.tree || g.rig); } catch (e) { id = ''; }
+  if (!id || id.length > 200000) return (g.achKnown = false);
+  var seen = app.achPly || (app.achPly = { n: 0, ids: {} });
+  if (Object.prototype.hasOwnProperty.call(seen.ids, '$' + id)) return (g.achKnown = true);
+  if (seen.n < 300) { seen.ids['$' + id] = 1; seen.n++; }
+  return (g.achKnown = false);
+}
+
+// A listen or a look in the manual belongs to the job, not to the bench object: a set job or a day's try picked up
+// again in this visit is a new bench rebuilt from its kept steps. Noted here by the job's name until the job ends.
+// In memory only, nothing is saved (so a page the phone dropped still loses it). '' for a job with no name of its own.
+function achJobKey(g) {
+  var s = g && g.src;
+  if (!s || typeof s !== 'object' || s.practice) return '';
+  if (s.kind === 'job') return typeof s.set === 'string' && typeof s.id === 'string' ? 'job/' + s.set + '/' + s.id : '';
+  // An empty key names nothing: every board played from a pasted code has key '', and they are different boards.
+  return typeof s.kind === 'string' && typeof s.key === 'string' && s.key ? s.kind + '/' + (typeof s.shop === 'string' ? s.shop : '') + '/' + s.key : '';
+}
+function achNote(g, f) {
+  var k = achJobKey(g), m = app.achJob || (app.achJob = { n: 0, ids: {} });
+  if (!k || k.length > 200) return;
+  if (!Object.prototype.hasOwnProperty.call(m.ids, '$' + k)) { if (m.n >= 300) return; m.ids['$' + k] = {}; m.n++; }
+  m.ids['$' + k][f] = 1;
+}
+// At the end of the job: what was noted goes onto the bench that finished it, and the note goes.
+function achNoteTake(g) {
+  var k = achJobKey(g), m = app.achJob, e = k && m && Object.prototype.hasOwnProperty.call(m.ids, '$' + k) ? m.ids['$' + k] : null;
+  if (!e) return;
+  if (e.l) g.achListened = true;
+  if (e.m) g.achManual = true;
+  delete m.ids['$' + k]; m.n = Math.max(0, m.n - 1);
+}
 // The play screen's reports.
 function sigAchHook(kind, g, x) {
   try {
     var A = achStore();
-    if (kind === 'listen') { g.achListened = true; return; }
-    if (kind === 'manual') { g.achManual = true; return; }
+    if (kind === 'listen') { g.achListened = true; achNote(g, 'l'); return; }
+    if (kind === 'manual') { g.achManual = true; achNote(g, 'm'); return; }
     if (kind === 'info' && x && x.key) { if (achCount(A.parts) < 500) A.parts[x.key] = 1; achAward(); persist(); return; }
     if (kind !== 'finish') return;
+    achNoteTake(g);
     var G = g.G, proven = G.verdict === 'proven' || G.verdict === 'cleared', b = G.bill || { total: 0 };
+    // A job played again (Run it again, Start over, a practice run, a job that already has a result) has shown its
+    // answer: it adds to no count and no run, and breaks none. Like the shift, the walk-in pay and the helper's medal.
+    var s0 = g.src || {}, fresh = !s0.again && !s0.practice && !g.shOld && !g.shHad && !achKnown(g);
     // Calls, in order: a run of right calls; a wrong call or "no idea" breaks it.
-    G.steps.forEach(function (s) {
+    if (fresh) G.steps.forEach(function (s) {
       if (s.k !== 'meter' && s.k !== 'scope') return;
       var c = Object.prototype.hasOwnProperty.call(g.calls || {}, s.n) ? g.calls[s.n] : null;
       if (c) achRun(A, 'call', c.v >= 0 && c.right);
     });
     if (proven) {
-      if (G.tests === g.par) achBump(A, 'onPar');
-      if (G.tests < g.par) A.n.underPar = 1;
-      if (g.parBill && b.total <= (g.parBill.fair ? g.parBill.fair.total : g.parBill.total)) achBump(A, 'fairBill');
-      if (g.swapBill && !g.swapBill.comeback && b.total * 4 <= g.swapBill.total) achBump(A, 'spring');
-      if (g.achListened) achBump(A, 'ear');
-      if (g.achManual) achBump(A, 'manualJobs');
+      // A wrong fix rules a part out without counting as a test, so par is only met with no wrong fix.
+      var noWrong = !(G.wrong > 0);
+      if (fresh && noWrong && G.tests === g.par) achBump(A, 'onPar');
+      if (fresh && noWrong && G.tests < g.par) A.n.underPar = 1;
+      if (fresh && g.parBill && b.total <= (g.parBill.fair ? g.parBill.fair.total : g.parBill.total)) achBump(A, 'fairBill');
+      if (fresh && g.swapBill && !g.swapBill.comeback && b.total * 4 <= g.swapBill.total) achBump(A, 'spring');
+      if (fresh && g.achListened) achBump(A, 'ear');
+      if (fresh && g.achManual) achBump(A, 'manualJobs');
       if (G.reopened) A.n.cameBack = 1;
       var h = new Date().getHours();
       if (h < 5) A.n.night = 1;
       var f = g.src && g.src.kind === 'job' ? sigFindJob(g.src.set, g.src.id) : null, m = f && f.job && f.job.move;
       if (m && typeof m === 'string' && !badKey(m)) { if (!achObj(A.moves[m])) A.moves[m] = {}; A.moves[m][String(g.rig.skin || 'electric')] = 1; }
     }
-    achRun(A, 'clean', proven && !G.reopened);
+    if (fresh) achRun(A, 'clean', proven && !G.reopened);
     var swapped = G.steps.some(function (s) { return s.k === 'swap'; });
-    if (G.solved) achRun(A, 'noSwap', !swapped);
+    if (fresh && G.solved) achRun(A, 'noSwap', !swapped);
     achAward();
     persist();
   } catch (e) { /* medals are a courtesy, never an error */ }

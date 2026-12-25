@@ -48,20 +48,25 @@ function plySerModel(M, authors) {
       s.boards.forEach(function (j) { n[j.shop] = (n[j.shop] || 0) + 1; if (!best || n[j.shop] > n[best]) best = j.shop; });
       s.shop = best || 'field';
       s.machines = s.boards.filter(function (j) { return j.machine; }).length;
-      var per = {};
+      var per = Object.create(null);   // keyed by player ids, which are untrusted: nothing inherited is read or written
       s.boards.forEach(function (j) {
         j.who.forEach(function (w) {
           var p = per[w.pid] || (per[w.pid] = { pid: w.pid, tried: 0, proven: 0, st: 0, t: 0, last: 0 });
-          p.tried++; p.last = Math.max(p.last, w.e.at);
-          if (w.e.p) { p.proven++; p.st += w.e.st; p.t += w.e.t; }
+          // When they finished: the latest first proof (pa) of its boards, which playing a board again never moves.
+          p.tried++;
+          if (w.e.p) { p.proven++; p.st += w.e.st; p.t += w.e.t; p.last = Math.max(p.last, plyWhen(w.e.pa)); }
         });
       });
       var all = Object.keys(per).map(function (k) { return per[k]; });
       s.players = all.length;
       s.done = s.boards.length ? all.filter(function (p) { return p.proven === s.boards.length; }) : [];
-      s.done.sort(function (x, y) { return y.st - x.st || x.t - y.t || x.last - y.last || (x.pid < y.pid ? -1 : x.pid > y.pid ? 1 : 0); });
+      s.done.sort(function (x, y) { return y.st - x.st || x.t - y.t || (x.last - y.last || 0) || (x.pid < y.pid ? -1 : x.pid > y.pid ? 1 : 0); });
       s.top = s.done.slice(0, PLY_TOP);
-      s.mine = PLY.me && plyOwn(per, PLY.me) ? per[PLY.me] : null;
+      // How far this player is, from their own record (j.mine), as plySerNext reads it: a board of their own that
+      // they proved counts here, though not for the leaders (a maker's own plays do not count there).
+      var mt = 0, mp = 0;
+      s.boards.forEach(function (j) { if (j.mine) { mt++; if (j.mine.p) mp++; } });
+      s.mine = PLY.me && mt ? { pid: PLY.me, tried: mt, proven: mp } : null;
       s.mineDone = !!(s.mine && s.boards.length && s.mine.proven === s.boards.length);
       M.series.push(s); M.sby[s.key] = s;
     });
@@ -93,7 +98,12 @@ function plySerPlay(s, i) {
 function plySerNextHTML(g) {
   var s = plySerFind(g.src.series), i = Number(g.src.si);
   if (!s || !(i >= 0)) return '';
-  if (i + 1 < s.boards.length) return '<button class="btn tool" data-act="pser-next" data-key="' + esc(s.key) + '" data-i="' + (i + 1) + '">Next in series · ' + (i + 2) + ' of ' + s.boards.length + '</button>';
+  // Where this board sits in the series now: a board that left the shared list since it was opened moves the rest up.
+  // The board itself gone: the one now in its place is next.
+  var at = -1, nx;
+  s.boards.forEach(function (j, k) { if (at < 0 && j.key === g.src.key) at = k; });
+  nx = at >= 0 ? at + 1 : Math.min(Math.floor(i), s.boards.length);
+  if (nx < s.boards.length) return '<button class="btn tool" data-act="pser-next" data-key="' + esc(s.key) + '" data-i="' + nx + '">Next in series · ' + (nx + 1) + ' of ' + s.boards.length + '</button>';
   return '<button class="btn" data-act="pser-open-go" data-key="' + esc(s.key) + '">Series results</button>';
 }
 function plySerNoteHTML(g) {
@@ -116,7 +126,7 @@ ACT['pser-next'] = function (el) {
 ACT['pser-open-go'] = function (el) {
   var s = plySerFind(el && el.getAttribute('data-key')), st = plyUi();
   if (!s) return;
-  st.sopen = s.key; st.open = ''; st.maker = '';
+  st.sopen = s.key; st.open = ''; st.maker = ''; st.stab = 'top';   // the results: on a paged sheet, the leaders
   app.fitTab = app.fitTab || {}; app.fitTab.players = 'series';
   go('players');
 };
@@ -144,7 +154,7 @@ function plySerTabHTML(st, M) {
   var mine = all.filter(function (s) { return s.author === PLY.me; }).length, shared = M.jobs.filter(function (j) { return plySeen(j) && !j.hidden; }).length;
   var make = PLY.me ? '<button class="btn small' + (list.length ? '' : ' tool') + '" data-act="pser-make"' + (plySerCanMake() && mine < PLY_SER_MAX && shared >= PLY_SER_MIN ? '' : ' aria-disabled="true" title="' + esc(plySerWhyNot(mine, shared)) + '"') + '>Make a series</button>' : '';
   var h = plyStale() + '<div class="ply-bar ply-bar-ser"><p class="muted ply-lede">Runs of player boards, played in a row. Prove them all to make the series leaders.</p>' + make + '</div>';
-  if (st.shop) h += '<p class="chips ply-active">' + plyChip(esc(plyShopName(st.shop))) + ' <button class="link" data-act="ply-clear">Every shop</button></p>';
+  if (st.shop) h += '<p class="chips ply-active">' + plyChip(esc(plyShopName(st.shop))) + ' <button class="link" data-act="ply-shop-all">Every shop</button></p>';
   if (!list.length) {
     return h + '<div class="empty ply-empty"><p><b>No series ' + (st.shop ? 'for ' + esc(plyShopName(st.shop)) + ' ' : '') + 'yet.</b> A series is ' + PLY_SER_MIN + ' to ' + PLY_SER_BOARDS + ' shared boards in an order you choose: a week of brake jobs, ' +
       'a ladder from easy to expert, a tour of one machine. ' + (shared >= PLY_SER_MIN ? 'Pick them from the ' + shared + ' boards on the list.' : 'It needs at least ' + PLY_SER_MIN + ' boards on the shared list; there ' + (shared === 1 ? 'is 1' : 'are ' + shared) + ' so far.') + '</p>' +
@@ -165,19 +175,35 @@ function plySerWhyNot(mine, shared) {
 ACT['pser-page'] = function (el) { var st = plyUi(); st.spage = (st.spage || 0) + (Number(el && el.getAttribute('data-d')) > 0 ? 1 : -1); render(); };
 
 /* ---------- the series sheet ---------- */
+/* Whether the whole sheet is too tall for the window, by a count of its lines (px, as drawn on a 360px phone; the
+   sheet may be 86% of the window's height, 80% on a wide one). A window of unknown size counts as 360x640. A full
+   series (eight boards, five leaders, a long story) came to over 800px in a 550px sheet: the story sat in a scrolling
+   box and Play was below the fold. Such a series is shown a page at a time (About, Boards, Leaders). */
+function plySerPaged(s) {
+  var w = plyWin('innerWidth') || 360, h = plyWin('innerHeight') || 640, per = Math.max(20, Math.floor((Math.min(w, 640) - 32) / 9));
+  var need = 232 + s.boards.length * 29 + (s.story ? Math.ceil(String(s.story).length / per) * 24 + 9 : 0) + (s.keys.length > s.boards.length ? 33 : 0) + (s.top.length ? 57 + s.top.length * 30 : 33);
+  return need > h * (w >= 900 ? 0.8 : 0.86);
+}
 function plySerSheetHTML(st, s) {
   plyNames([s.author].concat(s.top.map(function (p) { return p.pid; })));
-  var h = '<p class="ply-by">by <button class="link" data-act="ply-maker" data-id="' + esc(s.author) + '">' + esc(plyName(s.author)) + '</button> · ' + esc(plyShopName(s.shop)) + '</p>' +
-    (s.story ? '<p class="complaint">' + esc(s.story) + '</p>' : '');
-  h += '<ol class="ply-serlist">' + s.boards.map(function (j) {
+  var by = '<p class="ply-by">by <button class="link" data-act="ply-maker" data-id="' + esc(s.author) + '">' + esc(plyName(s.author)) + '</button> · ' + esc(plyShopName(s.shop)) + '</p>',
+    story = s.story ? '<p class="complaint">' + esc(s.story) + '</p>' : '';
+  var list = '<ol class="ply-serlist">' + s.boards.map(function (j) {
     var m = j.mine;
     return '<li><button class="link" data-act="ply-open" data-key="' + esc(j.key) + '">' + esc(j.title) + '</button><span>' + (j.diff ? plyDiffName(j.diff) + ' · ' : '') + (m ? (m.p ? plyStars(m.st) : m.s ? 'fixed' : 'tried') : 'not played') + '</span></li>';
   }).join('') + '</ol>';
-  if (s.keys.length > s.boards.length) h += '<p class="muted">' + plural(s.keys.length - s.boards.length, 'board has', 'boards have') + ' left the shared list.</p>';
-  h += '<dl class="ply-figs"><div><dt>Players</dt><dd>' + s.players + '</dd></div><div><dt>Finished</dt><dd>' + s.done.length + '</dd></div><div><dt>You</dt><dd>' + (s.mine ? s.mine.proven : 0) + ' of ' + s.boards.length + '</dd></div></dl>';
-  h += s.top.length ? '<p class="muted">Leaders: every board proven, most stars, then the lowest bill.</p><ol class="ply-lb">' + s.top.map(function (p) {
+  var left = s.keys.length > s.boards.length ? '<p class="muted">' + plural(s.keys.length - s.boards.length, 'board has', 'boards have') + ' left the shared list.</p>' : '';
+  var figs = '<dl class="ply-figs"><div><dt>Players</dt><dd>' + s.players + '</dd></div><div><dt>Finished</dt><dd>' + s.done.length + '</dd></div><div><dt>You</dt><dd>' + (s.mine ? s.mine.proven : 0) + ' of ' + s.boards.length + '</dd></div></dl>';
+  var lead = s.top.length ? '<p class="muted">Leaders: every board proven, most stars, then the lowest bill.</p><ol class="ply-lb">' + s.top.map(function (p) {
     return '<li' + (p.pid === PLY.me ? ' class="is-me"' : '') + '><span>' + esc(plyName(p.pid)) + '</span><span>' + p.st + ' ★ · total ' + p.t + '</span></li>';
   }).join('') + '</ol>' : '<p class="muted">No one has proven every board yet. Be the first.</p>';
+  var h = by + story + list + left + figs + lead;
+  if (plySerPaged(s)) {
+    var tab = st.stab === 'boards' || st.stab === 'top' ? st.stab : 'about';
+    h = by + '<div class="fit-seg ply-otab" role="group" aria-label="Series">' + [['about', 'About'], ['boards', 'Boards'], ['top', 'Leaders']].map(function (t) {
+      return '<button class="btn small ply-fchip" data-act="pser-tab" data-v="' + t[0] + '" aria-pressed="' + (tab === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
+    }).join('') + '</div>' + (tab === 'boards' ? list + left : tab === 'top' ? figs + lead : story + left + figs);
+  }
   if (st.sdel === s.key) {
     return h + '<div class="confirm" data-dismissible="pser-del-no"><div><p><b>Delete this series?</b> Its boards stay shared; the series and its leaders go.</p>' +
       '<div class="actions"><button class="btn tool" data-act="pser-del-yes" data-key="' + esc(s.key) + '">Yes, delete it</button><button class="btn" data-act="pser-del-no">Not yet</button></div></div></div>';
@@ -186,7 +212,9 @@ function plySerSheetHTML(st, s) {
   return h + '<div class="actions">' + (s.broken ? '' : '<button class="btn tool" data-act="pser-play" data-key="' + esc(s.key) + '">' + (s.mineDone ? 'Play again' : s.mine && s.mine.tried ? 'Continue: board ' + (nx + 1) : 'Play the series') + '</button>') +
     (own ? '<button class="btn" data-act="pser-edit" data-key="' + esc(s.key) + '">Edit</button><button class="btn quiet" data-act="pser-del" data-key="' + esc(s.key) + '">Delete</button>' : '') + '</div>';
 }
-ACT['pser-open'] = function (el) { var st = plyUi(), s = plySerFind(el && el.getAttribute('data-key')); if (s && plySerSeen(s)) { st.sopen = s.key; st.sdel = ''; render(); } };
+ACT['pser-open'] = function (el) { var st = plyUi(), s = plySerFind(el && el.getAttribute('data-key')); if (s && plySerSeen(s)) { st.sopen = s.key; st.sdel = ''; st.stab = 'about'; render(); } };
+// The page of a series too tall for one sheet (plySerPaged). Nothing is saved.
+ACT['pser-tab'] = function (el) { var v = el && el.getAttribute('data-v'); plyUi().stab = v === 'boards' || v === 'top' ? v : 'about'; render(); };
 ACT['pser-close'] = function () { var st = plyUi(); st.sopen = ''; st.sdel = ''; render(); };
 ACT['pser-del'] = function (el) { var st = plyUi(), s = plySerFind(el && el.getAttribute('data-key')); if (s && s.author === PLY.me) { st.sdel = s.key; render(); } };
 ACT['pser-del-no'] = function () { plyUi().sdel = ''; render(); };
@@ -233,9 +261,9 @@ function plySerMakeHTML(st, M) {
     '<div class="field"><label for="pser-story">What it is about</label><textarea id="pser-story" maxlength="300" rows="2">' + esc(m.story) + '</textarea></div>' +
     '<h3>Boards <span class="muted">· ' + m.keys.length + ', ' + PLY_SER_MIN + ' to ' + PLY_SER_BOARDS + ', played in this order</span></h3>' +
     (m.keys.length ? '<ol class="ply-serlist ply-serpick">' + m.keys.map(function (k, i) {
-      var j = plyOwn(M.by, k) ? M.by[k] : null;
-      return '<li><span>' + esc(j ? j.title : 'A board no longer shared') + '</span><span>' + (i ? '<button class="btn small quiet" data-act="pser-up" data-i="' + i + '" aria-label="Move up">↑</button>' : '') +
-        '<button class="btn small quiet" data-act="pser-drop" data-i="' + i + '" aria-label="Take it out">✕</button></span></li>';
+      var j = plyOwn(M.by, k) ? M.by[k] : null, nm = esc(j ? j.title : 'this board');   // each button names its board
+      return '<li><span>' + esc(j ? j.title : 'A board no longer shared') + '</span><span>' + (i ? '<button class="btn small quiet" data-act="pser-up" data-i="' + i + '" aria-label="Move ' + nm + ' up">↑</button>' : '') +
+        '<button class="btn small quiet" data-act="pser-drop" data-i="' + i + '" aria-label="Take ' + nm + ' out">✕</button></span></li>';
     }).join('') + '</ol>' : '<p class="muted">None yet.</p>') +
     '<div class="actions"><button class="btn" data-act="pser-pick-open"' + (m.keys.length >= PLY_SER_BOARDS ? ' disabled' : '') + '>Add boards</button>' +
     '<button class="btn tool" data-act="pser-save"' + (why ? ' aria-disabled="true" title="' + esc(why) + '"' : '') + '>' + (m.id ? 'Save' : 'Share the series') + '</button></div>';
@@ -267,7 +295,18 @@ ACT['pser-pick'] = function (el) {
   else { toast(PLY_SER_BOARDS + ' boards at most. Take one out first.'); return; }
   render();
 };
-ACT['pser-up'] = function (el) { var m = plyUi().smake, i = Number(el && el.getAttribute('data-i')); if (m && i > 0 && i < m.keys.length) { var t = m.keys[i - 1]; m.keys[i - 1] = m.keys[i]; m.keys[i] = t; render(); } };
+// The buttons are keyed by place, so after a move the focus would sit on the board that was passed, and a second press
+// would undo the first. It follows the board that moved instead, while that board can still go up.
+ACT['pser-up'] = function (el) {
+  var m = plyUi().smake, i = Number(el && el.getAttribute('data-i'));
+  if (!m || !(i > 0 && i < m.keys.length)) return;
+  var t = m.keys[i - 1]; m.keys[i - 1] = m.keys[i]; m.keys[i] = t;
+  render();
+  try {
+    var b = i - 1 > 0 && typeof document.querySelector === 'function' ? document.querySelector('[data-act="pser-up"][data-i="' + (i - 1) + '"]') : null;
+    if (b && typeof b.focus === 'function') b.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
+};
 ACT['pser-drop'] = function (el) { var m = plyUi().smake, i = Number(el && el.getAttribute('data-i')); if (m && i >= 0 && i < m.keys.length) { m.keys.splice(i, 1); render(); } };
 ON_INPUT['pser-title'] = function (t) { var m = plyUi().smake; if (m) m.title = String(t.value || '').slice(0, 60); };
 ON_INPUT['pser-story'] = function (t) { var m = plyUi().smake; if (m) m.story = String(t.value || '').slice(0, 300); };
@@ -283,7 +322,7 @@ ACT['pser-save'] = function () {
   }
   var s = { id: id, title: plyStr(m.title, 60), story: plyStr(m.story, 300), keys: m.keys.slice(0, PLY_SER_BOARDS), at: now, pub: prev ? prev.pub || prev.at : now };
   PLY.mySeries = prev ? list.map(function (x) { return x.id === id ? s : x; }) : list.concat([s]);
-  st.smake = null; st.sopen = PLY.me + '/' + id;
+  st.smake = null; st.sopen = PLY.me + '/' + id; st.stab = 'about';
   PLY.model = null;
   plyPut('shelf');
   toast(prev ? 'Series saved.' : 'Series shared. It is under Series.');

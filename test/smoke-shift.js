@@ -61,6 +61,19 @@ const card = T => { T.click('pl-day'); const m = (/<section class="tcard[^"]*tca
   T.sane('today, shift done');
   T.expect(T.saved().x.shift.pts === 40, 'it is saved');
 }
+{
+  // A bench left open for days: the job of the day proven late is saved under the day it was started, and paid there.
+  const T = boot({ hash: '#home', store: store({ signal: { jobs: jobs(3), daily: { [ago(3)]: rec, [ago(5)]: rec } }, shift: { seeded: 1, pts: 0, days: {} } }), ext: EXT });
+  const X = T.sandbox.__s;
+  T.expect(X.data().pts === 0, 'a day’s job from days ago, with no bench open, pays nothing by itself');
+  const was = X.app.sig;
+  X.app.sig = { recorded: true, G: { solved: true }, src: { kind: 'daily', key: ago(5), practice: true } };
+  T.expect(X.sync() === 0, 'a practice run of an old day pays nothing');
+  X.app.sig = { recorded: true, G: { solved: true }, src: { kind: 'daily', key: ago(3) } };
+  T.expect(X.sync() === 10 && X.data().days[ago(3)].j === 1 && X.data().pts === 10, 'the day’s job started three days ago and proven now pays its Job task under its own day');
+  T.expect(X.sync() === 0 && X.data().pts === 10 && !(X.data().days[ago(5)] && X.data().days[ago(5)].j), 'once, and no other old day with it');
+  X.app.sig = was;
+}
 
 /* ---------- share today, and tomorrow's job ---------- */
 {
@@ -153,6 +166,59 @@ const card = T => { T.click('pl-day'); const m = (/<section class="tcard[^"]*tca
   U.runTimers();
   const V = boot({ hash: '#sprint', store: { 'kaput.v1': JSON.stringify(U.saved()) } });
   V.expect(!/data-daily/.test(V.html()), 'leaving mid-run spends the day’s run');
+}
+
+/* ---------- which days are kept: today's run is never pushed out by keys dated after today ---------- */
+{
+  const day = { score: 100, right: 1, wrong: 0, streak: 1, step: 1 };
+  const days = { [KEY]: { score: 500, right: 3, wrong: 0, streak: 3, step: 2 } };
+  for (let n = 1; n <= 70; n++) days[ago(n)] = day;
+  for (let n = 1; n <= 60; n++) days[ago(-n)] = day;         // an imported save, or a clock that was ahead
+  const T = boot({ hash: '#sprint', store: store({ signal: { jobs: jobs(3), daily: {} }, tri: { days } }), ext: EXT });
+  const kept = T.sandbox.__s.tri().days;
+  T.expect(!!kept[KEY] && kept[KEY].score === 500, 'with sixty keys dated after today in the save, today’s run is still there');
+  T.expect(!/data-daily/.test(T.html()) && /Today’s run: <b>500<\/b>/.test(T.html()), 'so the day’s run is not offered a second time');
+  T.expect(Object.keys(kept).length <= 60 && !!kept[ago(1)] && !!kept[ago(-1)] && !kept[ago(70)], 'at most sixty days are kept: the latest up to today, and the nearest after it');
+  T.sane('sprint, days after today in the save');
+  const d2 = {};
+  for (let n = 0; n <= 59; n++) d2[ago(n)] = day;
+  d2[ago(-1)] = { score: 700, right: 4, wrong: 0, streak: 4, step: 3 };   // played, then the clock or time zone stepped back a day
+  const U = boot({ hash: '#sprint', store: store({ signal: { jobs: jobs(3), daily: {} }, tri: { days: d2 } }), ext: EXT });
+  const k2 = U.sandbox.__s.tri().days;
+  U.expect(!!k2[ago(-1)] && k2[ago(-1)].score === 700 && !!k2[KEY] && Object.keys(k2).length === 60 && !k2[ago(59)], 'with sixty days up to today, tomorrow’s run keeps its place and the oldest day makes room');
+}
+
+/* ---------- the shift's own days: today's record is never pushed out by keys dated after today ---------- */
+{
+  const days = { [KEY]: { j: 1 }, [ago(1)]: { s: 1 } };
+  for (let n = 1; n <= 4000; n++) days[ago(-n)] = { s: 1 };  // an imported save, or a clock that was far ahead
+  const T = boot({ hash: '#home', store: store({ signal: { jobs: jobs(3), daily: { [KEY]: rec } }, shift: { seeded: 1, pts: 10, days } }), ext: EXT });
+  const X = T.sandbox.__s;
+  let d = X.data();
+  T.expect(!!d.days[KEY] && d.days[KEY].j === 1 && d.pts === 10, 'with four thousand keys dated after today in the save, today’s record is still there and its job is not paid again: ' + d.pts);
+  T.hash('#work'); T.hash('#home');
+  d = X.data();
+  T.expect(!!d.days[KEY] && d.days[KEY].j === 1 && d.pts === 10 && X.sync() === 0 && T.saved().x.shift.pts === 10, 'two more draws pay nothing: ' + d.pts);
+  T.expect(Object.keys(d.days).length <= 4000 && !!d.days[ago(1)] && !!d.days[ago(-1)] && !d.days[ago(-4000)], 'at most four thousand days are kept: the latest up to today, then the nearest after it');
+  T.expect(/class="shift-task on"><i aria-hidden="true">✓<\/i>Job/.test(card(T)), 'and the card still ticks the job');
+}
+
+/* ---------- a set job recorded on the way out (a comeback left waiting) is seen by the shift, once ---------- */
+{
+  const T = boot({ hash: '#home', store: store({ shift: { seeded: 1, pts: 0, run: 3, days: {} } }), ext: EXT + 'window.__j = sigFindJob;' });
+  const X = T.sandbox.__s, jb = T.sandbox.__j('garage', 'g-bulbs').job, lamp = jb.rig.parts.findIndex(p => p.n === 'Left lamp');
+  T.click('sig-job', { set: 'garage', id: 'g-bulbs' });
+  T.click('sig-sel', { s: 'p' + lamp }); T.click('sig-fix');
+  if (T.has('sig-mode')) T.click('sig-mode', { mode: 0 });
+  T.click('sig-fix-yes');
+  const g = X.app.sig;
+  T.expect(!!g && g.G.verdict === 'comeback' && !g.recorded && X.data().run === 3 && X.data().pts === 0, 'a fix that only holds for now: nothing is recorded yet, and the clean run of 3 stands');
+  T.click('sig-leave');
+  T.expect(g.recorded && !X.app.sig && T.saved().x.signal.jobs['g-bulbs'].verdict === 'comeback', 'leaving records the comeback and clears the bench');
+  T.expect(X.data().run === 0 && X.data().runBest === 3, 'the shift sees the job that left: the comeback ends the clean run, and the best is kept');
+  T.expect(X.data().pts === 10 && X.data().days[KEY].s === 1, 'and it is today’s shop job, as it is when it stays on the bench: ' + X.data().pts);
+  T.hash('#work'); T.hash('#home');
+  T.expect(X.data().pts === 10 && X.data().run === 0 && T.saved().x.shift.pts === 10, 'the same bench is not counted again on later draws: ' + X.data().pts);
 }
 
 /* ---------- damaged data ---------- */

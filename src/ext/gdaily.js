@@ -5,6 +5,7 @@
    Play records itself through sigFinish (src/ext/signal.js), which calls gdRecord for kind 'gdaily'. */
 var GD_FIRST = '2026-12-01', GD_SHOW_PAST = 6;
 var gdCache = {};
+var gdDrawn = '';   // the day the screen was last drawn for: its buttons carry that day's keys
 function gdData() {
   var x = save.x.gdaily, out = { days: {}, best: 0 };
   if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
@@ -12,7 +13,7 @@ function gdData() {
     var r = x.days[k];
     if (badKey(k) || !/^\d{4}-\d{2}-\d{2}$/.test(k) || !r || typeof r !== 'object') return;
     var n = function (v) { v = Number(v); return v >= 0 && v < 1e7 ? Math.floor(v) : 0; };
-    out.days[k] = { stars: Math.min(3, n(r.stars)), total: n(r.total), par: n(r.par), bill: n(r.bill), verdict: SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed',
+    out.days[k] = { stars: Math.min(3, n(r.stars)), total: n(r.total), par: n(r.par), bill: n(r.bill), verdict: typeof r.verdict === 'string' && SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed',
       share: typeof r.share === 'string' ? r.share.slice(0, 1000) : '' };
   });
   out.best = Math.max(0, Math.min(10000, Number(x.best) | 0));
@@ -22,6 +23,7 @@ function gdSolved(r) { return !!r && (r.verdict === 'proven' || r.verdict === 'h
 function gdShift(key, d) { var p = keyParts(key); return keyOf(new Date(p[0], p[1], p[2] + d)); }
 // Days in a row solved, ending today (or yesterday, if today is not played yet).
 function gdStreak(D, today) {
+  if (D.days[today] && !gdSolved(D.days[today])) return 0;   // today was played and not solved: the run of days has ended
   var k = gdSolved(D.days[today]) ? today : gdShift(today, -1), n = 0;
   while (gdSolved(D.days[k]) && n < 10000) { n++; k = gdShift(k, -1); }
   return n;
@@ -33,12 +35,27 @@ function gdDay(key) {
   gdCache[key] = d || { none: true };
   return gdCache[key];
 }
-// Build the days the screen needs, after it has said so.
+// Build the days the screen needs, after it has said so: one day to a timer, in the order asked (today first), so
+// today's car is on the screen after one build and a tap is taken between builds. One chain of timers at a time,
+// however often the screen is drawn while it runs. The screen is drawn again when today is built and when the last
+// day is.
+var gdQueue = [], gdBusy = false;
 function gdPrepare(keys) {
   var need = keys.filter(function (k) { return k >= GD_FIRST && !gdCache[k]; });
   if (!need.length) return false;
-  var run = function () { need.forEach(gdDay); if (app.screen === 'garage-daily' || app.screen === 'home') render(); };
-  if (typeof setTimeout === 'function') setTimeout(run, 30); else run();
+  if (typeof setTimeout !== 'function') { need.forEach(gdDay); if (app.screen === 'garage-daily' || app.screen === 'home') render(); return true; }
+  gdQueue = need;
+  if (gdBusy) return true;
+  var run = function () {
+    var q = gdQueue.filter(function (k) { return !gdCache[k]; }), built = q.length ? q[0] : '';
+    if (built) gdDay(built);
+    gdQueue = q.slice(1);
+    gdBusy = gdQueue.length > 0;
+    if (gdBusy) setTimeout(run, 30);
+    if ((built === todayKey() || !gdBusy) && (app.screen === 'garage-daily' || app.screen === 'home')) render();
+  };
+  gdBusy = true;
+  setTimeout(run, 30);
   return true;
 }
 // Called by sigFinish for a garage daily that is not practice.
@@ -48,18 +65,26 @@ function gdRecord(g, res) {
   if (D.days[key]) return;                                   // the first finish of the day counts
   D.days[key] = { stars: res.stars, total: res.total, par: res.par, bill: g.G.bill ? g.G.bill.total : 0, verdict: res.verdict, share: gdShare(g, res) };
   x.days = D.days;
-  x.best = Math.max(D.best, gdStreak(D, todayKey()));
+  // The run of days ending on the day recorded counts too: a try finished days after it was started (key before today).
+  // Such a try may also join the solved days before it to the solved days after it, so the run through its day is
+  // counted on into the days that follow.
+  var through = gdStreak(D, key), nk = gdShift(key, 1);
+  while (through > 0 && gdSolved(D.days[nk]) && through < 10000) { through++; nk = gdShift(nk, 1); }
+  x.best = Math.max(D.best, gdStreak(D, todayKey()), through);
   save.x.gdaily = x;
 }
 function gdShare(g, res) {
   var b = g.G.bill ? g.G.bill.total : 0;
   return 'Kaput Garage daily ' + g.src.key + '\n' + sigVerdictName(g, res.verdict).toUpperCase() + ' ' + '★★★'.slice(0, res.stars) + '☆☆☆'.slice(0, 3 - res.stars) +
-    '  bill ' + sigMoney(b) + (g.parBill ? ' vs ' + sigMoney(g.parBill.total) : '') + '  ' + plural(res.total, 'test', 'tests') + ' vs par ' + res.par;
+    '  bill ' + sigMoney(b) + (g.parBill ? (g.parBill.fair ? ' vs fair ' : ' vs par ') + sigMoney(sigFairTotal(g)) : '') + '  total ' + res.total + ' vs par ' + res.par;   // total is the score (tests and penalties), not a count of tests
 }
+// A day's stars, with the count in words for a screen reader: the glyphs alone are always three (starStr).
+function gdStars(n) { n = Math.max(0, Math.min(3, n | 0)); return '<span class="stars" role="img" aria-label="' + n + ' of 3 stars">' + starStr(n) + '</span>'; }
 function viewGarageDaily() {
   var today = todayKey(), D = gdData(), h = topBar() + '<div class="shell-sec gd" data-sec="work"><header class="shell-head"><h1 class="shell-title">Garage daily</h1>';
   var streak = gdStreak(D, today);
-  h += '<span class="chip">' + (streak ? streak + (streak === 1 ? ' day' : ' days') + ' in a row' : 'No streak yet') + '</span>' + (D.best > 1 ? '<span class="chip">Best ' + D.best + '</span>' : '') + '</header>';
+  gdDrawn = today;
+  h += '<span class="chip">' + (streak ? streak + (streak === 1 ? ' day' : ' days') + ' in a row' : D.best > 0 ? 'No streak' : 'No streak yet') + '</span>' + (D.best > 1 ? '<span class="chip">Best ' + D.best + '</span>' : '') + '</header>';
   if (today < GD_FIRST) {
     var p = keyParts(GD_FIRST);
     h += '<section class="tcard gd-today"><p class="eyebrow">The same car for everyone, every day</p><h2>Opens on ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][p[1]] + ' ' + p[2] + '</h2>' +
@@ -76,7 +101,8 @@ function viewGarageDaily() {
   else {
     h += '<h2>' + esc(day.rig.title || 'Today’s car') + '</h2><p class="chips"><span class="chip">' + LEVELS[Math.min(2, Math.max(0, day.level - 2))] + '</span><span class="chip">par ' + day.par + '</span></p>';
     if (rec) {
-      h += '<p><b>' + esc(SIG_VERDICT[rec.verdict] || rec.verdict) + '</b> <span class="stars">' + starStr(rec.stars) + '</span> · bill ' + sigMoney(rec.bill) + ' · ' + plural(rec.total, 'test', 'tests') + ' against par ' + rec.par + '</p>' +
+      // The same name the result screen and the share text give it (sigVerdictName): the car's own word on an inspection day.
+      h += '<p><b>' + esc(sigVerdictName(day, rec.verdict)) + '</b> ' + gdStars(rec.stars) + ' · bill ' + sigMoney(rec.bill) + ' · total ' + rec.total + ' against par ' + rec.par + '</p>' +
         '<div class="actions"><button class="btn tool" data-act="gd-share">Share result</button><button class="btn" data-act="gd-play" data-key="' + today + '">Practice run</button></div>';
     } else h += '<p class="tcard-line">' + esc(day.rig.story || '') + '</p><div class="actions"><button class="btn tool" data-act="gd-play" data-key="' + today + '">' + (typeof rsDayWord === 'function' ? rsDayWord('gdaily', 'Take today’s car') : 'Take today’s car') + '</button></div>';
   }
@@ -87,7 +113,7 @@ function viewGarageDaily() {
     keys.slice(1).forEach(function (k) {
       var r = D.days[k], dd = gdCache[k];
       h += '<button class="row" data-act="gd-play" data-key="' + k + '"' + (dd && !dd.none ? '' : ' disabled') + '><span class="row-title" title="' + esc(k) + '">' + gdDayName(k, today) + '</span><span class="row-desc">' + esc(dd && !dd.none ? dd.rig.title : waiting ? 'Preparing…' : '') + '</span>' +
-        '<span class="row-meta">' + (r ? '<span class="stars">' + starStr(r.stars) + '</span>' : 'Practice') + '</span></button>';
+        '<span class="row-meta">' + (r ? gdStars(r.stars) : 'Practice') + '</span></button>';
     });
     h += '</div></section>';
   }
@@ -102,13 +128,17 @@ function gdDayName(k, today) {
 }
 ACT['gd-play'] = function (el) {
   var key = el && el.getAttribute('data-key'), today = todayKey(), d = key ? gdCache[key] : null;
+  // The screen was drawn on an earlier day (left open over midnight): "today's car" on it is yesterday's, and would
+  // open as practice with nothing said. Draw the new day's screen instead and say so; nothing is started.
+  if (app.screen === 'garage-daily' && gdDrawn && gdDrawn !== today) { toast('A new day has started. Here is today’s car.'); render(); return; }
   if (!d || d.none || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
   if (sigDayLive('gdaily', key)) { go('sigplay'); return; }   // the day's try still on the bench: back to it
   var practice = key !== today || !!gdData().days[key];
   practice = sigDayGate('gdaily', key, practice);   // one real try a day, even when it is left (src/ext/signal.js)
   sigStart(JSON.parse(JSON.stringify(d.rig)), { kind: 'gdaily', key: key, practice: practice });
 };
-ACT['gd-share'] = function () { var r = gdData().days[todayKey()]; if (r && r.share) shareText(r.share); };
+// The result shared is the one on the screen: the day it was drawn for (a screen left open over midnight still shares it).
+ACT['gd-share'] = function () { var r = gdData().days[gdDrawn || todayKey()]; if (r && r.share) shareText(r.share); };
 ACT['gd-random'] = function () {
   var seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0, R = window.KaputBlocks ? window.KaputBlocks.generateSystem('car', seed, 2) : null;
   if (!R || !R.ok) { toast('No car came in on that roll. Try again.'); return; }

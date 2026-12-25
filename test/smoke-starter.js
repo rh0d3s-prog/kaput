@@ -46,6 +46,7 @@ const acts = (/<div class="actions">((?:(?!<\/div>)[\s\S])*?data-act="sig-leave"
 T.expect(/data-act="acad-next">Next lesson/.test(acts) && /data-act="sig-again"/.test(acts) && /data-act="sig-leave"/.test(acts), 'the result keeps Next lesson, Run it again and Leave');
 T.expect(!/data-act="sig-share"/.test(acts) && !/data-act="sig-manual"/.test(acts), 'Share and the manual move out of the row');
 T.expect(/class="actions st-more"[\s\S]*data-act="sig-share"/.test(h), 'and into Details');
+T.expect(h.indexOf('class="actions st-more"') > 0 && h.indexOf('class="actions st-more"') < h.indexOf('<dl class="score">'), 'on its first page, before the score and the shortest way');
 T.expect(/The customer is <b>delighted<\/b>/.test(h) && !/fair bill/.test(h.split('fit-sheet-back')[0]), 'the customer\'s face without the sums');
 T.expect(!/class="fr-gain"/.test(h.split('fit-sheet-back')[0]), 'skills wait under Details');
 T.expect(!/cause left/.test(hud(T)), 'no "causes left" once solved');
@@ -66,7 +67,7 @@ T.expect(/Next lesson · 2 of 14/.test(today(T)) && /data-act="acad-lesson" data
 {
   const jobs = {}; ['g-crank', 'g-bulbs', 'h-dead'].forEach(id => { jobs[id] = { stars: 2, total: 3, par: 2, verdict: 'proven' }; });
   const U = boot({ starter: true, hash: '#home', store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs } } }) } });
-  U.expect(!/Start lesson 1/.test(today(U)) || !/st-new/.test(today(U)), 'three proven jobs: past the basics');
+  U.expect(!/class="pl-later"/.test(today(U)) && /data-act="tri-open"/.test(today(U)), 'three proven jobs: past the basics, so nothing on Play waits');
   U.click('sig-daily'); U.click('sig-drawer-close');
   U.expect(/data-d="sus"/.test(bar(U)) && /data-d="log"/.test(bar(U)) && !/st-on/.test(U.html()), 'the daily has the full bench');
   U.click('sig-leave');
@@ -81,7 +82,7 @@ T.expect(/Next lesson · 2 of 14/.test(today(T)) && /data-act="acad-lesson" data
   U.click('st-starter');
   U.expect(U.saved().x.ui.starter === 'off' && /data-act="st-starter" aria-pressed="false">Off</.test(U.html()), 'one press turns it off, and it is saved');
   U.click('go', { to: 'home' });
-  U.expect(!/st-new/.test(today(U)), 'Today is as it was');
+  U.expect(!/class="pl-later"/.test(today(U)) && /data-act="tri-open"/.test(today(U)), 'Play no longer holds anything back: Sprint is on it and the line about later is gone');
   U.click('acad-lesson', { i: 0 }); U.click('sig-drawer-close');
   U.expect(!/st-on/.test(U.html()) && /data-d="sus"/.test(bar(U)), 'and the bench is full, even in the Academy');
   U.click('sig-leave'); U.click('go', { to: 'settings' }); U.click('st-starter');

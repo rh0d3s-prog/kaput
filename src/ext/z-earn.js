@@ -60,8 +60,9 @@ function earnStripHTML(g) {
     if (now.cash > was.cash) chips += '<span class="earn-chip cash">+' + sigMoney(now.cash - was.cash) + '</span>';
     if (now.run >= 2 && now.run > was.run) chips += '<span class="earn-chip run">Clean run ' + now.run + '</span>';
     if (!chips && earnWalkKind(g) && g.G && g.G.solved) {
-      var v = g.G.verdict;
-      chips = '<span class="earn-chip none">' + (earnAgain(g) ? 'Played again: practice, no pay' : v === 'proven' || v === 'cleared' ? 'Today’s ' + EARN_WALK_MAX + ' paid walk-ins are done' : 'A walk-in pays when it is proven') + '</span>';
+      // A random job is paid from the same five a day, and is called what its bench calls it.
+      var v = g.G.verdict, rnd = g.src.kind === 'random';
+      chips = '<span class="earn-chip none">' + (earnAgain(g) ? 'Played again: practice, no pay' : v === 'proven' || v === 'cleared' ? 'Today’s ' + EARN_WALK_MAX + ' paid ' + (rnd ? 'random jobs and ' : '') + 'walk-ins are done' : (rnd ? 'A random job' : 'A walk-in') + ' pays when it is proven') + '</span>';
     }
   }
   return h + (chips ? '<div class="earn-chips">' + chips + '</div>' : '');
@@ -69,7 +70,12 @@ function earnStripHTML(g) {
 // The strip as the result draws it. The hook below fills it again once this draw's payments are in.
 function earnHTML(g) {
   if (!g || !g.G || !(g.G.solved || g.G.failed)) return '';
-  if (g.src && g.src.kind === 'job' && g.src.set === ACAD_SET && !(shData().pts > 0)) return '';   // a first lesson keeps its own ending
+  // A first lesson keeps its own ending. Decided once, when its result is first drawn: the lesson's own pay comes in
+  // right after that draw and must not bring the strip in at the next one.
+  if (g.src && g.src.kind === 'job' && g.src.set === ACAD_SET) {
+    if (g.earnOwn === undefined) g.earnOwn = !(shData().pts > 0);
+    if (g.earnOwn) return '';
+  }
   var s = earnStripHTML(g);
   return s ? '<div class="earn" id="earn-strip">' + s + '</div>' : '';
 }
@@ -93,13 +99,19 @@ function earnWalkPay(g) {
   d.n++;
   var r = shPay(EARN_WALK);
   persist();
-  toast('Walk-in proven: +' + EARN_WALK + ' points (' + d.n + ' of ' + EARN_WALK_MAX + ' today).' + (r || ''));
+  toast((g.src.kind === 'random' ? 'Random job' : 'Walk-in') + ' proven: +' + EARN_WALK + ' points (' + d.n + ' of ' + EARN_WALK_MAX + ' today).' + (r || ''));
 }
 AFTER_RENDER.push(function () {
   var gs = [app.sig, app.tree], i, g;
   for (i = 0; i < 2; i++) {
     g = gs[i];
-    if (g && g.G && !g.earn0 && !g.G.solved && !g.G.failed) g.earn0 = earnLook();
+    // The look is taken when the job opens, and again while its open bench waits off screen (another screen, or the
+    // other bench in play) and on the first draw back: what was earned elsewhere meanwhile is not this job's.
+    if (g && g.G && !g.G.solved && !g.G.failed) {
+      var on = app.screen === (i ? 'treeplay' : 'sigplay');
+      if (!g.earn0 || !on || g.earnAway) g.earn0 = earnLook();
+      g.earnAway = !on;
+    }
     earnWalkPay(g);
   }
   g = typeof fxGame === 'function' ? fxGame() : null;

@@ -49,7 +49,7 @@ var PLY_SKIN_SHOP = { car: 'auto', plumbing: 'plumbing', electric: 'electrical',
    the store), 'on', 'slow' (no answer in 10 s), 'error' (a listener died). shelf and plays hold the raw docs by id;
    myShelf and myPlays are this viewer's own docs, read from them and changed here first, then written one at a time. */
 var PLY = { db: null, user: null, me: null, owner: false, state: 'wait', shelf: {}, plays: {}, got: { shelf: false, plays: false }, fresh: { shelf: false, plays: false },
-  unsub: [], gen: 0, names: {}, shapes: {}, myShelf: null, mySeries: null, myPlays: null, busy: {}, dirty: {}, last: {}, readOnly: false, model: null, checks: {} };
+  full: {}, own: {}, unsub: [], gen: 0, names: {}, shapes: {}, myShelf: null, mySeries: null, myPlays: null, busy: {}, dirty: {}, last: {}, readOnly: false, model: null, checks: {}, seen: {} };
 
 /* ---------- reading untrusted data ---------- */
 function plyOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
@@ -134,7 +134,14 @@ function plyPlaysOut(map) {
 }
 function plyDiff(r) { return r === null ? '' : r < 1000 ? 'easy' : r < 1300 ? 'medium' : 'hard'; }
 function plyDiffName(d) { return plyLabel(PLY_DIFFS, d) === 'All' ? '' : plyLabel(PLY_DIFFS, d); }
-function plyPct(n, d) { return d ? Math.round(100 * n / d) + '%' : '-'; }
+// A whole percent that never rounds to a claim that is not so: 0% only with none, 100% only with all.
+function plyPct(n, d) {
+  if (!d) return '-';
+  var p = Math.round(100 * n / d);
+  if (p <= 0 && n > 0) p = 1;
+  if (p >= 100 && n < d) p = 99;
+  return p + '%';
+}
 function plyTagName(t) { return plyLabel(PLY_TAGS, t); }
 // The Board ID: the job's id in two groups, upper case. Typed back into search, it finds the board.
 function plyBoardId(id) { var u = String(id || '').toUpperCase(); return u.length > 4 ? u.slice(0, 4) + '-' + u.slice(4) : u; }
@@ -191,7 +198,7 @@ function plyUnsub() { PLY.unsub.forEach(function (u) { try { u(); } catch (e) { 
 function plySubscribe() {
   plyUnsub();
   var gen = ++PLY.gen;
-  PLY.state = 'load'; PLY.fresh = { shelf: false, plays: false };
+  PLY.state = 'load'; PLY.fresh = { shelf: false, plays: false }; PLY.own = {}; PLY.ownTries = {}; PLY.hold = {};
   ['shelf', 'plays'].forEach(function (name) {
     try {
       var u = PLY.db.collection(name).limit(PLY_READ).onSnapshot(function (snap) { if (gen === PLY.gen) plySnap(name, snap); }, function (e) { if (gen === PLY.gen) plyFail(e); });
@@ -210,7 +217,9 @@ function plySnap(name, snap) {
     } catch (e) { /* a doc that cannot be read is skipped */ }
   });
   PLY[name] = map;
+  PLY.full[name] = docs.length >= PLY_READ;                    // read to the limit: some docs may be left out
   PLY.got[name] = true;
+  if (PLY.hold) PLY.hold[name] = false;                        // a snapshot after our write was taken: the list has caught up
   if (!(snap && snap.metadata && snap.metadata.fromCache)) PLY.fresh[name] = true;
   if (PLY.fresh.shelf && PLY.fresh.plays && PLY.state !== 'error') PLY.state = 'on';
   PLY.model = null; PLY.checks = {};
@@ -227,18 +236,71 @@ function plyFail(e) {
 function plyMine() {
   if (!PLY.me) return;
   if (PLY.got.shelf && !PLY.busy.shelf && !PLY.dirty.shelf) {
-    var raw = plyOwn(PLY.shelf, PLY.me) ? PLY.shelf[PLY.me] : null;
-    PLY.myShelf = plyShelfJobs(raw);
-    PLY.mySeries = typeof plySerList === 'function' ? plySerList(raw) : [];
+    var s = plyOwnRaw('shelf');
+    if (s && !plyDocReads(s.raw)) { PLY.myShelf = null; PLY.mySeries = null; }
+    else if (s) {
+      PLY.myShelf = plyShelfJobs(s.raw);
+      PLY.mySeries = typeof plySerList === 'function' ? plySerList(s.raw) : [];
+    }
   }
-  if (PLY.got.plays && !PLY.busy.plays && !PLY.dirty.plays) PLY.myPlays = plyPlayMap(plyOwn(PLY.plays, PLY.me) ? PLY.plays[PLY.me] : null);
+  if (PLY.got.plays && !PLY.busy.plays && !PLY.dirty.plays) { var q = plyOwnRaw('plays'); if (q) PLY.myPlays = plyDocReads(q.raw) ? plyPlayMap(q.raw) : null; }
   PLY.model = null;
 }
+// A stored doc of another version (a later page wrote it) is not read, and so it is never taken as empty: this
+// viewer's copy stays unknown, plyCanWrite() is false, and nothing of ours is written over it.
+function plyDocReads(raw) { return !raw || raw.v === undefined || raw.v === 1; }
+// This viewer's own doc of a collection: { raw } (raw null: there is none), or null while that is not known. A
+// collection read to its limit (PLY_READ docs) may leave this viewer's doc out. Then the doc is asked for by itself,
+// and until it answers nothing of ours is taken as empty, so a write never puts a nearly empty doc over a stored one.
+function plyOwnRaw(name) {
+  var o = PLY.own[name], p;
+  // A write of ours was taken and the list has not caught up with it yet (plyPut): the store holds what we wrote,
+  // not what the older snapshot shows. The next snapshot of this collection ends that.
+  if (PLY.hold && PLY.hold[name] && o && o.me === PLY.me && o.done) return { raw: o.raw };
+  if (plyOwn(PLY[name], PLY.me)) { delete PLY.own[name]; return { raw: PLY[name][PLY.me] }; }
+  if (!PLY.full[name]) return { raw: null };
+  if (o && o.me === PLY.me) return o.done ? { raw: o.raw } : null;
+  o = PLY.own[name] = { me: PLY.me, done: false, raw: null };
+  // An ask that fails (or answers with nothing) is not the last one: it is forgotten, so the next snapshot asks
+  // again, and it is asked again by itself PLY_OWN_TRIES times. Until one answers, nothing of ours is written.
+  var gen = PLY.gen, lost = function () {
+    if (PLY.own[name] !== o) return;
+    delete PLY.own[name];
+    PLY.ownTries = PLY.ownTries || {};
+    if ((PLY.ownTries[name] || 0) >= PLY_OWN_TRIES || typeof setTimeout !== 'function') return;
+    PLY.ownTries[name] = (PLY.ownTries[name] || 0) + 1;
+    setTimeout(function () { if (gen === PLY.gen && !PLY.own[name]) { plyMine(); plyRedraw(); } }, PLY_RETRY_MS);
+  };
+  try { p = Promise.resolve(PLY.db.doc(name + '/' + PLY.me).get()); } catch (e) { p = Promise.reject(e); }
+  p.then(function (d) {
+    if (PLY.own[name] !== o) return;
+    if (!d) { lost(); return; }
+    var body = null;
+    try { body = d.exists ? d.data() : null; } catch (e) { lost(); return; }
+    o.raw = plyObj(body) ? body : null; o.done = true;
+    if (PLY.ownTries) PLY.ownTries[name] = 0;
+    plyMine();
+    plyRedraw();
+  }, lost);
+  return null;
+}
+var PLY_OWN_TRIES = 3;
 var PLY_REDRAW = { players: 1, work: 1, write: 1, remix: 1, home: 1, make: 1 };
 function plyRedraw() {
   if (!started) return;
   var g = app.screen === 'sigplay' ? app.sig : app.screen === 'treeplay' ? app.tree : null;
-  if (PLY_REDRAW[app.screen] || /^shop-/.test(app.screen) || (g && g.src && g.src.kind === 'player')) render();
+  if ((PLY_REDRAW[app.screen] && plyRedrawNow()) || /^shop-/.test(app.screen) || (g && g.src && g.src.kind === 'player')) render();
+}
+/* The two makers show the shared list only as Share with players: on step 3 of Build a scenario, and beside the board
+   of a remix. Where that is not on the screen (steps 1 and 2, a remix with no job picked or with a part's sheet open)
+   a snapshot draws nothing new, and a redraw would only take the maker's place in the text, an open list of choices
+   or a half-typed word away. The next thing the maker does draws the screen from the list as it then is. */
+function plyRedrawNow() {
+  try {
+    if (app.screen === 'write') return (app.fitTab || {}).write === 'check';
+    if (app.screen === 'remix') return !!(app.rx && app.rx.rig && !(app.rx.sel >= 0));
+  } catch (e) { /* drawn as before */ }
+  return true;
 }
 function plyErrText(e) {
   var c = e && e.code;
@@ -249,7 +311,7 @@ function plyErrText(e) {
   return 'That did not save. Try again.';
 }
 // Write this viewer's shelf or plays doc: one write at a time, and only when it changed. A change made while a write
-// is out is written once it lands. A refused write puts the doc back as the store has it.
+// is out is written once it lands. A refused write puts the doc back as the store has it (the plays are tried again first).
 function plyPut(kind) {
   if (!PLY.db || !PLY.me || (kind === 'shelf' ? !PLY.myShelf : !PLY.myPlays)) return;
   if (PLY.busy[kind]) { PLY.dirty[kind] = true; return; }
@@ -261,24 +323,57 @@ function plyPut(kind) {
   try { p = Promise.resolve(PLY.db.doc(kind + '/' + PLY.me).set(body)); } catch (e) { p = Promise.reject(e); }
   p.then(function () {
     PLY.busy[kind] = false; PLY.last[kind] = json;
+    if (kind === 'plays') PLY.retry = 0;
+    PLY.own[kind] = { me: PLY.me, done: true, raw: JSON.parse(json) };   // what the store holds now, when the list leaves it out
+    // The answer may come before the snapshot that carries the write. A snapshot that does not show it yet is older
+    // than the store: our copy is not rebuilt from it (plyOwnRaw), so the change is neither lost here nor written over.
+    var seen = plyOwn(PLY[kind], PLY.me) ? PLY[kind][PLY.me] : null, same = false;
+    try { same = !!seen && JSON.stringify(seen) === json; } catch (e) { same = false; }
+    PLY.hold = PLY.hold || {}; PLY.hold[kind] = !same;
     if (PLY.dirty[kind]) plyPut(kind); else { plyMine(); plyRedraw(); }
   }, function (e) {
-    PLY.busy[kind] = false; PLY.dirty[kind] = false; PLY.last[kind] = '';
+    PLY.busy[kind] = false; PLY.last[kind] = '';
     if (e && e.code === 'invalid_argument') PLY.readOnly = true;
+    // A play or a vote that the store was too busy to take (or a dropped connection) is not thrown away: it is kept
+    // here and sent again, PLY_RETRIES times, and with the next change. Only then is the doc put back as stored.
+    if (kind === 'plays' && plyRetryable(e) && (PLY.retry || 0) < PLY_RETRIES) {
+      if (!PLY.retry) toast(plyErrText(e));
+      PLY.retry = (PLY.retry || 0) + 1;
+      PLY.dirty.plays = true;                                   // ours is the newer copy: plyMine() leaves it alone
+      setTimeout(function () {
+        if (!PLY.dirty.plays || PLY.busy.plays) return;
+        if (PLY.myPlays && PLY.db && PLY.me) plyPut('plays'); else { PLY.dirty.plays = false; plyMine(); plyRedraw(); }
+      }, PLY_RETRY_MS);
+      plyRedraw();
+      return;
+    }
+    if (kind === 'plays') PLY.retry = 0;
+    PLY.dirty[kind] = false;
     toast(plyErrText(e));
     plyMine();
     plyRedraw();
   });
 }
+var PLY_RETRIES = 2, PLY_RETRY_MS = 4000;
+// A refusal that may pass by itself: not one that says this viewer may not write here, or that the list is gone.
+function plyRetryable(e) {
+  var c = e && e.code;
+  return c !== 'invalid_argument' && c !== 'transform_error' && c !== 'revoked' && c !== 'not_granted' && c !== 'capability_disabled' && c !== 'capability_removed';
+}
 function plyCanWrite() { return !!(PLY.db && PLY.me && !PLY.readOnly && PLY.got.shelf && PLY.got.plays && PLY.myShelf && PLY.myPlays); }
 
 /* ---------- the shared list, worked out ---------- */
 // Better result first: more stars, then a lower total, then the earlier proof.
-function plyRecCmp(a, b) { return b.e.st - a.e.st || a.e.t - b.e.t || a.e.pa - b.e.pa || (a.pid < b.pid ? -1 : a.pid > b.pid ? 1 : 0); }
+function plyRecCmp(a, b) { return b.e.st - a.e.st || a.e.t - b.e.t || plyWhen(a.e.pa) - plyWhen(b.e.pa) || (a.pid < b.pid ? -1 : a.pid > b.pid ? 1 : 0); }
+// A time to rank 'earliest first' by: an entry with no usable time (0) is unknown, so it comes last, never first.
+// Two unknowns compare as NaN, which is falsy, so the next tie-break decides.
+function plyWhen(t) { return t > 0 ? t : Infinity; }
 function plyModel() {
   if (PLY.model) return PLY.model;
-  var jobs = [], by = {}, authors = Object.keys(PLY.shelf), players = Object.keys(PLY.plays), since = Date.now() - PLY_WEEK;
-  var people = { makers: {}, fixers: {}, testers: {}, firsts: {} };
+  // This week: no older than seven days, and not stamped ahead of this clock (a day of slack for clocks that differ).
+  var jobs = [], by = {}, authors = Object.keys(PLY.shelf), players = Object.keys(PLY.plays), since = Date.now() - PLY_WEEK, until = Date.now() + 864e5;
+  // Keyed by doc ids, which are untrusted: no prototype, so an id such as valueOf or toString reads nothing inherited.
+  var people = { makers: Object.create(null), fixers: Object.create(null), testers: Object.create(null), firsts: Object.create(null) };
   if (PLY.me && PLY.myShelf && authors.indexOf(PLY.me) < 0) authors.push(PLY.me);
   if (PLY.me && PLY.myPlays && players.indexOf(PLY.me) < 0) players.push(PLY.me);
   authors.forEach(function (a) {
@@ -295,7 +390,7 @@ function plyModel() {
       var j = by[k], a = j.agg, e = r[k];
       a.plays++; a.solved += e.s; a.proven += e.p; a.reports += e.r;
       if (e.v > 0) a.up++; else if (e.v < 0) a.down++;
-      if (e.at >= since) a.trend++;
+      if (e.at >= since && e.at <= until) a.trend++;
       j.who.push({ pid: pid, e: e });
     });
   });
@@ -311,9 +406,9 @@ function plyModel() {
     j.mine = PLY.me && PLY.myPlays && plyOwn(PLY.myPlays, j.key) ? PLY.myPlays[j.key] : null;
     var proved = j.who.filter(function (w) { return w.e.p; });
     j.top = proved.slice().sort(plyRecCmp).slice(0, PLY_TOP);
-    j.first = proved.length ? proved.slice().sort(function (x, y) { return x.e.pa - y.e.pa || (x.pid < y.pid ? -1 : 1); })[0] : null;
+    j.first = proved.length ? proved.slice().sort(function (x, y) { return plyWhen(x.e.pa) - plyWhen(y.e.pa) || (x.pid < y.pid ? -1 : 1); })[0] : null;
     // The testers: the first PLY_FRESH players, by their first play.
-    j.who.slice().sort(function (x, y) { return x.e.fa - y.e.fa || (x.pid < y.pid ? -1 : 1); }).slice(0, PLY_FRESH).forEach(function (w) { people.testers[w.pid] = (people.testers[w.pid] || 0) + 1; });
+    j.who.slice().sort(function (x, y) { return plyWhen(x.e.fa) - plyWhen(y.e.fa) || (x.pid < y.pid ? -1 : 1); }).slice(0, PLY_FRESH).forEach(function (w) { people.testers[w.pid] = (people.testers[w.pid] || 0) + 1; });
     proved.forEach(function (w) { people.fixers[w.pid] = (people.fixers[w.pid] || 0) + 1; });
     if (j.first) people.firsts[j.first.pid] = (people.firsts[j.first.pid] || 0) + 1;
     j.points = Math.max(0, 2 * a.plays + 10 * a.up - 5 * a.down);
@@ -386,7 +481,7 @@ function plyShopJobs(M, shop) { return M.jobs.filter(function (j) { return j.sho
 // Boards a Surprise pick may land on: not yours, not hidden, not already proven by you. Fresh ones you have not tried
 // come first when there are any (onlyFresh: only those).
 function plyPool(M, onlyFresh, not) {
-  var ok = M.jobs.filter(function (j) { return j.author !== PLY.me && !j.hidden && !(j.mine && j.mine.p) && j.key !== not; });
+  var ok = M.jobs.filter(function (j) { return j.author !== PLY.me && !j.hidden && !(j.mine && j.mine.p) && !plyOwn(PLY.seen, j.key) && j.key !== not; });
   var fresh = ok.filter(function (j) { return j.fresh && !j.mine; });
   return onlyFresh || fresh.length ? fresh : ok;
 }
@@ -494,13 +589,13 @@ function plySrc(j, surprise) { var s = { kind: 'player', key: j.key, title: j.ti
 function plySurprise(onlyFresh, not) {
   var pool = plyPool(plyModel(), onlyFresh, not);
   if (!pool.length) return false;
-  var j = pool[Math.floor(Math.random() * pool.length)], st = plyUi(), run = plyRun();
+  var j = pool[Math.floor(Math.random() * pool.length)], st = plyUi(), run = plyRun(), was = plyRun();
   st.open = ''; st.arm = ''; st.rep = ''; st.maker = '';
   if (run.open) run.cur = 0;                                  // the last pick was left unfinished: the run is over
   run.open = 1;
   plyRemember(run);
   var why = plyPlayCode(j.code, plySrc(j, true));
-  if (why) { toast(why); render(); }                         // said why; nothing more to say
+  if (why) { plyRemember(was); toast(why); render(); }       // said why; no board opened, so the run is as it was
   return true;
 }
 
@@ -510,20 +605,39 @@ function plySurprise(onlyFresh, not) {
 function plyFinish(g, res) {
   var s = g && g.src, G = g && g.G;
   if (!s || !G) return;
-  if (s.surprise) {
+  // An inspection proven sound ('cleared') is a proof, as everywhere else in the game.
+  var proved = G.verdict === 'proven' || G.verdict === 'cleared';
+  // A proof that cannot go on record (no shared list to write to) is kept for this visit, so the same board is not
+  // picked again and does not add to the run twice.
+  var again = plyKeyOk(s.key) && plyOwn(PLY.seen, s.key);
+  if (proved && plyKeyOk(s.key)) PLY.seen[s.key] = 1;
+  // Run it again on a pick is practice (src.again, as in shift.js and z-earn.js): its answer has been shown, so it
+  // neither adds to the run nor ends it.
+  if (s.surprise && !s.again) {
     var run = plyRun();
-    run.cur = G.verdict === 'proven' ? run.cur + 1 : 0;
+    run.cur = proved ? run.cur + (again ? 0 : 1) : 0;
     run.best = Math.max(run.best, run.cur);
     run.open = 0;
     plyRemember(run);
   }
   if (!plyKeyOk(s.key) || !plyCanWrite()) return;
   var prev = plyOwn(PLY.myPlays, s.key) ? PLY.myPlays[s.key] : null, now = Date.now();
-  var e = { s: G.solved ? 1 : 0, p: G.verdict === 'proven' ? 1 : 0, t: Math.max(0, Math.min(1e6, Math.round(Number(res.total) || 0))), st: Math.max(0, Math.min(3, Math.floor(Number(res.stars) || 0))), v: prev ? prev.v : 0, at: now,
+  // A device clock set back never moves a play on record to an earlier time: the last play stays the latest, so the
+  // first play (fa) and the first proof (pa) read back as they were kept (plyEntry drops an fa later than at).
+  if (prev && prev.at > now) now = prev.at;
+  // A first play of a board with the clock behind a full record: only the newest PLY_MAX_PLAYS are written
+  // (plyPlaysOut), so it is stamped just after the oldest one kept and is never the play left out.
+  if (!prev) {
+    var ats = Object.keys(PLY.myPlays).filter(plyKeyOk).map(function (k) { return Number(PLY.myPlays[k] && PLY.myPlays[k].at) || 0; }).sort(function (a, b) { return b - a; });
+    if (ats.length >= PLY_MAX_PLAYS && now <= ats[PLY_MAX_PLAYS - 1]) now = Math.min(1e13, ats[PLY_MAX_PLAYS - 1] + 1);
+  }
+  var e ={ s: G.solved ? 1 : 0, p: proved ? 1 : 0, t: Math.max(0, Math.min(1e6, Math.round(Number(res.total) || 0))), st: Math.max(0, Math.min(3, Math.floor(Number(res.stars) || 0))), v: prev ? prev.v : 0, at: now,
     fa: prev ? prev.fa : now, pa: 0, r: prev ? prev.r : 0 };
   e.pa = prev && prev.pa ? prev.pa : e.p ? now : 0;
   if (prev) {
-    if (!better({ stars: prev.st, total: prev.t }, { stars: e.st, total: e.t })) { e.st = prev.st; e.t = prev.t; }
+    // A proof first, as everywhere else (better): a guess never replaces the stars and total of a proof, and the
+    // first proof brings its own, so the Record and the Leaders only ever show what a proof took.
+    if (prev.p !== e.p ? !!prev.p : !better({ stars: prev.st, total: prev.t }, { stars: e.st, total: e.t })) { e.st = prev.st; e.t = prev.t; }
     e.s = e.s || prev.s; e.p = e.p || prev.p;
   }
   PLY.myPlays[s.key] = e;
@@ -551,8 +665,12 @@ function plyNoteHTML(g) {
   if (run) out += '<p class="muted ply-note">' + (run.cur ? 'Surprise run: ' + plural(run.cur, 'board', 'boards') + ' proven in a row.' : 'Surprise run over.') + ' Best: ' + run.best + '.</p>';
   if (!plyKeyOk(key)) return out;
   var j = plyFind(key);
-  if (!PLY.db || !PLY.me) return out + '<p class="muted ply-note">The shared list is not here, so this result stays on this device.</p>';
+  if (!PLY.db) return out + '<p class="muted ply-note">The shared list is not here, so this result stays on this device.</p>';
+  // The list is here (the board came from it) but the page does not know who is playing: say that, not that it is gone.
+  if (!PLY.me) return out + '<p class="muted ply-note">You are not signed in on this page, so this result stays on this device.</p>';
   if (!j) return out;
+  // A play that could not go on record (plyFinish wrote nothing) is not a test of a fresh board: say where it stays.
+  if (j.fresh && j.author !== PLY.me && !(plyCanWrite() && plyOwn(PLY.myPlays, key))) return out + '<p class="muted ply-note">This play could not be added to the shared list, so this result stays on this device.</p>';
   if (j.fresh && j.author !== PLY.me) return out + '<p class="muted ply-note">You tested a fresh board: ' + Math.min(j.agg.plays, PLY_FRESH) + ' of ' + PLY_FRESH + ' testers so far.</p>';
   return out + (j.agg.plays ? '<p class="muted ply-note">' + plural(j.agg.plays, 'player has', 'players have') + ' tried it, ' + plyPct(j.agg.proven, j.agg.plays) + ' proved it.</p>' : '');
 }
@@ -583,6 +701,9 @@ ACT['ply-next'] = function () {
 
 /* ---------- the screen ---------- */
 function plyChip(t, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + t + '</span>'; }
+// The window, as far as it is known (0 where it is not), and the short phone of the style sheets (360x640).
+function plyWin(k) { var n = typeof window !== 'undefined' ? Number(window[k]) : 0; return n > 0 ? n : 0; }
+function plyShortPhone() { var w = plyWin('innerWidth'), h = plyWin('innerHeight'); return w > 0 && w < 521 && h > 0 && h < 761; }
 function plyStars(n) { return '<span class="stars" role="img" aria-label="Stars: ' + n + ' of 3">' + starStr(n) + '</span>'; }
 function plyStatus(j) {
   if (j.hidden) return plyChip('Hidden', 'ply-hid');
@@ -590,7 +711,8 @@ function plyStatus(j) {
 }
 function plyTile(j, lane) {
   var a = j.agg, tag = j.tags.length ? plyChip(esc(plyTagName(j.tags[0]))) : '';
-  var meta = lane === 'fresh' ? 'testers ' + a.plays + ' of ' + PLY_FRESH + ' · par ' + (j.par === null ? '-' : j.par)
+  // By the board, not the tab: a search lists boards of both lanes on either tab.
+  var meta = j.fresh ? 'testers ' + a.plays + ' of ' + PLY_FRESH + ' · par ' + (j.par === null ? '-' : j.par)
     : plural(a.plays, 'player', 'players') + ' · ' + plyPct(a.proven, a.plays) + ' proven · 👍 ' + a.up + ' 👎 ' + a.down;
   return '<button class="ply-tile' + (j.hidden ? ' is-hidden' : '') + '" data-act="ply-open" data-key="' + esc(j.key) + '"><span class="ply-tile-title">' + esc(j.title) + '</span>' +
     '<span class="ply-tile-chips">' + plyChip(esc(plyShopName(j.shop))) + (j.machine ? plyChip(j.shape.boards + ' boards', 'ply-mach') : '') + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + tag + (j.hidden ? plyChip('Hidden', 'ply-hid') : '') + (j.mine ? plyStars(j.mine.st) : '') + '</span>' +
@@ -619,7 +741,7 @@ function plyEmptyMake(shop) {
   var where = shop ? ' for ' + esc(plyShopName(shop)) : '';
   return '<div class="empty ply-empty"><p><b>No player boards' + where + ' yet.</b> Be the first: build a scenario, check that it is fair, and share it. ' +
     'It lands in Fresh' + (shop ? ' and on the ' + esc(plyShopName(shop)) + ' page' : '') + ' for everyone who opens the game.</p>' +
-    '<div class="actions"><button class="btn tool" data-act="go" data-to="write">Build a scenario</button>' + (shop ? '<button class="btn quiet" data-act="ply-clear">Every shop</button>' : '') + '</div></div>';
+    '<div class="actions"><button class="btn tool" data-act="go" data-to="write">Build a scenario</button>' + (shop ? '<button class="btn quiet" data-act="ply-shop-all">Every shop</button>' : '') + '</div></div>';
 }
 // A lane: Fresh or Popular.
 function plyLaneHTML(st, M, lane) {
@@ -634,9 +756,17 @@ function plyLaneHTML(st, M, lane) {
     '<button class="btn small" data-act="ply-filters" aria-haspopup="dialog" aria-expanded="' + (st.filters ? 'true' : 'false') + '">Filters' + (nf ? ' · ' + nf : '') + '</button>' +
     '<button class="btn small" data-act="ply-surprise" data-lane="' + lane + '" title="Play a random board you have not proven">Surprise</button></div>';
   if (nf) {
-    h += '<p class="chips ply-active">' + (st.shop ? plyChip(esc(plyShopName(st.shop))) : '') + (st.rate !== 'all' ? plyChip(st.rate === 'loved' ? 'Loved' : 'Liked') : '') + (st.len !== 'all' ? plyChip(plyLabel(PLY_LENS, st.len).split(':')[0]) : '') +
-      (st.tag ? plyChip(esc(plyTagName(st.tag))) : '') + (st.size !== 'all' ? plyChip(plyLabel(PLY_SIZES, st.size)) : '') + (st.diff !== 'all' ? plyChip(plyDiffName(st.diff)) : '') +
-      (st.status !== 'all' ? plyChip(plyLabel(PLY_STATUS, st.status)) : '') + ' <button class="link" data-act="ply-clear">Clear filters</button></p>';
+    var chips = [st.shop ? plyChip(esc(plyShopName(st.shop))) : '', st.rate !== 'all' ? plyChip(st.rate === 'loved' ? 'Loved' : 'Liked') : '', st.len !== 'all' ? plyChip(plyLabel(PLY_LENS, st.len).split(':')[0]) : '',
+      st.tag ? plyChip(esc(plyTagName(st.tag))) : '', st.size !== 'all' ? plyChip(plyLabel(PLY_SIZES, st.size)) : '', st.diff !== 'all' ? plyChip(plyDiffName(st.diff)) : '',
+      st.status !== 'all' ? plyChip(plyLabel(PLY_STATUS, st.status)) : ''].filter(function (c) { return !!c; });
+    // A phone's row holds about two chips beside Clear filters: seven wrapped to three lines and pushed the last
+    // tiles under the tab bar. The rest are counted; the Filters sheet names them all.
+    if (plyWin('innerWidth') > 0 && plyWin('innerWidth') < 521) {
+      var used = 0, keep = 0;
+      chips.forEach(function (c, i) { var px = c.replace(/<[^>]*>/g, '').length * 7 + 24; if (keep === i && (!i || used + px <= 170)) { used += px; keep = i + 1; } });
+      if (keep < chips.length) chips = chips.slice(0, keep).concat([plyChip('+' + (chips.length - keep) + ' more')]);
+    }
+    h += '<p class="chips ply-active">' + chips.join('') + ' <button class="link" data-act="ply-clear">Clear filters</button></p>';
   }
   if (!list.length) {
     if (nf || st.q) return h + '<div class="empty ply-empty"><p>Nothing matches.</p><button class="btn" data-act="ply-clear">Clear filters</button></div>';
@@ -644,7 +774,8 @@ function plyLaneHTML(st, M, lane) {
       ? '<div class="empty ply-empty"><p>Every board has had its ' + PLY_FRESH + ' testers. New ones land here first.</p><button class="btn" data-act="fit-tab" data-view="players" data-tab="popular">See Popular</button></div>'
       : '<div class="empty ply-empty"><p>No board has had its ' + PLY_FRESH + ' testers yet. Be one: boards start in Fresh.</p><button class="btn" data-act="fit-tab" data-view="players" data-tab="fresh">Test a fresh board</button></div>');
   }
-  var lede = lane === 'fresh' ? '<p class="muted ply-lede">New boards. Each needs ' + PLY_FRESH + ' players to try it before it moves to Popular.</p>' : '';
+  // On a short phone the explanation gives its two lines to the filter chips or the not-answering notice.
+  var lede = lane === 'fresh' && !(plyShortPhone() && (nf || plyStale())) ? '<p class="muted ply-lede">New boards. Each needs ' + PLY_FRESH + ' players to try it before it moves to Popular.</p>' : '';
   return h + lede + plyPager('ply-page', st.page, pages, list.length, PLY_PAGE) + '<div class="ply-grid">' + list.slice(st.page * PLY_PAGE, st.page * PLY_PAGE + PLY_PAGE).map(function (j) { return plyTile(j, lane); }).join('') + '</div>';
 }
 // The leaderboards: makers by points, fixers by boards proven, testers by fresh boards tried.
@@ -705,31 +836,35 @@ function plyRecLine(w) { return w ? esc(plyName(w.pid)) + ' ' + plyStars(w.e.st)
 function plyDetailsHTML(st, j) {
   var a = j.agg, c = plyCheck(j), mine = j.author === PLY.me;
   plyNames([j.author].concat(j.top.map(function (w) { return w.pid; })));
-  var h = '<p class="ply-by">by <button class="link" data-act="ply-maker" data-id="' + esc(j.author) + '">' + esc(plyName(j.author)) + '</button> · Board ID <b class="ply-bid">' + plyBoardId(j.id) + '</b></p>' +
-    '<div class="fit-seg ply-otab" role="group" aria-label="Board">' + [['about', 'About'], ['top', 'Leaders']].map(function (t) {
+  var by = '<p class="ply-by">by <button class="link" data-act="ply-maker" data-id="' + esc(j.author) + '">' + esc(plyName(j.author)) + '</button> · Board ID <b class="ply-bid">' + plyBoardId(j.id) + '</b></p>';
+  // A question has the sheet to itself (the head still names the board). Added under the story and the figures it
+  // put its two buttons below the fold of a phone's sheet.
+  if (st.arm === j.key) {
+    return by + '<div class="confirm" data-dismissible="ply-arm-no"><div><p><b>Remove this job for everyone?</b> It leaves the shared list. This cannot be undone.</p>' +
+      '<div class="actions"><button class="btn tool" data-act="ply-remove-yes" data-key="' + esc(j.key) + '">Yes, remove it</button><button class="btn" data-act="ply-arm-no">Not yet</button></div></div></div>';
+  }
+  if (st.rep === j.key) {
+    return by + '<div class="confirm" data-dismissible="ply-rep-no"><div><p><b>Report this board?</b> For a board that is broken, rude or spam. When ' + PLY_REPORTS + ' or more players report it, and they are at least a third of its players, it is hidden until the page owner looks.</p>' +
+      '<div class="actions"><button class="btn tool" data-act="ply-rep-yes" data-key="' + esc(j.key) + '">Yes, report it</button><button class="btn" data-act="ply-rep-no">Not yet</button></div></div></div>';
+  }
+  // A long story on a short phone fills the About page: the figures move to Leaders, so Play stays on screen.
+  var tight = plyShortPhone() && String(j.story || '').length > 160;
+  var figs = '<dl class="ply-figs"><div><dt>Par</dt><dd>' + (c.ok ? c.par : '-') + '</dd></div><div><dt>Players</dt><dd>' + a.plays + '</dd></div><div><dt>Proven</dt><dd>' + plyPct(a.proven, a.plays) + '</dd></div>' +
+    '<div><dt>Votes</dt><dd>👍 ' + a.up + ' 👎 ' + a.down + '</dd></div><div><dt>Record</dt><dd>' + plyRecLine(j.top[0]) + '</dd></div><div><dt>First proof</dt><dd>' + (j.first ? esc(plyName(j.first.pid)) : '-') + '</dd></div></dl>';
+  var h = by + '<div class="fit-seg ply-otab" role="group" aria-label="Board">' + [['about', 'About'], ['top', 'Leaders']].map(function (t) {
       return '<button class="btn small ply-fchip" data-act="ply-otab" data-v="' + t[0] + '" aria-pressed="' + (st.otab === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
     }).join('') + '</div>';
   if (st.otab === 'top') {
-    h += '<p class="muted">The best results: more stars first, then the lower total. First proof: ' + (j.first ? esc(plyName(j.first.pid)) : 'no one yet') + '.</p>';
+    h += (tight ? figs : '') + '<p class="muted">The best results: more stars first, then the lower total. First proof: ' + (j.first ? esc(plyName(j.first.pid)) : 'no one yet') + '.</p>';
     h += j.top.length ? '<ol class="ply-lb">' + j.top.map(function (w) { return '<li' + (w.pid === PLY.me ? ' class="is-me"' : '') + '><span>' + esc(plyName(w.pid)) + '</span><span>' + plyStars(w.e.st) + ' · total ' + w.e.t + '</span></li>'; }).join('') + '</ol>'
       : '<div class="empty ply-empty"><p>No one has proved it yet. Be the first.</p></div>';
   } else {
     h += (j.story ? '<p class="complaint">' + esc(j.story) + '</p>' : '') +
-      '<p class="chips">' + plyChip(esc(plyShopName(j.shop))) + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + j.tags.map(function (t) { return plyChip(esc(plyTagName(t))); }).join('') + (j.machine ? plyChip(plyMachineName(j.shape)) : '') + plyStatus(j) + '</p>' +
-      '<dl class="ply-figs"><div><dt>Par</dt><dd>' + (c.ok ? c.par : '-') + '</dd></div><div><dt>Players</dt><dd>' + a.plays + '</dd></div><div><dt>Proven</dt><dd>' + plyPct(a.proven, a.plays) + '</dd></div>' +
-      '<div><dt>Votes</dt><dd>👍 ' + a.up + ' 👎 ' + a.down + '</dd></div><div><dt>Record</dt><dd>' + plyRecLine(j.top[0]) + '</dd></div><div><dt>First proof</dt><dd>' + (j.first ? esc(plyName(j.first.pid)) : '-') + '</dd></div></dl>';
+      '<p class="chips">' + plyChip(esc(plyShopName(j.shop))) + (j.diff ? plyChip(plyDiffName(j.diff)) : '') + j.tags.map(function (t) { return plyChip(esc(plyTagName(t))); }).join('') + (j.machine ? plyChip(plyMachineName(j.shape)) : '') + plyStatus(j) + '</p>' + (tight ? '' : figs);
     if (j.mine && !mine) h += '<p class="ply-yours">You played it: ' + (j.mine.p ? 'proven' : j.mine.s ? 'fixed' : 'not fixed') + '. ' + plyStars(j.mine.st) + (j.mine.r ? ' You reported it.' : '') + '</p>';
     if (j.hidden) h += '<p class="ply-err">Hidden: players reported it. Only its maker and the page owner see it.</p>';
   }
   if (!c.ok) h += '<p class="ply-err">This code does not make a playable job.</p>';
-  if (st.arm === j.key) {
-    return h + '<div class="confirm" data-dismissible="ply-arm-no"><div><p><b>Remove this job for everyone?</b> It leaves the shared list. This cannot be undone.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="ply-remove-yes" data-key="' + esc(j.key) + '">Yes, remove it</button><button class="btn" data-act="ply-arm-no">Not yet</button></div></div></div>';
-  }
-  if (st.rep === j.key) {
-    return h + '<div class="confirm" data-dismissible="ply-rep-no"><div><p><b>Report this board?</b> For a board that is broken, rude or spam. When ' + PLY_REPORTS + ' players report it, it is hidden until the page owner looks.</p>' +
-      '<div class="actions"><button class="btn tool" data-act="ply-rep-yes" data-key="' + esc(j.key) + '">Yes, report it</button><button class="btn" data-act="ply-rep-no">Not yet</button></div></div></div>';
-  }
   var canRep = !mine && j.mine && plyCanWrite();
   return h + '<div class="actions"><button class="btn tool" data-act="ply-play" data-key="' + esc(j.key) + '"' + (c.ok ? '' : ' disabled') + '>Play</button>' +
     (canRep ? '<button class="btn quiet" data-act="ply-rep" data-key="' + esc(j.key) + '">' + (j.mine.r ? 'Take back report' : 'Report') + '</button>' : '') +
@@ -808,6 +943,12 @@ HOME_ROWS.push({ section: 'make', group: 'Play', order: 10, html: function () {
 AFTER_RENDER.push(function () {
   var s = String(app.screen || '');
   if (/^shop-[a-z0-9-]+$/.test(s) || s === 'make') app.plyFrom = s;
+  // Leaving by the browser's or the phone's Back closes this screen's sheets as their x does (nothing is committed), so
+  // none of them is open again, unasked, on the next visit. The share sheet belongs to the screen it was asked on.
+  var ui = app.ply;
+  if (!ui || typeof ui !== 'object') return;
+  if (s !== 'players') { ui.open = ''; ui.arm = ''; ui.rep = ''; ui.maker = ''; ui.unpub = ''; ui.filters = false; ui.sopen = ''; ui.sdel = ''; ui.smake = null; }
+  if (ui.share && ui.shareOn && ui.shareOn !== s) ui.share = false;
 });
 Object.defineProperty(BACK_TO, 'players', { configurable: true, enumerable: true, get: function () {
   var f = app.plyFrom;
@@ -825,7 +966,8 @@ function plyShopRowHTML(id) {
     if (!list.length) { desc = 'None yet for ' + name + '. Build the first board and it shows here.'; meta = 'Be first'; cls = ' ply-row-empty'; }
     else {
       var top = plySorted(list.filter(function (j) { return !j.fresh; }), 'top')[0];
-      desc = (top ? 'Top: ' + esc(top.title) + ' · 👍 ' + top.agg.up : plural(nf, 'new board needs', 'new boards need') + ' testers') + (ns ? ' · ' + plural(ns, 'series', 'series') : '') + '.';
+      // No popular board yet and none new to this player (their own, or already tried): say what is there, not "0".
+      desc = (top ? 'Top: ' + esc(top.title) + ' · 👍 ' + top.agg.up : nf ? plural(nf, 'new board needs', 'new boards need') + ' testers' : plural(list.length, 'new board', 'new boards') + ', waiting for more testers') + (ns ? ' · ' + plural(ns, 'series', 'series') : '') + '.';
       if (nf && top) desc += ' ' + plural(nf, 'new one needs', 'new ones need') + ' testers.';
       meta = plural(list.length, 'board', 'boards');   // short: on a phone the tile shows only the title and this line
     }
@@ -861,6 +1003,8 @@ ACT['ply-f'] = function (el) {
   render();
 };
 ACT['ply-clear'] = function () { var st = plyUi(); st.q = ''; st.shop = ''; st.tag = ''; st.size = 'all'; st.diff = 'all'; st.status = 'all'; st.rate = 'all'; st.len = 'all'; st.page = 0; plyRemember(); render(); };
+// Every shop: only the shop filter comes off. The other filters and the search stay as the player set them.
+ACT['ply-shop-all'] = function () { var st = plyUi(); st.shop = ''; st.page = 0; st.spage = 0; plyRemember(); render(); };
 // From a shop's page: the players' boards of that shop, every other filter cleared.
 ACT['ply-shop'] = function (el) {
   var id = el && el.getAttribute('data-shop'), st = plyUi();
@@ -952,6 +1096,18 @@ function plyLicence() {
   return { ok: PLY.owner || n >= PLY_LICENCE, n: n };
 }
 function plyDayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+// The broken part's name when the title or story about to be shared says it, else '' (the check of Build a scenario,
+// src/ext/svc-write.js wsTellsCulprit, on what the share would write: a remix types its own title and story).
+function plyTells(st, A) {
+  if (typeof wsTellsCulprit !== 'function' || !A || !st) return '';
+  try {
+    var title = plyStr(st.title, 60), story = plyStr(st.story, 300);
+    if (A.tree) return wsTellsCulprit({ kind: 'tree', tree: { fault: A.tree.fault, boards: A.tree.boards, title: title, story: story } });
+    // An inspection with nothing wrong has no broken part to name (its st.fault only stands in: wsMakerJob).
+    if (A.rig) return wsTellsCulprit({ kind: 'flat', rig: { fault: A.rig.fault || (A.rig.inspect ? null : st.fault), parts: A.rig.parts, title: title, story: story } });
+  } catch (e) { /* a shape this check does not know: say nothing */ }
+  return '';
+}
 // Why this job cannot be shared now, in a few words, or ''.
 function plyShareWhy(st, A, v) {
   if (!A || !A.ok || !st.fault || !v || !v.ok) return 'Break it and check it first: only a fair job can be shared.';
@@ -967,6 +1123,8 @@ function plyShareWhy(st, A, v) {
   if (!lic.ok) return 'Prove ' + PLY_LICENCE + ' jobs at the bench before you share (you have ' + lic.n + '). Makers who know the bench make fairer jobs.';
   if (!plyStr(st.title, 60)) return 'Give it a title first.';
   if (plyStr(st.story, 300).length < PLY_STORY_MIN) return 'Write the customer’s story first: what they say is wrong, in a sentence or two.';
+  var told = plyTells(st, A);
+  if (told) return 'The title or story names ' + told + ', the broken part. Say what the customer notices instead.';
   var again = PLY.myShelf.some(function (j) { return j.code === code; });
   if (PLY.myShelf.reduce(function (n, j) { return n + (j.code === code ? 0 : j.code.length); }, code.length) > PLY_SHELF_MAX) return 'Your shelf is out of room for a machine this big. Unpublish a large one first.';
   if (!again && plyModel().jobs.some(function (j) { return j.author !== PLY.me && j.code === code; })) return 'Someone already shares this exact job. Change it to make it your own.';
@@ -985,6 +1143,7 @@ function plySkinOf(A) { var s = A && (A.tree ? A.tree.skin : A.rig && A.rig.skin
 function plyShareSheet(st, A, v) {
   var ui = plyUi();
   if (!ui.share) return '';
+  if (ui.shareOn && ui.shareOn !== app.screen) { ui.share = false; return ''; }   // asked for on another screen (Build a scenario, Remix)
   if (plyShareWhy(st, A, v)) { ui.share = false; return ''; }
   var code = plyCodeOf(A), again = PLY.myShelf.some(function (j) { return j.code === code; }), full = !again && PLY.myShelf.length >= PLY_MAX_JOBS;
   if (!plyShopOk(ui.sshop)) ui.sshop = plyGuessShop(A);
@@ -1002,11 +1161,34 @@ function plyShareSheet(st, A, v) {
     var on = ui.tags.indexOf(t[0]) >= 0;
     return '<button class="btn small ply-fchip" data-act="ply-tag" data-v="' + t[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (!on && ui.tags.length >= 2 ? ' aria-disabled="true"' : '') + '>' + t[1] + '</button>';
   }).join('') + '</div>' +
-    '<p>Everyone who opens this page will see it, with your name, here and on the ' + esc(plyShopName(ui.sshop)) + ' page. It starts in Fresh until ' + PLY_FRESH + ' players have tried it.' + (again ? ' You shared this job before: sharing it again updates it.' : '') + '</p>' +
+    '<p>Everyone who opens this page will see it, with your name, here and on the ' + esc(plyShopName(ui.sshop)) + ' page.' + (again ? ' You shared this job before: sharing it again updates it. It keeps its players and its place.' : plyBackPlays(code) >= PLY_FRESH ? ' You shared this job before: it comes back with the players it had.' : ' It starts in Fresh until ' + PLY_FRESH + ' players have tried it.') + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="ply-share-yes"' + (ready ? '' : ' aria-disabled="true" title="Pick a label first"') + '>Yes, share it</button><button class="btn" data-act="ply-share-no">Not now</button></div>', 'ply-sheet');
 }
-function plyNewId() {
-  var id, n = 0;
+// A new board's id comes from its code, so a board unpublished and shared again is the same board: its plays, votes
+// and reports (all kept by author/id in the players' own docs) and its place in a series count again. Only when
+// another board of this shelf already has that id is one drawn at random.
+function plyCodeId(code) {
+  var a = 2166136261, b = 5381, s = String(code || '');
+  for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; }
+  return ('0000' + a.toString(36)).slice(-4) + ('0000' + b.toString(36)).slice(-4);
+}
+// How many other players have a play on record for the board this code would be, when it is not on the shelf now: a
+// board unpublished and shared again gets them back at once, so the share sheet does not promise it a start in Fresh.
+// Kept with the model, which is worked out again whenever the shared list changes.
+function plyBackPlays(code) {
+  var M = plyModel(), id = plyCodeId(code), n = 0;
+  if (!M.back) M.back = Object.create(null);
+  if (typeof M.back[code] === 'number') return M.back[code];
+  if (PLY.me && /^[a-z0-9]{8}$/.test(id) && !(PLY.myShelf && PLY.myShelf.some(function (j) { return j.id === id; }))) {
+    var k = PLY.me + '/' + id;
+    Object.keys(PLY.plays).forEach(function (pid) { if (pid !== PLY.me && plyOwn(plyPlayMap(PLY.plays[pid]), k)) n++; });
+  }
+  M.back[code] = n;
+  return n;
+}
+function plyNewId(code) {
+  var id = code ? plyCodeId(code) : '', n = 0;
+  if (/^[a-z0-9]{8}$/.test(id) && !(PLY.myShelf && PLY.myShelf.some(function (j) { return j.id === id; }))) return id;
   do { id = ''; for (var i = 0; i < 8; i++) id += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); }
   while (n++ < 20 && PLY.myShelf && PLY.myShelf.some(function (j) { return j.id === id; }));
   return id;
@@ -1017,7 +1199,7 @@ ACT['ply-share'] = function () {
   var code = plyCodeOf(m.A), prev = PLY.myShelf.filter(function (j) { return j.code === code; })[0];
   ui.tags = prev ? prev.tags.slice() : [];
   ui.sshop = prev ? plyShopOf(prev) : plyGuessShop(m.A);
-  ui.share = true;
+  ui.share = true; ui.shareOn = String(app.screen || '');
   render();
 };
 // The shop a new board is listed in, until the maker picks another: the "shop:" line of a written scenario, else its kind.
@@ -1026,9 +1208,21 @@ function plyGuessShop(A) {
   try { if (app.screen === 'write' && typeof wsState === 'function') text = String(wsState().text || ''); } catch (e) { text = ''; }
   var m = /^\s*shop:\s*(.+?)\s*$/im.exec(text), name = m ? m[1].toLowerCase() : '';
   var hit = name && typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS.filter(function (p) { return p.name.toLowerCase() === name; })[0] : null;
-  return hit ? hit.id : plySkinShop(plySkinOf(A));
+  return hit ? hit.id : plyRemixShop() || plySkinShop(plySkinOf(A));
 }
-ON_CHANGE['ply-share-shop'] = function (t) { var v = String(t.value || ''); if (plyShopOk(v)) plyUi().sshop = v; };
+// A remix starts in the shop of the job it was made from (Motorcycles, not Automotive for every job drawn as a car):
+// the shop that lists the job's set, the player's own shop first when it is one of them. '' when that is not known.
+function plyRemixShop() {
+  try {
+    var rx = app.screen === 'remix' ? app.rx : null, id = rx && rx.rig && typeof rx.set === 'string' ? rx.set : '';
+    if (!id || typeof SHELL_SHOPS === 'undefined') return '';
+    var ids = SHELL_SHOPS.filter(function (p) { return Array.isArray(p.sets) && p.sets.indexOf(id) >= 0 && plyShopOk(p.id); }).map(function (p) { return p.id; });
+    if (!ids.length && typeof sigSets === 'function') sigSets().forEach(function (s) { if (s && s.id === id && plyShopOk(s.shop) && !ids.length) ids.push(s.shop); });
+    var mine = typeof shellShop === 'function' ? shellShop() : '';
+    return ids.indexOf(mine) >= 0 ? mine : ids[0] || '';
+  } catch (e) { return ''; }
+}
+ON_CHANGE['ply-share-shop'] = function (t) { var v = String(t.value || ''), ui = plyUi(); if (plyShopOk(v) && ui.sshop !== v) { ui.sshop = v; render(); } };   // drawn again: the sentence under it names the shop
 ACT['ply-tag'] = function (el) {
   var ui = plyUi(), t = el && el.getAttribute('data-v'), at = ui.tags.indexOf(t);
   if (!plyTagOk(t)) return;
@@ -1049,12 +1243,13 @@ ACT['ply-share-yes'] = function () {
   if (!ui.tags.length) { toast('Pick a label first: it helps players find your board.'); return; }
   ui.share = false;
   var rating = !m.A.tree && typeof svcRatedRigRating === 'function' ? svcRatedRigRating(m.A.rig, m.v) : null, now = Date.now(), prev = at >= 0 ? PLY.myShelf[at] : null;
-  var job = { id: prev ? prev.id : plyNewId(), code: code, title: plyStr(m.st.title, 60) || 'Untitled job', story: plyStr(m.st.story, 300),
+  var job = { id: prev ? prev.id : plyNewId(code), code: code, title: plyStr(m.st.title, 60) || 'Untitled job', story: plyStr(m.st.story, 300),
     skin: plySkinOf(m.A), par: m.v.par, rating: rating === null || !isFinite(rating) ? null : rating, at: now, pub: prev ? prev.pub || prev.at : now, tags: plyTags(ui.tags), shop: plyShopOk(ui.sshop) ? ui.sshop : plyGuessShop(m.A) };
   if (prev) PLY.myShelf[at] = job; else PLY.myShelf.push(job);
   PLY.model = null;
   plyPut('shelf');
-  toast(prev ? 'Updated. It is in Made by players.' : 'Shared. It is in Fresh, Board ID ' + plyBoardId(job.id) + '.');
+  var back = !prev && plyFind(PLY.me + '/' + job.id);       // shared before, unpublished, and back with its players
+  toast(prev ? 'Updated. It is in Made by players.' : back && !back.fresh ? 'Shared. It is back with the players it had, Board ID ' + plyBoardId(job.id) + '.' : 'Shared. It is in Fresh, Board ID ' + plyBoardId(job.id) + '.');
   render();
 };
 

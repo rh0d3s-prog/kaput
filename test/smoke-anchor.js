@@ -37,4 +37,89 @@ U.expect(s.l >= 8 && s.t >= 8, 'a large panel is held inside the window');
 U.hash('#work');
 U.expect(!/an-pop|an-from|an-float|an-grow|an-lift/.test(U.html()), 'no layout: Work has none of the layer\'s classes');
 U.sane('work');
+
+/* ---------- the layer itself, on a stand-in layout ----------
+   One sheet in its backdrop and the button that opened it, each with a box, classes and inline styles. The window
+   gets a size only here, after the boot, and the stand-ins are on the app's root only while the layer is called
+   directly: no other hook of a draw ever sees them. */
+const EXT = 'window.__an = { spot: anSpot, box: anBox, AN: AN, placeAll: anPlaceAll, press: anPress, WIN: AN_WIN };';
+function classes() { const s = new Set(); return { add: c => { s.add(c); }, remove: c => { s.delete(c); }, contains: c => s.has(c) }; }
+function scene(T) {
+  const A = T.sandbox.__an, app = T.els.app, W = 400, H = 300;
+  const back = { classList: classes(), getBoundingClientRect: () => ({ left: 0, top: 0, right: T.sandbox.innerWidth, bottom: T.sandbox.innerHeight, width: T.sandbox.innerWidth, height: T.sandbox.innerHeight }) };
+  const btnBox = { left: 1050, top: 70, right: 1120, bottom: 100, width: 70, height: 30 };
+  const btn = { classList: classes(), attributes: [{ name: 'data-act', value: 'open-it' }, { name: 'data-tip', value: 'x' }], getAttribute: k => (k === 'data-act' ? 'open-it' : null), getBoundingClientRect: () => btnBox };
+  btn.closest = () => btn;
+  const sheet = {
+    style: {}, classList: classes(), parentNode: back, offsetWidth: W, offsetHeight: H, scrollHeight: H,
+    getAttribute: k => (k === 'data-dismissible' ? 'x-close' : null), querySelector: q => (q === 'h2' ? { textContent: 'A sheet' } : null), contains: () => false,
+    // Where the CSS puts it (the middle), or where its inline left and top put it.
+    getBoundingClientRect() { const l = this.style.left ? parseFloat(this.style.left) : 440, t = this.style.top ? parseFloat(this.style.top) : 210; return { left: l, top: t, right: l + W, bottom: t + H, width: W, height: H }; }
+  };
+  const S = { A, back, btn, sheet, open: true, key: 'sheet|x-close|A sheet' };
+  const all = q => (q === '.fit-sheet-back > .fit-sheet' ? (S.open ? [sheet] : []) : q === '[data-act]' ? [btn] : q === '.an-from' ? (btn.classList.contains('an-from') ? [btn] : []) : []);
+  // The layer runs against the stand-ins, and the root is as the harness made it again before anything else draws.
+  S.run = fresh => { app.querySelectorAll = all; app.querySelector = () => null; app.contains = el => el === btn; try { A.placeAll(fresh); } finally { delete app.querySelectorAll; delete app.querySelector; delete app.contains; } };
+  S.press = ago => { A.AN.o = { key: [['data-act', 'open-it']], rect: null, at: Date.now() - ago }; };
+  S.close = () => { S.open = false; S.run(true); S.open = true; Object.keys(sheet.style).forEach(k => { delete sheet.style[k]; }); sheet.classList.remove('an-grow'); back.classList.remove('an-pop'); btn.classList.remove('an-from'); sheet.__anPut = 0; };
+  S.placed = () => /^\d+px$/.test(sheet.style.left || '') && /^\d+px$/.test(sheet.style.top || '');
+  T.sandbox.innerWidth = 1280; T.sandbox.innerHeight = 720;
+  return S;
+}
+{
+  const T = boot({ ext: EXT }), S = scene(T), A = S.A, st = S.sheet.style;
+  T.expect(A && typeof A.placeAll === 'function' && A.AN && A.WIN > 0, 'the layer is there');
+  // A sheet that opens a moment after a press belongs to it.
+  S.press(100); S.run(true);
+  T.expect(S.placed() && S.back.classList.contains('an-pop'), 'a sheet opened by a press is placed, over the light dim: ' + st.left + ' ' + st.top);
+  T.expect(parseFloat(st.top) >= 100 && parseFloat(st.left) >= 8 && parseFloat(st.left) + 400 <= 1280 - 8 && st.width === '400px', 'below the button that opened it, inside the window, at its own width: ' + st.left + ' ' + st.top + ' ' + st.width);
+  T.expect(S.btn.classList.contains('an-from') && S.sheet.classList.contains('an-grow') && /px/.test(st.transformOrigin || ''), 'the button keeps its ring and the sheet grows from it');
+  T.expect(A.AN.open[S.key] && A.AN.open[S.key].key && A.AN.open[S.key].key[0][1] === 'open-it', 'the sheet remembers what opened it');
+  // A redraw while it stays open replays nothing.
+  S.sheet.classList.remove('an-grow'); S.run(true);
+  T.expect(S.placed() && !S.sheet.classList.contains('an-grow'), 'a redraw with the sheet still open places it and does not grow it again');
+  // The window crosses to the phone layout with the sheet open: what the wide layout wrote is taken back.
+  T.sandbox.innerWidth = 600; S.run(false);
+  T.expect(!st.left && !st.top && !st.width && !st.transformOrigin, 'under 900px the inline place and width are cleared: ' + JSON.stringify(st));
+  T.expect(!S.back.classList.contains('an-pop') && !S.btn.classList.contains('an-from') && !S.sheet.classList.contains('an-grow'), 'and so are the dim, the ring and the grow');
+  T.sandbox.innerWidth = 1280; S.run(false);
+  T.expect(S.placed() && S.back.classList.contains('an-pop') && !S.sheet.classList.contains('an-grow'), 'wide again: placed again, without a grow');
+  // Closed: forgotten, so the next opening is new.
+  S.close();
+  T.expect(Object.keys(A.AN.open).length === 0, 'a sheet that closed is forgotten');
+  // A press too long ago, or stamped after now (a clock set back), opened nothing: the sheet stays where its CSS puts it.
+  [[A.WIN + 400, 'a press long before'], [-60000, 'a press stamped in the future']].forEach(c => {
+    S.press(c[0]); S.run(true);
+    T.expect(!S.placed() && !S.back.classList.contains('an-pop') && !S.sheet.classList.contains('an-grow') && !S.btn.classList.contains('an-from'), c[1] + ': the sheet is left alone: ' + JSON.stringify(st));
+    T.expect(A.AN.open[S.key] && A.AN.open[S.key].key === null, c[1] + ': it has no origin');
+    S.close();
+  });
+  S.press(A.WIN - 300); S.run(true);
+  T.expect(S.placed(), 'a press just inside the moment still counts');
+  S.close();
+  // A press outside the app (the top bar of a host page) is not an origin.
+  A.AN.o = null;
+  T.els.app.contains = () => false; A.press(S.btn); delete T.els.app.contains;
+  T.expect(A.AN.o === null, 'a press outside the app is not kept');
+  T.els.app.contains = el => el === S.btn; A.press(S.btn); delete T.els.app.contains;
+  T.expect(A.AN.o && A.AN.o.key.length === 1 && A.AN.o.key[0][0] === 'data-act' && Math.abs(Date.now() - A.AN.o.at) < 5000, 'a press in the app is kept by its data- attributes, without the tip');
+  // No layout (every box empty): nothing is touched.
+  const flat = S.sheet.getBoundingClientRect; S.sheet.getBoundingClientRect = () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 });
+  S.press(100); S.run(true);
+  T.expect(!S.placed() && Object.keys(A.AN.open).length === 0, 'a sheet with no box is not a panel');
+  S.sheet.getBoundingClientRect = flat;
+  T.hash('#work');
+  T.sane('work, after the layer ran');
+}
+{
+  // Motion: Less stops the grow; the place is still given.
+  const T = boot({ ext: EXT, store: { 'kaput.v1': JSON.stringify({ x: { ui: { motion: 'less' } } }) } }), S = scene(T);
+  S.press(100); S.run(true);
+  T.expect(S.placed() && S.back.classList.contains('an-pop'), 'with Motion on Less the sheet is still placed beside its button');
+  T.expect(!S.sheet.classList.contains('an-grow') && !S.sheet.style.transformOrigin, 'and does not grow');
+  // A device asking for less motion: the same.
+  const R = boot({ ext: EXT, globals: { matchMedia: () => ({ matches: true }) } }), Q = scene(R);
+  Q.press(100); Q.run(true);
+  R.expect(Q.placed() && !Q.sheet.classList.contains('an-grow'), 'a device asking for less motion gets the place and no grow');
+}
 U.done('anchor');

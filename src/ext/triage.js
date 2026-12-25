@@ -21,7 +21,7 @@
    no result already made.
 
    The run lives in app.tri; best and totals in save.x.tri = { best, runs, right, last, days }. Leaving the screen ends
-   the run and banks it. Open from the first visit, with a tile on Play (src/ext/play.js). */
+   the run and banks it; each right answer is saved as it is made (triRight), so a reload loses none. Open from the first visit, with a tile on Play (src/ext/play.js). */
 var TRI_MS = 75000, TRI_WRONG_MS = 5000, TRI_STEPS = 5, TRI_UP = 2, TRI_SKIP_MS = 2000, TRI_SKIPS = 3, TRI_SHOW_MS = 700, TRI_LOG = 24;
 var TRI_TIERS = [[150, 'Gold', 'g'], [50, 'Silver', 's'], [15, 'Bronze', 'b']];   // boards read right in a shop
 var TRI_DAYS = 60, TRI_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,17 +44,39 @@ var TRI_TYPES = {
 };function triType(t) { return typeof t === 'string' && Object.prototype.hasOwnProperty.call(TRI_TYPES, t) ? t : 'tri'; }
 var triChain = 0;
 function triNow() { return Date.now(); }
+// The run's clock: it only goes forward. Between two looks it moves by the larger of what the wall clock and the
+// browser's steady clock (performance.now) say has passed, so setting the device clock back mid-run buys no time and
+// no speed bonus, and a device put to sleep (where the steady clock stops) buys none either. It starts on the wall
+// clock's scale. The date of the run of the day and the saved "at" stay on the wall clock (triNow).
+var triClk = { t: 0, w: 0, p: null, on: false };
+function triTick() {
+  var w = Date.now(), p = null;
+  try { if (typeof performance === 'object' && performance && typeof performance.now === 'function') { var t = performance.now(); if (typeof t === 'number' && isFinite(t)) p = t; } } catch (e) { p = null; /* the wall clock will do */ }
+  if (typeof w !== 'number' || !isFinite(w)) w = triClk.w;
+  if (!triClk.on) { triClk.on = true; triClk.t = w; }
+  else triClk.t += Math.max(0, w - triClk.w, p !== null && triClk.p !== null ? p - triClk.p : 0);
+  triClk.w = w; triClk.p = p;
+  return triClk.t;
+}
 function triNum(v) { return typeof v === 'number' && isFinite(v) && v > 0 ? Math.floor(Math.min(v, 1e13)) : 0; }   // a saved number, clamped (timestamps fit under 1e13)
 function triData() {
   var raw = save.x.tri, r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, l = r.last && typeof r.last === 'object' && !Array.isArray(r.last) ? r.last : null;
   var cnt = function (v) { return Math.min(triNum(v), 1e6); };   // scores and counts: a damaged save cannot show 1e+300
   var d = { best: cnt(r.best), bestH: cnt(r.bestH), bestC: cnt(r.bestC), runs: cnt(r.runs), right: cnt(r.right), last: null };
-  if (l) d.last = { score: triNum(l.score), right: triNum(l.right), wrong: triNum(l.wrong), streak: triNum(l.streak), step: Math.max(1, Math.min(TRI_STEPS, triNum(l.step) || 1)), at: triNum(l.at) };
+  if (l) d.last = { score: cnt(l.score), right: cnt(l.right), wrong: cnt(l.wrong), streak: cnt(l.streak), step: Math.max(1, Math.min(TRI_STEPS, triNum(l.step) || 1)), at: triNum(l.at) };
   d.days = {};
   var ds = r.days && typeof r.days === 'object' && !Array.isArray(r.days) ? r.days : {};
-  Object.keys(ds).filter(function (k) { return TRI_KEY.test(k) && ds[k] && typeof ds[k] === 'object'; }).sort().slice(-TRI_DAYS).forEach(function (k) {
+  // The latest days up to today are kept first, so keys dated after today (a damaged or imported save, a clock set
+  // back) can never push today's run out; whatever room is left goes to the nearest later days. The next two days
+  // always keep their place (at most two keys, taken from the oldest days): a clock or time zone that steps back a
+  // day must not erase the run already played.
+  var tk = todayKey(), dk = Object.keys(ds).filter(function (k) { return TRI_KEY.test(k) && ds[k] && typeof ds[k] === 'object'; }).sort();
+  var tp = keyParts(tk), tk2 = keyOf(new Date(tp[0], tp[1], tp[2] + 2));
+  var dLater = dk.filter(function (k) { return k > tk; }), near = dLater.filter(function (k) { return k <= tk2; }).length;
+  var dPast = dk.filter(function (k) { return k <= tk; }).slice(-(TRI_DAYS - near));
+  dPast.concat(dLater.slice(0, TRI_DAYS - dPast.length)).forEach(function (k) {
     var x = ds[k];
-    d.days[k] = { score: triNum(x.score), right: triNum(x.right), wrong: triNum(x.wrong), streak: triNum(x.streak), step: Math.max(1, Math.min(TRI_STEPS, triNum(x.step) || 1)) };
+    d.days[k] = { score: cnt(x.score), right: cnt(x.right), wrong: cnt(x.wrong), streak: cnt(x.streak), step: Math.max(1, Math.min(TRI_STEPS, triNum(x.step) || 1)) };
   });
   d.demo = {};
   var dm = r.demo && typeof r.demo === 'object' && !Array.isArray(r.demo) ? r.demo : {};
@@ -111,20 +133,23 @@ function triStart(daily, type) {
   if (app.tri && app.tri.active) triEnd();
   var key = daily ? todayKey() : '', d0 = triData();
   if (key && triToday(d0)) return;                           // the day's run is spent
+  // A run started from the page's own button, with the brief still open: the brief closes and stops turning its pages.
+  if (app.triDemo) { app.triDemo = null; if (typeof tdTimer !== 'undefined') clearTimeout(tdTimer); }
+  app.triParts = false;                                      // and the parts sheet is put away, so it is not back, unasked, after the run
   var seed = key ? hashStr('kaput-triage-day-' + key) % 1000000000 : ((Math.floor(Math.random() * 0x7fffffff) ^ triNow()) >>> 0) % 1000000000;
   if (key) d0.days[key] = { score: 0, right: 0, wrong: 0, streak: 0, step: 1 };
-  var r = { active: true, type: type, dress: triDress(), shop: triMine() || 'field', daily: key, seed: seed, i: 0, step: 1, up: 0, score: 0, streak: 0, top: 0, topStep: 1, right: 0, wrong: 0, skipped: 0, skips: key ? TRI_SKIPS : -1, endsAt: triNow() + TRI_MS, at: 0, b: null, lock: false, log: [], rev: -1, flash: '', gain: 0, isBest: false };
+  var r = { active: true, type: type, dress: triDress(), shop: triMine() || 'field', daily: key, seed: seed, i: 0, step: 1, up: 0, score: 0, streak: 0, top: 0, topStep: 1, right: 0, wrong: 0, skipped: 0, skips: key ? TRI_SKIPS : -1, endsAt: triTick() + TRI_MS, at: 0, b: null, lock: false, log: [], rev: -1, flash: '', gain: 0, isBest: false };
   app.tri = r;
   triData().runs++;
   persist();
-  if (!triNext(r)) return;
+  if (!triNext(r)) { render(); return; }                     // no first board: the run is over, so draw what is left
   sfx.voice('sting-relay');
   triArm();
   render();
 }
 function triNext(r) {
   r.b = triBoard(r.seed, r.i, r.step, r.type, triShopAt(r));
-  r.at = triNow();
+  r.at = triTick();
   r.lock = false;
   if (!r.b) { triEnd(); toast('The game ran out of boards. Your score so far is kept.'); return false; }
   return true;
@@ -135,11 +160,13 @@ function triEnd() {
   r.active = false; r.lock = false; r.b = null;
   triChain++;
   var d = triData();
-  d.right += r.right; r.dirty = false;
+  d.right += Math.max(0, r.right - (r.banked || 0)); r.dirty = false;   // the boards not yet written down by triRight
   var bk = TRI_TYPES[triType(r.type)].best;
-  r.isBest = r.score > d[bk];
-  if (r.isBest) d[bk] = r.score;
-  d.last = { score: r.score, right: r.right, wrong: r.wrong, streak: r.top, step: r.topStep, at: triNow() };
+  // triRight writes the best as it is beaten (r.beat), so here the score may already be the best it set.
+  r.isBest = r.score > d[bk] || (!!r.beat && r.score === d[bk]);
+  if (r.score > d[bk]) d[bk] = r.score;
+  // "Last run" is shown on the Triage page beside Triage's best, so only a Triage run writes it.
+  if (triType(r.type) === 'tri') d.last = { score: r.score, right: r.right, wrong: r.wrong, streak: r.top, step: r.topStep, at: triNow() };
   if (r.daily) d.days[r.daily] = { score: r.score, right: r.right, wrong: r.wrong, streak: r.top, step: r.topStep };
   persist();
 }
@@ -149,16 +176,24 @@ function triArm() {
     var r = app.tri;
     if (id !== triChain || !r || !r.active) return;
     if (app.screen !== 'sprint') { triEnd(); return; }             // the player went elsewhere: bank it
-    if (triNow() >= r.endsAt) { if (r.lock) { setTimeout(tick, 100); return; } triEnd(); triBell(r); render(); return; }
+    if (triTick() >= r.endsAt) { if (r.lock) { setTimeout(tick, 100); return; } triEnd(); triBell(r); render(); return; }
     var el = document.getElementById('tri-clock');
-    if (el) el.textContent = triClockText(r.endsAt - triNow());
+    if (el) el.textContent = triClockText(r.endsAt - triTick());
     setTimeout(tick, 200);
   }
   setTimeout(tick, 200);
 }
 // The end of a run the player sees: a new best gets the fanfare, any other run the bell.
 function triBell(r) { if (r.isBest && r.score) { sfx.voice('win-relay'); if (typeof fxBuzz === 'function') fxBuzz([30, 60, 30, 60, 90]); } else sfx.chime(); }
-ACT['tri-start'] = function (el) { triStart(!!el && el.getAttribute('data-daily') === '1', app.triType); };
+/* A double tap must not answer a board nobody has seen. Skip, Proven and Not yet are redrawn in the same place, and a
+   part of the next board sits where the last one was tapped, so the second tap of a pair landed on the new board. The
+   press that brings a board up (Start, a right answer, a skip) leaves its time on the run (r.upT, the event's own
+   clock), and for TRI_TAP_MS after it no answer or skip is taken. Nothing is lost by the tap that is dropped. */
+var TRI_TAP_MS = 300;
+function triEvT(ev) { var t = ev ? ev.timeStamp : null; return typeof t === 'number' && isFinite(t) ? t : null; }
+function triTwice(r, ev) { var t = triEvT(ev); return t !== null && typeof r.upT === 'number' && t >= r.upT && t - r.upT < TRI_TAP_MS; }
+function triStamp(ev) { var r = app.tri; if (r && r.active) r.upT = triEvT(ev); }
+ACT['tri-start'] = function (el, ev) { triStart(!!el && el.getAttribute('data-daily') === '1', app.triType); triStamp(ev); };
 ACT['tri-dress'] = function (el) { var r = app.tri; if (r && r.active) return; app.triDress = el && el.getAttribute('data-d') === 'all' ? 'all' : 'mine'; render(); };
 ACT['tri-parts'] = function () { var r = app.tri; if (r && r.active) return; app.triDemo = null; app.triParts = !app.triParts; render(); };
 ACT['tri-parts-close'] = function () { app.triParts = false; render(); };
@@ -166,12 +201,23 @@ ACT['tri-type'] = function (el) { var r = app.tri; if (r && r.active) return; ap
 ACT['tri-end'] = function () { var r = app.tri; if (r && r.active) { triEnd(); triBell(r); render(); } };
 // A right answer (part: the share of the points it earns) and a wrong one, for every round type.
 function triRight(r, part) {
-  r.gain = Math.round(triPoints(r.step, triNow() - r.at, r.streak) * part);
+  r.gain = Math.round(triPoints(r.step, triTick() - r.at, r.streak) * part);
   r.score += r.gain; r.streak++; r.right++; r.up++;
-  if (r.b && sbShopOk(r.b.shop)) { var td = triData(); td.shops[r.b.shop] = (td.shops[r.b.shop] || 0) + 1; r.dirty = true; }
   if (r.streak > r.top) r.top = r.streak;
   if (r.up >= TRI_UP && r.step < TRI_STEPS) { r.step++; r.up = 0; }
   if (r.step > r.topStep) r.topStep = r.step;
+  // What a right answer earns is written down at once (the board for the totals and the shop, the day's run so far),
+  // so a reload, a closed tab or another tab's save cannot lose it. triEnd adds only what is not yet counted.
+  var td = triData();
+  td.right++; r.banked = (r.banked || 0) + 1;
+  if (r.b && sbShopOk(r.b.shop)) { td.shops[r.b.shop] = (td.shops[r.b.shop] || 0) + 1; r.dirty = true; }
+  if (r.daily) td.days[r.daily] = { score: r.score, right: r.right, wrong: r.wrong, streak: r.top, step: r.topStep };
+  // The best and the last run too: a run cut off by a reload or a discarded tab never reaches triEnd, and the day's
+  // run cannot be played again to set them.
+  var bk = TRI_TYPES[triType(r.type)].best;
+  if (r.score > td[bk]) { td[bk] = r.score; r.beat = true; }
+  if (triType(r.type) === 'tri') td.last = { score: r.score, right: r.right, wrong: r.wrong, streak: r.top, step: r.topStep, at: triNow() };
+  persist();
   r.flash = 'ok'; r.i++;
   sfx.voice('till');
   if (typeof fxBuzz === 'function') fxBuzz(20);
@@ -200,19 +246,39 @@ function triWrong(r, tapped) {
   sfx.wrong();
   if (typeof fxBuzz === 'function') fxBuzz(90);
   if (typeof fxBig === 'function') fxBig('flash');
-  var id = triChain;
+  var id = triChain, fk = triFocusKey();
   setTimeout(function () {
     if (id !== triChain || app.tri !== r || !r.active) return;
     r.flash = ''; r.i++;
-    if (triNow() >= r.endsAt) { triEnd(); triBell(r); } else triNext(r);
+    if (triTick() >= r.endsAt) { triEnd(); triBell(r); } else triNext(r);
     render();
+    triRefocus(fk);
   }, TRI_SHOW_MS);
   render();
+}
+/* A miss by keyboard: while the answer shows, the button pressed is not on the screen, and the next board would come
+   up with the focus on nothing. So what was focused is noted before the answer is drawn (triFocusKey) and found again
+   on the next board (triRefocus): the same button or part, else the first of its kind, else the heading. Only when
+   the focus is on nothing: a player who moved it meanwhile (to End run) keeps it. */
+function triFocusOff() { var a = document.activeElement; return !a || a === document.body || !$app.contains || !$app.contains(a); }
+function triFocusKey() { try { return focusKbd && typeof focusKey === 'function' ? focusKey() : null; } catch (e) { return null; } }
+function triRefocus(fk) {
+  try {
+    if (!fk || !focusKbd || !$app.querySelector || !triFocusOff()) return;
+    focusRestore(fk);
+    if (!triFocusOff()) return;
+    var act = '', el = null;
+    (fk.attrs || []).forEach(function (p) { if (p[0] === 'data-act' && /^[a-z0-9-]+$/.test(p[1])) act = p[1]; });
+    if (act) el = $app.querySelector('[data-act="' + act + '"]:not([disabled])');
+    if (!el) { el = $app.querySelector('h1, [role="heading"]'); if (el) el.setAttribute('tabindex', '-1'); }
+    if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
 }// Skip: two seconds and the streak, no step lost. The run of the day has TRI_SKIPS of them.
-ACT['tri-skip'] = function () {
+ACT['tri-skip'] = function (el, ev) {
   var r = app.tri;
-  if (!r || !r.active || r.lock || !r.b || r.skips === 0) return;
-  if (triNow() >= r.endsAt) { triEnd(); render(); return; }
+  if (!r || !r.active || r.lock || !r.b || r.skips === 0 || triTwice(r, ev)) return;
+  if (triTick() >= r.endsAt) { triEnd(); triBell(r); render(); return; }
+  r.upT = triEvT(ev);
   if (r.skips > 0) r.skips--;
   triLog(r, 'skip', -1);
   r.skipped++; r.streak = 0; r.up = 0; r.gain = 0;
@@ -220,23 +286,26 @@ ACT['tri-skip'] = function () {
   r.flash = 'skip'; r.i++;
   triNext(r);
   render();
-};ACT['tri-tap'] = function (el) {
+};ACT['tri-tap'] = function (el, ev) {
   var r = app.tri, s = el && el.getAttribute('data-s'), m = /^p(\d{1,3})$/.exec(String(s || ''));
-  if (!r || !r.active || r.lock || !r.b || !m || r.type === 'call') return;
-  if (triNow() >= r.endsAt) { triEnd(); render(); return; }
+  if (!r || !r.active || r.lock || !r.b || !m || r.type === 'call' || triTwice(r, ev)) return;
+  if (triTick() >= r.endsAt) { triEnd(); triBell(r); render(); return; }
   var p = Number(m[1]);
   if (p >= r.b.rig.parts.length) return;
   if (r.type === 'half') {
     if (!Object.prototype.hasOwnProperty.call(r.b.qs, p)) return;        // nothing to measure there
+    r.upT = triEvT(ev);
     if (r.b.qs[p] === 'sharp') triRight(r, 1); else if (r.b.qs[p] === 'solid') triRight(r, 0.5); else triWrong(r, p);
     return;
   }
+  r.upT = triEvT(ev);
   if (p === r.b.cul) triRight(r, 1); else triWrong(r, p);
 };
-ACT['tri-call'] = function (el) {
+ACT['tri-call'] = function (el, ev) {
   var r = app.tri, v = el && el.getAttribute('data-v');
-  if (!r || !r.active || r.lock || !r.b || r.type !== 'call' || (v !== '1' && v !== '0')) return;
-  if (triNow() >= r.endsAt) { triEnd(); render(); return; }
+  if (!r || !r.active || r.lock || !r.b || r.type !== 'call' || (v !== '1' && v !== '0') || triTwice(r, ev)) return;
+  if (triTick() >= r.endsAt) { triEnd(); triBell(r); render(); return; }
+  r.upT = triEvT(ev);
   if ((v === '1') === !!r.b.proven) triRight(r, 1); else triWrong(r);
 };
 /* ---------- the screen ---------- */
@@ -246,10 +315,18 @@ function triPips(step) {
   for (var i = 1; i <= TRI_STEPS; i++) h += '<i class="tri-pip' + (i <= step ? ' on' : '') + '"></i>';
   return '<span class="tri-pips" role="img" aria-label="Step ' + step + ' of ' + TRI_STEPS + '">' + h + '</span>';
 }
+/* A Sprint board is drawn as itself, whatever job was last left on the bench. The pictures ask sigFormal() whether
+   gate symbols are allowed, and that reads app.sig: a Logic-shop job kept there for Resume put AND, OR and NOT on
+   Sprint's Interlock, Either feed and Backup. So the bench is put aside while a Sprint board is drawn, and put back. */
+function triBoardSVG(g, o) {
+  var keep = app.sig;
+  app.sig = null;
+  try { return sigBoardSVG(g, o); } finally { app.sig = keep; }
+}
 function triRunHTML(r) {
-  var left = Math.max(0, r.endsAt - triNow()), b = r.b, g = { rig: b.rig, G: b.G, layer: '' };
+  var left = Math.max(0, r.endsAt - triTick()), b = r.b, g = { rig: b.rig, G: b.G, layer: '' };
   var ty = triType(r.type), call = ty === 'call';
-  var board = sigBoardSVG(g, { act: !r.lock && !call, actName: 'tri-tap', reveal: true, dev: true, arrows: true, up: 300, culprit: r.lock && !(call && !b.proven) ? b.cul : -1, culpritCls: 'fixed' });
+  var board = triBoardSVG(g, { act: !r.lock && !call, actName: 'tri-tap', reveal: true, dev: true, arrows: true, up: 300, culprit: r.lock && !(call && !b.proven) ? b.cul : -1, culpritCls: 'fixed' });
   var mult = 1 + Math.min(10, r.streak) / 10;
   var skip = r.skips === 0 ? '' : '<button class="btn small tri-skipb" data-act="tri-skip">Skip' + (r.skips > 0 ? ' (' + r.skips + ')' : '') + '</button>';
   var told = ty === 'half' ? 'Best first reading: <b>' + esc(b.rig.parts[b.cul].n) + '</b>.' : call ? (b.proven ? 'It was proven.' : 'Not yet: ' + b.left + ' parts fit.') : 'It was <b>' + esc(b.rig.parts[b.cul].n) + '</b>.';
@@ -279,15 +356,18 @@ function triDoneHTML(r, d) {
    answer marked and a line of why (triWhy). Nothing here scores or saves anything. */
 function triReviewHTML(r) {
   var n = r.log.length, i = Math.max(0, Math.min(n - 1, r.rev | 0)), e = r.log[i], b = e.b, ty = triType(e.type);
-  var board = sigBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, dev: true, arrows: true, up: 320, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
+  var board = triBoardSVG({ rig: b.rig, G: b.G, layer: '' }, { act: false, reveal: true, dev: true, arrows: true, up: 320, culprit: ty === 'call' && !b.proven ? -1 : b.cul, culpritCls: 'fixed' });
   var yours = e.kind === 'skip' ? 'Skipped' : ty === 'call' ? 'You said ' + (b.proven ? 'Not yet' : 'Proven') : e.tapped >= 0 && e.tapped < b.rig.parts.length ? 'You tapped ' + esc(b.rig.parts[e.tapped].n) : 'Missed';
   return '<div class="tri-run tri-rev"><h1 class="sr-only">Sprint review</h1><div class="tri-revhead"><p class="eyebrow">Review · ' + (i + 1) + ' of ' + n + ' · ' + TRI_TYPES[ty].name + ', step ' + e.step + '</p><p class="tri-yours">' + yours + '</p></div>' +
     '<p class="tri-ask tri-why" role="status">' + e.why + '</p>' +
     '<p class="tri-say"><b>' + esc(triShopName(b.shop)) + '</b> ' + sbSay(b) + '</p>' +
     '<div class="bench tri-bench">' + board + '</div>' +
-    '<div class="actions tri-foot"><button class="btn small" data-act="tri-review" data-i="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Previous</button>' +
-    '<button class="btn small' + (i < n - 1 ? ' tool' : '') + '" data-act="tri-review" data-i="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>Next</button>' +
-    '<button class="btn small' + (i < n - 1 ? ' quiet' : ' tool') + '" data-act="tri-review" data-i="-1">Done</button></div></div>';
+    // Previous and the way forward carry an id, so the keyboard focus stays on the button just pressed when the page
+    // turns (their data-i changes with the page, and the focus then fell on the opposite button). On the last page
+    // the way forward is Done.
+    '<div class="actions tri-foot"><button id="tri-rev-prev" class="btn small" data-act="tri-review" data-i="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Previous</button>' +
+    '<button' + (i < n - 1 ? ' id="tri-rev-next"' : '') + ' class="btn small' + (i < n - 1 ? ' tool' : '') + '" data-act="tri-review" data-i="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>Next</button>' +
+    '<button' + (i < n - 1 ? '' : ' id="tri-rev-next"') + ' class="btn small' + (i < n - 1 ? ' quiet' : ' tool') + '" data-act="tri-review" data-i="-1">Done</button></div></div>';
 }
 ACT['tri-review'] = function (el) {
   var r = app.tri, v = String((el && el.getAttribute('data-i')) || ''), i = Number(v);
@@ -315,14 +395,16 @@ function triPartsSheet() {
   return fitSheet('tri-parts-close', 'What the parts do', body, 'tri-parts-sheet');
 }
 function triStartHTML(d) {
-  var ty = triType(app.triType), Y = TRI_TYPES[ty], day = triToday(d);
+  var ty = triType(app.triType), Y = TRI_TYPES[ty], day = triToday(d), rules = Y.rules;
+  // In the player's own shop the rule names the part as the boards and The parts do ("a return spring", "an inverter").
+  if (ty === 'tri' && triDress() === 'mine') { var notA = tdA(sbDress(triMine()).w.not, 'backup'); rules = rules.map(function (x) { return x.replace('a backup', function () { return notA; }); }); }
   var h = '<section class="section tri-start"><div class="tri-types" role="group" aria-label="Round">' + Object.keys(TRI_TYPES).map(function (k) {
     return '<button class="chip-btn' + (k === ty ? ' on' : '') + '" data-act="tri-type" data-t="' + k + '" aria-pressed="' + (k === ty ? 'true' : 'false') + '">' + TRI_TYPES[k].name + '</button>';
   }).join('') + '</div>' + triDressHTML(d) + '<h2>' + Y.h2 + '</h2>' +
-    '<ul class="tri-rules">' + Y.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') +
+    '<ul class="tri-rules">' + rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') +
     '<li class="tri-showme"><button class="link" data-act="tri-demo" data-t="' + ty + '">Show me how</button></li>' +
     '<li><b>' + (TRI_MS / 1000) + ' seconds.</b> A fast answer and a streak score more. Two right in a row move you up a step.</li>' +
-    '<li>A wrong answer costs ' + (TRI_WRONG_MS / 1000) + ' seconds and a step. <b>Skip</b> costs ' + (TRI_SKIP_MS / 1000) + ' seconds and your streak. Both are explained in a review after the run.</li></ul>';
+    '<li>A wrong answer costs ' + (TRI_WRONG_MS / 1000) + ' seconds and a step, <b>Skip</b> ' + (TRI_SKIP_MS / 1000) + ' seconds. Either ends your streak. Both are explained in a review after the run.</li></ul>';
   if (ty !== 'tri') h += '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Start</button></div><p class="tri-day tri-free">A free run on random boards. Today’s run is in Triage.</p>';
   else h += day ? '<div class="actions"><button class="btn tool tri-go" data-act="tri-start">Free run</button></div><p class="tri-day">Today’s run: <b>' + day.score + '</b>. A new one tomorrow.</p>'
     : '<div class="actions"><button class="btn tool tri-go" data-act="tri-start" data-daily="1">Today’s run</button><button class="btn" data-act="tri-start">Free run</button></div>' +
@@ -346,6 +428,13 @@ function triStartHTML(d) {
 // is forgotten once the player is elsewhere, so Sprint always opens on its first screen. A run still going is kept
 // (triArm banks it when it notices).
 AFTER_RENDER.push(function () { var r = app.tri; if (app.screen !== 'sprint' && r && !r.active) app.tri = null; });
+// The parts sheet and the brief too: left open when the player goes elsewhere (Back, a tab, the address), they are
+// put away, so the next visit opens on the first screen and a brief for another round cannot start its run.
+AFTER_RENDER.push(function () {
+  if (app.screen === 'sprint' || (!app.triParts && !app.triDemo)) return;
+  app.triParts = false; app.triDemo = null;
+  if (typeof tdTimer !== 'undefined') clearTimeout(tdTimer);
+});
 ACT['tri-open'] = function () { var r = app.tri; if (r && !r.active) app.tri = null; app.triType = 'tri'; app.triVisit = ''; go('sprint'); };
 SCREENS.sprint = viewSprint;
 BACK_TO.sprint = ['home', 'Play'];

@@ -184,4 +184,11 @@ const A = boot({ hash: '#home', ext: 'SCREENS.achievements = function () { retur
 A.expect(A.where('data-to="achievements"') === 'you/Record', 'Achievements sits in You beside Record when installed');
 A.click('go', { to: 'achievements' }); A.sane('achievements'); A.expect(lit(A) === 'you', 'and lights You');
 A.expect(!boot({ hash: '#home', ext: 'delete SCREENS.achievements;' }).index().includes('data-to="achievements"'), 'without it, no card');
+
+/* ---------- a full job's screen with nothing on the bench (a reload) is Play, as Play ---------- */
+const RP = boot({ hash: '#runplay', store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' } } } } }) } });
+RP.expect(screenOf(RP) === 'home' && lit(RP) === 'home', '#runplay with no job (a reload) opens Play under its own screen class: ' + screenOf(RP));
+RP.sane('#runplay, nothing on the bench');
+RP.hash('#you'); RP.hash('#runplay');
+RP.expect(screenOf(RP) === 'home', 'and so does Back to it later');
 A.done('shell');

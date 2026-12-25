@@ -442,10 +442,12 @@
 
   /* ---------- the search ---------- */
   // A rule whose outcome no later action can change, and whether it is broken.
+  // skip: the window has passed, but the late step is optional and may still be left out, and then the rule is never
+  // charged (losses). The times no longer matter (the key), but the loss is not yet lost for good (the bound).
   function settled(G, r) {
-    var a = r.a, b = r.b;
-    if (r.k === 'gap') { if (G.st[b] >= 0) return { done: true, bad: G.en[a] >= 0 && G.st[b] - G.en[a] > r.max }; if (G.en[a] >= 0 && G.t - G.en[a] > r.max) return { done: true, bad: true }; return null; }
-    if (r.k === 'together') { if (G.en[a] >= 0 && G.en[b] >= 0) return { done: true, bad: Math.abs(G.en[a] - G.en[b]) > r.max }; var e = G.en[a] >= 0 ? G.en[a] : G.en[b]; if (e >= 0 && G.t - e > r.max) return { done: true, bad: true }; return null; }
+    var a = r.a, b = r.b, C = G.C;
+    if (r.k === 'gap') { if (G.st[b] >= 0) return { done: true, bad: G.en[a] >= 0 && G.st[b] - G.en[a] > r.max }; if (G.en[a] >= 0 && G.t - G.en[a] > r.max) return { done: true, bad: true, skip: !C.need[b] }; return null; }
+    if (r.k === 'together') { if (G.en[a] >= 0 && G.en[b] >= 0) return { done: true, bad: Math.abs(G.en[a] - G.en[b]) > r.max }; var e = G.en[a] >= 0 ? G.en[a] : G.en[b]; if (e >= 0 && G.t - e > r.max) return { done: true, bad: true, skip: !C.need[G.en[a] >= 0 ? b : a] }; return null; }
     if (r.k === 'by') { if (G.en[a] >= 0) return { done: true, bad: G.en[a] > r.t }; if (G.t > r.t) return { done: true, bad: true }; return null; }
     if (G.st[b] >= 0) return { done: true, bad: !(G.en[a] >= 0 && G.en[a] <= G.st[b]) };
     if (G.en[a] >= 0) return { done: true, bad: false };
@@ -458,7 +460,8 @@
     C.rules.forEach(function (r) { var s = settled(G, r); if (s) { if (s.bad) lost += r.loss; } else { need[r.a] = true; if (r.b >= 0) need[r.b] = true; } });
     var k = G.t + '|';
     for (var i = 0; i < C.steps.length; i++) k += G.st[i] < 0 ? '-' : G.en[i] < 0 ? 'r' + (G.t - G.st[i]) : need[i] ? 'd' + (G.t - G.en[i]) : 'd', k += ',';
-    for (var c = 0; c < C.checks.length; c++) k += G.cd[c] ? 'x' : G.ck[c] >= 0 ? 'r' + (G.t - G.ck[c]) : '-';
+    // A check under way reads under the conditions it was started in (G.ckm), which may no longer be G.cond.
+    for (var c = 0; c < C.checks.length; c++) k += G.cd[c] ? 'x' : G.ck[c] >= 0 ? 'r' + (G.t - G.ck[c]) + (C.mc ? 'm' + G.ckm[c] : '') : '-';
     if (C.mc) { k += '|' + G.cond; for (c = 0; c < C.checks.length; c++) k += ',' + G.tl[c].join('.'); }
     return k + '|' + G.rep + '|' + G.dirty + '|' + G.H + '|' + lost;
   }
@@ -508,7 +511,7 @@
   // (settled rules, bad stock already used), per case open. { w: worst, m: mean }.
   function bound(G) {
     var C = G.C, lost = 0, hs = cases(G), w = Infinity, sum = 0;
-    C.rules.forEach(function (r) { var st = settled(G, r); if (st && st.bad) lost += r.loss; });
+    C.rules.forEach(function (r) { var st = settled(G, r); if (st && st.bad && !st.skip) lost += r.loss; });
     hs.forEach(function (h) {
       // In case h, bad stock not used yet must be bought new or eaten: try every choice, keep the best.
       var l = lost, pend = [];
@@ -624,9 +627,10 @@
   function clock(C, tick) {
     var u = C.time.unit, n = tick * C.time.step;
     if ((u === 'min' || u === 'hour') && C.time.start >= 0) {
-      var m = (C.time.start + (u === 'hour' ? n * 60 : n)) % 1440, hh = Math.floor(m / 60), mm = m % 60, ap = hh < 12 ? 'am' : 'pm';
+      // A job that runs past midnight says so: 6:00 am and 6:00 am the day after are not the same time.
+      var tot = C.time.start + (u === 'hour' ? n * 60 : n), day = Math.floor(tot / 1440), m = tot % 1440, hh = Math.floor(m / 60), mm = m % 60, ap = hh < 12 ? 'am' : 'pm';
       hh = hh % 12; if (hh === 0) hh = 12;
-      return hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+      return hh + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap + (day === 1 ? ' next day' : day > 1 ? ', day ' + (day + 1) : '');
     }
     if (u === 'day') return 'Day ' + (n + 1);
     if (u === 'week') return 'Week ' + (n + 1);

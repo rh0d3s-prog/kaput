@@ -62,13 +62,13 @@ T.expect(/16 steps/.test(threw), 'a bar that is not 16 steps is refused');
 // Recorded is the default.
 T.expect(mus().kind === 'rec' && /music\/main\.mp3$/.test(mus().el.src), 'recorded music is the default');
 T.click('go', { to: 'settings' }); T.click('fit-tab', { view: 'settings', tab: 'sound' });
-T.expect(/data-act="music-style" aria-pressed="false">Recorded/.test(T.html()), 'Settings shows the Music style, Recorded');
+T.expect(/data-act="music-style" aria-label="Music style: Recorded">Recorded/.test(T.html()), 'Settings shows the Music style, Recorded');
 
 // Chiptune: the chip player takes over, the recording stops, and the setting is saved.
 const recEl = mus().el;
 T.click('music-style');
 T.expect(T.saved().x.ui.musicStyle === 'chip', 'Chiptune is saved');
-T.expect(/data-act="music-style" aria-pressed="true">Chiptune/.test(T.html()), 'and shown');
+T.expect(/data-act="music-style" aria-label="Music style: Chiptune">Chiptune/.test(T.html()), 'and shown');
 T.expect(mus().kind === 'chip' && mus().el.src === 'chip:main' && !mus().el.paused, 'the chip main theme plays, got ' + mus().kind + ' ' + (mus().el && mus().el.src));
 for (let i = 0; i < 40; i++) T.runTimers();
 T.expect(recEl.paused && !recEl.src, 'the recording is stopped');
@@ -85,6 +85,11 @@ T.click('go', { to: 'shop-plumbing' });
 T.expect(mus().id === 'plumbing' && mus().el.src === 'chip:plumbing', 'Plumbing plays its own chip song');
 T.click('go', { to: 'sprint' });
 T.expect(mus().el.src === 'chip:sprint', 'Sprint plays its chip song');
+// A recording that failed to load does not count against the chip synth, which needs no files.
+mus().bad.hvac = 1; mus().bad.main = 1;
+T.click('go', { to: 'shop-hvac' });
+T.expect(mus().kind === 'chip' && mus().id === 'hvac' && mus().el.src === 'chip:hvac', 'a shop whose recording is missing still plays its chip song, got ' + mus().kind + ' ' + (mus().el && mus().el.src));
+delete mus().bad.hvac; delete mus().bad.main;
 T.click('go', { to: 'shop-plumbing' });
 const pl = mus().el;
 T.click('go', { to: 'settings' });

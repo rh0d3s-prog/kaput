@@ -62,7 +62,10 @@ function cleanSave(raw) {
 var save = (function () {
   try { return cleanSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch (e) { return cleanSave(null); }      // storage can be blocked; the game works without it
 })();
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
+// persistLost: the last write did not reach storage (full, or blocked), so the copy in memory is the only one that
+// holds this visit's progress. A page brought back by the Back button must then not read the older stored save over it.
+var persistLost = false;
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); persistLost = false; } catch (e) { persistLost = true; } }
 
 function toast(msg) {
   // One finish can earn a medal, a rank and callback points in the same moment: keep all of them on screen.
@@ -105,7 +108,7 @@ var HALF = 25;
 function wrapLabel(name) {
   var words = String(name).split(' '), l1 = '', l2 = '';
   for (var i = 0; i < words.length; i++) {
-    if (!l2 && (l1 + (l1 ? ' ' : '') + words[i]).length <= 11) l1 += (l1 ? ' ' : '') + words[i];
+    if (!l2 && (!l1 || (l1 + ' ' + words[i]).length <= 11)) l1 += (l1 ? ' ' : '') + words[i];   // a long first word has line one to itself
     else l2 += (l2 ? ' ' : '') + words[i];
   }
   if (!l1) { l1 = l2; l2 = ''; }

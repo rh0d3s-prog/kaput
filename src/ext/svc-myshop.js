@@ -146,7 +146,7 @@ function msStore() {
     h += '<button class="ms-item' + (own ? ' on' : can ? ' can' : '') + '" data-act="ms-item" data-id="' + it[0] + '"><b>' + it[1] + '</b><span>' + (own ? '✓ Yours' : sigMoney(it[2])) + '</span></button>';
   });
   h += '<button class="ms-item ms-paint" data-act="ms-paint"><b>Paint</b><span>' + msPaint(k.paint)[1] + '</span></button>';
-  return '<div class="ms-store">' + msScene(k) + '<div class="ms-side"><p class="ms-bal"><b>' + sigMoney(b.left) + '</b> to spend' + (b.tips ? ' · ' + sigMoney(b.tips) + ' in tips' : '') + '</p><div class="ms-items">' + h + '</div></div></div>';
+  return '<div class="ms-store">' + msScene(k) + '<div class="ms-side"><p class="ms-bal"><b>' + sigMoney(b.left) + '</b> to spend' + (b.tips ? ' · ' + sigMoney(b.tips) + ' came as tips' : '') + '</p><div class="ms-items">' + h + '</div></div></div>';
 }
 function msItemSheet() {
   var it = msItem(app.msItem);
@@ -211,7 +211,12 @@ AFTER_RENDER.push(function () {
   toast('You can afford ' + next[3] + '. See Your shop.');
 });
 
+// A sheet left open and walked away from (Back, the hash, a tab) is closed, not waiting on the next visit.
+var msDrawn = false;
+AFTER_RENDER.push(function () { if (!msDrawn) { if (app.msItem) app.msItem = null; if (app.msPaint) app.msPaint = false; } msDrawn = false; });
+
 SCREENS.myshop = function () {
+  msDrawn = true;
   var t = msTakings(), lv = msLevel(t.sum), cur = shellShop(), c = msPlaques(), tab = fitCur('myshop', ['shop', 'wall'], 'shop');
   var wall = [c.g ? c.g + ' gold' : '', c.s ? c.s + ' silver' : '', c.b ? c.b + ' bronze' : ''].filter(function (x) { return !!x; }).join(', ');
   var h = topBar() + '<div class="shell-sec ms" data-sec="you"><h1 class="shell-title">Your shop</h1>' +

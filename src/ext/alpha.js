@@ -2,6 +2,7 @@
    report (src/ext/playtest.js), what changed, and what is known to be missing. Topic cards that open popups, so the
    page fits one screen. AL_CHANGES is the changelog, newest first: add a line with each publish. */
 var AL_CHANGES = [
+  ['v100', 'A long repair pass over every part of the game: several hundred small faults put right. A bill no longer hints at the fault while a comeback is pending. A project bench is a new board each visit. Keys no longer answer a question hidden under an open panel. Your own projects and shared boards are harder to lose.'],
   ['v99', 'A fix is tried before it is judged: a short held beat, then the verdict. A finished job shows how the possible causes fell away, test by test. Play tells you once how to keep your progress safe. A new player’s Play page keeps to one goal until three jobs are finished.'],
   ['v98', 'A helper in the shop: stop for a while on a job and it asks if you need a hand, with a thought on method and what each help costs. It never gives the answer. On Play it points at your next job. Settings, Play turns it off.'],
   ['v97', 'Build a scenario: after your first Try it the game asks what the customer says, and a finished job can be saved or shared straight from the board.'],
@@ -73,11 +74,32 @@ var AL_CHANGES = [
   ['v30', 'Smell and look became a free quick look. Listen and feel still cost a test.'],
   ['v29', 'Everything is service jobs now.']
 ];
+/* The pages of What is new: [version, text, continued]. One version a page; an entry too long for the popup on a
+   360x640 phone (over AL_LONG characters) goes over two or three pages, cut at the end of a sentence, so no page
+   scrolls inside the popup. A short last piece stays with the page before it. */
+var AL_LONG = 640, AL_PIECE = 380, AL_TAIL = 120;
+function alPages() {
+  var out = [];
+  AL_CHANGES.forEach(function (c) {
+    var text = String(c[1]), parts = [], cur = '';
+    if (text.length > AL_LONG) {
+      var words = text.split(' ');
+      words.forEach(function (w, i) {
+        cur += (cur ? ' ' : '') + w;
+        if (cur.length >= AL_PIECE && i < words.length - 1 && /[.?!][)”’]?$/.test(w)) { parts.push(cur); cur = ''; }
+      });
+      if (cur && parts.length && cur.length < AL_TAIL) parts[parts.length - 1] += ' ' + cur;
+      else if (cur) parts.push(cur);
+    } else parts.push(text);
+    parts.forEach(function (p, i) { out.push([c[0], p, i > 0]); });
+  });
+  return out;
+}
 function alTopics() {
   // One version a page, newest first, with Newer and Older: two long entries scrolled inside the popup on a phone.
-  var vn = AL_CHANGES.length, vi = Math.max(0, Math.min(vn - 1, Math.floor(Number(app.alVer) || 0))), vc = AL_CHANGES[vi];
+  var pages = alPages(), vn = pages.length, vi = Math.max(0, Math.min(vn - 1, Math.floor(Number(app.alVer) || 0))), vc = pages[vi];
   app.alVer = vi;
-  var changes = '<p class="al-ver"><b>' + esc(vc[0]) + '</b> ' + esc(vc[1]) + '</p><div class="actions al-pager"><button class="btn small" data-act="al-ver" data-d="-1"' + (vi ? '' : ' disabled') + '>Newer</button>' +
+  var changes = '<p class="al-ver"><b>' + esc(vc[0]) + '</b> ' + (vc[2] ? '<span class="muted">(continued)</span> ' : '') + esc(vc[1]) + '</p><div class="actions al-pager"><button class="btn small" data-act="al-ver" data-d="-1"' + (vi ? '' : ' disabled') + '>Newer</button>' +
     '<span class="muted">' + (vi + 1) + ' of ' + vn + '</span><button class="btn small" data-act="al-ver" data-d="1"' + (vi < vn - 1 ? '' : ' disabled') + '>Older</button></div>';
   return [
     ['what', 'What Kaput is',
@@ -90,7 +112,7 @@ function alTopics() {
     ['send', 'Send your report',
       '<p>Go to You, then Playtest report at the bottom, and press Send report. It opens an issue on GitHub with your report filled in: add your own words and submit it. No GitHub account? Press Copy report and send it any way you like.</p>' +
       '<p>Add a line or two of your own: what confused you, what felt unfair, and what you would play next.</p>' +
-      '<p>The report holds job names, tests, times and answers. Nothing else, and nothing leaves this device until you send it. An issue on GitHub is public.</p>'],
+      '<p>The report holds your shop, how far you are (lessons, Sprint, rank and streak) and, for each job, its name, tests, times and answers. Nothing else, and nothing leaves this device until you send it. An issue on GitHub is public.</p>'],
     ['new', 'What is new', changes],
     ['gaps', 'Known gaps',
       '<ul><li>The newest hard jobs have not been read by people in those trades yet. If one gets your trade wrong, say so in your report.</li><li>Grades and ratings are first guesses. Your reports set them.</li>' +

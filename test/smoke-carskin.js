@@ -8,7 +8,7 @@ const dir = path.join(__dirname, '..', 'src', 'sigpacks');
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(path.join(dir, f));
 const H = require('./harness.js'), boot = o => H.boot(Object.assign({ manAll: true }, o || {}));
 // A reading in the part's own words (src/ext/signal-tools.js: a fuel pump reads fuel pressure, not voltage).
-const WB = require('./harness.js').boot({ ext: 'window.__w = sigWords; window.__tl = sigTypeLineFor; window.__dw = sigDevWord;' }).sandbox, WORDS = WB.__w, TYPELINE = WB.__tl, LOOK = WB.__dw;
+const WB = require('./harness.js').boot({ ext: 'window.__w = sigWords; window.__tl = sigTypeLineFor; window.__dw = sigDevWord; window.__kf = sigKindFor; window.__si = SIG_INFO;' }).sandbox, WORDS = WB.__w, TYPELINE = WB.__tl, LOOK = WB.__dw;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const money = n => '$' + n.toLocaleString('en-US');
 
@@ -110,9 +110,10 @@ for (const jb of garage.jobs) {
     T.change('sig-coach', { checked: false });
     T.expect((box.match(/<li><b>/g) || []).length === S.modesFor(p.t, jb.rig).length, jb.id + ': ' + p.n + ' lists every way it can fail');
     T.expect(!/suspect|cleared|culprit|the broken one|is fine/i.test(box), jb.id + ': ' + p.n + ' info never says whether it is the broken part');
-    shapes.push(box.replace(/About [^<]*|<p>[^<]*<\/p>|<li>[\s\S]*?<\/li>/g, ''));
+    // The layout is the page's headings in order and its list of faults. "In this system" is there only for a part the job's manual writes about.
+    shapes.push((box.match(/<p class="sig-info-k">[^<]*<\/p>/g) || []).map(x => x.replace(/<[^>]*>/g, '')).filter(x => x !== 'In this system').concat(box.includes('<ul class="sig-fails">') ? ['list'] : []).join(' | '));
   });
-  T.expect(new Set(shapes).size === 1 || shapes.length < 2 || shapes.every(s => s.length > 0), jb.id + ': every part gets the same page layout');
+  T.expect(shapes.length > 0 && new Set(shapes).size === 1 && shapes[0] === 'What it is | How it behaves | What it should be doing | How it can fail | list', jb.id + ': every part gets the same page layout (' + [...new Set(shapes)].join(' / ') + ')');
   (jb.rig.modules || []).forEach((m, k) => {
     if (!T.html().includes('data-s="m' + k + '"')) return;
     pick('m' + k);
@@ -147,7 +148,9 @@ for (const jb of garage.jobs) {
   let h = T.html();
   T.expect(stamp() === 'Fixed, for now', 'a new bulb closes the job as fixed, for now, got ' + stamp());
   T.expect(!h.includes('sig-culprit') && !h.includes('Regulator was running high') && !/Regulator (was|had)/.test(h), 'a pending comeback reveals nothing');
+  T.expect(h.includes('class="sig-bill"') && !/<td>Fair bill: |<span>fair bill<\/span>|<td>Swapping /.test(h), 'nor does its bill: no fair bill (it prices the true repair) and no swap row (it names the module with the fault)');
   T.expect(T.has('sig-comeback') && h.includes('Happy, for now'), 'the customer drives off happy, and the week can pass');
+  T.expect(h.split('fit-sheet-back')[0].includes('sig-billline') && !h.split('fit-sheet-back')[0].includes('class="sig-bill"') && /<div class="fit-sheet-back" hidden>/.test(h) && T.has('sig-details'), 'the card keeps one bill line; the bill card waits in a closed sheet');
   T.expect(T.saved().x.signal.played === played0, 'nothing is recorded while the comeback is pending');
   T.sane('comeback pending');
   T.click('sig-comeback');
@@ -234,6 +237,60 @@ for (const jb of garage.jobs) {
     T.expect(JSON.stringify(shown) === JSON.stringify(modes) && shown.indexOf(S.MODES.indexOf('high')) >= 0, 'the fault choice offers every mode the rig allows, high included: ' + shown.join(','));
     T.click('sig-leave');
   }
+}
+
+/* ---------- a part that carries something else than the skin speaks of (fuel on a car, air on a furnace) ----------
+   Its About page leaves out the skin's "What it is" (a fuel tank is no battery, a filter no conductor), and an output
+   that reads in its own words, or is fed by such a part, is explained with no volts or water in it
+   (sigInfoOther and sigMeansOther in src/ext/signal-info.js). The parts are found by their kind's own level words. */
+{
+  const KIND = WB.__kf, INFO = WB.__si, ONE = ['car', 'aircraft', 'phone', 'plumbing', 'hvac'], MEANS_ONE = ['car', 'aircraft', 'phone', 'plumbing'];
+  const isOut = p => p.t === 'load' || p.t === 'meter';
+  const other = (sk, p) => !isOut(p) && !!KIND(sk, p, 'levels') && (sk === 'hvac' || !!KIND(sk, p, 'types', p.t));
+  const plain = (sk, p, P) => MEANS_ONE.indexOf(sk) >= 0 && isOut(p) && (!!KIND(sk, p, 'levels') || (p.i || []).some(k => !!P[k] && !!KIND(sk, P[k], 'levels')));
+  const MEDIUM = /voltage|electrical|water|flow|pressure/i;
+  const seen = new Set();
+  let abouts = 0, means = 0, benchRows = 0;
+  for (const s of SC.sets()) {
+    if (s.id === 'academy') continue;
+    for (const jb of s.jobs) {
+      if (SC.isTreeJob(jb) || !jb.rig || ONE.indexOf(jb.rig.skin) < 0) continue;
+      const sk = jb.rig.skin, P = jb.rig.parts, key = (k, i) => k + '|' + sk + '|' + P[i].t + '|' + P[i].n;
+      const A = P.map((p, i) => i).filter(i => other(sk, P[i]) && !seen.has(key('a', i)));
+      const O = P.map((p, i) => i).filter(i => plain(sk, P[i], P) && !seen.has(key('o', i)));
+      if (!A.length && !O.length) continue;
+      T.hash('#jobs-' + s.id); T.click('sig-job', { set: s.id, id: jb.id });
+      const now = (/<section class="sig-now">[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+      O.forEach(i => {
+        const at = now.indexOf('<li><b>' + esc(P[i].n) + '</b> <span class="chip">');
+        if (at >= 0) {
+          const row = now.slice(at, now.indexOf('</li>', at)), said = (row.split('<span class="muted">')[1] || '').replace(/<[^>]*>/g, '');
+          T.expect(said.length > 10 && !MEDIUM.test(said), jb.id + ': On the bench now explains ' + P[i].n + ' with no volts or water: ' + said);
+          benchRows++;
+        }
+        if (!T.html().includes('data-s="p' + i + '"')) return;             // hidden inside a closed module
+        pick('p' + i);
+        const m = /<p class="sig-means"><b>What this tells you\.<\/b> ([^<]*)<\/p>/.exec(T.html());
+        if (!m) return;
+        T.expect(m[1].length > 10 && !MEDIUM.test(m[1]), jb.id + ': the tray explains ' + P[i].n + ' with no volts or water: ' + m[1]);
+        seen.add(key('o', i)); means++;
+      });
+      A.forEach(i => {
+        if (!T.html().includes('data-s="p' + i + '"')) return;
+        pick('p' + i);
+        if (!T.html().includes('class="sig-info"')) T.click('sig-info');
+        const box = (/<section class="sig-info"[\s\S]*?<\/section>/.exec(T.html()) || [''])[0];
+        T.expect(box.includes('About ' + esc(P[i].n)) && box.includes('How it behaves') && box.includes('How it can fail'), jb.id + ': About ' + P[i].n + ' is a whole page');
+        T.expect(!box.includes('<p class="sig-info-k">What it is</p>'), jb.id + ': About ' + P[i].n + ' leaves out what the skin says this type is');
+        [(INFO[sk] || {})[P[i].t], INFO.electric[P[i].t]].filter(Boolean).forEach(txt => T.expect(!box.includes(esc(txt)), jb.id + ': About ' + P[i].n + ' does not call it: ' + txt.slice(0, 40)));
+        seen.add(key('a', i)); abouts++;
+      });
+      T.sane('other medium ' + jb.id);
+      T.click('sig-leave');
+    }
+  }
+  T.expect(abouts > 0 && means > 0, 'parts that carry something else were found and checked (' + abouts + ' About pages, ' + means + ' readings in the tray, ' + benchRows + ' rows on the bench)');
+  console.log('  other medium: ' + abouts + ' About pages, ' + means + ' tray readings, ' + benchRows + ' bench rows');
 }
 
 T.done('carskin');

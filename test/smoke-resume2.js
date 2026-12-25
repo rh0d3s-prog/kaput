@@ -58,6 +58,7 @@ function partWay(T, R) {
   U.click('shp-day', { shop: 'logic' }); const said = toastText(U); U.runTimers();
   U.expect(snap(RU.sig().G) === was && RU.sig().src.practice === false && RU.sig().src.kind === 'shpday' && RU.sig().drawer === '', 'the try is rebuilt: same tests, same wrong fix, on the board');
   U.expect(/Back to today’s job, where you left it\./.test(said), 'and it says so: ' + said);
+  U.expect(U.saved().x.dlive2 && U.saved().x.dlive2[gate] && JSON.stringify(U.saved().x.dlive2[gate].acts) === JSON.stringify(JSON.parse(kept).x.dlive2[gate].acts), 'picked up, the kept list is still the whole try');
   U.sane('shop daily, rebuilt');
   P.rest.forEach(doU); U.runTimers();
   let guard = 0;
@@ -361,6 +362,9 @@ function partWay(T, R) {
   T.expect(!/Welcome back/.test(T.html()), 'it does not come back in the same visit');
   const U = boot({ ext: EXT, hash: '#home', store: { 'kaput.v1': JSON.stringify(T.saved()) } });
   U.expect(!/Welcome back/.test(U.html()), 'nor after a reload the same day');
+  const L = boot({ ext: EXT, hash: '#home', store: mk(5) });
+  L.click('go', { to: 'you' }); L.click('go', { to: 'home' });
+  L.expect(!/Welcome back/.test(L.html()) && !L.sandbox.__r.wb(), 'left open and walked away from: closed, not open again on the next visit to Play');
   const E = boot({ ext: EXT, hash: '#home', store: mk(5) });
   E.key('Escape');
   E.expect(!/Welcome back/.test(E.html()) && !E.sandbox.__r.sig(), 'Escape closes it');
@@ -369,6 +373,21 @@ function partWay(T, R) {
   G2.click('wb-go'); G2.runTimers();
   G2.expect(G2.sandbox.__r.screen() === 'sigplay' && G2.sandbox.__r.sig().src.kind === 'daily' && !G2.sandbox.__r.wb(), 'its button opens today’s job');
   for (const gap of [1, 2]) { const N = boot({ ext: EXT, hash: '#home', store: mk(gap) }); N.expect(!/Welcome back/.test(N.html()) && N.saved().x.wb === undefined, gap + ' day(s) away: no sheet'); }
+  { const B0 = boot({ ext: EXT, store: store({}) }), d = {}; d[B0.sandbox.__r.day(-5)] = { j: 1 }; d[B0.sandbox.__r.day(1)] = { j: 1 };
+    const A = boot({ ext: EXT, hash: '#home', store: store({ shift: { pts: 200, seeded: 1, days: d } }) });
+    A.expect(!/Welcome back/.test(A.html()) && A.saved().x.wb === undefined, 'a worked day dated after today (a trip west, a clock set back): not away, no sheet'); }
+  // A page kept alive across the days away (a phone tab, a home-screen app): decided again on the new day.
+  { const c = { w: new Date(2026, 5, 10, 12).getTime() };
+    const FD = class extends Date { constructor(...a) { if (a.length) super(...a); else super(c.w); } static now() { return c.w; } };
+    const K = boot({ ext: EXT, hash: '#home', globals: { Date: FD }, store: store({ shift: { pts: 200, seeded: 1, days: { '2026-06-10': { j: 1 } } } }) });
+    K.expect(K.sandbox.__r.key() === '2026-06-10' && !/Welcome back/.test(K.html()) && K.saved().x.wb === undefined, 'drawn on a day already worked: no sheet');
+    c.w += 4 * 864e5;                                          // the tab stays open; the player is back four days on
+    K.click('go', { to: 'you' }); K.click('go', { to: 'home' });
+    K.expect(K.sandbox.__r.key() === '2026-06-14' && /Welcome back/.test(K.html()) && /4 days away/.test(K.html()), 'the same page four days on: Play decides again and welcomes the player back');
+    K.expect(K.saved().x.wb === '2026-06-14', 'and notes the new day');
+    K.sane('welcome back, a page kept open');
+    K.click('wb-close'); K.click('go', { to: 'you' }); K.click('go', { to: 'home' });
+    K.expect(!/Welcome back/.test(K.html()), 'once that day, as on any other'); }
   const F = boot({ ext: EXT, hash: '#home', store: store({}) });
   F.expect(!/Welcome back/.test(F.html()) && F.saved().x.wb === undefined, 'a first visit: no sheet, nothing written');
   for (const wb of [7, null, {}, '<script>', []]) { const W = boot({ ext: EXT, hash: '#home', store: mk(4, { wb }) }); W.expect(/Welcome back/.test(W.html()), 'a damaged note of the day: the sheet still opens'); W.sane('welcome back, damaged note'); }

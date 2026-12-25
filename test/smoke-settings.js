@@ -1,6 +1,9 @@
 /* Settings: preferences, and carrying progress to another browser with a code. */
 'use strict';
+const fs = require('fs'), path = require('path');
+const S = require('../src/signal.js'), SC = require('../src/signal-content.js');
 const { boot } = require('./harness.js');
+for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'sigpacks')).filter(n => n.endsWith('.js')).sort()) require('../src/sigpacks/' + f);
 const key = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 const PROGRESS = {
   x: { signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' }, 'g-lamp': { stars: 2, total: 3, par: 1, verdict: 'hunch' } }, daily: { [key]: { stars: 3, total: 4, par: 4, verdict: 'proven', share: 'y' } }, played: 3, solved: 3, proven: 2 },
@@ -63,4 +66,81 @@ B.click('sound'); B.expect(!/Really erase everything\?/.test(B.html()), 'pressin
 B.click('set-erase'); B.click('set-erase');
 const e = B.saved();
 B.expect(/Progress erased/.test(B.html()) && Object.keys(e).sort().join() === 'log,sound,x' && Object.keys(e.x).length === 0 && e.log.length === 0, 'erase clears progress, old fields included');
+/* ---------- a job on the bench when the save is replaced (benchRejudge, benchPutDown) ---------- */
+{
+  const sel = T => { const m = /class="bench sig-bench" data-sel="([^"]*)"/.exec(T.html()); return m ? m[1] : null; };
+  const pick = (T, s) => { if (sel(T) !== s) T.click('sig-sel', { s }); };
+  const doAct = (T, a) => {
+    if (a.k === 'open') { pick(T, 'm' + a.m); T.click('sig-open'); return; }
+    if (a.k === 'fix') { pick(T, 'p' + a.p); T.click('sig-fix'); T.click('sig-mode', { mode: a.mode }); T.click('sig-fix-yes'); return; }
+    if (a.k === 'sense') { pick(T, a.m !== undefined ? 'm' + a.m : 'p' + a.p); T.click('sig-sense', { sense: a.s }); return; }
+    pick(T, 'p' + a.p); T.click('sig-' + a.k);
+  };
+  const jb = SC.sets().find(s => s.id === 'plumbing').jobs[2], v = S.validate(jb.rig, 200000), cul = S.culprit(v.C);
+  const open = T => { T.hash('#jobs-plumbing'); T.click('sig-job', { set: 'plumbing', id: jb.id }); };
+  const finish = T => { v.line.forEach(a => doAct(T, a)); doAct(T, { k: 'fix', p: cul.p, mode: cul.mode }); };
+  const codeOf = s => 'KPS1.' + Buffer.from(JSON.stringify(s)).toString('base64url');
+  const restore = (T, s) => { T.click('go', { to: 'settings' }); T.els['restore-code'] = { value: codeOf(s) }; T.submit('restore-form'); T.click('set-restore-yes'); };
+  const base = () => ({ shop: { id: 'plumbing' }, shell: { seen: 1 }, shift: { seeded: 1, pts: 0, days: {} } });
+  const pts = T => Number((T.saved().x.shift || {}).pts) || 0;
+  // The yardstick: the code holds no result for the job, so finishing it afterwards is a first pass and is paid.
+  const C = boot({ hash: '#home' });
+  open(C); restore(C, { x: base() });
+  const c0 = pts(C);
+  C.click('go', { to: 'sigplay' }); finish(C);
+  C.expect(C.saved().x.signal.jobs[jb.id].stars === 3 && pts(C) > c0, 'a job opened, a code without its result restored, the job finished: a first pass, paid (' + c0 + ' to ' + pts(C) + ')');
+  // The same, with a code that already holds the job's result: a job seen before, and nothing is paid for it again.
+  const R = boot({ hash: '#home' });
+  open(R);
+  restore(R, { x: Object.assign(base(), { signal: { jobs: { [jb.id]: { stars: 3, total: v.par, par: v.par, verdict: 'proven' } }, daily: {} } }) });
+  const r0 = pts(R);
+  R.click('go', { to: 'sigplay' });
+  R.expect(/class="bench sig-bench"/.test(R.html()), 'the open job is still on the bench after the restore');
+  finish(R);
+  R.expect(pts(R) === r0, 'a job opened fresh and finished after restoring a code that holds its result is not paid as a first pass (' + r0 + ' to ' + pts(R) + ')');
+  R.sane('finished after a restore');
+  // Erase with "So what was it?" still open: the answer belongs to the save that went, and writes nothing into the new one.
+  const E = boot({ hash: '#home', explain: 'manual' });
+  open(E); finish(E);
+  E.expect(E.asking() && E.saved().x.signal.jobs[jb.id], 'a finished job with its question still open');
+  E.click('go', { to: 'settings' }); E.click('fit-tab', { view: 'settings', tab: 'over' }); E.click('set-erase'); E.click('set-erase');
+  E.expect(/Progress erased/.test(E.html()) && E.saved().x.signal === undefined, 'erased');
+  E.click('go', { to: 'sigplay' }); E.explain(true); E.click('go', { to: 'home' }); E.runTimers();
+  const es = E.saved().x;
+  E.expect(es.signal === undefined || !Object.keys(es.signal.jobs || {}).length, 'answering after the erase writes no result into the erased save');
+  E.expect(es.frame === undefined || !Object.keys(es.frame.fm || {}).length, 'and no field manual card');
+  E.sane('after erase with the question open');
+}
+
+/* ---------- the size limit of a progress code, both ways ---------- */
+{
+  const body = c => c.slice(5).length;
+  const mk = n => { let c = ''; const T = boot({ hash: '#settings', store: { 'kaput.v1': JSON.stringify({ draft: 'x'.repeat(n), x: { signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' } }, daily: {} } } }) } });
+    T.sandbox.navigator.clipboard = { writeText: t => { c = t; return Promise.resolve(); } }; T.click('set-export'); return { T, code: () => c }; };
+  const big = mk(460000);
+  big.T.expect(big.code() === '' && /Your progress is too large to fit in a code\./.test(big.T.html()), 'a save too large for a code copies nothing and says so');
+  big.T.sane('progress too large');
+  const fit = mk(446000), code = fit.code();
+  fit.T.expect(/^KPS1\.[A-Za-z0-9_-]+$/.test(code) && body(code) > 590000 && body(code) <= 600000 && !/too large/.test(fit.T.html()), 'a save just under the limit still copies a code (' + body(code) + ' characters)');
+  const N = boot({ hash: '#settings' });
+  N.els['restore-code'] = { value: code }; N.submit('restore-form');
+  N.expect(N.has('set-restore-yes') && !/too large/.test(N.html()), 'which the other browser accepts');
+  N.click('set-restore-yes');
+  N.expect(/Progress restored/.test(N.html()) && N.saved().draft === 'x'.repeat(446000) && JSON.stringify(N.saved().x.signal) === JSON.stringify(fit.T.saved().x.signal), 'and restores what it held, the long old field included');
+  const at = boot({ hash: '#settings' });
+  at.els['restore-code'] = { value: 'KPS1.' + 'A'.repeat(600001) }; at.submit('restore-form');
+  at.expect(/That is too large to be a progress code\./.test(at.html()) && !at.has('set-restore-yes'), 'a code one character over the limit is refused as too large, with no question asked');
+  at.els['restore-code'] = { value: 'KPS1.' + 'A'.repeat(600000) }; at.submit('restore-form');
+  at.expect(!/too large/.test(at.html()), 'one of exactly the limit is not refused for its size');
+}
+
+/* ---------- erase keeps the helper switched off, and only that of it ---------- */
+{
+  const erased = hand => { const T = boot({ hash: '#settings', store: { 'kaput.v1': JSON.stringify({ x: { hand, signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' } }, daily: {} } } }) } });
+    T.click('fit-tab', { view: 'settings', tab: 'over' }); T.click('set-erase'); T.click('set-erase');
+    T.expect(/Progress erased/.test(T.html()) && T.saved().x.signal === undefined, 'progress is erased (' + JSON.stringify(hand) + ')'); return T.saved().x; };
+  B.expect(JSON.stringify(erased({ off: 1, seen: 9 }).hand) === '{"off":1}', 'erase keeps Offer a hand switched off, as the one flag');
+  B.expect(JSON.stringify(erased({ off: true }).hand) === '{"off":1}', 'a switch saved as true is kept too');
+  [{ off: 0, seen: 4 }, 'x', [1], null].forEach(h => B.expect(!('hand' in erased(h)), 'nothing of the helper is kept when it was not switched off: ' + JSON.stringify(h)));
+}
 B.done('settings');

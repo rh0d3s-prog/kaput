@@ -828,8 +828,9 @@ function sigTypeWords(skin, t, part) {
   return [w[0], w[1]];
 }
 function sigTypeWords0(skin, t, part) {
-  var kd = sigKindFor(skin, part, 'types', t), wide = part && Array.isArray(part.i) && part.i.length > 2 && Object.prototype.hasOwnProperty.call(KS.TYPE_LINES_WIDE, t);
-  if (wide) return [kd ? kd.types[t][0] : KS.typeName(skin, t), KS.typeLine(skin, t, part.i.length), kd ? 'kind' : ''];
+  // Inputs alone make a part wide (KS.mainIns, as the engine judges it): a support wire is no input.
+  var kd = sigKindFor(skin, part, 'types', t), nIn = part && Array.isArray(part.i) ? KS.mainIns(part) : 0, wide = nIn > 2 && Object.prototype.hasOwnProperty.call(KS.TYPE_LINES_WIDE, t);
+  if (wide) return [kd ? kd.types[t][0] : KS.typeName(skin, t), KS.typeLine(skin, t, nIn), kd ? 'kind' : ''];
   if (kd) return [kd.types[t][0], kd.types[t][1], 'kind'];
   return [KS.typeName(skin, t), KS.typeLine(skin, t)];
 }

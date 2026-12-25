@@ -38,3 +38,7 @@
   .tr-methods { margin: .4rem 0 .2rem; }
   .tr-acts { margin-top: .3rem; }
 }
+
+/* A logged name with no spaces must not widen the sheet. */
+.tr-logl li { overflow-wrap: anywhere; min-width: 0; }
+

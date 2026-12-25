@@ -16,6 +16,10 @@ var pjRollCache = {};
 function pjObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
 function pjShop(id) { return typeof id === 'string' && !!shellShopOf(id) && !badKey(id) ? id : ''; }
 function pjN(v, hi) { v = Number(v); return v >= 0 && v <= hi ? Math.floor(v) : 0; }
+// The count of bench visits picks the board, so it always moves on: at the top it starts over, it never stands still
+// (a count that stood still would give the board already tested, again).
+var PJ_TRIES = 999999;
+function pjNextTry(n) { return n < PJ_TRIES ? n + 1 : 0; }
 
 /* ---------- saved data ---------- */
 function pjData() {
@@ -42,7 +46,7 @@ function pjData() {
     for (var i = 0; i < n; i++) {
       var s = Array.isArray(c.sys) && pjObj(c.sys[i]) ? c.sys[i] : {};
       sys.push({ open: s.open ? 1 : 0, way: KPJ.WAYS.indexOf(s.way) >= 0 ? s.way : '', stars: Math.min(3, pjN(s.stars, 3)),
-        verdict: typeof s.verdict === 'string' && SIG_VERDICT.hasOwnProperty(s.verdict) ? s.verdict : '', bench: s.bench ? 1 : 0, tries: pjN(s.tries, 99) });
+        verdict: typeof s.verdict === 'string' && SIG_VERDICT.hasOwnProperty(s.verdict) ? s.verdict : '', bench: s.bench ? 1 : 0, tries: pjN(s.tries, PJ_TRIES) });
     }
     out.cur[shop] = { kind: K.id, mine: /^my-/.test(K.id) ? K : null, seed: pjN(c.seed, 4294967295), sys: sys, spent: pjN(c.spent, 1e7), used: pjN(c.used, 99), done: c.done ? 1 : 0 };
   });
@@ -86,7 +90,16 @@ function pjStart(shop, K, seed) {
   app.pjSheet = ''; app.pjRes = null;
   pjGo(shop);
 }
-function pjCur(shop) { var d = pjData(), c = d.cur[shop]; if (!c) return null; var K = pjKindOf(c, d.mine); return K ? { d: d, c: c, K: K, R: pjRoll(K, c.seed) } : null; }
+// Damaged saved data may say more was spent or used than this machine ever had: held to its own money and days.
+function pjCur(shop) {
+  var d = pjData(), c = d.cur[shop];
+  if (!c) return null;
+  var K = pjKindOf(c, d.mine);
+  if (!K) return null;
+  var R = pjRoll(K, c.seed);
+  c.spent = Math.min(c.spent, R.P.budget); c.used = Math.min(c.used, R.P.days);
+  return { d: d, c: c, K: K, R: R };
+}
 // What the buyer pays now, and the stars, as if sold now.
 function pjScore(o) {
   var st = o.c.sys.map(function (s) { return { open: !!s.open, way: s.way && !s.bench ? s.way : '', stars: s.bench ? 0 : s.stars }; });
@@ -107,7 +120,19 @@ function pjRig(shop, K, P, i, way, tries) {
       if (!v || !v.C || !(v.par >= 2)) continue;
       delete rig.sbTrunk; delete rig.sbHot;
       var names = sbShuffle(R, s.devices.slice()), k = 0;
-      rig.parts.forEach(function (p) { if (p.t === 'load' && k < names.length) p.n = names[k++]; });
+      // A system may name two things and the board lay three: the names go round again, and devices that then share
+      // a name are numbered (kept inside the 16 letters a part's name may have), so no two read the same.
+      var loads = rig.parts.filter(function (p) { return p.t === 'load'; }), same = Object.create(null), nth = Object.create(null);
+      loads.forEach(function (p) { p.n = names[k++ % names.length]; same[p.n] = (same[p.n] || 0) + 1; });
+      // A number another device already reads as (a system that feeds 'Lamp' and 'Lamp 2') is passed over for the next.
+      var used = Object.create(null);
+      loads.forEach(function (p) { if (same[p.n] === 1) used[p.n] = 1; });
+      loads.forEach(function (p) {
+        if (!(same[p.n] > 1)) return;
+        var b = p.n, nm;
+        do { nth[b] = (nth[b] || 0) + 1; nm = b.slice(0, 14).trim() + ' ' + nth[b]; } while (used[nm] && nth[b] < 9);
+        used[nm] = 1; p.n = nm;
+      });
       shpParts(shop, rig);
       var say = shpSay(rig, KS.newGame(v.C));
       if (!say) continue;
@@ -141,13 +166,25 @@ ACT['pj-new'] = function (el) {
   var shop = pjActShop(el), id = el && el.getAttribute('data-kind'), K = null;
   if (!shop || typeof id !== 'string') return;
   pjKinds(shop).forEach(function (k) { if (k.id === id) K = k; });
-  if (!K) { toast('That project is not here.'); return; }
   var o = pjCur(shop);
-  if (o && !o.c.done && !app.pjSure) { app.pjSure = shop + '|' + id; render(); return; }
+  // The player's own kind, edited or removed from the list since: the game kept it, so Another one still has it.
+  if (!K && o && o.K.id === id && o.K.shop === shop) K = o.K;
+  if (!K) { toast('That project is not here.'); return; }
+  if (o && !o.c.done) { app.pjSure = shop + '|' + id; render(); return; }   // only pj-sure-go answers the question
   app.pjSure = '';
   pjStart(shop, K);
 };
-ACT['pj-sure-close'] = function () { if (app.pjSure) { app.pjSure = ''; render(); } };
+// The question belongs to the shop's Projects page: left open and walked away from, it is closed (and answers nothing).
+AFTER_RENDER.push(function () { if (app.pjSure && app.screen !== 'proj-' + String(app.pjSure).split('|')[0]) app.pjSure = ''; });
+// The same for the project's sheets and the Projects page's two (ui4.js dropPanels: a panel left open on one screen
+// must not come back open on the next visit). Left by Back, they close, and nothing in them is committed.
+AFTER_RENDER.push(function () {
+  if (app.pjSheet && app.screen !== 'project') app.pjSheet = '';
+  if (app.pjWrite && app.screen !== 'proj-' + app.pjWrite.shop) app.pjWrite = null;
+  if (app.pjCode && app.screen !== 'proj-' + app.pjCode.shop) app.pjCode = null;
+  if (app.pjGone && app.screen !== 'proj-' + app.pjGone.shop) app.pjGone = null;
+});
+ACT['pj-sure-close'] =function () { if (app.pjSure) { app.pjSure = ''; render(); } };
 ACT['pj-sure-go'] = function () {
   var p = String(app.pjSure || '').split('|'), shop = pjShop(p[0]), K = null;
   app.pjSure = '';
@@ -183,8 +220,12 @@ ACT['pj-bench'] = function (el) {
   var shop = pjActShop(el), o = pjCur(shop), i = pjActSys(o, el);
   if (i < 0 || o.c.done || !o.c.sys[i].bench) return;
   var rig = pjRig(shop, o.K, o.R.P, i, o.c.sys[i].way, o.c.sys[i].tries);
-  if (!rig) { toast('That bench job did not come together. Try again.'); return; }
+  // No fair board in this visit's seeds: the next press draws from new ones (the same seeds would fail the same way).
+  if (!rig) { o.c.sys[i].tries = pjNextTry(o.c.sys[i].tries); pjSave(o.d); toast('That bench job did not come together. Try again.'); return; }
   app.pjSheet = '';
+  // Every visit is its own board: a bench left unfinished and come back to is never the board already tested.
+  // Saved before the bench opens, since opening it may first settle the job that was on it (SIG_KINDS.proj.finish).
+  o.c.sys[i].tries = pjNextTry(o.c.sys[i].tries); pjSave(o.d);
   sigStart(rig, { kind: 'proj', shop: shop, kindId: o.K.id, seed: o.c.seed, sys: i, sysName: o.K.systems[i].name });
 };
 // A fix that did not take can be tried again, on a new board, for a day.
@@ -194,7 +235,7 @@ ACT['pj-retry'] = function (el) {
   var s = o.c.sys[i];
   if (!s.way || s.bench || s.stars > 0) return;
   if (pjLeft(o.K, o.R.P, o.c).days < 1) { toast('No days left to try again.'); return; }
-  s.bench = 1; s.tries++; o.c.used++;
+  s.bench = 1; s.tries = pjNextTry(s.tries); o.c.used++;
   pjSave(o.d);
   render();
 };
@@ -221,14 +262,36 @@ ACT['pj-drop'] = function (el) {
 
 /* ---------- player-made projects ---------- */
 function pjShopIds() { return typeof SHELL_SHOPS !== 'undefined' ? SHELL_SHOPS.map(function (p) { return p.id; }) : []; }
-ACT['pj-write'] = function (el) { var shop = pjActShop(el); if (!shop) return; app.pjWrite = { shop: shop, text: app.pjWrite && app.pjWrite.shop === shop ? app.pjWrite.text : KPJ.TEMPLATE.replace('Shop: motorcycles', 'Shop: ' + shop), errs: [] }; render(); };
-ACT['pj-write-close'] = function () { if (app.pjWrite) { app.pjWrite = null; render(); } };
-function pjAddMine(K) {
-  var d = pjData();
+// What was typed and not saved is kept in memory (app.pjDraft, never in the save) when the sheet is closed: a tap
+// outside or Escape must not throw a long text away. Closing still saves nothing; the same sheet reopens with the text.
+// One kept text per sheet (the new-project sheet of a shop, and each project being edited), so closing or saving one
+// sheet never throws away what was typed in another.
+function pjDraftKey(shop, from) { return shop + '|' + (from || ''); }
+function pjDraft(shop, from) { var t = app.pjDraft, k = pjDraftKey(shop, from); return t && typeof t === 'object' && Object.prototype.hasOwnProperty.call(t, k) && typeof t[k] === 'string' ? t[k] : null; }
+ACT['pj-write'] = function (el) { var shop = pjActShop(el); if (!shop) return; var t = pjDraft(shop, ''); app.pjWrite = { shop: shop, text: t !== null ? t : KPJ.TEMPLATE.replace('Shop: motorcycles', 'Shop: ' + shop), errs: [] }; render(); };
+ACT['pj-write-close'] = function () {
+  var w = app.pjWrite, ta = document.getElementById('pj-text');
+  if (!w) return;
+  if (!app.pjDraft || typeof app.pjDraft !== 'object') app.pjDraft = {};
+  app.pjDraft[pjDraftKey(w.shop, w.from)] = ta && typeof ta.value === 'string' ? ta.value.slice(0, 20000) : w.text;
+  app.pjWrite = null;
+  render();
+};
+// from: the id of the project this one is an edit of. The edit takes its place in the list and keeps its stars
+// (new text gives a new id, so without this an edit would be a second copy and could push the last one out).
+// A full list takes no new project: one more would push the oldest out unasked. Returns false, and saves nothing.
+var PJ_FULL = 'You already keep ' + PJ_MINE_MAX + ' projects of your own, the most there is room for. Remove one, in any shop, and try again.';
+function pjAddMine(K, from) {
+  var d = pjData(), at = -1;
   d.mine = d.mine.filter(function (m) { return m.id !== K.id; });
-  d.mine.unshift(K);
-  d.mine = d.mine.slice(0, PJ_MINE_MAX);
+  if (typeof from === 'string' && from !== K.id) d.mine.forEach(function (m, i) { if (m.id === from) at = i; });
+  if (at >= 0) {
+    d.mine[at] = K;
+    if (d.best[from] && !d.best[K.id]) { d.best[K.id] = d.best[from]; delete d.best[from]; }
+  } else if (d.mine.length >= PJ_MINE_MAX) return false;
+  else d.mine.unshift(K);
   pjSave(d);
+  return true;
 }
 ACT['pj-write-check'] = function () {
   var w = app.pjWrite, ta = document.getElementById('pj-text');
@@ -236,7 +299,8 @@ ACT['pj-write-check'] = function () {
   w.text = ta ? String(ta.value || '').slice(0, 20000) : w.text;
   var r = KPJ.parseText(w.text, pjShopIds());
   if (!r.K) { w.errs = r.errors; render(); return; }
-  pjAddMine(r.K);
+  if (!pjAddMine(r.K, w.from)) { w.errs = [PJ_FULL]; render(); return; }
+  if (app.pjDraft && typeof app.pjDraft === 'object') delete app.pjDraft[pjDraftKey(w.shop, w.from)];
   app.pjWrite = null;
   toast('Saved to your projects in ' + shellShopOf(r.K.shop).name + '.');
   go('proj-' + r.K.shop);
@@ -246,12 +310,22 @@ ACT['pj-code-close'] = function () { if (app.pjCode) { app.pjCode = null; render
 ACT['pj-code-go'] = function () {
   var c = app.pjCode, ta = document.getElementById('pj-code-text');
   if (!c) return;
+  // What was pasted stays in the box when it is refused (in memory only, never in the save), to be put right in place.
+  // The cut is well past the longest code fromCode reads (40000 characters after KPJ1.), with room for line breaks and
+  // a greeting around it: a refused code must come back whole, or the next press would call it damaged.
+  if (ta && typeof ta.value === 'string') c.text = ta.value.slice(0, 60000);
   var r = KPJ.fromCode(ta ? ta.value : '');
   if (r.K && !/^my-/.test(r.K.id)) r.K.id = 'my-' + (KPJ.hash(JSON.stringify(r.K)) % 1e8).toString(36);
-  if (r.K && !pjShop(r.K.shop)) r = { K: null, errors: ['That project names a shop this page does not have.'] };
+  // A code that carries the id of a project kept here but is not that project (only a code edited by hand does) comes
+  // in as a new one under an id of its own: the kept project stays, and its stars stay with it.
+  if (r.K && pjData().mine.some(function (m) { return m.id === r.K.id && JSON.stringify(m) !== JSON.stringify(r.K); })) r.K.id = 'my-' + (KPJ.hash(JSON.stringify(r.K)) % 1e8).toString(36);
+  if (r.K && !pjShop(r.K.shop)) r ={ K: null, errors: ['That project names a shop this page does not have.'] };
   if (!r.K) { c.errs = r.errors; render(); return; }
-  pjAddMine(r.K);
+  if (!pjAddMine(r.K)) { c.errs = [PJ_FULL]; render(); return; }
   app.pjCode = null;
+  // A project going in the code's own shop is asked about first, on that shop's page, as pj-new asks.
+  var o = pjCur(r.K.shop);
+  if (o && !o.c.done) { app.pjSure = r.K.shop + '|' + r.K.id; go('proj-' + r.K.shop); return; }
   pjStart(r.K.shop, r.K);
 };
 ACT['pj-share'] = function (el) {
@@ -263,23 +337,43 @@ ACT['pj-share'] = function (el) {
 ACT['pj-edit'] = function (el) {
   var id = el && el.getAttribute('data-kind'), K = null;
   pjData().mine.forEach(function (m) { if (m.id === id) K = m; });
-  if (K) { app.pjWrite = { shop: K.shop, text: KPJ.toText(K), errs: [] }; render(); }
+  if (K) { var t = pjDraft(K.shop, K.id); app.pjWrite = { shop: K.shop, text: t !== null ? t : KPJ.toText(K), errs: [], from: K.id }; render(); }
 };
+// Remove asks first (app.pjGone, in memory only): the text cannot be got back, and the button sits beside Edit.
+// Only pj-gone-go removes; closing the question keeps the project.
 ACT['pj-remove'] = function (el) {
-  var id = el && el.getAttribute('data-kind'), d = pjData();
+  var id = el && el.getAttribute('data-kind'), K = null;
   if (typeof id !== 'string') return;
-  d.mine = d.mine.filter(function (m) { return m.id !== id; });
-  pjSave(d);
+  pjData().mine.forEach(function (m) { if (m.id === id) K = m; });
+  if (!K) return;
+  app.pjGone = { shop: K.shop, id: id };
+  render();
+};
+ACT['pj-gone-close'] = function () { if (app.pjGone) { app.pjGone = null; render(); } };
+ACT['pj-gone-go'] = function () {
+  var g = app.pjGone, d = pjData();
+  app.pjGone = null;
+  if (pjObj(g) && typeof g.id === 'string') {
+    d.mine = d.mine.filter(function (m) { return m.id !== g.id; });
+    pjSave(d);
+  }
   render();
 };
 
 /* ---------- a shop's projects ---------- */
+// What a project is worked on, in a word: a renovation's "machines" are buildings.
+function pjThing(K) { return K && K.model === 'renovate' ? 'building' : 'machine'; }
+// "A new machine every time." for a list of kinds: the word they share, or "one" where a shop has both.
+function pjNewLine(list) {
+  var w = list.length ? pjThing(list[0]) : 'machine';
+  return 'A new ' + (list.every(function (K) { return pjThing(K) === w; }) ? w : 'one') + ' every time.';
+}
 function pjListView(shop) {
   return function () {
     var p = shellShopOf(shop), d = pjData(), o = pjCur(shop), list = pjKinds(shop);
     if (!p || !KPJ) return SCREENS.trades();
     var h = topBar() + '<div class="shell-sec pj-list" data-sec="work"><header class="section"><h1>' + esc(p.name) + ': projects</h1>' +
-      '<p class="lede">A bigger job over several days. A new machine every time.</p></header><div class="cards fit-fill">';
+      '<p class="lede">A bigger job over several days. ' + pjNewLine(list) + '</p></header><div class="cards fit-fill">';
     if (o && !o.c.done) {
       var P = o.R.P, left = pjLeft(o.K, P, o.c);
       h += '<button class="row pj-row-cur" data-act="pj-go" data-shop="' + esc(shop) + '"><span class="row-title">Carry on: ' + esc(o.K.machines[P.machine].name) + '</span><span class="row-desc">' + esc(o.K.title) + ' for ' + esc(pjBuyer(o.K, P).name.toLowerCase()) + '.</span>' +
@@ -288,23 +382,31 @@ function pjListView(shop) {
     list.forEach(function (K) {
       var b = d.best[K.id], mine = /^my-/.test(K.id);
       h += '<div class="pj-kind"><button class="row" data-act="pj-new" data-shop="' + esc(shop) + '" data-kind="' + esc(K.id) + '"><span class="row-title">' + esc(K.title) + (mine ? ' <span class="chip">Yours</span>' : '') + '</span>' +
-        '<span class="row-desc">' + esc(K.story) + '</span><span class="row-meta">' + (b ? '<span class="stars">' + starStr(b.stars) + '</span> ' + plural(b.n, 'done', 'done') + ' · ' : '') + esc(pjModel(K).name) + ' · ' + plural(K.machines.length, 'machine', 'machines') + '</span></button>' +
+        '<span class="row-desc">' + esc(K.story) + '</span><span class="row-meta">' + (b ? shellStars(b.stars) + ' ' + plural(b.n, 'done', 'done') + ' · ' : '') + esc(pjModel(K).name) + ' · ' + plural(K.machines.length, pjThing(K), pjThing(K) + 's') + '</span></button>' +
         (mine ? '<div class="pj-mine-tools"><button class="btn small quiet" data-act="pj-share" data-kind="' + esc(K.id) + '">Code</button><button class="btn small quiet" data-act="pj-edit" data-kind="' + esc(K.id) + '">Edit</button><button class="btn small quiet" data-act="pj-remove" data-kind="' + esc(K.id) + '">Remove</button></div>' : '') + '</div>';
     });
     if (!list.length) h += '<p class="muted">No project in this shop yet. Write the first.</p>';
     h += '</div><div class="actions pj-make"><button class="btn small" data-act="pj-write" data-shop="' + esc(shop) + '">Write your own</button><button class="btn small quiet" data-act="pj-code" data-shop="' + esc(shop) + '">Play a code</button></div></div>';
     if (app.pjSure && app.pjSure.split('|')[0] === shop) h += fitSheet('pj-sure-close', 'Start a new one?', '<p>You have a project going here. A new one puts it aside for good.</p><div class="actions"><button class="btn" data-act="pj-sure-go">Start the new one</button><button class="btn quiet" data-act="pj-sure-close">Keep the old one</button></div>');
+    if (app.pjGone && app.pjGone.shop === shop) {
+      var gone = d.mine.filter(function (m) { return m.id === app.pjGone.id; })[0];
+      if (gone) h += fitSheet('pj-gone-close', 'Remove this project?', '<p>“' + esc(gone.title) + '” goes from your projects for good. A game of it already going stays.</p><div class="actions"><button class="btn" data-act="pj-gone-go">Remove it</button><button class="btn quiet" data-act="pj-gone-close">Keep it</button></div>');
+    }
     if (app.pjWrite && app.pjWrite.shop === shop) h += pjWriteSheet();
-    if (app.pjCode && app.pjCode.shop === shop) h += fitSheet('pj-code-close', 'Play a code', '<p class="muted">Paste a project code (it starts KPJ1.).</p><textarea id="pj-code-text" class="pj-code" rows="4" spellcheck="false" aria-label="Project code"></textarea>' +
+    if (app.pjCode && app.pjCode.shop === shop) h += fitSheet('pj-code-close', 'Play a code', '<p class="muted">Paste a project code (it starts KPJ1.).</p><textarea id="pj-code-text" class="pj-code" rows="4" spellcheck="false" aria-label="Project code">' + esc(typeof app.pjCode.text === 'string' ? app.pjCode.text : '') + '</textarea>' +
       pjErrs(app.pjCode.errs) + '<div class="actions"><button class="btn" data-act="pj-code-go">Play it</button></div>');
     return h;
   };
 }
-function pjErrs(errs) { return errs && errs.length ? '<ul class="pj-errs">' + errs.slice(0, 6).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>' : ''; }
+function pjErrs(errs) { return errs && errs.length ? '<div role="alert"><ul class="pj-errs">' + errs.slice(0, 6).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>' : ''; }   // said aloud: nothing was saved
 function pjWriteSheet() {
-  var w = app.pjWrite;
-  return fitSheet('pj-write-close', 'Write your own project', '<p class="muted">Edit the example. A Look line is what anyone sees for free: A could be fine or tired, B tired or bad, C bad or wrecked. Repeat a Look line for variety.</p>' +
-    '<textarea id="pj-text" class="pj-text" rows="8" spellcheck="false" aria-label="Your project">' + esc(w.text) + '</textarea>' + pjErrs(w.errs) +
+  var w = app.pjWrite, errs = w.errs && w.errs.length ? w.errs : null;
+  // On a phone the sheet has no room for the introduction, the text and six reasons at once: while there are
+  // reasons they take the introduction's place, the first three and a count of the rest (they come in line order).
+  var tight = errs && typeof sgPhone === 'function' && sgPhone();
+  if (tight && errs.length > 3) errs = errs.slice(0, 3).concat('And ' + (errs.length - 3) + ' more. Put these right first.');
+  return fitSheet('pj-write-close', 'Write your own project', (tight ? '' : '<p class="muted">Edit the example. A Look line is what anyone sees for free: A could be fine or tired, B tired or bad, C bad or wrecked. Repeat a Look line for variety.</p>') +
+    '<textarea id="pj-text" class="pj-text" rows="8" spellcheck="false" aria-label="Your project">' + esc(w.text) + '</textarea>' + pjErrs(errs) +
     '<div class="actions"><button class="btn" data-act="pj-write-check">Check and save</button></div>', 'pj-write-sheet');
 }
 
@@ -315,7 +417,7 @@ function pjSysState(o, i) {
   if (c === 0) return ['ok', 'Fine'];
   if (!s.way) return ['open', KPJ.COND[c] + ': choose'];
   if (s.bench) return ['bench', 'To the bench'];
-  if (s.stars > 0) return ['done', '<span class="stars">' + starStr(s.stars) + '</span>'];
+  if (s.stars > 0) return ['done', shellStars(s.stars)];
   return ['fail', 'Did not take'];
 }
 // The project screen shows app.pjShop's project; after a reload, the last shop played.
@@ -365,19 +467,21 @@ function pjSheetHTML(o, shop) {
   }
   if ((m = /^sys-(\d)$/.exec(s)) && Number(m[1]) < K.systems.length) {
     var i = Number(m[1]), sy = K.systems[i], st = o.c.sys[i], c = P.cond[i], body = '<p class="pj-look-big">' + esc(P.lines[i]) + '</p>', A = ' data-shop="' + esc(shop) + '" data-i="' + i + '"';
-    if (!st.open) body += '<p class="muted">Feeds: ' + esc(sy.devices.join(', ')) + '.</p><div class="actions"><button class="btn" data-act="pj-open"' + A + (left.days < 1 ? ' disabled' : '') + '>' + esc(Mo.open) + ' · 1 day</button></div>';
+    if (!st.open) body += '<p class="muted">Feeds: ' + esc(sy.devices.join(', ')) + '.</p><div class="actions"><button class="btn" data-act="pj-open"' + A + (left.days < 1 ? ' disabled' : '') + '>' + esc(Mo.open) + ' · 1 day</button></div>' + (left.days < 1 ? '<p class="muted">No days left to open it up.</p>' : '');   // a greyed button says why, in words
     else if (c === 0) body += '<p><b>It is fine.</b> Nothing to do here.</p>';
     else if (!st.way) {
       body += '<p><b>' + esc(KPJ.COND[c]) + '.</b> How will you put it right?</p><div class="pj-ways">';
+      // A rebuild's bench job is one size up, except where the state alone already gives the biggest (KPJ.benchStep).
+      var bigger = KPJ.benchStep(c, 'rebuild') > KPJ.benchStep(c, 'orig');
       KPJ.WAYS.forEach(function (w) {
         var x = KPJ.cost(sy, c, w), can = x.m <= left.money && x.d <= left.days;
-        body += '<button class="row" data-act="pj-way" data-way="' + w + '"' + A + (can ? '' : ' disabled') + '><span class="row-title">' + esc(Mo.ways[w][0]) + '</span><span class="row-desc">' + esc(Mo.ways[w][1]) + '</span>' +
-          '<span class="row-meta">' + pjMoney(x.m) + ' · ' + pjDays(x.d) + (w === 'rebuild' ? ' · bigger bench job' : '') + '</span></button>';
+        body += '<button class="row" data-act="pj-way" data-way="' + w + '"' + A + (can ? '' : ' disabled') + '><span class="row-title">' + esc(Mo.ways[w][0]) + '</span><span class="row-desc">' + esc(w === 'rebuild' && !bigger && Mo.ways[w][2] ? Mo.ways[w][2] : Mo.ways[w][1]) + '</span>' +
+          '<span class="row-meta">' + pjMoney(x.m) + ' · ' + pjDays(x.d) + (!can ? ' · not enough ' + (x.m > left.money ? x.d > left.days ? 'money or days' : 'money' : 'days') + ' left' : w === 'rebuild' && bigger ? ' · bigger bench job' : '') + '</span></button>';
       });
       body += '</div><p class="muted">Or leave it as it is: close this.</p>';
-    } else if (st.bench) body += '<p><b>' + esc(KPJ.COND[c]) + '.</b> ' + esc(Mo.ways[st.way][0]) + ' are in. Now find what is wrong on ' + esc(Mo.place) + ' and fix it.</p><div class="actions"><button class="btn tool" data-act="pj-bench"' + A + '>To the bench</button></div>';
-    else if (st.stars > 0) body += '<p><b>Done.</b> ' + esc(Mo.ways[st.way][0]) + ', <span class="stars">' + starStr(st.stars) + '</span> on the bench.</p>';
-    else body += '<p><b>The fix did not take.</b> The parts are in; the fault is still there. Try again on a new board for a day, or leave it.</p><div class="actions"><button class="btn" data-act="pj-retry"' + A + (left.days < 1 ? ' disabled' : '') + '>Try again · 1 day</button></div>';
+    } else if (st.bench) body += '<p><b>' + esc(KPJ.COND[c]) + '.</b> You chose “' + esc(Mo.ways[st.way][0]) + '”. The parts are in. Now find what is wrong on ' + esc(Mo.place) + ' and fix it.</p><div class="actions"><button class="btn tool" data-act="pj-bench"' + A + '>To the bench</button></div>';
+    else if (st.stars > 0) body += '<p><b>Done.</b> ' + esc(Mo.ways[st.way][0]) + ', ' + shellStars(st.stars) + ' on the bench.</p>';
+    else body += '<p><b>The fix did not take.</b> The parts are in; the fault is still there. Try again on a new board for a day, or leave it.</p><div class="actions"><button class="btn" data-act="pj-retry"' + A + (left.days < 1 ? ' disabled' : '') + '>Try again · 1 day</button></div>' + (left.days < 1 ? '<p class="muted">No days left to try again.</p>' : '');
     return fitSheet('pj-close', esc(sy.name), body);
   }
   return '';
@@ -393,8 +497,8 @@ function pjHowPages(K, pg) {
   var Mo = pjModel(K), pages = [
     ['The idea', '<p>You have money and days. Every system is in some state: fine, tired, bad or wrecked. You cannot see which until you open it.</p><p>When you are done, the buyer makes an offer. Your result is the offer less what you spent.</p>'],
     ['Looking', '<p>The line under each system is a free look. It always fits two states next to each other, never one.</p><p>' + esc(Mo.open) + ' to see the truth: it takes a day. A system you never open, the buyer takes to be as bad as its look allows.</p>'],
-    ['Three ways', '<p><b>' + esc(Mo.ways.orig[0]) + '</b>: costly and quick. <b>' + esc(Mo.ways.pattern[0]) + '</b>: cheap, not like the original. <b>' + esc(Mo.ways.rebuild[0]) + '</b>: cheap and true to the original, a day longer and a bigger bench job.</p><p>The worse the state, the more each costs. What each is worth depends on the buyer.</p>'],
-    ['Stars', '<p>Every fix ends on the bench: find the fault and fix it. Fewer bench stars, less paid for that system.</p><p>The stars compare what you made with what a master would have made from the same machine, knowing only what the looks told them.</p>']];
+    ['Three ways', '<p><b>' + esc(Mo.ways.orig[0]) + '</b>: costly and quick. <b>' + esc(Mo.ways.pattern[0]) + '</b>: cheap, not like the original. <b>' + esc(Mo.ways.rebuild[0]) + '</b>: cheap and true to the original, a day longer, and a bigger bench job unless the system is wrecked.</p><p>The worse the state, the more each costs. What each is worth depends on the buyer.</p>'],
+    ['Stars', '<p>Every fix ends on the bench: find the fault and fix it. Fewer bench stars, less paid for that system.</p><p>The stars compare what you made with what a master would have made from the same ' + pjThing(K) + ', knowing only what the looks told them.</p>']];
   pg = Math.max(0, Math.min(pages.length - 1, pg));
   return '<div class="man-tabs">' + pages.map(function (p, i) { return '<button class="man-tab" data-act="pj-how-pg" data-p="' + i + '" aria-pressed="' + (i === pg) + '">' + esc(p[0]) + '</button>'; }).join('') + '</div>' + pages[pg][1];
 }
@@ -402,15 +506,16 @@ function pjWayWord(K, w) { return w ? pjModel(K).ways[w][0] : ''; }
 function pjDoneView(o, shop) {
   var K = o.K, P = o.R.P, r = pjScore(o), Mm = o.R.S.master, mres = KPJ.result(K, P, Mm.plan.map(function (p) { return { open: p.open, way: p.way, stars: p.way ? 3 : 0 }; }), Mm.spent);
   var h = topBar() + '<div class="shell-sec pj-play pj-done" data-sec="work"><header class="pj-head"><p class="eyebrow">' + esc(K.title) + ' · ' + esc(pjModel(K).done) + '</p><h1>' + esc(K.machines[P.machine].name) + '</h1>' +
-    '<p class="pj-res"><span class="stars">' + starStr(r.stars) + '</span> ' + esc(pjBuyer(K, P).name) + ' paid ' + pjMoney(r.offer) + '. You spent ' + pjMoney(r.spent) + ': <b>' + pjMoney(r.net) + '</b>. The master: ' + pjMoney(Mm.net) + '.</p></header>' +
-    '<table class="pj-tab"><thead><tr><th>System</th><th>Was</th><th>You</th><th>Master</th></tr></thead><tbody>';
+    '<p class="pj-res">' + shellStars(r.stars) + ' ' + esc(pjBuyer(K, P).name) + ' paid ' + pjMoney(r.offer) + '. You spent ' + pjMoney(r.spent) + ': <b>' + pjMoney(r.net) + '</b>. The master: ' + pjMoney(Mm.net) + '.</p></header>' +
+    // A player's project can have six systems under long names: the table takes what the window has left (fitFill).
+    '<div class="fit-fill"><table class="pj-tab"><thead><tr><th>System</th><th>Was</th><th>You</th><th>Master</th></tr></thead><tbody>';
   K.systems.forEach(function (s, i) {
     var x = r.rows[i], mp = Mm.plan[i], st = o.c.sys[i];
     var you = !x.open ? 'Not opened' : P.cond[i] === 0 ? 'Opened' : !st.way ? 'Left as it was' : st.bench ? 'Not done' : (pjWayWord(K, st.way) + (st.stars ? ' ' + '★★★'.slice(0, st.stars) : ' ✗'));
     var ms = !mp.open ? 'Not opened' : P.cond[i] === 0 ? 'Opened' : mp.way ? pjWayWord(K, mp.way) : 'Left as it was';
     h += '<tr><td>' + esc(s.name) + '</td><td>' + esc(KPJ.COND[P.cond[i]]) + '</td><td>' + esc(you) + ' <span class="muted">' + pjMoney(x.v) + '</span></td><td>' + esc(ms) + ' <span class="muted">' + pjMoney(mres.rows[i].v) + '</span></td></tr>';
   });
-  h += '</tbody></table><div class="actions"><button class="btn tool" data-act="pj-new" data-shop="' + esc(shop) + '" data-kind="' + esc(K.id) + '">Another one</button>' +
+  h += '</tbody></table></div><div class="actions"><button class="btn tool" data-act="pj-new" data-shop="' + esc(shop) + '" data-kind="' + esc(K.id) + '">Another one</button>' +
     '<button class="btn quiet" data-act="pj-share-res" data-shop="' + esc(shop) + '">Share result</button><button class="btn quiet" data-act="go" data-to="proj-' + esc(shop) + '">All projects</button></div></div>';
   return h;
 }
@@ -434,7 +539,7 @@ if (KPJ && typeof SHELL_SHOPS !== 'undefined') {
       var o = pjCur(id), d = pjData(), ks = pjKinds(id), done = 0;
       if (!ks.length) return rowButton('proj-' + id, 'Projects', 'None here yet. Write the first one for this shop.', 'Write one');
       ks.forEach(function (K) { if (d.best[K.id] && d.best[K.id].stars > 0) done++; });
-      return rowButton('proj-' + id, 'Projects', o && !o.c.done ? 'Carry on: ' + esc(o.K.machines[o.R.P.machine].name) + '.' : esc(ks.map(function (K) { return K.title; }).join(', ')) + '. A new machine every time.',
+      return rowButton('proj-' + id, 'Projects', o && !o.c.done ? 'Carry on: ' + esc(o.K.machines[o.R.P.machine].name) + '.' : esc(ks.map(function (K) { return K.title; }).join(', ')) + '. ' + pjNewLine(ks),
         o && !o.c.done ? 'In progress' : done + '/' + ks.length + ' done');
     } });
   });

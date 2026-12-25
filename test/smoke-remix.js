@@ -45,6 +45,7 @@ function open(U, id) {
   const f = flat.find(x => x.id === id);
   U.hash('#remix');
   if (U.has('rx-reset')) U.click('rx-reset');
+  if (U.has('rx-leave-yes')) U.click('rx-leave-yes');   // a remix with unsaved changes asks first
   U.change('rx-set', { value: f.set });
   U.expect(new RegExp('data-act="rx-job" data-set="' + f.set + '" data-id="' + id + '"').test(U.html()), id + ': offered as a tile');
   U.click('rx-job', { set: f.set, id });
@@ -149,7 +150,7 @@ SAMPLE.forEach(id => {
   T.click('rx-unpick');
   T.sane('remix renamed');
 
-  const still = () => ((/<div class="bm-benchcol">[\s\S]*?<\/svg><\/div>/.exec(T.html()) || [''])[0]).replace(/sighatch\d+/g, '').replace(/ sel"/g, '"').replace(/<rect class="selbox"[^>]*>/g, '') +
+  const still = () => ((/<div class="bm-benchcol">[\s\S]*?<\/svg><\/div>/.exec(T.html()) || [''])[0]).replace(/sighatch\d+/g, '').replace(/ sel"/g, '"').replace(/ aria-pressed="(true|false)"/g, '').replace(/<rect class="selbox"[^>]*>/g, '') +
     JSON.stringify([rx(T).rig, rx(T).fault, rx(T).title, rx(T).story]) + JSON.stringify(T.saved());
   const ways = [['x', name => T.click(name)], ['outside', () => outside(T)], ['Escape', () => escape(T)]];
   function closes(name, openIt, isOpen) {
@@ -166,6 +167,13 @@ SAMPLE.forEach(id => {
   ['job', 'check'].forEach(k => closes('rx-sheet-close', () => T.click('rx-sheet', { k }),
     () => new RegExp('class="bm-panel bm-p-' + k + ' open" id="rx-' + k + '" data-dismissible="rx-sheet-close" role="dialog"').test(T.html())));
   closes('rx-unpick', () => { T.click('rx-sel', { s: 'p1' }); T.input('rx-label', 'Typed'); }, () => /class="fit-sheet bm-block-sheet rx-part-sheet" data-dismissible="rx-unpick"/.test(T.html()));
+  // Left open and walked away from by Back: closed, and not open again on the next visit. The remix stays.
+  T.click('rx-sel', { s: 'p1' }); T.input('rx-label', 'Typed');
+  T.hash('make'); T.hash('remix');
+  T.expect(!/data-dismissible/.test(T.html()) && rx(T).sel === -1 && rx(T).lab === null && !!rx(T).rig, 'a part sheet left open by Back is closed on the next visit, the typed name with it');
+  T.click('rx-sheet', { k: 'job' });
+  T.hash('make'); T.hash('remix');
+  T.expect(!/data-dismissible/.test(T.html()) && rx(T).sheet === '' && !!rx(T).rig, 'a drawer left open by Back is closed on the next visit');
   T.click('rx-sheet', { k: '<b>' });
   T.expect(!/data-dismissible/.test(T.html()), 'an unknown sheet opens nothing');
   T.click('rx-sel', { s: 'm0' }); T.click('rx-sel', { s: 'p999' }); T.click('rx-sel', { s: '__proto__' });
@@ -193,6 +201,30 @@ SAMPLE.forEach(id => {
   T.expect(T.saved().x.remix.drafts.filter(x => x.title === 'Lamps, another way').length === 1, 'saving the same remix again replaces its draft');
   for (let i = 0; i < 9; i++) { T.input('rx-title', 'Take ' + i); T.click('rx-save'); }
   T.expect(T.saved().x.remix.drafts.length === 6, 'at most six drafts are kept');
+
+  /* ---------- nothing typed is thrown away unasked ---------- */
+  T.input('rx-story', 'My own words');
+  T.click('rx-draft');
+  T.expect(rx(T).story === 'My own words' && /Replace what you wrote\?/.test(T.html()) && /data-dismissible="rx-ask-close"/.test(T.html()), 'drafting over a typed complaint asks first');
+  T.click('rx-ask-close');
+  T.expect(rx(T).story === 'My own words' && !/data-dismissible/.test(T.html()), 'closing the question keeps the typed complaint');
+  T.click('rx-draft'); T.click('rx-draft-yes');
+  T.expect(rx(T).story !== 'My own words' && rx(T).story.length >= 10 && !/data-dismissible/.test(T.html()), 'Replace it drafts the complaint');
+  T.click('rx-draft');
+  T.expect(!/Replace what you wrote\?/.test(T.html()), 'a draft left untouched is drafted again without a question');
+  const drafted = rx(T).story;
+  T.click('rx-reset');
+  T.expect(!!rx(T).rig && /Leave this remix\?/.test(T.html()), 'Another job asks before it drops unsaved changes');
+  T.sane('remix leave asked');
+  T.click('rx-ask-close');
+  T.expect(!!rx(T).rig && rx(T).story === drafted && !/data-dismissible/.test(T.html()), 'closing the question leaves the remix as it was');
+  T.click('rx-leave-yes');
+  T.expect(!!rx(T).rig, 'the answer does nothing when the question is not open');
+  T.click('rx-reset'); T.click('rx-leave-save');
+  T.expect(!rx(T).rig && T.saved().x.remix.drafts[0].story === drafted, 'Save draft and go keeps it as a draft, then goes');
+  T.click('rx-open', { i: 0 });
+  T.click('rx-reset');
+  T.expect(!rx(T).rig, 'a draft opened and not changed is left without a question');
 }
 
 /* ---------- a switch's starting position ---------- */

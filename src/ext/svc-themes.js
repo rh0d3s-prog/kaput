@@ -50,7 +50,8 @@ function thShopOfSet(setId) {
 function thShopFor() {
   var sc = String(app.screen || ''), g = null, id = '';
   if (sc.indexOf('shop-') === 0) id = sc.slice(5);
-  else if (sc.indexOf('jobs-') === 0) id = thShopOfSet(sc.slice(5));
+  // The Academy belongs to no shop: #jobs-academy is another address of #academy (src/ext/tutor.js) and takes no look.
+  else if (sc.indexOf('jobs-') === 0) id = typeof ACAD_SET === 'string' && sc.slice(5) === ACAD_SET ? '' : thShopOfSet(sc.slice(5));
   else if (sc === 'sigplay' || sc === 'treeplay') {
     g = sc === 'sigplay' ? app.sig : app.tree;
     if (g && g.src && g.src.kind === 'job' && g.src.set !== ACAD_SET) id = thShopOfSet(g.src.set);

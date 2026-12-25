@@ -3,7 +3,8 @@
    one in-memory store keyed by path, collection listeners fed after each write, and several viewers on one store.
    Covers: no database (Play a code still works), sharing a scenario from Make, browsing, search, filters, every sort,
    paging, the details sheet, playing to Proven and the play record, votes, Your jobs and Unpublish, moderation, a
-   hostile shelf, bad codes, the 12-job cap, a slow store, a refused write and a deep system. Build first. */
+   hostile shelf, bad codes, the 12-job cap, a slow store, a refused write, a play sent again after a busy store, a
+   full play record and a deep system. Build first. */
 'use strict';
 const vm = require('vm');
 const { boot } = require('./harness.js');
@@ -82,7 +83,7 @@ function aggregates(cloud) {
     for (const k of Object.keys(r)) {
       const e = r[k]; if (!e || typeof e !== 'object' || k.split('/')[0] === p.slice(6)) continue;   // a maker's own plays do not count
       const a = agg[k] = agg[k] || { plays: 0, up: 0, down: 0, trend: 0, proven: 0 };
-      a.plays++; if (e.v === 1) a.up++; if (e.v === -1) a.down++; if (e.at >= Date.now() - 7 * DAY) a.trend++; if (e.p === 1) a.proven++;
+      a.plays++; if (e.v === 1) a.up++; if (e.v === -1) a.down++; if (e.at >= Date.now() - 7 * DAY && e.at <= Date.now() + DAY) a.trend++; if (e.p === 1) a.proven++;
     }
   }
   return k => agg[k] || { plays: 0, up: 0, down: 0, trend: 0, proven: 0 };
@@ -174,6 +175,59 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
     V.expect(/Too many changes at once/.test(toastText(V)), 'a refused write says so in a short toast');
     browse(V);
     V.expect(/No player boards yet/.test(V.html()), 'and the refused job is not shown as shared');
+  }
+
+  /* ---------- a finished play the store will not take: kept and sent again when it was only busy (plyPut) ---------- */
+  {
+    const cloud = makeCloud(), key = 'u_mia/retry001', last = () => cloud.clients[cloud.clients.length - 1];
+    cloud.put('shelf/u_mia', { v: 1, jobs: [{ id: 'retry001', code: codeOf(11), title: 'Mia motor', story: 'It hums and then it stops.', skin: 'electric', par: 3, rating: 1200, at: NOW - DAY }] });
+    const prove = async U => { browse(U, 'fresh'); U.click('ply-play', { key }); const v = solve(U); await flush(); return v; };
+    const thumbs = U => /data-act="ply-vote" data-key="u_mia\/retry001" data-v="1"/.test(U.html());
+    // Busy once, then fine: the play is not thrown away, and the second try lands it.
+    const R = await viewer(cloud, 'u_once', { failWrites: 'resource_exhausted', failN: 1 }), cR = last();
+    R.expect(await prove(R) === 'proven', 'busy once: the board is proven');
+    R.expect(cR.writes === 1 && !cloud.get('plays/u_once') && /Too many changes at once/.test(toastText(R)), 'busy once: the first write is refused, and a toast says so');
+    R.expect(thumbs(R), 'busy once: the result is kept on this page meanwhile (the thumbs are shown)');
+    R.runTimers();
+    await flush();
+    const pr = (cloud.get('plays/u_once') || { r: {} }).r[key];
+    R.expect(cR.writes === 2 && !!pr && pr.s === 1 && pr.p === 1 && pr.st >= 1 && pr.pa > 0, 'busy once: sent again a moment later, the play is on record: solved, proven, its stars');
+    R.expect(thumbs(R), 'busy once: and its thumbs are still shown');
+    R.sane('result after a play was sent again');
+    R.runTimers();
+    await flush();
+    R.expect(cR.writes === 2, 'busy once: once it is on record nothing more is sent');
+    // Busy every time: sent three times in all (PLY_RETRIES is 2), then given up.
+    const Z = await viewer(cloud, 'u_always', { failWrites: 'resource_exhausted' }), cZ = last();
+    Z.expect(await prove(Z) === 'proven', 'always busy: the board is proven');
+    for (let i = 0; i < 5; i++) { Z.runTimers(); await flush(); }
+    Z.expect(cZ.writes === 3 && !cloud.get('plays/u_always'), 'always busy: sent again twice, then no more (' + cZ.writes + ' writes)');
+    Z.sane('result after a play was given up');
+    // Not allowed to write here: that does not pass by itself, so it is said once and not sent again.
+    const N = await viewer(cloud, 'u_never', { failWrites: 'invalid_argument' }), cN = last();
+    N.expect(await prove(N) === 'proven', 'not allowed: the board is proven');
+    N.expect(/The shared list did not take that change/.test(toastText(N)), 'not allowed: a toast says the list did not take the change');
+    for (let i = 0; i < 3; i++) { N.runTimers(); await flush(); }
+    N.expect(cN.writes === 1 && !cloud.get('plays/u_never'), 'not allowed: the write is not sent again (' + cN.writes + ' write)');
+  }
+
+  /* ---------- a full play record: the newest 300 are written, and the play just made is never the one left out ---------- */
+  {
+    const cloud = makeCloud(), key = 'u_mia/cap00001', HOUR = 3600e3, r = {};
+    cloud.put('shelf/u_mia', { v: 1, jobs: [{ id: 'cap00001', code: codeOf(11), title: 'Mia motor', story: 'It hums and then it stops.', skin: 'electric', par: 3, rating: 1200, at: NOW - DAY }] });
+    // 300 plays on record, each stamped ahead of this clock, as they read after a device's clock is set back.
+    for (let i = 0; i < 300; i++) r['u_old/old' + String(i).padStart(5, '0')] = { s: 1, p: 1, t: 4, st: 2, v: 0, at: NOW + HOUR + i * 1000 };
+    cloud.put('plays/u_full', { v: 1, r });
+    const F = await viewer(cloud, 'u_full');
+    browse(F, 'fresh');
+    F.click('ply-play', { key });
+    F.expect(solve(F) === 'proven', 'full record: one more board is proven');
+    await flush();
+    const out = (cloud.get('plays/u_full') || { r: {} }).r, n = Object.keys(out).length;
+    F.expect(n === 300, 'full record: a play record keeps at most 300 entries (' + n + ')');
+    F.expect(!!out[key] && out[key].s === 1 && out[key].p === 1 && out[key].pa > 0, 'full record: the play just made is among them, though this clock is behind every other play');
+    F.expect(!('u_old/old00000' in out) && 'u_old/old00001' in out && 'u_old/old00299' in out, 'full record: the oldest play made room for it, and only that one');
+    F.expect(/data-act="ply-vote" data-key="u_mia\/cap00001" data-v="1"/.test(F.html()), 'full record: and the result shows its thumbs');
   }
 
   /* ---------- sharing a scenario written in Make ---------- */
@@ -524,6 +578,5 @@ const codeOf = seed => S.encode2(S.generate2(seed, 1));
   B.expect(app(B).screen === 'treeplay', 'and another player can open it');
   B.click('tree-leave');
 
-  B.expect(Object.keys(cloud.get('plays/u_bob').r).length <= 300, 'a play record keeps at most 300 entries');
-  B.done('players');
+  B.done('players');   // the cap of 300 plays a record is tested above, on a full record
 })().catch(e => { console.log('  FAIL: threw ' + (e && e.stack)); process.exit(1); });

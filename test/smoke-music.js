@@ -75,6 +75,8 @@ T.expect(track() === 'cooking', 'Cooking plays its own track');
 const cookEl = mus().el;
 T.click('go', { to: 'settings' });
 T.expect(track() === 'cooking' && mus().el === cookEl, 'a screen with no shop keeps the track playing, got ' + track());
+T.input('music-vol', '0'); T.input('music-vol', '50');
+T.expect(track() === 'cooking', 'and the slider to 0 and back does not swap it for the main theme, got ' + track());
 T.click('go', { to: 'home' });
 T.expect(track() === 'main', 'back home with no shop picked is the main theme again');
 T.click('go', { to: 'sprint' }); T.click('go', { to: 'settings' });
@@ -97,6 +99,11 @@ mus().el.fire('error');
 T.expect(track() === 'main', 'a track that will not load gives way to the main theme, got ' + track());
 T.click('go', { to: 'home' }); T.click('go', { to: 'shop-hvac' });
 T.expect(track() === 'main', 'and is not asked for again');
+// Coming back to the tab asks once more (the failure may have been a moment without signal); a file still missing fails again.
+T.handlers.visibilitychange({});
+T.expect(track() === 'hvac', 'coming back to the tab asks for the track once more, got ' + track());
+mus().el.fire('error');
+T.expect(track() === 'main', 'and a file still missing gives way to the main theme again, got ' + track());
 S.__mus().bad.main = 1; S.__hide(false);
 T.expect(track() === '', 'with the main theme missing too, the game is silent');
 delete S.__mus().bad.main; S.__hide(false);
@@ -144,6 +151,22 @@ S.__hide(false);
 T.expect(track() === 'bikes' && mus().el !== bikes, 'the tab back starts the track again');
 mus().el.fire('loadedmetadata');
 T.expect(mus().el.currentTime === 42, 'and resumes where it left off, got ' + mus().el.currentTime);
+// Let go before it has loaded (currentTime still 0): the saved place is kept for the next visit.
+S.__hide(true); S.__hide(false);
+S.__hide(true);
+T.expect(mus().pos.bikes === 42, 'a track let go before it loaded keeps its saved place, got ' + mus().pos.bikes);
+S.__hide(false);
+mus().el.fire('loadedmetadata');
+T.expect(mus().el.currentTime === 42, 'and still resumes there, got ' + mus().el.currentTime);
+// Hidden while the last track is still fading out: that one stops at once too (timers are slowed behind a tab).
+settle();
+T.click('go', { to: 'shop-cooking' }); settle();
+T.click('go', { to: 'shop-bikes' });
+T.expect(track() === 'bikes' && mus().out.length === 1 && live().length === 2, 'a change of track leaves the old one fading out for a moment, got ' + mus().out.length + ' fading, ' + live().length + ' playing');
+S.__hide(true);
+T.expect(live().length === 0 && mus().out.length === 0, 'a tab hidden during that fade stops both at once, got ' + live().length + ' playing, ' + mus().out.length + ' fading');
+S.__hide(false);
+T.expect(track() === 'bikes' && live().length === 1, 'and the tab back plays one track again, got ' + live().length);
 
 // A refused play (no tap yet) is retried on the next tap.
 mus().el.paused = true;

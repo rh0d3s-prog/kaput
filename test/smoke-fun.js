@@ -79,6 +79,21 @@ const got = T => T.saved().x.ach.got;
   U.expect(U.saved().x.fun.title === '' && U.sandbox.__f.title() === '', 'Wear none takes it off');
 }
 
+// ---- the longest run keeps a forgiven day after the streak has ended; a medal with no tiers is held once ----
+{
+  const d = {};
+  for (let i = 2; i <= 14; i++) if (i !== 8) d[keyBack(i)] = { j: 1 };          // six days, one missed, six days, then two missed
+  const T = boot({ hash: '#you', store: store({ shift: { pts: 120, seeded: 1, days: d, seen: 999 } }), ext: EXT });
+  T.expect(T.sandbox.__f.bestDays() === 12, 'a run that used its forgiven day is still 12 long after it ends: ' + T.sandbox.__f.bestDays());
+  const d2 = {};
+  for (let i = 2; i <= 14; i++) if (i !== 8 && i !== 9) d2[keyBack(i)] = { j: 1 };  // two days missed in the middle: two runs
+  const V = boot({ hash: '#you', store: store({ shift: { pts: 110, seeded: 1, days: d2, seen: 999 } }), ext: EXT });
+  V.expect(V.sandbox.__f.bestDays() === 6, 'two missed days are not forgiven: ' + V.sandbox.__f.bestDays());
+  const U = boot({ hash: '#achievements', store: store({ ach: { got: { 'came-back': { t: 3, at: 1 } } } }), ext: EXT });
+  U.expect(U.sandbox.__f.store().got['came-back'].t === 1 && /class="ach-count">1 of /.test(U.html()), 'a medal with no tiers counts once, whatever the save says');
+  U.sane('achievements, a one-tier medal saved as gold');
+}
+
 // ---- damaged and hostile saved data ----
 {
   for (const fun of [null, 7, 'x', [], { title: '<script>alert(1)</script>' }, { title: '__proto__' }, { title: 'x'.repeat(5000) }, { title: { a: 1 } }, { title: 'regular-hours' }]) {
@@ -179,6 +194,36 @@ const got = T => T.saved().x.ach.got;
   T.expect(F.kit().paint !== 'gold', 'a paint not yet earned cannot be picked');
   T.click('ms-paint-pick', { id: 'teal' });
   T.expect(F.kit().paint === 'teal' && /class="ms-wall"[^>]*style="fill:#7CCFC4"/.test(T.html()), 'Teal goes on the wall');
+}
+// ---- the title sheet in pages: more medals than one page holds ----
+{
+  const held = {};
+  ['called-it', 'on-par', 'spring', 'fair-bill', 'no-comebacks', 'no-cannon', 'good-ear', 'reader', 'manual', 'came-back', 'lucky-read'].forEach(id => { held[id] = { t: 1, at: 1 }; });
+  const T = boot({ hash: '#achievements', store: store({ ach: { got: held } }), ext: EXT + 'window.__app = app; window.__draw = render;' });
+  const F = T.sandbox.__f, A = T.sandbox.__app, all = F.titles().length;
+  const picks = () => [...T.html().matchAll(/class="fun-pick[^"]*" data-act="fun-title-pick" data-id="([^"]+)"/g)].map(m => m[1]);
+  const chip = n => T.html().includes('<span class="chip">' + n + ' of 2</span>');
+  T.expect(all > 8 && all <= 16, 'more titles than one page of eight, and no more than two pages: ' + all);
+  T.click('fun-title');
+  const p1 = picks();
+  T.expect(p1.length === 8 && chip(1), 'the first page holds eight titles and says 1 of 2: ' + p1.length);
+  T.expect(/data-act="fun-title-page" data-d="-1" disabled>Previous</.test(T.html()) && /data-act="fun-title-page" data-d="1">Next</.test(T.html()), 'on the first page Previous is off and Next is on');
+  T.sane('title sheet, page 1 of 2');
+  T.click('fun-title-page', { d: 1 });
+  const p2 = picks();
+  T.expect(p2.length === all - 8 && chip(2) && p2.every(id => p1.indexOf(id) < 0), 'Next shows the rest: ' + p2.join(','));
+  T.expect(/data-act="fun-title-page" data-d="-1">Previous</.test(T.html()) && /data-act="fun-title-page" data-d="1" disabled>Next</.test(T.html()), 'on the last page Next is off and Previous is on');
+  T.sane('title sheet, page 2 of 2');
+  T.click('fun-title-page', { d: 1 });
+  T.expect(chip(2) && A.funTitlePg === 1 && picks().join(',') === p2.join(','), 'Next on the last page stays there');
+  T.click('fun-title-page', { d: -1 }); T.click('fun-title-page', { d: -1 }); T.click('fun-title-page', { d: -1 });
+  T.expect(chip(1) && A.funTitlePg === 0 && picks().join(',') === p1.join(','), 'Previous goes back and stops at the first page');
+  A.funTitlePg = 99; T.sandbox.__draw();
+  T.expect(chip(2) && picks().join(',') === p2.join(','), 'a page number past the end draws the last page');
+  T.click('fun-title-page', { d: -1 });
+  T.expect(chip(1) && A.funTitlePg === 0, 'and a step from there is taken from the page on the screen');
+  T.click('fun-title-page', { d: 1 }); T.click('fun-title-pick', { id: p2[0] });
+  T.expect(T.saved().x.fun.title === p2[0] && F.title() !== '', 'a title on the second page can be worn');
 }
 boot({}).done('fun');
 

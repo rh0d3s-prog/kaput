@@ -27,9 +27,15 @@ function kpFirst() {
   if (app.keep !== undefined) return;
   app.keep = 0;
   try {
-    if (KP_FORCE === 'off' || app.wb || app.walk || app.shopPick || app.plDay || app.shpWalk || (typeof walkWants === 'function' && walkWants())) return;
+    if (KP_FORCE === 'off') return;
+    // Something else is up (Welcome back, the look around, a picker): not decided yet, look again on the next draw.
+    if (app.wb || app.walk || app.shopPick || app.plDay || app.shpWalk || (typeof walkWants === 'function' && walkWants())) { app.keep = undefined; return; }
     var n = kpCount(), d = kpData(), now = Date.now();
     if (n < KP_MIN) { app.keep = undefined; return; }             // not yet: look again on the next draw
+    // A stamp well after now, or a count above the real one (a damaged or imported save, a clock that was set ahead),
+    // is not a showing: read as not valid, or the sheet would never come back.
+    if (d.at > now + 864e5) d.at = 0;
+    if (d.n > n) d.n = 0;
     if (d.at && !(now - d.at >= KP_DAYS * 864e5 && n - d.n >= KP_MORE)) return;
     app.keep = n;
     save.x.keep = { at: now, n: n };
@@ -53,7 +59,9 @@ ACT['kp-copy'] = function () {
   if (!app.keep) return;
   app.keep = 0; kpPersist();
   render();
-  copyText(progressCode(), 'Progress code copied. Paste it somewhere safe.');
+  var code = typeof progressCodeSafe === 'function' ? progressCodeSafe() : progressCode();
+  if (!code) { toast('Your progress is too large to fit in a code.'); return; }
+  copyText(code, 'Progress code copied. Paste it somewhere safe.');
 };
 ACT['kp-home'] = function () {
   if (!app.keep) return;
@@ -61,7 +69,10 @@ ACT['kp-home'] = function () {
   render();
   if (typeof ACT['inst-open'] === 'function') ACT['inst-open'](null);
 };
+// Left open and walked away from (Back, the hash, a tab): it is closed, not waiting on the next visit to Play.
+var kpDrawn = false;
+AFTER_RENDER.push(function () { if (!kpDrawn && app.keep) app.keep = 0; kpDrawn = false; });
 (function () {
   var home = SCREENS.home;
-  SCREENS.home = function () { var h = home(); kpFirst(); return h + kpSheet(); };
+  SCREENS.home = function () { kpDrawn = true; var h = home(); kpFirst(); return h + kpSheet(); };
 })();

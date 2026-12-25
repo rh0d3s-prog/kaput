@@ -84,7 +84,7 @@ const strip = U => (/<div class="shp-strip"[\s\S]*?<\/div>/.exec(U.html()) || ['
   T.expect(rec && rec.stars >= 1 && rec.verdict === 'proven', 'the first finish is saved for the day');
   T.expect(W.leave(app(T).sig) === 'shop-plumbing', 'Leave goes back to the shop');
   T.click('sig-leave');
-  T.expect(/<span class="stars">/.test(strip(T)), 'the tile shows today’s stars');
+  T.expect(/<span class="stars" role="img" aria-label="[1-3] of 3 stars">/.test(strip(T)), 'the tile shows today’s stars, with the count in words');
   T.click('shp-day', { shop: 'plumbing' });
   T.expect(app(T).sig.src.practice === true && /practice/.test(T.html()), 'a second go the same day is practice');
   T.sane('shop daily, practice');
@@ -94,6 +94,27 @@ const strip = U => (/<div class="shp-strip"[\s\S]*?<\/div>/.exec(U.html()) || ['
   const bd = B.sandbox.__w.data();
   B.expect(bd.plumbing['2026-12-01'].stars === 3 && bd.plumbing['2026-12-01'].verdict === 'failed' && !bd.nope && !bd.garden && !bd.plumbing.bad, 'saved days are read defensively');
   B.sane('shop page, odd save');
+  // a streak longer than a month is counted in full
+  const run = {}, dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  for (let i = 0; i < 35; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); run[dk(d)] = { stars: 2, total: 4, par: 3, verdict: 'proven' }; }
+  const L = boot({ hash: '#shop-plumbing', ext: EXT, store: { 'kaput.v1': JSON.stringify({ x: { shpday: { plumbing: run } } }) } });
+  L.expect(Object.keys(L.sandbox.__w.data().plumbing).length === 35 && /· 35 days/.test(strip(L)), 'a 35 day streak reads 35 days on the tile');
+  // today's one try spent without a fix ends the run: the tile shows today's result and no days in a row
+  const lost = {}, at = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return dk(d); };
+  for (let i = 1; i <= 5; i++) lost[at(-i)] = { stars: 2, total: 4, par: 3, verdict: 'proven' };
+  lost[today()] = { stars: 0, total: 9, par: 3, verdict: 'failed' };
+  const F = boot({ hash: '#shop-plumbing', ext: EXT, store: { 'kaput.v1': JSON.stringify({ x: { shpday: { plumbing: lost } } }) } });
+  F.expect(F.sandbox.__w.data().plumbing[today()].verdict === 'failed' && /aria-label="0 of 3 stars"/.test(strip(F)), 'a daily failed today shows on the tile as today’s result');
+  F.expect(!/· \d+ days/.test(strip(F)), 'and the five days before it are no longer a run');
+  F.sane('shop page, daily failed today');
+  // days dated after today (a damaged or imported save, a clock set back) never push today's result out
+  const later = {};
+  for (let i = 1; i <= 400; i++) later[at(i)] = { stars: 1, total: 6, par: 3, verdict: 'proven' };
+  later[today()] = { stars: 2, total: 4, par: 3, verdict: 'proven' };
+  const A = boot({ hash: '#shop-plumbing', ext: EXT, store: { 'kaput.v1': JSON.stringify({ x: { shpday: { plumbing: later } } }) } });
+  const ad = A.sandbox.__w.data().plumbing;
+  A.expect(!!ad[today()] && ad[today()].stars === 2 && Object.keys(ad).length === 400, 'with 400 days dated after today, today’s result is still read');
+  A.expect(/aria-label="2 of 3 stars"/.test(strip(A)), 'and the tile still shows today’s stars, not an unplayed daily');
 }
 
 /* ---------- walk-ins: a sheet that closes three ways, then a job ---------- */

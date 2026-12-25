@@ -184,9 +184,10 @@ function fix(T, b, p, mode) {
   }
   pick(T, 'p3'); T.click('tree-swap'); T.click('tree-swap-yes');
   T.sane('swapped');
-  T.expect(/class="stamp hunch[^"]*">Module swapped</.test(T.html()) && /the swap counts as 4 tests/.test(T.html()), 'swapping the unit that holds the fault repairs it, at the price of four tests');
+  T.expect(/class="stamp hunch[^"]*">Unit swapped</.test(T.html()) && /the swap counts as 4 tests/.test(T.html()), 'swapping the unit that holds the fault repairs it, at the price of four tests');
   const rec = T.saved().x.signal.jobs[j.id];
   T.expect(rec && rec.verdict === 'repaired' && rec.stars === 1 && rec.total === 4, 'and it is recorded as a swap, one star');
+  T.expect(hud(T).tests === rec.total, 'the count at the top agrees with the total once the swap has ended the job');
   T.expect(c.b === 2, 'the fault was two levels down, inside the unit swapped');
 }
 
@@ -219,8 +220,10 @@ function fix(T, b, p, mode) {
   T.change('tree-coach', { checked: true });
   T.sane('coach');
   T.expect(/class="sig-hyps"><b>\d+<\/b>/.test(T.html()) && /sig-cleared/.test(T.html()) && /With Coach: a healthy system reads/.test((pick(T, 'p4'), tray(T))), 'Coach shows the hypotheses left, dims what is cleared, and adds the healthy reading at measured points');
+  T.expect(/<g class="[^"]*sig-cleared[^>]*aria-label="[^"]*, (ruled out|crossed off)"/.test(T.html()), 'a dimmed part says so in its label too, not by dimming alone');
   T.click('tree-drawer', { d: 'map' });
-  T.expect(/suspects inside|cleared/.test(T.html()), 'with Coach the map says where suspects are left');
+  // Read in the map drawer only: the board behind it has the class sig-cleared on its dimmed parts.
+  T.expect(/class="sig-drawer tree-mapdrawer"[\s\S]*<span class="chip">(suspects inside|cleared)<\/span>/.test(T.html()), 'with Coach the map says where suspects are left');
   T.key('Escape');
   T.click('tree-drawer', { d: 'log' });
   T.expect(/class="log sig-log" data-dismissible="tree-drawer-close"/.test(T.html()) && /Possible causes \d+ → \d+/.test(T.html()), 'the log lists each step, and with Coach how far it cut the hypotheses');
@@ -253,6 +256,106 @@ function fix(T, b, p, mode) {
   T.key('h');
   T.expect(hud(T).tests === 5 && /class="tip">Hint: /.test(tray(T)), 'H buys a hint');
   T.sane('keys');
+}
+
+const PEEK = 'window.__peek = { tree: function () { return app.tree; }, toast: function () { return String(app.toast || ""); } };';
+
+{
+  // Keys under a panel: a letter or an arrow pressed while the manual, the map, the suspects or the fix sheet is open,
+  // or while the swap question waits, spends nothing, moves nothing and closes nothing.
+  const T = boot({ hash: '#jobs-pc', ext: PEEK }), g = () => T.sandbox.__peek.tree(), said = () => T.sandbox.__peek.toast();
+  open(T, 'pc-hot');
+  T.key('ArrowRight'); T.key('ArrowRight');
+  T.expect(g().sel === 'p1' && hud(T).tests === 0, 'a part is picked and nothing is spent yet');
+  T.click('tree-manual');
+  T.key('m'); T.key('ArrowRight');
+  T.expect(hud(T).tests === 0 && g().sel === 'p1' && /aria-label="Service manual"/.test(T.html()), 'under the manual, M and an arrow spend nothing, move nothing and leave it open');
+  T.expect(said().indexOf('Close the panel first.') >= 0, 'and the player is told why: ' + said());
+  T.click('tree-drawer', { d: 'map' });
+  T.key('s'); T.key('ArrowRight');
+  T.expect(hud(T).tests === 0 && g().sel === 'p1' && /aria-label="Map"/.test(T.html()), 'the same under the map');
+  T.click('tree-drawer', { d: 'sus' });
+  T.key('m'); T.key('ArrowRight');
+  T.expect(hud(T).tests === 0 && g().sel === 'p1' && g().drawer === 'sus', 'and under the suspects');
+  T.click('tree-drawer-close');
+  T.click('tree-sel', { s: 'p7' }); T.key('x');
+  T.expect(/class="sig-modes"/.test(fixSheet(T)), 'the fix sheet is open');
+  T.key('m'); T.key('h'); T.key('ArrowLeft');
+  T.expect(hud(T).tests === 0 && g().sel === 'p7' && g().fixing === true && /class="sig-modes"/.test(fixSheet(T)), 'under the fix sheet, M, H and an arrow spend nothing and the sheet stays on its part');
+  T.click('tree-fix-no');
+  pick(T, 'p3'); T.click('tree-swap');
+  T.expect(/data-act="tree-swap-yes"/.test(tray(T)), 'the swap question is open');
+  T.key('h'); T.key('i'); T.key('u');
+  T.expect(hud(T).tests === 0 && here(T) === 'PC' && /data-act="tree-swap-yes"/.test(tray(T)), 'while the swap question waits, H, I and U spend nothing and the question stays');
+  T.expect(said().indexOf('Answer the question first.') >= 0, 'and the player is told to answer it: ' + said());
+  T.click('tree-swap-no');
+  T.key('h');
+  T.expect(hud(T).tests === 1, 'with nothing open the keys work again');
+  T.sane('keys under panels');
+}
+
+{
+  // Keys on the result: a digit answers the customer only with nothing over the question, and N opens the next job
+  // only with nothing over the result. Played on the first PC job that asks.
+  let T = null, asked = false;
+  for (const j of pc.jobs) {
+    T = boot({ hash: '#jobs-pc', explain: 'manual', ext: PEEK });
+    const v = L.validate(j.tree, 200000), c = L.culprit(v.T), g = () => T.sandbox.__peek.tree();
+    open(T, j.id);
+    v.line.forEach(a => play(T, a));
+    fix(T, c.b, c.p, c.mode);
+    if (!T.asking()) continue;
+    asked = true;
+    T.click('tree-manual'); T.key('1');
+    T.expect(T.asking() && g().manual === true, j.id + ': a digit pressed under the manual answers nothing');
+    T.click('tree-drawer', { d: 'map' }); T.key('1');
+    T.expect(T.asking() && g().drawer === 'map', j.id + ': nor under the map');
+    T.click('tree-drawer', { d: 'log' }); T.key('1');
+    T.expect(T.asking() && g().drawer === 'log', j.id + ': nor under the bench log');
+    T.click('tree-drawer-close'); T.key('1');
+    T.expect(!T.asking() && g().job.id === j.id, j.id + ': with nothing over it, 1 answers the question');
+    T.click('tree-details'); T.key('n');
+    T.expect(g().job.id === j.id && g().details === true && /class="stamp /.test(T.html()), j.id + ': N under Details starts nothing');
+    T.click('tree-details-close');
+    T.click('tree-manual'); T.key('n');
+    T.expect(g().job.id === j.id && g().manual === true, j.id + ': nor under the manual');
+    T.click('tree-drawer', { d: 'map' }); T.key('n');
+    T.expect(g().job.id === j.id && g().drawer === 'map', j.id + ': nor under the map');
+    T.click('tree-drawer-close'); T.key('n');
+    T.expect(g().job.id !== j.id && here(T) === 'PC' && !/class="stamp /.test(T.html()), j.id + ': with nothing over the result, N opens the next job');
+    break;
+  }
+  T.expect(asked, 'a PC job asks the customer\'s question');
+}
+
+{
+  // Played twice: a worse second result takes nothing away, and Run it again is marked as a job played again.
+  const j = job('pc-restart'), v = L.validate(j.tree, 200000), c = L.culprit(v.T);
+  const T = boot({ hash: '#jobs-pc', ext: PEEK }), g = () => T.sandbox.__peek.tree();
+  open(T, j.id);
+  v.line.forEach(a => play(T, a));
+  fix(T, c.b, c.p, c.mode);
+  const first = T.saved().x.signal.jobs[j.id], log1 = (T.saved().log || []).filter(x => x && x.k === 'service');
+  T.expect(first && first.verdict === 'proven' && first.stars === 3, 'the first play is a proof with three stars');
+  T.expect(log1.length === 1 && log1[0].id === j.id && log1[0].p === 1 && log1[0].st === 3 && log1[0].co === 0, 'logged as a proof without Coach');
+  T.expect(!!((T.saved().x.train || {}).clean || {})[j.id], 'and it counts as a clean proof on the training record');
+  T.click('tree-again'); T.key('Escape');
+  T.expect(g().src.again === true && g().src.id === j.id && hud(T).tests === 0, 'Run it again starts the same job, marked as played again');
+  pick(T, 'p3'); T.click('tree-swap'); T.click('tree-swap-yes');
+  T.expect(/class="stamp hunch[^"]*">Unit swapped</.test(T.html()), 'the second play ends with the unit swapped');
+  const rec = T.saved().x.signal.jobs[j.id], log2 = (T.saved().log || []).filter(x => x && x.k === 'service');
+  T.expect(rec.verdict === 'proven' && rec.stars === 3 && rec.total === first.total, 'the proof and its three stars stay on the record: nothing earned is taken away');
+  T.expect(log2.length === 2 && log2[1].p === 0 && log2[1].st === 1, 'and the swap is logged as it went');
+
+  // With Coach on, the proof is logged as coached and is not a clean proof.
+  const C = boot({ hash: '#jobs-pc' });
+  open(C, j.id);
+  C.change('tree-coach', { checked: true });
+  v.line.forEach(a => play(C, a));
+  fix(C, c.b, c.p, c.mode);
+  const cl = (C.saved().log || []).filter(x => x && x.k === 'service');
+  C.expect(/class="stamp proven/.test(C.html()) && cl.length === 1 && cl[0].id === j.id && cl[0].p === 1 && cl[0].co === 1, 'a deep system proven with Coach on is logged as coached');
+  C.expect(!((C.saved().x.train || {}).clean || {})[j.id], 'so it is not a clean proof on the training record');
 }
 
 {

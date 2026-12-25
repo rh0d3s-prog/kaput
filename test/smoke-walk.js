@@ -13,6 +13,7 @@ T.sane('today, the look around');
 let c = card(T);
 T.expect(!!c, 'a new player gets the look around on Today');
 T.expect(/data-dismissible="walk-close"/.test(c) && /class="x-close" data-act="walk-close"/.test(c), 'it is a panel with an x');
+T.expect(/role="dialog" aria-modal="true" aria-labelledby="walk-h" tabindex="-1"/.test(c), 'it is a dialog that can take the focus by keyboard');
 T.expect(/A quick look around · 1 of 5/.test(c) && /<h2 id="walk-h">Play<\/h2>/.test(c), 'it opens on Play, step 1 of 5');
 T.expect(/data-act="walk-close">Skip/.test(c) && /data-act="walk-next">Next/.test(c), 'Skip and Next');
 T.expect(/class="walk-back"/.test(T.html()), 'the page behind is covered, so a click outside closes it');
@@ -83,5 +84,11 @@ T = boot({ starter: true, walk: true });
 T.expect(!card(T), 'the start screen comes first, without it');
 T.click('go', { to: 'home' });
 T.expect(!!card(T), 'and it starts on the first Today after it');
+// Pick a shop on the start screen: the picker the player asked for comes alone; the look around waits for it to close.
+T = boot({ starter: true, walk: true });
+T.click('start-trade');
+T.expect(!card(T) && T.html().includes('data-act="shop-set"'), 'Pick a shop opens the picker with no look around over it');
+T.click('shop-close');
+T.expect(!!card(T) && !T.html().includes('data-act="shop-set"'), 'and the look around starts once the picker is closed');
 
 T.done();

@@ -34,7 +34,9 @@ var OP_CAP = {
   fixed: ['', 'You found it. You fixed it. You got paid.']
 };
 function opData() { var d = save.x.open; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
-function opWants() { return OPEN_FORCE !== 'off' && !opData().done; }
+// A first visit only (the shell's own test for it): a save from before the opening, or one restored from a code, has
+// been played, and its player opening About gets the start screen, with "Intro" there to watch it.
+function opWants() { return OPEN_FORCE !== 'off' && !opData().done && !shellData().seen && !shellHasProgress(); }
 function opMark() { if (!opData().done) { save.x.open = { done: 1 }; persist(); } }
 function opMotion() { return typeof fxMotionOK === 'function' && fxMotionOK(); }
 function opSnd(name) { try { if (sfx && typeof sfx[name] === 'function') sfx[name](); else if (SYNTH) SYNTH.play(name); } catch (e) { /* sound is a courtesy */ } }
@@ -42,10 +44,12 @@ function opSnd(name) { try { if (sfx && typeof sfx[name] === 'function') sfx[nam
 AFTER_RENDER.push(function () { if (app.screen !== 'start' && app.open) opLeave(); });
 
 // One beat at a time. A timer moves an auto beat on, unless the player has moved it already (the token).
+// The token counts up across runs, not within one: a timer left by a run that was skipped must not act on the next.
+var opTok = 0;
 function opSet(b, quiet) {
   var o = app.open;
   if (!o) return;
-  o.b = b; o.t = (o.t | 0) + 1; o.msg = ''; o.hint = 0;
+  o.b = b; o.t = ++opTok; o.msg = ''; o.hint = 0;
   if (b === 'goal') opMark();
   var tok = o.t;
   // The page is big: on a first visit the first beat would play out before anything is painted. Start it over once
@@ -64,8 +68,27 @@ function opSet(b, quiet) {
   if (OP_MS[b] && opMotion()) opLater(tok, OP_MS[b], function () { opNext(); });
   if (!quiet) render();
 }
+// Timers still fire in a tab nobody is looking at (a link opened in the background). A beat whose timer comes due
+// while the page is hidden holds, and plays again from its start once the page is shown; the player's own beat
+// keeps what they did and only waits its time again.
 function opLater(tok, ms, fn) {
-  setTimeout(function () { if (app.open && app.open.t === tok && app.screen === 'start') fn(); }, ms);
+  setTimeout(function () {
+    if (!(app.open && app.open.t === tok && app.screen === 'start')) return;
+    var held = false;
+    try {
+      if (document.hidden && document.addEventListener) {
+        var shown = function () {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', shown);
+          if (!(app.open && app.open.t === tok && app.screen === 'start')) return;
+          if (OP_MS[app.open.b]) opSet(app.open.b); else opLater(tok, ms, fn);
+        };
+        document.addEventListener('visibilitychange', shown);
+        held = true;
+      }
+    } catch (e) { held = false; /* no document here: play on */ }
+    if (!held) fn();
+  }, ms);
 }
 function opNext() {
   var o = app.open;
@@ -112,22 +135,30 @@ function opBoard(o) {
     '<path class="op-w op-w1" d="M80 205H108"/><path class="op-w op-w2" d="M164 205H192"/><path class="op-w op-w3" d="M248 205H276"/>';
   OP_PARTS.forEach(function (name, i) {
     var x = OP_X[i];
-    h += '<g class="op-part op-p' + i + (o.hint && i === OP_FAULT ? ' op-hint' : '') + '"' + (pick ? ' data-act="op-pick" data-p="' + i + '" role="button" tabindex="0" aria-label="' + name + '"' : '') + '>' +
-      '<rect class="op-box" x="' + (x - 30) + '" y="184" width="60" height="42" rx="7"/>' + opGlyph(i, x) +
+    // The hint is a pulse (svc-opening.css). With less motion the pulse is off, so the box is drawn lit instead.
+    var hint = o.hint && i === OP_FAULT, lit = hint && !opMotion() ? ' style="stroke:var(--good);stroke-width:4"' : '';
+    h += '<g class="op-part op-p' + i + (hint ? ' op-hint' : '') + '"' + (pick ? ' data-act="op-pick" data-p="' + i + '" role="button" tabindex="0" aria-label="' + name + (hint ? '. Hint: look at this one' : '') + '"' : '') + '>' +
+      '<rect class="op-box"' + lit + ' x="' + (x - 30) + '" y="184" width="60" height="42" rx="7"/>' + opGlyph(i, x) +
       '<text class="op-lbl" x="' + x + '" y="244">' + name + '</text></g>';
   });
   // What the look found (free), then the two readings, each where it was taken.
-  h += '<g class="op-tag op-tag1"><rect x="' + (OP_X[1] - 18) + '" y="254" width="36" height="18" rx="9"/><text x="' + OP_X[1] + '" y="267">on</text></g>' +
-    '<g class="op-tag op-tag3"><rect x="' + (OP_X[3] - 22) + '" y="254" width="44" height="18" rx="9"/><text x="' + OP_X[3] + '" y="267">dark</text></g>' +
-    '<g class="op-read op-r1"><path d="M178 205V176"/><circle cx="178" cy="205" r="4"/><rect x="152" y="156" width="52" height="20" rx="5"/><text x="178" y="170">120 V</text></g>' +
-    '<g class="op-read op-r2 op-bad"><path d="M262 205V176"/><circle cx="262" cy="205" r="4"/><rect x="242" y="156" width="40" height="20" rx="5"/><text x="262" y="170">0 V</text></g>' +
+  // On the player's beat the drawing is not hidden from a screen reader (opScene): the four parts are its buttons,
+  // and these loose words stay out of it (the caption and the wrong-pick lines say them in full).
+  var hid = pick ? ' aria-hidden="true"' : '';
+  h += '<g class="op-tag op-tag1"' + hid + '><rect x="' + (OP_X[1] - 18) + '" y="254" width="36" height="18" rx="9"/><text x="' + OP_X[1] + '" y="267">on</text></g>' +
+    '<g class="op-tag op-tag3"' + hid + '><rect x="' + (OP_X[3] - 22) + '" y="254" width="44" height="18" rx="9"/><text x="' + OP_X[3] + '" y="267">dark</text></g>' +
+    '<g class="op-read op-r1"' + hid + '><path d="M178 205V176"/><circle cx="178" cy="205" r="4"/><rect x="152" y="156" width="52" height="20" rx="5"/><text x="178" y="170">120 V</text></g>' +
+    '<g class="op-read op-r2 op-bad"' + hid + '><path d="M262 205V176"/><circle cx="262" cy="205" r="4"/><rect x="242" y="156" width="40" height="20" rx="5"/><text x="262" y="170">0 V</text></g>' +
     '<path class="op-hand" d="M0 0l0 18 5-5 4 9 4-2-4-9 7 0z"/></g>';
   return h;
 }
 function opScene(o) {
-  return '<svg class="op-svg" viewBox="0 0 360 ' + (o.b === 'goal' ? '146' : '290') + '" aria-hidden="true" focusable="false">' +
+  // A picture, hidden from a screen reader, except on the player's beat: its four parts are buttons then, and a
+  // button inside a hidden drawing has no name. There the drawing is a named group and only the shop front is hidden.
+  var pick = o.b === 'you';
+  return '<svg class="op-svg" viewBox="0 0 360 ' + (o.b === 'goal' ? '146' : '290') + '" ' + (pick ? 'role="group" aria-label="The parts"' : 'aria-hidden="true"') + ' focusable="false">' +
     '<defs><filter id="op-glow" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
-    '<g class="op-front"><rect class="op-wall" x="20" y="8" width="320" height="130" rx="4"/>' +
+    '<g class="op-front"' + (pick ? ' aria-hidden="true"' : '') + '><rect class="op-wall" x="20" y="8" width="320" height="130" rx="4"/>' +
     '<path class="op-awn" d="M20 8h320v20H20z"/><path class="op-stripe" d="M40 8v20M80 8v20M120 8v20M160 8v20M200 8v20M240 8v20M280 8v20M320 8v20"/>' +
     '<text class="op-fascia" x="180" y="44">YOUR SHOP</text>' +
     '<rect class="op-win" x="34" y="52" width="170" height="82" rx="3"/><rect class="op-spill" x="34" y="52" width="170" height="82" rx="3"/>' +
@@ -153,7 +184,7 @@ function opLadder() {
 function opGoal() {
   var shops = typeof SHELL_SHOPS !== 'undefined' && SHELL_SHOPS.length ? SHELL_SHOPS.length : 19;
   return '<section class="op-goal" aria-labelledby="op-goal-h"><p class="op-eye">Your goal</p><h2 id="op-goal-h">Grow your shop</h2>' +
-    '<p class="op-line">Every job you fix pays. The pay grows your shop.</p>' + opLadder() +
+    '<p class="op-line">The jobs on a shop’s list pay. The pay grows your shop.</p>' + opLadder() +
     '<p class="op-line op-small">' + shops + ' shops to work in: cars, kitchens, computers, plumbing and more.</p>' +
     '<div class="op-go"><button class="btn tool op-big" data-act="op-play"><span aria-hidden="true">▶</span> Fix your first machine</button>' +
     '<button class="btn quiet" data-act="op-skip">Look around first</button></div>' +

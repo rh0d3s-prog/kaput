@@ -10,13 +10,15 @@ for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'sigpacks')).fi
 const T = boot();
 const rows = h => (h.match(/<tr data-tp="\d+">/g) || []).length;
 // The flat job with the most test points, and one with modules.
-let big = null, mod = null;
+let big = null, mod = null, sen = null;
 for (const s of SC.sets()) for (const jb of s.jobs) {
   if (SC.isTreeJob(jb) || s.id === 'academy') continue;
   const v = S.validate(jb.rig, 200000); if (!v.ok) continue;
   const n = S.expected(v.C).points.length;
   if (!big || n > big.n) big = { s, jb, n, C: v.C };
-  if (!mod && (jb.rig.modules || []).length) mod = { s, jb, C: v.C };
+  if ((jb.rig.modules || []).length && (!mod || (mod.jb.rig.modules.length < 2 && jb.rig.modules.length > 1))) mod = { s, jb, C: v.C };
+  const ns = v.C.senses ? (S.expected(v.C).sensePoints || []).length : 0;
+  if (ns > 8 && (!sen || ns > sen.n)) sen = { s, jb, n: ns, C: v.C };
 }
 T.expect(big.n > 8, 'a job with more than eight test points to page (' + big.jb.id + ', ' + big.n + ')');
 
@@ -51,15 +53,42 @@ T.click('sig-back'); T.click('sig-leave');
 if (mod) {
   open(mod); T.click('man-tab', { tab: 'blocks' });
   T.expect(/Block diagram/.test(T.html()), 'a job with modules has a Blocks page');
-  T.click('sig-manual');
-  const p0 = mod.jb.rig.parts.findIndex(p => p.t !== 'supply');
-  T.click('man-tab', { tab: 'overview' }); T.click('sig-manual');
-  T.click('sig-sel', { s: 'p0' });
-  if (/data-tab="tp">Open the test point table/.test(T.html())) {
-    T.click('sig-manual', { tab: 'tp' });
-    T.expect(/data-tab="tp" aria-pressed="true"/.test(T.html()), 'Open the test point table opens that page');
+  // More than one module: a chip each and one block at a time.
+  const nMod = mod.jb.rig.modules.length;
+  if (nMod > 1) {
+    let hb = T.html();
+    T.expect((hb.match(/data-act="man-block"/g) || []).length === nMod && (hb.match(/class="sig-block"/g) || []).length === 1, 'blocks: a chip per module and one block (' + nMod + ' modules)');
+    T.click('man-block', { i: nMod - 1 }); hb = T.html();
+    T.expect(new RegExp('data-act="man-block" data-i="' + (nMod - 1) + '" aria-pressed="true"').test(hb) && (hb.match(/class="sig-block"/g) || []).length === 1, 'a chip opens its block');
+    ['x', -1, 1.5, 999].forEach(i => T.click('man-block', { i }));
+    T.expect((T.html().match(/class="sig-block"/g) || []).length === 1, 'junk block numbers are ignored');
+    T.sane('manual blocks');
   }
+  // About this part, with Coach off and the manual shut, offers the test point table; its button opens the manual there.
+  const manOpen = () => /aria-label="Service manual"/.test(T.html());
+  T.click('man-tab', { tab: 'overview' });
+  if (manOpen()) T.click('sig-manual');
+  if (/id="sig-coach" checked/.test(T.html())) T.change('sig-coach', { checked: false });
+  const p0 = mod.jb.rig.parts.findIndex((p, i) => p.t !== 'supply' && T.html().includes('data-s="p' + i + '"'));
+  T.expect(p0 >= 0, 'a part on the board to read about');
+  T.click('sig-sel', { s: 'p' + p0 }); T.click('sig-info');
+  T.expect(!manOpen() && /data-act="sig-manual" data-tab="tp">Open the test point table/.test(T.html()), 'About this part, with the manual shut, offers the test point table');
+  T.click('sig-manual', { tab: 'tp' });
+  T.expect(manOpen() && /data-tab="tp" aria-pressed="true"/.test(T.html()) && !/data-tab="overview" aria-pressed="true"/.test(T.html()), 'Open the test point table opens that page, not the one last open');
   T.sane('manual from a part ' + p0);
+}
+// The sense table comes in pages too, eight rows at a time.
+if (sen) {
+  open(sen); T.click('man-tab', { tab: 'senses' });
+  const srows = h => (h.match(/<tr data-sp="\d+">/g) || []).length, next = /data-act="man-sp" data-p="(\d+)">Next/;
+  let hs = T.html(), seenS = srows(hs), guardS = 0;
+  T.expect(seenS === 8 && new RegExp('Rows 1 to 8 of ' + sen.n).test(hs), 'senses: eight rows to a page (' + sen.jb.id + ', ' + sen.n + ')');
+  while (next.test(T.html()) && guardS++ < 10) { T.click('man-sp', { p: Number(next.exec(T.html())[1]) }); seenS += srows(T.html()); }
+  T.expect(seenS === sen.n, 'paging through shows every sense point once (' + seenS + ' of ' + sen.n + ')');
+  ['x', -1, 1.5, 999].forEach(p => T.click('man-sp', { p }));
+  T.expect(srows(T.html()) > 0, 'junk sense pages are ignored');
+  T.sane('manual senses');
+  T.click('sig-manual');
 }
 // The briefing comes in two pages: the job, then what is on the bench.
 {

@@ -292,10 +292,12 @@
     VOICES[name] = fn;
   }
   // play(name) for a game sound, play(name, code) for a voice driven by a reading. Returns the length in seconds,
-  // or 0 when nothing played (sound off, no audio here, unknown voice).
+  // or 0 when nothing played (sound off, no audio here, unknown voice, a hidden page).
   function play(name, code) {
     var v = VOICES[name];
     if (!v || !gateFn()) return 0;
+    // A hidden page plays nothing: a timer that fires behind another tab must not wake the suspended context.
+    try { if (typeof document !== 'undefined' && document.hidden) return 0; } catch (e) { /* no document here */ }
     var c = audio();
     if (!c) return 0;
     try {

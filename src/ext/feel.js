@@ -13,7 +13,7 @@
    How it plugs in
    - The boards (src/ext/signal-board.js, tree.js) give every part and wire its column as `--fx-i`.
    - An AFTER_RENDER hook adds one class to the app's root for one draw: fx-in (the first draw of a job with its board in sight), fx-win (proven),
-     fx-hunch (fixed, not proven), fx-bust (lost), fx-no (a wrong fix that did not end the job). src/ext/feel.css
+     fx-hunch (fixed, not proven), fx-bust (lost), fx-no (a wrong fix that did not end the job, or a false alarm, which does). src/ext/feel.css
      hangs every animation off those classes, behind prefers-reduced-motion. The next draw drops the class, so a
      redraw never replays a motion.
    - Sound: each shop has a sound family (src/synth.js, FAMILY). A job's board opens with the family's sting; a proven
@@ -63,9 +63,13 @@ function fxMoment(g) {
   // A job met already finished (reopened on its result) plays nothing.
   if (!f.seen) { f.seen = 1; f.wrong = G.wrong | 0; f.end = G.solved || G.failed ? 1 : 0; f.rip = f.end; if (!f.end) fxSting(g); }
   // The ripple waits until the board is in sight: a job opens with its briefing over the board.
-  if (!f.rip && !G.solved && !G.failed && g.drawer !== 'brief') { f.rip = 1; return 'in'; }
+  // A bench picked up where it was left (src/ext/svc-resume.js) arrives with its old wrong fixes already made: they
+  // are counted here as seen, so the next draw does not play one of them as new.
+  if (!f.rip && !G.solved && !G.failed && g.drawer !== 'brief') { f.rip = 1; f.wrong = G.wrong | 0; return 'in'; }
   if ((G.solved || G.failed) && !f.end) {
-    var kind = G.solved ? (G.verdict === 'proven' || G.verdict === 'cleared' ? 'win' : 'hunch') : 'bust';
+    // A false alarm closes the job, but it is a wrong fix (charged, a good part replaced): it gets the wrong-fix
+    // moment, never the stamp and confetti of a fix.
+    var kind = G.solved ? (G.verdict === 'proven' || G.verdict === 'cleared' ? 'win' : G.verdict === 'false-alarm' ? 'no' : 'hunch') : 'bust';
     if (fxHidden(g)) {
       // The customer's question opens with the verdict already in sight: the big moment (src/ext/svc-impact.js)
       // lands now, and the board's own motion follows when the question closes. A pending comeback shows nothing yet.
@@ -74,7 +78,8 @@ function fxMoment(g) {
       if (!pend && !f.big && typeof fxBigMoment === 'function') { f.big = 1; fxBigMoment(kind, g); f.bigStars = typeof fxbStars === 'function' ? fxbStars() : 3; fxBuzz(FX_BUZZ[kind]); }
       return '';
     }
-    f.end = 1; m = kind;
+    // A closing wrong fix that already landed over the customer's question is not played a second time.
+    f.end = 1; m = kind === 'no' && f.big ? '' : kind;
   }
   else if (!G.solved && !G.failed && (G.wrong | 0) > (f.wrong | 0)) m = 'no';
   f.wrong = G.wrong | 0;
@@ -101,16 +106,30 @@ AFTER_RENDER.push(function () {
 });
 // A proven job sounds like its shop. Anything else that plays the fanfare (a right answer to the customer's
 // question, off the bench) keeps the plain one.
-var fxPlainProven = sfx.proven;
+// The shop's win is the verdict's own sound: only for a job that was proven (or an inspection cleared with proof),
+// and once per job (g.fx.won), so the customer's question answered right on the same bench gets the plain one.
+var fxPlainProven = sfx.proven, fxPlainHunch = sfx.hunch;
 sfx.proven = function () {
-  var fam = fxFamily(), g = fxGame();
-  return (fam && g && g.G && g.G.solved && sfx.voice('win-' + fam)) || fxPlainProven();
+  var fam = fxFamily(), g = fxGame(), G = g && g.G, f = g && g.fx && typeof g.fx === 'object' ? g.fx : null;
+  var own = !!(fam && G && G.solved && (G.verdict === 'proven' || G.verdict === 'cleared') && !(f && f.won));
+  if (f && G && G.solved) f.won = 1;
+  return (own && sfx.voice('win-' + fam)) || fxPlainProven();
+};
+// The sound follows the moment (fxMoment): the benches play the not-proven chord for every solved job that is not
+// 'proven'. An inspection cleared with proof is a win and sounds like one; a false alarm is a wrong fix, and its
+// buzzer comes from the bench with the toast, so the chord of a fix that worked stays out of it.
+sfx.hunch = function () {
+  var g = fxGame(), v = g && g.G && g.G.solved ? g.G.verdict : '';
+  return v === 'cleared' ? sfx.proven() : v === 'false-alarm' ? 0 : fxPlainHunch();
 };
 
 /* ---------- Settings, Play: Motion ---------- */
 function fxSettingHTML() {
-  var less = fxLess(), opts = [['full', 'Full'], ['less', 'Less']];
-  return '<div class="set-row"><div><b>Motion</b><p class="muted">Less stops parts moving and the short buzz on a phone.</p></div>' +
+  var less = fxLess(), opts = [['full', 'Full'], ['less', 'Less']], dev = false;
+  // A device that asks for less motion has already stopped the moving (the stylesheets sit behind that); the switch
+  // still decides the buzz, and the row says so.
+  try { dev = typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { dev = false; }
+  return '<div class="set-row"><div><b>Motion</b><p class="muted">' + (dev ? 'This device keeps parts still. Less also stops the short buzz on a phone.' : 'Less stops parts moving and the short buzz on a phone.') + '</p></div>' +
     '<span class="ic-set" role="group" aria-label="Motion">' + opts.map(function (o) {
       var on = (o[0] === 'less') === less;
       return '<button class="btn small' + (on ? ' on' : '') + '" data-act="fx-motion" data-v="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
@@ -130,7 +149,8 @@ ACT['fx-motion'] = function (el) {
    In place of the text briefing when a job opens (flat jobs; a deep job, a sentence and an Academy lesson keep the
    briefing). Two beats on a copy of the board that cannot be tapped:
      1. healthy: the parts arrive in the order power reaches them, power runs down the wires, the loads come alive.
-     2. the complaint: the loads as the customer has them now; the ones that changed pulse. The story is the caption.
+     2. the complaint: the loads as the customer has them now; the ones that changed pulse (never on an inspection,
+        where whether anything changed is the question). The story is the caption.
    It gives nothing away that the board and the manual do not: a gauge shows no needle, and in the complaint no wire
    runs, so nothing shows where the power stops. A system met before (same parts) opens on the complaint alone.
    Start, the x, a click outside and Escape all go to the board; Briefing opens the words; Replay runs the whole of
@@ -178,21 +198,29 @@ function fxIntroHTML(g) {
     if (P[i].t !== 'load') continue;                                  // a gauge's value is the player's to read on the bench
     if (healthy[i] !== undefined) R1.free[i] = healthy[i];
     if (now[i] !== undefined) R2.free[i] = now[i];
-    if (healthy[i] !== undefined && now[i] !== undefined && healthy[i] !== now[i]) sym[i] = 1;
+    // An inspection asks whether anything is wrong at all: a pulse would answer it, so nothing is marked there.
+    if (!G.C.inspect && healthy[i] !== undefined && now[i] !== undefined && healthy[i] !== now[i]) sym[i] = 1;
   }
   if (g.fxIntroFull === undefined) g.fxIntroFull = !fxSeen(fxIntroKey(g));
   var full = g.fxIntroFull !== false;
-  var src = P.filter(function (p) { return !(p.i || []).length; }).map(function (p) { return p.n; }), loads = P.filter(function (p) { return p.t === 'load'; }).map(function (p) { return p.n; });
+  var src = P.filter(function (p) { return !(p.i || []).length; }).map(function (p) { return p.n; }), loads = P.filter(function (p) { return (p.t === 'load' || p.t === 'meter') && (p.i || []).length; }).map(function (p) { return p.n; });
+  // Where the power ends: the lamps and the gauges alike (a gauge is named, its reading stays the player's to take).
   var mid = P.length - src.length - loads.length;
-  var c1 = 'Working as it should: from ' + fxNames(src, 2) + (mid > 0 ? ', through ' + plural(mid, 'part', 'parts') + ',' : '') + ' to ' + fxNames(loads, 3) + '.';
+  var c1 = 'Working as it should: from ' + fxNames(src, 2) + (mid > 0 ? ', through ' + plural(mid, 'part', 'parts') + (loads.length ? ',' : '') : '') + (loads.length ? ' to ' + fxNames(loads, 3) : '') + '.';
   var story = rig.story || 'Something is not right. Find it.', x0 = Infinity, x1 = -Infinity;
   for (i = 0; i < P.length; i++) { if (typeof P[i].x === 'number') { x0 = Math.min(x0, P[i].x); x1 = Math.max(x1, P[i].x); } }
   var cols = x1 >= x0 ? x1 - x0 + 1 : 1;
   var t1 = full ? Math.max(fxReadS(c1), Math.round((cols * FX_COL + 1.5) * 10) / 10) : 0, t2 = fxReadS(story);
-  var h = '<aside class="sig-drawer fx-intro' + (full ? '' : ' fx-short') + '" role="dialog" aria-label="How it works" data-dismissible="sig-drawer-close" data-n="' + (g.fxIntroN | 0) + '" style="--fx-d0:' + FX_D0 + 's;--fx-col:' + FX_COL + 's;--fx-t1:' + t1 + 's;--fx-t2:' + t2 + 's"><div class="tray-head"><h3>' + (full ? 'How it works' : 'The complaint') + '</h3>' + closeX('sig-drawer-close') + '</div>' +
+  // A redraw while the intro is up (a phone turned on its side, a toast) builds it anew, and its animations with it.
+  // Every delay in src/ext/feel.css starts from --fx-d0, so the time already played is taken off it: the new copy
+  // carries on from where the old one was. Replay (a new fxIntroN) starts the clock again.
+  var n = g.fxIntroN | 0, at = Date.now(), T = g.fxIntroT;
+  if (!T || typeof T !== 'object' || T.n !== n || !(T.at <= at)) T = g.fxIntroT = { n: n, at: at };
+  var d0 = Math.round(Math.max(-90, FX_D0 - (at - T.at) / 1000) * 100) / 100;
+  var h = '<aside class="sig-drawer fx-intro' + (full ? '' : ' fx-short') + '" role="dialog" aria-label="' + (full ? 'How it works' : 'The complaint') + '" data-dismissible="sig-drawer-close" data-n="' + n + '" style="--fx-d0:' + d0 + 's;--fx-col:' + FX_COL + 's;--fx-t1:' + t1 + 's;--fx-t2:' + t2 + 's"><div class="tray-head"><h3>' + (full ? 'How it works' : 'The complaint') + '</h3>' + closeX('sig-drawer-close') + '</div>' +
     '<div class="fx-stage" aria-hidden="true">' + (full ? '<div class="fx-b fx-b1">' + sigBoardSVG(g, { up: 330, R: R1, wake: true }) + '</div>' : '') +
     '<div class="fx-b fx-b2">' + sigBoardSVG(g, { up: 330, R: R2, sym: sym }) + '</div></div>' +
-    '<div class="fx-caps">' + (full ? '<p class="fx-cap fx-c1">' + esc(c1) + '</p>' : '') + '<p class="fx-cap fx-c2">' + esc(story) + '</p></div>' +
+    '<div class="fx-caps">' + (full ? '<p class="fx-cap fx-c1">' + esc(c1) + '</p>' : '') + '<p class="fx-cap fx-c2' + (story.length > 140 ? ' fx-long' : '') + '">' + esc(story) + '</p></div>' +
     '<div class="fx-prog" aria-hidden="true"><i></i></div>' +
     '<div class="actions"><button class="btn tool" data-act="sig-drawer-close">Start</button><button class="btn" data-act="fx-intro-replay">Replay</button><button class="btn" data-act="fx-intro-brief">Briefing</button></div></aside>';
   return h;
@@ -202,6 +230,8 @@ ACT['fx-intro-brief'] = function () { var g = app.sig; if (g) { g.fxIntro = 1; g
 ACT['fx-intro-replay'] = function () { var g = app.sig; if (g && fxIntroCan(g)) { g.fxIntro = 'replay'; g.fxIntroFull = true; g.fxIntroN = (g.fxIntroN | 0) + 1; g.drawer = 'brief'; render(); } };
 // Once the intro has been on screen its system counts as met; once the briefing is closed the intro is over.
 AFTER_RENDER.push(function () {
+  // Off the job's screen the intro is not on show, so its clock stops: come back to, it plays from the top.
+  if (app.screen !== 'sigplay' && app.sig && app.sig.fxIntroT) app.sig.fxIntroT = null;
   var g = app.screen === 'sigplay' ? app.sig : null;
   if (!g || !g.rig) return;
   if (fxIntroOn(g)) fxMarkSeen(fxIntroKey(g));

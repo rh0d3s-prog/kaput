@@ -36,7 +36,8 @@
     restore: {
       name: 'Restoration', open: 'Strip it and look', done: 'Sell it', place: 'the bench',
       ways: { orig: ['Original parts', 'Correct for the year. Costly, quick to put in.'], pattern: ['Pattern parts', 'Modern copies. Cheap, but not original.'],
-        rebuild: ['Rebuild the old parts', 'Cheap and original, but a day longer and a harder job on the bench.'] },
+        // The third line is for a wrecked system, where the bench job is already the biggest (benchStep).
+        rebuild: ['Rebuild the old parts', 'Cheap and original, but a day longer and a harder job on the bench.', 'Cheap and original, but a day longer.'] },
       buyers: [
         { id: 'show', name: 'A collector', line: 'Will judge it at a show. Pays for original and right.', F: { orig: 1, pattern: 0.5, rebuild: 1 } },
         { id: 'rider', name: 'A weekend rider', line: 'Will use it every weekend. Pays for it working.', F: { orig: 1, pattern: 0.88, rebuild: 0.92 } },
@@ -45,7 +46,7 @@
     renovate: {
       name: 'Renovation', open: 'Open it up and look', done: 'Hand it over', place: 'the job',
       ways: { orig: ['Like for like', 'New, to match what was there. Costly, quick.'], pattern: ['Budget parts', 'The cheapest parts that work. Not to the old standard.'],
-        rebuild: ['Repair what is there', 'Cheap and keeps the old, but a day longer and a harder job.'] },
+        rebuild: ['Repair what is there', 'Cheap and keeps the old, but a day longer and a harder job.', 'Cheap and keeps the old, but a day longer.'] },
       buyers: [
         { id: 'heritage', name: 'A historic-home owner', line: 'The preservation board checks every change. Pays for keeping it as it was.', F: { orig: 1, pattern: 0.5, rebuild: 1 } },
         { id: 'family', name: 'A family moving in', line: 'Moving in next month. Pays for everything working.', F: { orig: 1, pattern: 0.88, rebuild: 0.92 } },
@@ -55,7 +56,8 @@
 
   var KINDS = [], BY_ID = {};
   function own(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
-  function str(x, n) { return typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
+  // Cut to 4096 first: saved text of any size (a damaged save) is never worked through whole, on every read.
+  function str(x, n) { return typeof x === 'string' ? x.slice(0, 4096).replace(/\s+/g, ' ').trim().slice(0, n) : ''; }
   function idOk(x) { return typeof x === 'string' && /^[a-z0-9][a-z0-9-]{0,40}$/.test(x); }
   function num(x, lo, hi) { x = Number(x); return isFinite(x) && x >= lo && x <= hi ? Math.round(x) : null; }
   function rng(seed) {
@@ -100,7 +102,8 @@
       if (o.devices.length < 2) e(o.name + ': name two to four things it feeds');
       var L = Array.isArray(s.looks) ? s.looks : [];
       for (var j = 0; j < 3; j++) {
-        var a = (Array.isArray(L[j]) ? L[j] : [L[j]]).map(function (t) { return str(t, LIM.text); }).filter(Boolean).slice(0, 4);
+        // The first four lines that say something, looked for in the first 64 only (a list of any length is not read through).
+        var a = (Array.isArray(L[j]) ? L[j].slice(0, 64) : [L[j]]).map(function (t) { return str(t, LIM.text); }).filter(Boolean).slice(0, 4);
         if (!a.length) e(o.name + ': look ' + 'ABC'.charAt(j) + ' is missing');
         o.looks.push(a);
       }
@@ -180,27 +183,56 @@
   }
 
   /* ---------- par and the master ---------- */
+  // The money step of the table, in dollars: the largest step every price in the kind is a whole number of. Money
+  // only ever goes down by whole prices, so a coarser table gives the same answers; a kind priced in round hundreds
+  // needs a table a tenth the size of one priced to the ten dollars.
+  function moneyStep(K) {
+    var g = 0;
+    K.systems.forEach(function (s) {
+      for (var c = 1; c <= 3; c++) WAYS.forEach(function (w) { var a = Math.round(cost(s, c, w).m / UNIT), b; while (a) { b = g % a; g = a; a = b; } });
+    });
+    return (g > 0 ? g : 1) * UNIT;
+  }
+  // The roll just solved is often asked for again at once (roll, then solve on what it returned): kept, not redone.
+  var lastK = null, lastP = null, lastS = null, LAZY = 60000;
   function solve(K, P) {
-    var n = K.systems.length, B = Math.floor(P.budget / UNIT), D = P.days, W = (B + 1) * (D + 1), f = [];
-    for (var i = 0; i <= n; i++) f.push(new Float64Array(W));
-    function at(i, m, d) { return f[i][m * (D + 1) + d]; }
+    if (K === lastK && P === lastP && lastS) return lastS;
+    var S = solveNow(K, P);
+    lastK = K; lastP = P; lastS = S;
+    return S;
+  }
+  function solveNow(K, P) {
+    var U = moneyStep(K), n = K.systems.length, B = Math.floor(P.budget / U), D = P.days, W = (B + 1) * (D + 1), f = [];
+    // A kind with large prices that are not round has a table of millions of cells, of which a plan can only ever
+    // reach a few thousand (money goes down by whole prices). Past LAZY cells only the cells asked for are worked
+    // out, each once and by the same sum, so the answers are the same ones.
+    var lazy = n * W > LAZY;
+    for (var i = 0; i <= n; i++) f.push(lazy ? {} : new Float64Array(W));
+    function at(i, m, d) {
+      var k = m * (D + 1) + d;
+      if (!lazy) return f[i][k];
+      if (i >= n) return 0;
+      var v = f[i][k];
+      if (v === undefined) { v = cell(i, m, d); f[i][k] = v; }
+      return v;
+    }
+    function cell(i, m, d) {                          // not yet opened: leave it, or open it and meet the worse of its pair
+      var pr = pairOf(P.look[i]), best = worth(K, P, i, pr[1], '', 0) + at(i + 1, m, d);
+      if (d >= 1) { var o = Math.min(g(i, pr[0], m, d - 1).v, g(i, pr[1], m, d - 1).v); if (o > best + 1e-9) best = o; }
+      return best;
+    }
     function g(i, c, m, d) {                          // opened, condition c known: the best from here
       var s = K.systems[i], best = worth(K, P, i, c, '', 0) + at(i + 1, m, d), how = '';
       if (c > 0) WAYS.forEach(function (w) {
-        var x = cost(s, c, w), cm = x.m / UNIT;
+        var x = cost(s, c, w), cm = x.m / U;
         if (cm > m || x.d > d) return;
         var v = worth(K, P, i, c, w, 3) - x.m + at(i + 1, m - cm, d - x.d);
         if (v > best + 1e-9) { best = v; how = w; }
       });
       return { v: best, how: how };
     }
-    for (i = n - 1; i >= 0; i--) {
-      var pr = pairOf(P.look[i]);
-      for (var m = 0; m <= B; m++) for (var d = 0; d <= D; d++) {
-        var best = worth(K, P, i, pr[1], '', 0) + at(i + 1, m, d);
-        if (d >= 1) { var o = Math.min(g(i, pr[0], m, d - 1).v, g(i, pr[1], m, d - 1).v); if (o > best + 1e-9) best = o; }
-        f[i][m * (D + 1) + d] = best;
-      }
+    if (!lazy) for (i = n - 1; i >= 0; i--) {
+      for (var m = 0; m <= B; m++) for (var d = 0; d <= D; d++) f[i][m * (D + 1) + d] = cell(i, m, d);
     }
     // The master: the same plan, played on the true conditions.
     var mm = B, dd = D, plan = [], spent = 0;
@@ -210,7 +242,7 @@
       if (!(open > leave + 1e-9)) { plan.push({ open: false, way: '', c: -1 }); continue; }
       dd--;
       var c = P.cond[i], h = g(i, c, mm, dd).how, x = cost(K.systems[i], c, h);
-      if (h) { mm -= x.m / UNIT; dd -= x.d; spent += x.m; }
+      if (h) { mm -= x.m / U; dd -= x.d; spent += x.m; }
       plan.push({ open: true, way: h, c: c });
     }
     var st = plan.map(function (p) { return { open: p.open, way: p.way, stars: p.way ? 3 : 0 }; });
@@ -307,24 +339,57 @@
     'Look B: The bulbs are dim and a connector is green.',
     'Look C: The loom has been chewed by mice.'
   ].join('\n');
+  // A line cut into its fields at sep. A name that has the separator in it (a code can carry one) is written by
+  // toText with a backslash before it, and read back here as the plain character. With max, the last field is the
+  // rest of the line as written (a machine's line may have a | in it).
+  function cut(v, sep, max) {
+    var out = [], cur = '';
+    for (var i = 0; i < v.length; i++) {
+      if (max && out.length === max - 1) { cur = v.slice(i); break; }
+      var ch = v.charAt(i), nx = v.charAt(i + 1);
+      if (ch === '\\' && (nx === sep || nx === '\\')) { cur += nx; i++; }
+      else if (ch === sep) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); });
+  }
+  function esc(t, sep) { return String(t).replace(/\\/g, '\\\\').split(sep).join('\\' + sep); }
   function parseText(text, shops) {
     var lines = String(text || '').slice(0, 20000).split(/\r?\n/), o = { machines: [], systems: [] }, cur = null, errs = [];
     lines.forEach(function (raw, n) {
       var m = /^\s*([A-Za-z ]+?)\s*:\s*(.*)$/.exec(raw);
       if (!m) { if (raw.trim()) errs.push('Line ' + (n + 1) + ' has no label before a colon.'); return; }
-      var key = m[1].toLowerCase(), v = m[2].trim(), parts = v.split('|').map(function (x) { return x.trim(); });
+      var key = m[1].toLowerCase(), v = m[2].trim(), parts;
       if (key === 'project' || key === 'title') o.title = v;
       else if (key === 'shop') o.shop = v.toLowerCase();
       else if (key === 'kind') o.model = /renov/i.test(v) ? 'renovate' : /restor/i.test(v) ? 'restore' : v;
       else if (key === 'story') o.story = v;
       else if (key === 'author' || key === 'by') o.author = v;
-      else if (key === 'machine' || key === 'building') o.machines.push({ name: parts[0], value: Number(String(parts[1] || '').replace(/[$,]/g, '')), line: parts[2] || '' });
-      else if (key === 'system' || key === 'room' || key === 'area') { cur = { name: parts[0], weight: Number(parts[1]), part: Number(String(parts[2] || '').replace(/[$,]/g, '')), devices: [], looks: [[], [], []] }; o.systems.push(cur); }
-      else if (key === 'feeds' || key === 'devices') { if (cur) cur.devices = v.split(',').map(function (x) { return x.trim(); }).filter(Boolean); else errs.push('Line ' + (n + 1) + ': Feeds comes after a System line.'); }
+      else if (key === 'machine' || key === 'building') { parts = cut(v, '|', 3); o.machines.push({ name: parts[0], value: Number(String(parts[1] || '').replace(/[$,]/g, '')), line: parts[2] || '' }); }
+      else if (key === 'system' || key === 'room' || key === 'area') {
+        parts = cut(v, '|');
+        if (parts.length > 3) errs.push('Line ' + (n + 1) + ': a System line has three parts, name | weight | part price. Take out what comes after.');
+        cur = { name: parts[0], weight: Number(parts[1]), part: Number(String(parts[2] || '').replace(/[$,]/g, '')), devices: [], looks: [[], [], []] }; o.systems.push(cur);
+      }
+      else if (key === 'feeds' || key === 'devices') { if (cur) cur.devices = cut(v, ',').filter(Boolean); else errs.push('Line ' + (n + 1) + ': Feeds comes after a System line.'); }
       else if (/^look [abc]$/.test(key)) { if (cur) cur.looks['abc'.indexOf(key.charAt(5))].push(v); else errs.push('Line ' + (n + 1) + ': a Look comes after a System line.'); }
       else errs.push('Line ' + (n + 1) + ': "' + m[1].slice(0, 20) + '" is not a label this reads.');
     });
     if (shops && o.shop && shops.indexOf(o.shop) < 0) errs.push('Shop ' + o.shop.slice(0, 24) + ' is not a shop here.');
+    // What clean() would cut without a word (it reads codes from anyone), the writer is told about instead.
+    function fits(t, n, what) { if (String(t || '').replace(/\s+/g, ' ').trim().length > n) errs.push(what + ' is too long: keep it to ' + n + ' characters.'); }
+    function count(a, n, what) { if (a.length > n) errs.push(what + ': ' + n + ' at most.'); }
+    fits(o.title, LIM.title, 'The title'); fits(o.story, LIM.story, 'The story'); fits(o.author, 40, 'The author’s name');
+    count(o.machines, LIM.machines, 'Machines');
+    o.machines.forEach(function (m, i) { fits(m.name, LIM.title, 'Machine ' + (i + 1) + ', its name'); fits(m.line, LIM.story, 'Machine ' + (i + 1) + ', its line'); });
+    o.systems.slice(0, LIM.systems).forEach(function (s, i) {
+      var nm = 'System ' + (i + 1);
+      fits(s.name, 24, nm + ', its name');
+      count(s.devices, 4, nm + ', the things it feeds');
+      s.devices.forEach(function (d) { fits(d, 16, nm + ', “' + String(d).slice(0, 16) + '…”'); });
+      s.looks.forEach(function (a, j) { count(a, 4, nm + ', Look ' + 'ABC'.charAt(j) + ' lines'); a.forEach(function (t) { fits(t, LIM.text, nm + ', a Look ' + 'ABC'.charAt(j) + ' line'); }); });
+    });
     o.id = 'my-' + (hash(JSON.stringify(o)) % 1e8).toString(36);
     o.systems.forEach(function (s, i) { s.id = 's' + (i + 1); });
     if (errs.length) return { K: null, errors: errs.slice(0, 8) };
@@ -333,9 +398,9 @@
   function toText(K) {
     var L = ['Project: ' + K.title, 'Shop: ' + K.shop, 'Kind: ' + (K.model === 'renovate' ? 'renovation' : 'restoration'), 'Story: ' + K.story];
     if (K.author) L.push('By: ' + K.author);
-    K.machines.forEach(function (m) { L.push('Machine: ' + m.name + ' | ' + m.value + (m.line ? ' | ' + m.line : '')); });
+    K.machines.forEach(function (m) { L.push('Machine: ' + esc(m.name, '|') + ' | ' + m.value + (m.line ? ' | ' + m.line : '')); });
     K.systems.forEach(function (s) {
-      L.push('', 'System: ' + s.name + ' | ' + s.weight + ' | ' + s.part, 'Feeds: ' + s.devices.join(', '));
+      L.push('', 'System: ' + esc(s.name, '|') + ' | ' + s.weight + ' | ' + s.part, 'Feeds: ' + s.devices.map(function (d) { return esc(d, ','); }).join(', '));
       s.looks.forEach(function (a, j) { a.forEach(function (t) { L.push('Look ' + 'ABC'.charAt(j) + ': ' + t); }); });
     });
     return L.join('\n');

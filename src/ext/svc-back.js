@@ -43,7 +43,8 @@ function bkWatch(g) {
       toast('Callback closed: proven this time. ' + BK_PAY + ' points.' + rank);
     }
     persist();
-  } else if (bkHas(v) && i < 0) {
+  } else if ((v === 'cleared-hunch' || bkHas(v)) && i < 0) {
+    if (v === 'cleared-hunch') v = 'hunch';             // an inspection signed off on a hunch: never proven either
     // A job already proven before is not a customer coming back: replaying it loosely must not farm callback points.
     var best = typeof sigGet === 'function' && typeof sigData === 'function' ? sigGet(sigData().jobs, s.id) : null;
     if (proofOf(best)) return;

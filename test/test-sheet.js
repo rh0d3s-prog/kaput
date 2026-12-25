@@ -124,6 +124,17 @@ bad(MACHINE.replace('board Pump unit:', 'board Pump house:'), /needs its own boa
 bad(T.replace('shop: Appliance repair', 'shop: Underwater basket weaving'), /I do not know the shop/, 'an unknown shop');
 bad('{ "kaput": 1, "title": "x" ', /does not parse/, 'broken JSON');
 bad('{ "kaput": 1, "title": "x" }', /no boards/, 'JSON with no boards');
+// What the engine refuses without a word is said here, with its line (qa20).
+bad('parts:\n  Panel = power source\nfault: Panel, broken', /The board has one part\. It needs at least two/, 'a board of one part');
+bad(T.replace('\nfault:', 'box Cover:\n\nfault:'), /line 20: The box Cover covers no parts/, 'a box that covers nothing');
+bad(T.replace('\nfault:', 'box Front: Ext cord, Compressor\nbox Back: Compressor\n\nfault:'), /line 21: Compressor is under two boxes, Front and Back/, 'a part under two boxes');
+{
+  // A part whose name begins with "Box" and whose note holds a colon is a part, not a cover.
+  const r = K.read(T.replace('  Shop light   = light, fed by Garage outlet', '  Box fan      = fan, fed by Garage outlet -- runs when hot: always loud'));
+  ok(r.ok && r.rig.parts.some(p => p.n === 'Box fan' && p.t === 'load') && !(r.rig.modules || []).length, 'a part called Box fan with a colon in its note is read as a part ' + says(r));
+  const b = K.read(T.replace('\nfault:', 'box Fridge back: Cold control, Compressor\n\nfault:'));
+  ok(b.ok && b.rig.modules.length === 1 && b.rig.modules[0].name === 'Fridge back' && b.rig.modules[0].parts.length === 2, 'and a box line is still a box ' + says(b));
+}
 // An unfair job is refused by the engine's own words.
 bad(T.replace('  Shop light   = light, fed by Garage outlet\n', '').replace(/  Door switch[^\n]*\n  Fridge light[^\n]*\n/, '').replace('  Compressor   = motor, fed by Cold control\n', '  Compressor   = wire, fed by Cold control\n'), /./, 'a board with nothing to see is refused');
 
@@ -143,5 +154,16 @@ bad(T.replace('  Shop light   = light, fed by Garage outlet\n', '').replace(/  D
   const r = K.read(T.replace('Breaker 3    = breaker, fed by Panel', 'Hook and eye = breaker, fed by Panel').replace('fed by Breaker 3', 'fed by Hook and eye'));
   ok(r.ok && r.rig.parts[1].n === 'Hook and eye', 'a name may hold the word and ' + says(r));
 }
-console.log('sheet: ' + flat + ' flat and ' + deep + ' deep jobs through a file; ' + checks + ' checks, ' + (fails ? fails + ' FAILURES' : 'all passed'));
+// A name the JSON form takes and a line of text would misread (a comment, a key line, a note) is written so that the
+// text reads back as the same board: nothing is dropped without a word.
+{
+  for (const name of ['#2 wire', 'Note: fuse', 'Pump -- old', 'in:x', 'box a: b', 'Fuse 2: main']) {
+    const j = JSON.stringify({ kaput: 1, title: 'Lamp out', shop: 'Home electrical', story: 'A lamp is out and the other lamp is lit as it should be.', boards: [{ name: '', parts: [
+      { name: 'Batt', kind: 'power source' }, { name: name, kind: 'wire', from: ['Batt'] }, { name: 'Lamp', kind: 'light', from: [name] }, { name: 'Other', kind: 'light', from: ['Batt'] }] }], fault: { part: name, how: 'broken' } });
+    const a = K.read(j), w = a.rig ? K.write(a.rig, {}) : null, b = w ? K.read(w.text) : null;
+    ok(a.ok && b && b.ok && b.rig.parts.length === 4 && b.rig.fault[0] === a.rig.fault[0] && b.v.par === a.v.par, 'the name "' + name + '" survives job -> sheet -> job ' + (b ? says(b) : says(a)));
+    if (name === 'Fuse 2: main') ok(b && b.rig.parts[1].n === name, 'and a name the text reads as it is stays as it is');
+  }
+}
+console.log('sheet: ' + flat +' flat and ' + deep + ' deep jobs through a file; ' + checks + ' checks, ' + (fails ? fails + ' FAILURES' : 'all passed'));
 process.exit(fails ? 1 : 0);

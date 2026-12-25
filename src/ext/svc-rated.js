@@ -144,7 +144,7 @@ function svcRatedOutcome(e) {
   if (e.o === 'misdiagnosed') return 'Wrong diagnosis';
   if (e.o === 'repaired') return 'Module swapped';
   if (e.o === 'proven') {
-    if (e.s >= 1) return 'Proven at par';
+    if (e.s >= 1) return e.c !== null && e.par !== null && e.c < e.par ? 'Proven under par' : 'Proven at par';
     var over = e.c !== null && e.par !== null ? e.c - e.par : null;
     if (over !== null && over > 0) return 'Proven, ' + over + ' over par';
     return 'Proven with a wrong fix';

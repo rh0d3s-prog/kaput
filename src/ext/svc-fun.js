@@ -115,7 +115,15 @@ function funTitleSheet() {
 }
 ACT['fun-title'] = function () { app.funTitle = true; app.funTitlePg = 0; render(); };
 ACT['fun-title-close'] = function () { if (app.funTitle) { app.funTitle = false; render(); } };
-ACT['fun-title-page'] = function (el) { app.funTitlePg = (Math.floor(Number(app.funTitlePg)) || 0) + (el.getAttribute('data-d') === '-1' ? -1 : 1); render(); };
+// Left open and walked away from (the phone's Back button), the sheet must not be open on the next visit.
+AFTER_RENDER.push(function () { if (app.funTitle && app.screen !== 'achievements') app.funTitle = false; });
+// The step is taken from the page that is on the screen (the stored one can be past the end after the window grew
+// and the pages got fewer), and the result is kept inside the pages there are.
+ACT['fun-title-page'] = function (el) {
+  var pages = Math.max(1, Math.ceil(funTitles().length / funTitlePer())), pg = Math.max(0, Math.min(pages - 1, Math.floor(Number(app.funTitlePg)) || 0));
+  app.funTitlePg = Math.max(0, Math.min(pages - 1, pg + (el.getAttribute('data-d') === '-1' ? -1 : 1)));
+  render();
+};
 ACT['fun-title-pick'] = function (el) {
   var id = el.getAttribute('data-id'), ok = id === '';
   if (typeof id !== 'string') return;

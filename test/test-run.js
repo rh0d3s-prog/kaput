@@ -76,6 +76,20 @@ refuses(s => { s.steps.forEach(st => { st.opt = true; }); }, 'a job with only op
   const C = R.compile(Object.assign(base(), { time: { step: 5, unit: 'min', start: 1110 } })).C;
   ok(R.clock(C, 0) === '6:30 pm' && R.clock(C, 6) === '7:00 pm', 'the clock reads like a clock (' + R.clock(C, 6) + ')');
   ok(R.span(C, 2) === '10 min', 'a span in minutes');
+  const L = R.compile(Object.assign(base(), { time: { step: 2, unit: 'hour', start: 360 } })).C;
+  ok(R.clock(L, 0) === '6:00 am' && R.clock(L, 8) === '10:00 pm' && R.clock(L, 9) === '12:00 am next day' && R.clock(L, 11) === '4:00 am next day' && R.clock(L, 24) === '6:00 am, day 3', 'past midnight the clock names the day (' + R.clock(L, 11) + ')');
+}
+{
+  // a gap rule whose late step is optional is not lost when its window passes: the step can still be left out
+  const C = R.compile({ id: 'x-optgap', shop: 'engines', grade: 4, title: 'T', story: 'S', goal: { name: 'Q', max: 10 }, time: { step: 5, unit: 'min', start: 480 }, ticks: 12,
+    lanes: [{ id: 'you', name: 'You' }, { id: 'oven', name: 'Oven' }], stock: [{ id: 'k', name: 'K', cost: 0, fresh: 5 }],
+    steps: [{ id: 'a', name: 'A', on: ['you'], dur: 1, uses: ['k'] }, { id: 'd', name: 'D', on: ['you'], dur: 1, after: ['a'] }, { id: 'c', name: 'C', on: ['oven'], dur: 4, after: ['a'] },
+      { id: 'b', name: 'B', on: ['you'], dur: 1, after: ['d'], opt: true }],
+    rules: [{ k: 'gap', a: 'a', b: 'b', max: 0, loss: 5, why: 'w' }],
+    faults: [{ id: 'f', name: 'F', k: 'bad', stock: 'k', loss: 5, why: 'w' }],
+    checks: [{ id: 'look', name: 'Look', dur: 0, cost: 0, reads: { '': 'ok', f: 'bad' } }] }).C;
+  const p = C ? R.par(C) : { value: -1 };
+  ok(!!C && p.exact && p.value === 10 * R.W - 5, 'par does not charge a rule an optional step never has to break (' + p.value + ')');
 }
 
 /* ---------- the independent model ---------- */
@@ -189,6 +203,27 @@ console.log('  compared ' + compared + ' random jobs with the model in ' + (Date
 {
   const C = R.compile(base()).C, G = R.newGame(C, 1), b = R.best(G);
   ok(b && b.value === R.par(C).value, 'the hint at the start is worth par');
+}
+/* ---------- stars against par ---------- */
+{
+  // A goal job: three at par, two within two points of it, one for anything else that scored, none for no points.
+  const W = R.W, Cq = { goal: { name: 'Taste', max: 10 }, W: W }, par = 10 * W - 3;      // par: 10 of 10, $3 spent
+  ok(R.stars(Cq, par, par, false) === 3 && R.stars(Cq, par + 1, par, false) === 3, 'at par or better: three stars');
+  ok(R.stars(Cq, par - 1, par, false) === 2, 'a dollar more than par: two stars');
+  ok(R.stars(Cq, 8 * W - 40, par, false) === 2, 'two points under par: two stars');
+  ok(R.stars(Cq, 7 * W, par, false) === 1 && R.stars(Cq, 7 * W - 40, par, false) === 1, 'three points under par: one star');
+  ok(R.stars(Cq, W - 90, par, false) === 1, 'one point left: one star');
+  ok(R.stars(Cq, 0, par, false) === 0 && R.stars(Cq, -40, par, false) === 0, 'no points: no stars');
+  ok(R.stars(Cq, W, 2 * W, false) === 2 && R.stars(Cq, 0, 2 * W, false) === 0, 'a low par: within two points still needs a point');
+  ok(R.stars(Cq, par, par, true) === 2 && R.stars(Cq, 8 * W, par, true) === 2 && R.stars(Cq, 7 * W, par, true) === 1 && R.stars(Cq, 0, par, true) === 0, 'a hint takes the third star and no other');
+  // A money job (a value is minus the dollars lost): three at par, two within a quarter and $10 of it, none at the fail cost.
+  const Cm = { goal: { name: 'Fees', money: true, fail: 500 }, W: W };
+  ok(R.stars(Cm, -100, -100, false) === 3 && R.stars(Cm, -90, -100, false) === 3, 'money: at par or better, three stars');
+  ok(R.stars(Cm, -101, -100, false) === 2 && R.stars(Cm, -135, -100, false) === 2, 'money: within a quarter and $10 of par, two stars');
+  ok(R.stars(Cm, -136, -100, false) === 1 && R.stars(Cm, -499, -100, false) === 1, 'money: further off, one star');
+  ok(R.stars(Cm, -500, -100, false) === 0 && R.stars(Cm, -900, -100, false) === 0, 'money: the fail cost or worse, no stars');
+  ok(R.stars(Cm, -100, -100, true) === 2 && R.stars(Cm, -500, -100, true) === 0, 'money: a hint takes the third star and no other');
+  ok(JSON.stringify(R.split(Cq, par)) === JSON.stringify({ q: 10, money: 3 }) && JSON.stringify(R.split(Cm, -135)) === JSON.stringify({ q: 0, money: 135 }), 'a value splits into points and dollars');
 }
 console.log('test-run: ' + checks + ' checks' + (fails ? ', ' + fails + ' failed' : ', all passed'));
 process.exit(fails ? 1 : 0);

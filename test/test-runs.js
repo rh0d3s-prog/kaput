@@ -68,6 +68,14 @@ for (const j of jobs) {
   const names = C.faults.map(f => f.name.toLowerCase().replace(/^the /, ''));
   for (const ck of C.checks) [ck.normal].concat(Object.values(ck.reads)).forEach(t => names.forEach(n => ok(t.toLowerCase().indexOf(n) < 0, tag + ': the check ' + ck.id + ' does not read out "' + n + '"')));
   names.forEach(n => ok(C.story.toLowerCase().indexOf(n) < 0 && C.title.toLowerCase().indexOf(n) < 0, tag + ': the story does not name "' + n + '"'));
+  // nor does anything else on screen while the job is open: a test's name and line, stock, a step, a lane, a condition
+  const shown = [];
+  C.checks.forEach(ck => shown.push(['test ' + ck.id, ck.name], ['test ' + ck.id + ', its line', ck.line]));
+  C.stock.forEach(k => shown.push(['stock ' + k.id, k.name], ['stock ' + k.id + ', its line', k.line]));
+  C.steps.forEach(st => shown.push(['step ' + st.id, st.name], ['step ' + st.id + ', its line', st.line]));
+  C.lanes.forEach(l => shown.push(['lane ' + l.id, l.name]));
+  (C.conds || []).forEach(k => shown.push(['condition ' + k.id, k.name]));
+  shown.forEach(([what, t]) => names.forEach(n => ok(String(t || '').toLowerCase().indexOf(n) < 0, tag + ': ' + what + ' does not name "' + n + '"')));
   // every fault can be met, and a check reads each fault or the play shows it (a slow lane shows when a step runs late)
   C.faults.forEach((F, f) => {
     const read = C.checks.some(ck => ck.reads[f] !== undefined && ck.reads[f] !== ck.normal);

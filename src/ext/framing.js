@@ -13,7 +13,7 @@
    cards opened, explanations asked and right, cross-offs made and right. */
 var FR_SKILLS = [
   { id: 'o', name: 'Observe', means: 'Notice before you touch. Read the devices, the gauges and the quick look before you spend a test.',
-    earn: 'A point when you solve a job without a test that told you nothing new. Two when what you could see for free was already proof.' },
+    earn: 'A point when you solve a job and every test you made told you something new. Two when what you could see for free was already proof.' },
   { id: 'h', name: 'Hypothesize', means: 'Say what you think and why, before you look.',
     earn: 'A point for each reading you call right with Call your shot, up to four a job.' },
   { id: 'i', name: 'Isolate', means: 'Split the system in half, and rule things out with evidence.',
@@ -107,8 +107,21 @@ function frChainsOf(M, title) {
   function kind(l, hl) { return l === hl ? 'shaky' : l === 0 ? 'none' : hl === 0 ? 'on' : l < hl ? 'less' : 'more'; }
   // What the player saw, without the "steady" that only matters when it is not.
   function saw(k) { var c = KS.coarse(T[base + k]); var w = sigWords('free', c, sk, M.part ? M.part(k) : null); return name(k) + ', ' + esc(c & 1 ? w : w.replace(', ' + sigW(sk).steady, '')); }
-  var symK = syms.slice(0, 2), symNames = sigAnd(symK.map(name)), s0 = symK[0];
+  var sawK = syms.slice(0, 2), s0 = sawK[0];
   var symDid = kind(lv(T[base + s0]), lv(Hh[base + s0]));
+  // The chain is worded from the first thing seen. The second is named in it only where the same sentence is true of
+  // it too: it changed the same way, and by the same road (past the middle link, or on the same side of the fault).
+  var under = {};
+  if (mid >= 0 && mode !== 'short') { under[mid] = 1; q = [mid]; while (q.length) { a = q.shift(); kids[a].forEach(function (b) { if (!under[b]) { under[b] = 1; q.push(b); } }); } }
+  var symK = sawK.filter(function (k, at) {
+    if (!at) return true;
+    if (kind(lv(T[base + k]), lv(Hh[base + k])) !== symDid) return false;
+    if (mid >= 0) return mode === 'short' || (k !== cul && !!under[k]);
+    return s0 !== cul && k !== cul && !reach[k] === !reach[s0];
+  });
+  var symNames = sigAnd(symK.map(name));
+  // The part at fault is the very thing that was seen: nothing came through it, so the chain is the part itself.
+  var fedOk = M.ins(cul).length > 0 && M.ins(cul).every(function (x) { return x >= 0 && x < n && T[base + x] === Hh[base + x]; });
   var cause = name(cul) + ' ' + esc(sigModePastFor(sk, mode, M.part ? M.part(cul) : M.name(cul)));
   var ENDS = { none: 'got nothing', less: 'got less', more: 'got more', on: 'came on', shaky: 'became unsteady' };
   // One thing leading to the next: "Nothing got through to the cord, so the lamp got nothing either."
@@ -119,9 +132,10 @@ function frChainsOf(M, title) {
   }
   var tl = mid >= 0 ? lv(T[base + mid]) : 0, hl = mid >= 0 ? lv(Hh[base + mid]) : 0, rightHtml;
   if (mid >= 0) rightHtml = mode === 'short' && tl < hl ? 'It dragged down ' + name(mid) + ', the part that feeds it, and that took ' + symNames + ' down as well.' : via(mid, kind(tl, hl), symDid);
+  else if (s0 === cul) rightHtml = 'The trouble was inside ' + name(cul) + ' and showed right there.' + (fedOk ? ' Everything before ' + (be(cul) === 'were' ? 'them' : 'it') + ' was working normally.' : '');
   else if (!reach[s0]) rightHtml = 'It shares a feed with ' + symNames + ', and it upset that feed for both.';
   else if (symDid === 'on') rightHtml = 'It let things through when it should have been off, and that turned on ' + symNames + '.';
-  else rightHtml = 'What ' + symNames + (symK.length > 1 ? ' need' : ' needs') + ' comes through ' + name(cul) + ', and ' + { none: 'nothing was getting through.', less: 'not enough was getting through.', more: 'too much was getting through.', shaky: 'it was not getting through steadily.' }[symDid];
+  else rightHtml = 'What ' + symNames + (symK.length > 1 || be(s0) === 'were' ? ' need' : ' needs') + ' comes through ' + name(cul) + ', and ' + { none: 'nothing was getting through.', less: 'not enough was getting through.', more: 'too much was getting through.', shaky: 'it was not getting through steadily.' }[symDid];
   var opts = [{ html: rightHtml, right: true, why: '' }];
   // Which way the fault pushed things: down (less) or up (more), read from the middle or else from the symptom.
   var dir = mid >= 0 ? tl - hl : lv(T[base + s0]) - lv(Hh[base + s0]);
@@ -142,14 +156,15 @@ function frChainsOf(M, title) {
         : feeds[k] ? '. The trouble came from ' + name(cul) + '.' : ', and ' + (be(k) === 'were' ? 'they do' : 'it does') + ' not feed ' + symNames + '.') });
   });
   // A wrong direction: the middle the other way from what happened.
-  if (mid >= 0 && hl > 0 && tl !== hl) opts.push({ html: symDid === 'none' ? 'Too much got through to ' + name(mid) + ', and that shut off ' + symNames + '.' : via(mid, tl < hl ? 'more' : 'less', symDid === 'shaky' ? symDid : tl < hl ? 'more' : 'less'), right: false,
+  // "Too much shut it off" is only wrong when the middle got less: when it got more, that is what happened.
+  if (mid >= 0 && hl > 0 && tl !== hl) opts.push({ html: symDid === 'none' && tl > hl ? via(mid, 'less', 'none') : symDid === 'none' ? 'Too much got through to ' + name(mid) + ', and that shut off ' + symNames + '.' : via(mid, tl < hl ? 'more' : 'less', symDid === 'shaky' ? symDid : tl < hl ? 'more' : 'less'), right: false,
     why: name(mid) + ' got ' + (tl === 0 ? 'nothing at all.' : tl < hl ? 'less than normal, not more.' : 'more than normal, not less.') });
   var seen = {}, list = [];
   opts.forEach(function (o) { if (!seen[o.html]) { seen[o.html] = 1; list.push(o); } });
   if (list.length < 2) return null;
   list = frTurn(list, title + ':' + cul + ':' + M.mode);
   // The fault and what was seen, for the question and the answer.
-  list.cause = cause; list.q = 'What you saw: ' + symK.map(saw).join('; ') + '. How did the fault cause that?';
+  list.cause = cause; list.q = 'What you saw: ' + sawK.map(saw).join('; ') + '. How did the fault cause that?';
   return list;
 }
 // The options in an order fixed by the job, so the right one is not always first.
@@ -195,10 +210,70 @@ function frOnFinish(g, res) {
   FR_SKILLS.forEach(function (s) { d.sk[s.id] += gain[s.id] || 0; });
   g.frGain = gain;
   var f = frFieldJob(g);
-  if (f && !f.sheet && g.G.solved && g.G.verdict !== 'comeback') { if (!d.fm[f.job.id]) g.frNewCard = true; d.fm[f.job.id] = 1; }
+  if (f && !f.sheet && g.G.solved && g.G.verdict !== 'comeback') {
+    // A new card says what the answer is, so while the question waits it is kept out of the save (another tab reads the save).
+    if (!d.fm[f.job.id]) { g.frNewCard = true; if (frAsking(g)) FR_WAIT.push({ g: g, id: f.job.id }); else d.fm[f.job.id] = 1; }
+  }
   frStore(d);
   if (typeof ptOnFinish === 'function') ptOnFinish(g, res);              // the playtest record (src/ext/playtest.js)
 }
+/* New cards held back while their question is open. A card is written once its question is answered, skipped or closed,
+   once its job is no longer the one on the bench, and when the page goes away: a solved job never loses its card. */
+var FR_WAIT = [];
+function frCardFlush(all) {
+  var keep = [], d = null;
+  FR_WAIT.forEach(function (w) {
+    if (!all && (w.g === app.sig || w.g === app.tree) && frAsking(w.g)) { keep.push(w); return; }
+    d = d || frData();
+    d.fm[w.id] = 1;
+  });
+  FR_WAIT = keep;
+  if (d) frStore(d);
+  frWaitNote(frWaitHidden());
+  return !!d;
+}
+/* A phone may throw away a tab left in the background without telling the page (no pagehide), and the held cards with
+   it. So while the page is hidden the ids of the held cards are noted in this tab's own session storage, which comes
+   back when the tab is loaded again and which no other tab reads (the save would show the card to another tab while
+   the question is open). The note is gone as soon as the page is seen again. Read once, on the first draw of a page:
+   a finished bench is never picked up again, so no question is open then, and the card is written for a job the save
+   still holds as solved (an erased save gets none). */
+var FR_WAIT_KEY = 'kaput.frwait', frWaitRead = false;
+function frWaitHidden() { try { return typeof document !== 'undefined' && !!document && document.visibilityState === 'hidden'; } catch (e) { return false; } }
+function frWaitNote(on) {
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return;
+    var ids = on ? FR_WAIT.map(function (w) { return w.id; }) : [];
+    if (ids.length) sessionStorage.setItem(FR_WAIT_KEY, JSON.stringify(ids)); else sessionStorage.removeItem(FR_WAIT_KEY);
+  } catch (e) { /* session storage can be blocked: the card then waits for pagehide as before */ }
+}
+function frWaitBack() {
+  var ids = null, d = null;
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
+    ids = JSON.parse(sessionStorage.getItem(FR_WAIT_KEY) || 'null');
+    sessionStorage.removeItem(FR_WAIT_KEY);
+  } catch (e) { return false; }
+  if (!Array.isArray(ids)) return false;
+  var jobs = sigData().jobs;
+  ids.slice(0, 4).forEach(function (id) {
+    if (typeof id !== 'string' || !id || id.length > 80 || badKey(id)) return;
+    var r = sigGet(jobs, id);
+    if (!r || typeof r !== 'object' || typeof r.verdict !== 'string' || r.verdict === 'failed' || r.verdict === 'comeback') return;
+    d = d || frData();
+    d.fm[id] = 1;
+  });
+  if (d) frStore(d);
+  return !!d;
+}
+AFTER_RENDER.push(function () { try { if (!frWaitRead) { frWaitRead = true; if (frWaitBack()) persist(); } } catch (e) { /* the card is opened by solving the job again */ } });
+AFTER_RENDER.push(function () { try { if (FR_WAIT.length && frCardFlush(false)) persist(); } catch (e) { /* the next screen writes it */ } });
+try {
+  if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', function () { frWaitNote(frWaitHidden()); });
+} catch (e) { /* no page here */ }
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('pagehide', function () {
+  try { if (FR_WAIT.length && frCardFlush(true)) persist(); } catch (e) { /* nothing more can be done here */ }
+});
 ACT['fr-ex'] = function (el) {
   var g = frCur(), i = Number(el && el.getAttribute('data-i'));
   if (!g || !frAsking(g) || !(i >= 0 && i < g.ex.opts.length)) return;
@@ -207,6 +282,7 @@ ACT['fr-ex'] = function (el) {
   d.ex.n++;
   if (g.ex.ok) { d.ex.r++; d.sk.e += 2; g.frGain.e = (g.frGain.e || 0) + 2; }
   frStore(d);
+  frCardFlush(false);
   if (g.ex.ok && g.ex.gate) frRestoreStar(g);
   if (typeof ptOnExplain === 'function') ptOnExplain(g);
   persist();
@@ -214,7 +290,7 @@ ACT['fr-ex'] = function (el) {
   g.stamped = false;
   render();
 };
-ACT['fr-ex-skip'] = function () { var g = frCur(); if (g && frAsking(g)) { g.ex.skip = true; if (typeof ptOnExplain === 'function') { ptOnExplain(g); persist(); } render(); } };
+ACT['fr-ex-skip'] = function () { var g = frCur(); if (g && frAsking(g)) { g.ex.skip = true; var card = frCardFlush(false); if (typeof ptOnExplain === 'function') { ptOnExplain(g); persist(); } else if (card) persist(); render(); } };
 // A right answer gives back the third star, in the saved result, the daily's share text and the log line.
 function frRestoreStar(g) {
   var s = g.src, d = sigData(), r = g.recRes;
@@ -232,9 +308,34 @@ function frRestoreStar(g) {
     if (dr && dr.total === r.total && dr.verdict === r.verdict && dr.stars === r.stars) { full.share = sigShare(g); d.daily[s.key] = full; }
   }
   save.x.signal = d;
-  var L = save.log[g.recLog];
+  // The line is found by its time when it is no longer at the place it was written: another tab's save may have moved it.
+  var log = Array.isArray(save.log) ? save.log : [], L = log[g.recLog];
+  if (!(L && L.k === 'service' && L.at === g.recAt) && g.recAt > 0) {
+    L = null;
+    for (var i = log.length - 1; i >= 0 && !L; i--) if (log[i] && log[i].k === 'service' && log[i].at === g.recAt && log[i].s === 1 && log[i].st === r.stars) L = log[i];
+  }
   if (L && L.k === 'service' && L.at === g.recAt) L.st = full.stars;
 }
+/* One try holds across tabs. While the question waits here, the same job or day can be solved again in another tab
+   (Run it again, a practice run), where the same question shows its right answer. When that tab's save arrives with a
+   later solved line for this job in the log (later by its time, or by its place after this play's own line), the
+   question here is closed as skipped: the result stays at two stars. */
+if (typeof ON_STORAGE !== 'undefined') ON_STORAGE.push(function () {
+  [app.sig, app.tree].forEach(function (g) {
+    try {
+      if (!frAsking(g) || !g.ex.gate || !g.src || (g.src.kind !== 'job' && g.src.kind !== 'daily') || !(g.recAt > 0)) return;
+      var s = g.src, id = g.T ? String(sigKind(s).logId ? sigKind(s).logId(g) : s.kind === 'job' ? s.id : g.rig.title) : sigLogId(g);
+      // The log only grows at its end, so a solved line written after this play's own line is a later solve whatever
+      // its time says: a device clock set back between the two solves must not keep the question open.
+      var log = Array.isArray(save.log) ? save.log : [], own = -1, i;
+      for (i = log.length - 1; i >= 0 && own < 0; i--) if (log[i] && log[i].k === 'service' && log[i].id === id && log[i].s === 1 && log[i].at === g.recAt) own = i;
+      var again = log.some(function (L, k) { return !!L && L.k === 'service' && L.id === id && L.s === 1 && (L.at > g.recAt || (own >= 0 && k > own)); });
+      if (!again) return;
+      g.ex.skip = true;
+      toast('This job was solved again in another tab, so the question here is closed.');
+    } catch (e) { /* a courtesy */ }
+  });
+});
 function frAskHTML(g) {
   var h = '<div class="fr-head"><p class="fr-found"><span class="fr-said">“So what was it?”</span> You found it: ' + g.ex.cause + '.</p><button class="btn small quiet" data-act="fr-ex-skip">' + (g.ex.gate ? 'Skip and lose the third star' : 'Skip') + '</button></div>' +
     '<h2 class="fr-q">' + g.ex.q + '</h2>' +
@@ -262,7 +363,7 @@ function frCardButton(g) {
   return f && (f.sheet ? g.G.solved : frData().fm[f.job.id]) ? '<button class="btn" data-act="fr-card">' + (g.frNewCard ? 'New field manual card' : 'Field manual card') + '</button>' : '';
 }
 ACT['fr-card'] = function () { var g = frCur(); if (g) { g.frCard = true; render(); } };
-ACT['fr-card-close'] = function () { var g = frCur(); if (g && g.frCard) { g.frCard = false; render(); } };
+ACT['fr-card-close'] = function () { var g = frCur(); if (g && g.frCard) { g.frCard = false; app.frPg = null; render(); } };
 function frCardSheet(g) {
   var f = frFieldJob(g);
   if (!f) return '';
@@ -282,7 +383,8 @@ function frGains(g) {
       if (q === 'sharp') sharp++;
     }
   });
-  if (G.solved && G.verdict !== 'comeback') out.o = tests === 0 && G.verdict === 'proven' ? 2 : wasted === 0 ? 1 : 0;
+  // No test at all earns only when what was free to see was already proof: a blind guess, swap or sign-off noticed nothing.
+  if (G.solved && G.verdict !== 'comeback') out.o = tests === 0 ? (G.verdict === 'proven' ? 2 : G.verdict === 'cleared' ? 1 : 0) : wasted === 0 ? 1 : 0;
   out.h = g.calls ? Math.min(4, sigCallStats(g).right) : 0;
   out.i = Math.min(3, sharp) + Math.min(3, g.frSus ? g.frSus.right : 0);
   if (G.verdict === 'proven' || G.verdict === 'cleared') out.t = (g.T ? KL.score(G) : KS.score(G)) <= g.par ? 2 : 1;
@@ -321,10 +423,48 @@ function frFieldJob(g) {
   return f && f.job ? f : null;
 }
 function frParas(t) { return String(t).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join(''); }
+/* A card's own text. Up to FR_CARD_PAGE characters it is drawn whole, as before. A longer one (a player's scenario may
+   bring 1500) comes in pages of whole paragraphs, one shown, with a row of page buttons under it: the sheet on a phone
+   holds about a thousand characters, and prose never scrolls in a box. A paragraph longer than a page is cut between
+   sentences. app.frPg = { k: card key, n: page } keeps the page for the session; nothing is saved. */
+var FR_CARD_PAGE = 900;
+function frCardBody(key, text) {
+  text = String(text);
+  if (text.length <= FR_CARD_PAGE) return frParas(text);
+  var chunks = [], pages = [], cur = '';
+  text.split(/\n\s*\n/).forEach(function (p) {
+    p = p.trim();
+    if (!p) return;
+    if (p.length <= FR_CARD_PAGE) { chunks.push(p); return; }
+    var piece = '';
+    (p.match(/[^.!?]+[.!?]*\s*|[.!?]+\s*/g) || [p]).forEach(function (s) {
+      while (s.length > FR_CARD_PAGE) { if (piece.trim()) chunks.push(piece.trim()); piece = ''; chunks.push(s.slice(0, FR_CARD_PAGE)); s = s.slice(FR_CARD_PAGE); }
+      if (piece && piece.length + s.length > FR_CARD_PAGE) { chunks.push(piece.trim()); piece = ''; }
+      piece += s;
+    });
+    if (piece.trim()) chunks.push(piece.trim());
+  });
+  chunks.forEach(function (c) {
+    if (cur && cur.length + c.length > FR_CARD_PAGE) { pages.push(cur); cur = ''; }
+    cur += (cur ? '\n\n' : '') + c;
+  });
+  if (cur) pages.push(cur);
+  if (pages.length < 2) return frParas(text);
+  var st = typeof app !== 'undefined' && app && app.frPg && typeof app.frPg === 'object' ? app.frPg : null;
+  var n = st && st.k === key ? Math.min(pages.length - 1, Math.max(0, st.n | 0)) : 0;
+  return pages.map(function (p, i) { return '<div class="fr-card-pg"' + (i === n ? '' : ' hidden') + '>' + frParas(p) + '</div>'; }).join('') +
+    '<div class="man-tabs" role="group" aria-label="Pages of this card">' + pages.map(function (p, i) {
+      return '<button class="man-tab' + (i === n ? ' on' : '') + '" data-act="fr-card-pg" data-k="' + esc(key) + '" data-p="' + i + '" aria-pressed="' + (i === n ? 'true' : 'false') + '">Page ' + (i + 1) + '</button>';
+    }).join('') + '</div>';
+}
+ACT['fr-card-pg'] = function (el) {
+  var k = el && el.getAttribute('data-k'), n = Number(el && el.getAttribute('data-p'));
+  if (typeof k === 'string' && k.length <= 200 && n >= 0 && n < 16 && n === Math.floor(n)) { app.frPg = { k: k, n: n }; render(); }
+};
 // A job's card: its own how-it-works text, or one made from its story and its fault.
 function frCard(job, set) {
   var c = sigJobCard(job), title = c.title || job.id;
-  if (job.how && typeof job.how.h === 'string' && typeof job.how.b === 'string') return { h: job.how.h.slice(0, 80), b: frParas(job.how.b.slice(0, 1500)) };
+  if (job.how && typeof job.how.h === 'string' && typeof job.how.b === 'string') return { h: job.how.h.slice(0, 80), b: frCardBody(String(job.id || '').slice(0, 80) + ':' + job.how.h.slice(0, 80), job.how.b.slice(0, 1500)) };
   var b = c.story ? '<p class="complaint">' + esc(c.story) + '</p>' : '';
   var rig = job.rig, f = rig && rig.fault;
   if (rig && f && rig.parts && rig.parts[f[0]]) {
@@ -339,6 +479,10 @@ function viewFieldManual() {
   var d = frData(), sets = sigSets().filter(function (s) { return (s.jobs || []).length; });
   var h = topBar() + '<header class="section"><h1>Field manual</h1><p class="lede">How things work, one card for each job you have solved. A card opens only after the job is fixed.</p></header>';
   if (!sets.length) return h + '<section class="section"><p>No jobs yet.</p></section>';
+  // A job whose customer question is still open on the bench keeps its card closed: the card says what the answer is.
+  [app.sig, app.tree].forEach(function (g) {
+    try { var fj = frAsking(g) ? frFieldJob(g) : null; if (fj && !fj.sheet) delete d.fm[fj.job.id]; } catch (e) { /* the card stays as saved */ }
+  });
   var cur = app.fmSet, ok = false;
   sets.forEach(function (s) { if (s.id === cur) ok = true; });
   if (!ok) {

@@ -39,7 +39,7 @@ function shellBeforeRender(screen) {
   // not the old every-set list the play views fall back to. Done first, so a first visit by such a link still gets
   // the start screen below, as a first visit with no address does.
   var dropped = false;
-  if ((screen === 'sigplay' && !app.sig) || (screen === 'treeplay' && !app.tree)) {
+  if ((screen === 'sigplay' && !app.sig) || (screen === 'treeplay' && !app.tree) || (screen === 'runplay' && !(app.run && app.run.G))) {
     screen = 'home'; dropped = true;
     try { if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the hash is optional */ }
   }
@@ -47,6 +47,8 @@ function shellBeforeRender(screen) {
     shellBooted = true;
     if (screen === 'home' && (!shellHash0 || dropped) && !shellData().seen && !shellHasProgress()) screen = 'start';
   }
+  // A set's page is remembered while the player is on it; once they have been elsewhere it is checked again (shellTradeView).
+  if (app.setPg && typeof app.setPg === 'object' && screen !== 'jobs-' + app.setPg.set) app.setPg.away = 1;
   if (SHELL_OWNER.hasOwnProperty(screen)) app.shellSec = SHELL_OWNER[screen];
   else if (/^(jobs|shop)-/.test(screen)) app.shellSec = 'today';
   else {
@@ -112,7 +114,9 @@ function viewStart() {
 }
 ACT['start-learn'] = function () { acadStart(0); };
 ACT['start-job'] = function () { ACT['sig-daily'](); };
-ACT['start-trade'] = function () { go('home'); app.shopPick = true; render(); };   // opened after the move: go() drops panels left from another screen
+// One draw, with the picker already open: panels left from the start screen are dropped first (go() would drop the
+// picker too), so nothing that opens by itself on Play (the look around, Welcome back, Keep it safe) lands on top of it.
+ACT['start-trade'] = function () { dropPanels('home'); app.screen = 'home'; app.shopPick = true; go('home'); };
 
 /* ---------- what comes next (the big card on Play, src/ext/play.js) ---------- */
 function shellJobDone(rec) { return !!rec && rec.stars > 0; }
@@ -150,7 +154,8 @@ function shellContinue() {
 // free to see), drawn once a day and kept. Not a control: no acts, hidden from screen readers, never tabbable.
 var shellHeroCache = { key: '', h: '' };
 function shellHeroArt(rig, key, C, fixed) {   // fixed: drawn working again, once the job is done
-  if (shellHeroCache.key === key) return shellHeroCache.h;
+  // A job in progress is keyed by its title, and made-up jobs share titles (a walk-in's place): the same board too.
+  if (shellHeroCache.key === key && (String(key).indexOf('cont-') !== 0 || shellHeroCache.rig === rig)) return shellHeroCache.h;
   var h = '';
   try {
     if (rig && typeof sigBoardSVG === 'function' && !(typeof sigIsText === 'function' && sigIsText(rig))) {
@@ -158,7 +163,7 @@ function shellHeroArt(rig, key, C, fixed) {   // fixed: drawn working again, onc
       if (C) h = '<div class="pl-art" aria-hidden="true">' + sigBoardSVG({ rig: rig, G: KS.newGame(C), sel: '' }, fixed ? { fixed: true } : {}).replace(/ data-act="[^"]*"/g, '').replace(/ tabindex="[^"]*"/g, '').replace(/ role="button"/g, '') + '</div>';
     }
   } catch (e) { h = ''; }
-  shellHeroCache = { key: key, h: h };
+  shellHeroCache = { key: key, h: h, rig: rig };
   return h;
 }
 // Days in a row with the service daily played (today counts once played; an unplayed today does not break it).
@@ -216,14 +221,18 @@ function shellShopNext(id) {
 }
 // Compact tiles, so every shop fits one phone screen: the name and its job count; what a shop covers is in each
 // tile's title (hover) and its accessible name. act 'go' opens the shop's page; 'shop-set' makes it your shop.
+// A result's stars, with the count in words: the glyphs alone are always three (starStr), the unearned ones only paler.
+function shellStars(n) { n = Math.max(0, Math.min(3, n | 0)); return '<span class="stars" role="img" aria-label="' + n + ' of 3 stars">' + starStr(n) + '</span>'; }
 function shellShopTiles(act) {
   var cur = shellShop();
   return '<div class="shop-tiles">' + shellShops().map(function (id) {
     var p = shellShopOf(id), n = 0, dn = 0, d = sigData();
     shellShopSets(id).forEach(function (s) { (s.jobs || []).forEach(function (j) { n++; if (shellJobDone(sigGet(d.jobs, j.id))) dn++; }); });
     var does = act === 'go' ? 'data-act="go" data-to="shop-' + esc(id) + '"' : 'data-act="shop-set" data-shop="' + esc(id) + '" aria-pressed="' + (id === cur ? 'true' : 'false') + '"';
-    return '<button class="shop-tile th-' + esc(id) + (id === cur ? ' on' : '') + '" ' + does + ' title="' + esc(p.blurb) + '" aria-label="' + esc(p.name + '. ' + p.blurb) + '">' +
-      shellIcon(id) + '<span class="shop-tile-n">' + esc(p.name) + '</span><span class="shop-tile-m">' + (id === cur ? 'Your shop' : dn ? dn + '/' + n + ' done' : plural(n, 'job', 'jobs')) + '</span></button>';
+    // The second line is in the accessible name too: the label replaces the tile's own text.
+    var meta = id === cur ? 'Your shop' : dn ? dn + '/' + n + ' done' : plural(n, 'job', 'jobs');
+    return '<button class="shop-tile th-' + esc(id) + (id === cur ? ' on' : '') + '" ' + does + ' title="' + esc(p.blurb) + '" aria-label="' + esc(p.name + '. ' + (id === cur ? 'Your shop' : dn ? dn + ' of ' + n + ' jobs done' : meta) + '. ' + p.blurb) + '">' +
+      shellIcon(id) + '<span class="shop-tile-n">' + esc(p.name) + '</span><span class="shop-tile-m">' + meta + '</span></button>';
   }).join('') + '</div>';
 }
 SCREENS.make = function () { return shellSection('make'); };
@@ -246,14 +255,19 @@ function shellTradeView(setId) {
     // A long set comes in pages where the window cannot hold it (twelve jobs on a 360x640 phone), never as a list
     // that scrolls inside. It opens on the page that holds the next job.
     var all = set.jobs || [], per = shellSetPer(all.length), pages = Math.max(1, Math.ceil(all.length / per)), page = 0;
-    if (app.setPg && app.setPg.set === set.id) page = Number(app.setPg.page) || 0;
-    else if (next) all.forEach(function (j, i) { if (j.id === next) page = Math.floor(i / per); });
+    var pg = app.setPg && app.setPg.set === set.id ? app.setPg : null, nextPg = -1;
+    if (next) all.forEach(function (j, i) { if (j.id === next) nextPg = Math.floor(i / per); });
+    if (pg) page = Number(pg.page) || 0;
+    else if (nextPg >= 0) page = nextPg;
     page = Math.max(0, Math.min(pages - 1, Math.floor(page)));
+    // Back on the set after being elsewhere (the bench, Play): the page left stays while it still has a job to do;
+    // with every job on it done, the page that holds the next job opens.
+    if (pg && pg.away && nextPg >= 0 && !all.slice(page * per, page * per + per).some(function (j) { return !shellJobDone(sigGet(d.jobs, j.id)); })) page = Math.min(pages - 1, nextPg);
     app.setPg = { set: set.id, page: page };
     all.slice(page * per, page * per + per).forEach(function (j) {
       var r = sigGet(d.jobs, j.id), c = sigJobCard(j);
       h += '<button class="row' + (j.id === next ? ' row-next' : '') + '" data-act="sig-job" data-set="' + esc(set.id) + '" data-id="' + esc(j.id) + '"><span class="row-title">' + esc(c.title) + '</span><span class="row-desc">' + esc(c.story) + '</span>' +
-        '<span class="row-meta">' + (j.id === next ? '<span class="chip chip-next">Next</span> ' : '') + (r ? '<span class="stars">' + starStr(r.stars) + '</span>' + (r.mark ? sigMarkHTML(true) : '') : shellGrade(j) + sigJobSize(c)) + '</span></button>';
+        '<span class="row-meta">' + (j.id === next ? '<span class="chip chip-next">Next</span> ' : '') + (r ? shellStars(r.stars) + (r.mark ? sigMarkHTML(true) : '') : shellGrade(j) + sigJobSize(c)) + '</span></button>';
     });
     h += '</div>';
     if (pages > 1) h += '<div class="fit-seg set-pager"><button class="btn small" data-act="set-page" data-d="-1"' + (page <= 0 ? ' disabled' : '') + '>Earlier</button>' +

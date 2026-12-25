@@ -8,6 +8,9 @@
 .fxl-word b { font: 700 clamp(2.6rem, 15vw, 6rem)/1 var(--f-head); letter-spacing: .02em; text-transform: uppercase; padding: .12em .4em .16em; border: .09em solid currentColor; border-radius: .22em; rotate: -6deg; background: color-mix(in srgb, var(--sheet) 88%, transparent); white-space: nowrap; }
 .fxl-word i { font: 700 clamp(1.6rem, 8vw, 3rem)/1 var(--f-head); font-style: normal; color: var(--star, #F5B301); letter-spacing: .12em; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .fxl-win .fxl-word { color: var(--ok, #0B7A53); }
+/* "Three stars" is about 7.3em wide with its padding and border: at 15vw that is wider than the screen. At 11vw it
+   is about 80vw, and stays inside with the turn and the overshoot. */
+.fxl-win .fxl-word.long b { font-size: clamp(2rem, 11vw, 6rem); }
 .fxl-hunch .fxl-word { color: var(--ink-2); }
 .fxl-hunch .fxl-word b { font-size: clamp(1.8rem, 9vw, 3.4rem); }
 .fxl-no .fxl-word, .fxl-bust .fxl-word { color: var(--hot, #C62828); }
@@ -80,9 +83,11 @@
 @keyframes fx-rise { 0% { translate: 0 14px; scale: .96; } 100% { translate: none; scale: none; } }
 @keyframes fx-pop-big { 0% { opacity: 0; scale: .1; rotate: -40deg; } 60% { opacity: 1; scale: 1.5; rotate: 8deg; } 100% { opacity: 1; scale: none; rotate: none; } }
 
-/* The held beat before a verdict (FXB_HOLD, src/ext/svc-impact.js). */
-.fxl-hold { background: color-mix(in srgb, var(--tray, #2C3184) 90%, transparent); animation: fxl-veil .16s ease-out both; }
-.fxl-wait { display: flex; gap: 2.4vmin; translate: 0 -8vh; }
+/* The held beat before a verdict (FXB_HOLD, src/ext/svc-impact.js). The page under the veil is already drawn with
+   the verdict (a result, or the bench as it was), so the veil is solid from its first frame: no fade in, nothing
+   showing through. Only the dots fade in. */
+.fxl-hold { background: var(--tray, #2C3184); }
+.fxl-wait { display: flex; gap: 2.4vmin; translate: 0 -8vh; animation: fxl-veil .16s ease-out both; }
 .fxl-wait i { width: 3.6vmin; height: 3.6vmin; min-width: 14px; min-height: 14px; border-radius: 50%; background: var(--tool, #FFC42E); animation: fxl-dot .44s ease-in-out infinite alternate; }
 .fxl-wait i:nth-child(2) { animation-delay: .14s; }
 .fxl-wait i:nth-child(3) { animation-delay: .28s; }

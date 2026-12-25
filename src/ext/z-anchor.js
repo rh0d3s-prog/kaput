@@ -16,7 +16,8 @@
 var AN = { o: null, open: {}, wired: false };
 var AN_WIN = 1600;   // ms: a panel that appears this long after a press belongs to it
 function anWide() { try { return (window.innerWidth || 0) >= 900 && (window.innerHeight || 0) >= 480; } catch (e) { return false; } }
-function anMotion() { try { return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; } }
+// Motion: Less (Settings, feel.js) stops the grow and the slide like the device's own reduced-motion setting does.
+function anMotion() { try { return !fxLess() && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; } }
 function anRect(el) {
   try { var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; return r && r.width > 1 && r.height > 1 ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null; } catch (e) { return null; }
 }
@@ -64,7 +65,8 @@ function anPanels() {
     out.push({ el: s, kind: 'sheet', key: 'sheet|' + (s.getAttribute('data-dismissible') || '') + '|' + (h ? h.textContent : '') });
   }
   list = $app.querySelectorAll('.sig-drawer');
-  for (i = 0; i < list.length; i++) if (anRect(list[i])) out.push({ el: list[i], kind: 'drawer', key: 'drawer|' + (list[i].getAttribute('aria-label') || '') });
+  // The intro is one panel under either of its names (How it works, The complaint): Replay swaps the name, not the panel.
+  for (i = 0; i < list.length; i++) if (anRect(list[i])) out.push({ el: list[i], kind: 'drawer', key: 'drawer|' + (list[i].classList.contains('fx-intro') ? 'fx-intro' : list[i].getAttribute('aria-label') || '') });
   var play = $app.querySelector('.sig-play.has-sel'), bench = play && play.querySelector('.bench[data-sel]');
   var tray = play && play.querySelector('.play-side > .tray[data-dismissible]'), sel = bench ? bench.getAttribute('data-sel') : '';
   if (tray && sel) out.push({ el: tray, kind: 'tray', key: 'tray|' + sel, play: play, part: bench.querySelector('[data-s="' + sel.replace(/[^a-z0-9]/gi, '') + '"]') });
@@ -85,6 +87,7 @@ function anBox(el) {
 }
 // Set a fixed box's corner to (l, t) in the window, whatever its containing block is: set, read back, correct.
 function anSet(el, l, t) {
+  el.__anPut = 1;   // placed by this layer: anUndo takes it back when the window crosses to the other layout
   el.style.left = Math.round(l) + 'px'; el.style.top = Math.round(t) + 'px';
   el.style.animation = 'none';   // a running grow would report a scaled box
   var r = anRect(el);
@@ -148,19 +151,61 @@ function anLift(p, a, isNew) {
   var room = Math.max(0, a.t - 8), up = Math.round(Math.min(need, room));
   if (!up) return;
   bench.classList.add('an-lift');
+  bench.__anUp = 1;
   var set = function () { bench.style.transform = 'translateY(' + (-up) + 'px)'; };
-  if (isNew && anMotion() && window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(set); });
+  if (isNew && !bench.__anHold && anMotion() && window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(set); });
   else set();
+}
+// After a lift was taken back and written again in one go (anUndo): the bench may slide again from here on.
+function anLiftFree(p) {
+  try {
+    var bench = p.play.querySelector('.bench');
+    if (!bench || !bench.__anHold) return;
+    bench.__anHold = 0;
+    anRect(bench);   // the new place is laid out before the slide is allowed again
+    bench.style.transition = '';
+  } catch (e) { /* the next draw puts it right */ }
+}
+
+/* A window that crosses the 900px line while a panel is open (a tablet turned on its side): nothing redraws, so what
+   the other layout wrote on the same elements is taken back before the panel is placed again. Only what this layer
+   wrote (the marks anSet and anLift leave) is touched. */
+function anUndo(p, wide) {
+  try {
+    // The lift is taken back in both layouts: on a phone that stays a phone (the address bar comes back, a turn on
+    // its side) the part is measured again without it. There it is held still (no slide down and back up) until
+    // anLiftFree, after the new lift is written.
+    var bench = p.kind === 'tray' ? p.play.querySelector('.bench') : null;
+    if (bench && bench.__anUp) {
+      bench.__anUp = 0;
+      if (!wide) { bench.__anHold = 1; bench.style.transition = 'none'; }
+      bench.style.transform = ''; bench.classList.remove('an-lift');
+    }
+    if (wide) return;
+    if (p.kind === 'tray') p.play.classList.remove('an-float');
+    if (!p.el.__anPut) return;
+    p.el.__anPut = 0;
+    p.el.style.left = ''; p.el.style.top = ''; p.el.style.transformOrigin = '';
+    p.el.classList.remove('an-grow');
+    if (p.kind === 'tray') p.el.style.maxHeight = '';
+    if (p.kind === 'sheet') {
+      p.el.style.width = '';
+      if (p.el.parentNode && p.el.parentNode.classList) p.el.parentNode.classList.remove('an-pop');
+      var from = $app.querySelectorAll('.an-from');
+      for (var i = 0; i < from.length; i++) from[i].classList.remove('an-from');
+    }
+  } catch (e) { /* the next draw puts it right */ }
 }
 
 function anPlace(p, isNew) {
   var rec = AN.open[p.key], wide = anWide();
   if (!rec) return;
+  anUndo(p, wide);
   var o = rec.key ? anFind(rec.key) : null, a = (o && anRect(o)) || rec.rect;
   if (p.kind === 'tray') {
     a = anRect(p.part);
+    if (!wide) { if (a) anLift(p, a, isNew); anLiftFree(p); return; }
     if (!a) return;
-    if (!wide) { anLift(p, a, isNew); return; }
     p.play.classList.add('an-float');
     var avoid = [], parts = $app.querySelectorAll('.sig-bench [data-s]'), i;
     for (i = 0; i < parts.length; i++) if (parts[i] !== p.part) { var r = anRect(parts[i]); if (r && r.w < 400) avoid.push(r); }
@@ -176,7 +221,11 @@ function anPlace(p, isNew) {
   }
   if (p.kind === 'call') {
     var pa = anRect(p.part);
-    if (!pa || !wide) return;
+    // The card is parked off screen by the CSS at 900px and wider, whatever the height (a phone on its side, a
+    // short window): wherever the CSS has made it fixed it is placed, or its x could not be reached.
+    var cf = wide;
+    if (!cf) { try { cf = window.getComputedStyle(p.el).position === 'fixed'; } catch (e) { cf = false; } }
+    if (!pa || !cf) return;
     var av = [], ps = $app.querySelectorAll('.sig-bench [data-s]'), j;
     for (j = 0; j < ps.length; j++) if (ps[j] !== p.part) { var q = anRect(ps[j]); if (q && q.w < 400) av.push(q); }
     var cw = p.el.offsetWidth, ch = p.el.offsetHeight;
@@ -226,7 +275,7 @@ function anPlaceAll(fresh) {
     for (i = 0; i < ps.length; i++) {
       var p = ps[i], isNew = fresh && !AN.open[p.key];
       seen[p.key] = 1;
-      if (isNew) AN.open[p.key] = AN.o && now - AN.o.at < AN_WIN ? { key: AN.o.key, rect: AN.o.rect } : { key: null, rect: null };
+      if (isNew) AN.open[p.key] = AN.o && now - AN.o.at >= 0 && now - AN.o.at < AN_WIN ? { key: AN.o.key, rect: AN.o.rect } : { key: null, rect: null };
       anPlace(p, isNew);
     }
     if (fresh) for (var k in AN.open) if (Object.prototype.hasOwnProperty.call(AN.open, k) && !seen[k]) delete AN.open[k];

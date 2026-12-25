@@ -36,10 +36,12 @@ function boot(opts) {
   // opts.starter: true keeps the starter bench (src/ext/starter.js) for a new player; otherwise it is off, as the tests
   // written before it expect.
   code = code.replace(mark, () => (opts.bill ? '' : '\nSIG_BILL_FORCE = \'tests\';') + (opts.starter ? '' : '\nST_FORCE = \'off\';') + (opts.walk ? '' : '\nWALK_FORCE = \'off\';') + (opts.keep ? '' : '\nKP_FORCE = \'off\';') + '\nIC_FORCE = ' + (opts.icons === 'icons' ? "'icons'" : opts.icons === 'auto' ? 'null' : "'words'") + ';\n' + (opts.ext || '') + (opts.manAll || process.env.KAPUT_MAN_ALL ? '\nSIG_MAN_PAGED = false;' : '') + '\n' + peek + '\n' + mark);
-  const handlers = {}, listeners = {}, els = {}, store = opts.store || {}, timers = [];
+  const handlers = {}, listeners = {}, capture = {}, els = {}, store = opts.store || {}, timers = [];
   // Several files may listen for the same event. handlers.click(ev) and friends call every listener, in order.
-  function on(key, fn) {
+  // Which of them asked to hear the event on the way down (capture) is noted for keyDown below; handlers ignore it.
+  function on(key, fn, how) {
     (listeners[key] = listeners[key] || []).push(fn);
+    if (how === true || (how && typeof how === 'object' && how.capture)) (capture[key] = capture[key] || []).push(fn);
     handlers[key] = ev => listeners[key].forEach(f => f(ev));
   }
   function el(id) { return els[id] || (els[id] = { id, innerHTML: '', className: '', hidden: true, textContent: '', value: '', focus() {}, select() {}, scrollIntoView() {} }); }
@@ -48,8 +50,8 @@ function boot(opts) {
     Promise, Math, Date, JSON, Map, Set, Int32Array, Uint8Array, TextEncoder, TextDecoder, btoa, atob,
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
     location: { hash: opts.hash || '', pathname: '/', search: '' }, navigator: {}, MouseEvent: function () {},
-    document: { getElementById: el, querySelector: () => null, addEventListener: (t, f) => on(t, f) },
-    addEventListener: (t, f) => on('w:' + t, f), scrollTo: () => {}
+    document: { getElementById: el, querySelector: () => null, addEventListener: (t, f, how) => on(t, f, how) },
+    addEventListener: (t, f, how) => on('w:' + t, f, how), scrollTo: () => {}
   };
   sandbox.window = sandbox;
   if (opts.globals) Object.assign(sandbox, opts.globals);      // for example a fake window.claude
@@ -120,6 +122,19 @@ function boot(opts) {
     hash: h => { sandbox.location.hash = h; handlers['w:hashchange'](); },
     // key('p') sends a keydown as if typed on the page body; pass props to set ctrlKey and so on.
     key: (k, props) => { handlers.keydown(Object.assign({ key: k, target: { tagName: 'BODY', matches: () => false }, preventDefault() {} }, props || {})); auto(); },
+    // keyDown('h') sends a keydown in a browser's order: the listeners added with capture hear it first (the window's,
+    // then the document's), then the others, and preventDefault() marks the event (defaultPrevented), as a listener
+    // that leaves a handled key alone expects. key() above keeps the plain order the older tests were written for.
+    // Returns the event.
+    keyDown: (k, props) => {
+      const ev = Object.assign({ key: k, defaultPrevented: false, target: { tagName: 'BODY', matches: () => false }, preventDefault() { ev.defaultPrevented = true; } }, props || {});
+      const first = (capture['w:keydown'] || []).concat(capture.keydown || []);
+      first.forEach(f => f(ev));
+      (listeners.keydown || []).filter(f => first.indexOf(f) < 0).forEach(f => f(ev));
+      (listeners['w:keydown'] || []).filter(f => first.indexOf(f) < 0).forEach(f => f(ev));
+      auto();
+      return ev;
+    },
     runTimers: () => { const due = timers.splice(0); due.forEach(t => t.fn()); },
     saved: () => JSON.parse(store['kaput.v1'] || '{}'),
     done: label => { console.log((label ? label + ': ' : '') + checks + ' checks, ' + (fails ? fails + ' FAILURES' : 'all passed')); process.exit(fails ? 1 : 0); }

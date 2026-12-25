@@ -1,15 +1,16 @@
 /* gen-dress: real names for the jobs the generator writes (today's job, random jobs, inspections and rated jobs).
    KS.generate2 calls its parts Wire 1, Motor 2 and Gauge 1; no shop talks like that. The board, the fault and par stay
    exactly as they were drawn: only the words change (the board takes the electric skin, whose words are plain), the same way every time for the same board. Names are at most 16
-   letters and never repeat on a board. */
+   letters and never repeat on a board. A load's name must read as what it is: no "clock" or "screen" in a motor's name
+   (SIG_LOOKS would call it dark), and no whole wiring word such as "feed" (SIG_ELEC_WIRING would give it a cable's faults). */
 var GEN_PLACES = {
-  'Boiler room': { Motor: ['Burner motor', 'Feed motor', 'Vent motor'], Heater: ['Oil heater', 'Tank heater', 'Pipe heater'], Lamp: ['Work lamp', 'Stair lamp', 'Alarm lamp'], Fan: ['Draft fan', 'Room fan', 'Exhaust fan'], Gauge: ['Boiler gauge', 'Water gauge', 'Stack gauge'] },
+  'Boiler room': { Motor: ['Burner motor', 'Feeder motor', 'Vent motor'], Heater: ['Oil heater', 'Tank heater', 'Pipe heater'], Lamp: ['Work lamp', 'Stair lamp', 'Alarm lamp'], Fan: ['Draft fan', 'Room fan', 'Exhaust fan'], Gauge: ['Boiler gauge', 'Water gauge', 'Stack gauge'] },
   'Print shop': { Motor: ['Press motor', 'Feeder motor', 'Cutter motor'], Heater: ['Glue heater', 'Dryer heater', 'Roller heater'], Lamp: ['Table lamp', 'Press lamp', 'Exit lamp'], Fan: ['Dryer fan', 'Ink fan', 'Exhaust fan'], Gauge: ['Ink gauge', 'Press gauge', 'Dryer gauge'] },
-  'Pump house': { Motor: ['Intake motor', 'Screen motor', 'Valve motor'], Heater: ['Frost heater', 'Pipe heater', 'Room heater'], Lamp: ['Yard lamp', 'Door lamp', 'Alarm lamp'], Fan: ['Cooling fan', 'Roof fan', 'Exhaust fan'], Gauge: ['Flow gauge', 'Tank gauge', 'Well gauge'] },
+  'Pump house': { Motor: ['Intake motor', 'Strainer motor', 'Valve motor'], Heater: ['Frost heater', 'Pipe heater', 'Room heater'], Lamp: ['Yard lamp', 'Door lamp', 'Alarm lamp'], Fan: ['Cooling fan', 'Roof fan', 'Exhaust fan'], Gauge: ['Flow gauge', 'Tank gauge', 'Well gauge'] },
   'Signal box': { Motor: ['Gate motor', 'Switch motor', 'Bell motor'], Heater: ['Rail heater', 'Cabin heater', 'Point heater'], Lamp: ['Red lamp', 'Green lamp', 'Gate lamp'], Fan: ['Cabinet fan', 'Cabin fan', 'Roof fan'], Gauge: ['Track gauge', 'Line gauge', 'Panel gauge'] },
   'Studio': { Motor: ['Tape motor', 'Curtain motor', 'Stage motor'], Heater: ['Booth heater', 'Floor heater', 'Desk heater'], Lamp: ['On-air lamp', 'Key lamp', 'Desk lamp'], Fan: ['Rack fan', 'Booth fan', 'Ceiling fan'], Gauge: ['Level gauge', 'Line gauge', 'Rack gauge'] },
   'Workshop': { Motor: ['Saw motor', 'Drill motor', 'Lathe motor'], Heater: ['Glue heater', 'Shop heater', 'Floor heater'], Lamp: ['Bench lamp', 'Work lamp', 'Door lamp'], Fan: ['Dust fan', 'Shop fan', 'Ceiling fan'], Gauge: ['Lathe gauge', 'Air gauge', 'Bench gauge'] },
-  'Clock tower': { Motor: ['Clock motor', 'Bell motor', 'Winder motor'], Heater: ['Dial heater', 'Stair heater', 'Room heater'], Lamp: ['Dial lamp', 'Stair lamp', 'Roof lamp'], Fan: ['Attic fan', 'Loft fan', 'Roof fan'], Gauge: ['Wind gauge', 'Bell gauge', 'Dial gauge'] },
+  'Clock tower': { Motor: ['Dial motor', 'Bell motor', 'Winder motor'], Heater: ['Dial heater', 'Stair heater', 'Room heater'], Lamp: ['Dial lamp', 'Stair lamp', 'Roof lamp'], Fan: ['Attic fan', 'Loft fan', 'Roof fan'], Gauge: ['Wind gauge', 'Bell gauge', 'Dial gauge'] },
   'Lab bench': { Motor: ['Stirrer motor', 'Mixer motor', 'Pump motor'], Heater: ['Plate heater', 'Bath heater', 'Oven heater'], Lamp: ['Bench lamp', 'Hood lamp', 'Sample lamp'], Fan: ['Hood fan', 'Cooling fan', 'Dryer fan'], Gauge: ['Bath gauge', 'Vacuum gauge', 'Gas gauge'] }
 };
 var GEN_PARTS = {
@@ -42,7 +43,13 @@ function genDress(rig) {
   var P = GEN_PLACES[place], s = hashStr(rig.title + '|' + rig.parts.map(function (p) { return p.n + p.x + p.y; }).join(',')), seen = {}, map = {}, used = {};
   var parts = rig.parts.map(function (p) {
     var base = p.n.replace(/ ([A-Z]|\d+)$/, ''), L = p.t === 'load' || p.t === 'meter' ? P[base] : GEN_PARTS[p.t], q = {}, f, n = p.n;
-    if (L) { var i = seen[base] = (seen[base] || 0) + 1, at = (p.t === 'supply' ? 0 : s % L.length) + i - 1; n = L[at % L.length] + (i > L.length ? ' ' + (Math.floor((i - 1) / L.length) + 1) : ''); }
+    if (L) {
+      var i = seen[base] = (seen[base] || 0) + 1, at = (p.t === 'supply' ? 0 : s % L.length) + i - 1, round = i > L.length ? ' ' + (Math.floor((i - 1) / L.length) + 1) : '';
+      n = L[at % L.length] + round;
+      // A second time round the list, the number can push a long name past 16 letters: take the next name that fits.
+      if (round && (n.length > 16 || used[n])) for (var j = 1; j < L.length; j++) { var alt = L[(at + j) % L.length] + round; if (alt.length <= 16 && !used[alt]) { n = alt; break; } }
+      if (n.length > 16) n = p.n;
+    }
     if (used[n]) n = p.n;
     used[n] = 1; map[p.n] = n;
     for (f in p) if (Object.prototype.hasOwnProperty.call(p, f)) q[f] = p[f];

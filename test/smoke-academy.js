@@ -147,6 +147,29 @@ for (const how of ['x', 'escape']) {
   U.click('sig-fix'); U.click('sig-fix-yes'); U.click('fr-ex-skip');
   U.expect(/<p class="acad-why"><b>Hunch<\/b> means[^<]*such as Link D\./.test(U.html()), 'a hunch names the part the readings had not cleared');
 }
+/* ---------- lesson 3: the fix card and the manual card never name the part that failed ---------- */
+{
+  const card = U => (/<div class="acad-guide acad-fix"[\s\S]*?<p class="acad-guide-text">([\s\S]*?)<\/p><\/div>/.exec(U.html()) || [])[1] || '';
+  const U = boot({ hash: '#home', explain: 'manual', store: { 'kaput.v1': JSON.stringify({ x: { academy: { cmp: 3, ex: 2 } } }) } });
+  U.click('acad-lesson', { i: 2 }); U.click('sig-drawer-close');
+  U.click('sig-sel', { s: 'p3' }); U.click('sig-meter');
+  U.click('sig-sel', { s: 'p5' }); U.click('sig-meter');
+  U.click('sig-sel', { s: 'p4' }); U.click('sig-meter');
+  U.expect(/leave only one part/.test(guide(U) || '') && !/<b>Link E<\/b>/.test(guide(U) || ''), 'three readings leave one part, and the guide does not name it');
+  // The part it feeds is picked for the fix: the one part left feeds it, and saying it "could still be the trouble" would be the answer.
+  U.click('sig-sel', { s: 'p6' }); U.click('sig-fix');
+  U.expect(/You have not tested Link F itself\. What goes in comes from <b>Link E<\/b>\./.test(card(U)), 'the fix card says what feeds the picked part: ' + card(U).slice(0, 80));
+  U.expect(!/could still be the trouble|Not yet<\/b> and test/.test(card(U)), 'and never that the one part left could be the trouble');
+  U.click('sig-fix-no');
+  U.expect(!card(U) && sel(U) === 'p6', 'Not yet closes the sheet and commits nothing');
+  // The manual card on a reading that matches: it says the part works, and what that means for where to look.
+  const V = boot({ hash: '#home' });
+  V.click('acad-lesson', { i: 2 }); V.click('sig-drawer-close');
+  V.click('sig-sel', { s: 'p3' }); V.click('sig-meter');
+  V.expect(pointed(V) === 'sig-manual', 'with the guide still walking the manual, a reading is checked there');
+  V.click('sig-manual');
+  V.expect(/class="acad-guide acad-inman"[\s\S]*They match: Link C is working, so look further along\./.test(V.html()), 'a reading that matches says the part is working and to look further along');
+}
 /* ---------- medals before The bill speak plainly ---------- */
 {
   const U = boot({ hash: '#home', starter: true, ext: 'window.__x = { app: app };' }), X = U.sandbox.__x;

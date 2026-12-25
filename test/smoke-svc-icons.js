@@ -163,6 +163,9 @@ const T = boot({ icons: 'icons' });
   N.expect(!/ic-dock/.test(N.html()), 'a narrow screen has no dock');
   const W = boot({ globals: wide }); start(W, 'hv-lineset');
   W.expect(!/ic-dock/.test(W.html()), 'in words there is no dock');
+  // The starter bench keeps Suspects back until the job is over: no button, so no docked board either.
+  const B = boot({ icons: 'icons', starter: true, globals: wide }); start(B, 'hv-lineset');
+  B.expect(/class="play sig-play[^"]*\bst-on\b/.test(B.html()) && !/ic-dock/.test(B.html()) && !/has-dock/.test(B.html()), 'the starter bench has no dock');
 }
 
 /* ---------- every flat written job, drawn in icons ---------- */

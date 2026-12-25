@@ -65,7 +65,8 @@ const shopRow = (U, id) => (new RegExp('<button class="row ply-row[^"]*" data-ac
   let h = A.html();
   A.expect(app(A).screen === 'players' && /No player boards for Automotive yet\./.test(h) && /data-act="go" data-to="write">Build a scenario</.test(h), 'it opens Made by players on that shop, which invites a build');
   A.expect(/class="top-back" data-act="go" data-to="shop-auto" aria-label="Back to Automotive"/.test(h), 'the back arrow leads to the shop page');
-  A.click('ply-clear');
+  A.expect(/data-act="ply-shop-all">Every shop</.test(h), 'with Every shop beside it');
+  A.click('ply-shop-all');
   A.expect(/No player boards yet\./.test(A.html()) && app(A).ply.shop === '', 'Every shop clears it');
   A.hash('#make');
   A.hash('#players');
@@ -83,6 +84,7 @@ const shopRow = (U, id) => (new RegExp('<button class="row ply-row[^"]*" data-ac
   h = A.html();
   A.expect(/id="ply-share-shop"[\s\S]*?value="bikes" selected/.test(h) && /here and on the Bicycles page/.test(h), 'the sheet’s shop comes from the scenario’s shop line');
   A.change('ply-share-shop', { value: 'auto' });
+  A.expect(/here and on the Automotive page/.test(A.html()), 'a shop picked in the sheet is the one its sentence names');
   A.change('ply-share-shop', { value: '__proto__' });
   A.click('ply-tag', { v: 'first' });
   A.click('ply-share-yes');
@@ -225,6 +227,33 @@ const shopRow = (U, id) => (new RegExp('<button class="row ply-row[^"]*" data-ac
   P.expect(/data-dismissible="pser-close"/.test(P.html()), 'and closing it returns to the series');
   outside(P);
   P.expect(!/pser-close/.test(P.html()), 'the series sheet closes by a click outside');
+
+  /* ---------- the series leaders with more than one finisher: stars, then the lower total, then who finished first ---------- */
+  Object.assign(cloud.people, { u_s1: 'Sam Later', u_s2: 'Sue Sooner', u_s3: 'Tom Most', u_s5: 'Fay Fewer' });
+  const fin = (st, t, pa, at) => ({ s: 1, p: 1, t, st, v: 0, at: at || pa, fa: pa, pa });
+  const all3 = (st, t, a, c, b, again) => ({ v: 1, r: { [keyA]: fin(st, t, a, again), [keyC]: fin(st, t, c), [keyB]: fin(st, t, b) } });
+  // Sue and Sam tie on stars and total. Sue proved her last board a day before Sam did, so she finished first, though
+  // she has played a board again since (a later last play) and her id sorts after his.
+  cloud.put('plays/u_s2', all3(3, 0, NOW - 5 * DAY, NOW - 4 * DAY, NOW - 3 * DAY, NOW - 3600e3));
+  cloud.put('plays/u_s1', all3(3, 0, NOW - 5 * DAY, NOW - 4 * DAY, NOW - 2 * DAY));
+  // Fay and Tom tie on stars (none). Fay's total is the lower one, though Tom finished before her and his id sorts first.
+  cloud.put('plays/u_s5', all3(0, 100, NOW - 6 * DAY, NOW - 6 * DAY, NOW - 6 * DAY));
+  cloud.put('plays/u_s3', all3(0, 200, NOW - 7 * DAY, NOW - 7 * DAY, NOW - 7 * DAY));
+  // Two boards proven with the best figures of all, the third only tried: not a finisher.
+  cloud.put('plays/u_s4', { v: 1, r: { [keyA]: fin(3, 0, NOW - 8 * DAY), [keyC]: fin(3, 0, NOW - 8 * DAY), [keyB]: { s: 0, p: 0, t: 9, st: 0, v: 0, at: NOW - 8 * DAY, fa: NOW - 8 * DAY } } });
+  await flush();
+  P.click('pser-open', { key: skey });
+  P.click('pser-tab', { v: 'top' });   // the leaders, where a sheet this full is shown a page at a time
+  await flush();                        // the names come in
+  h = P.html();
+  const leaders = [...((/<ol class="ply-lb">([\s\S]*?)<\/ol>/.exec(h) || ['', ''])[1]).matchAll(/<li( class="is-me")?><span>([^<]*)<\/span>/g)].map(m => (m[1] ? '*' : '') + m[2]);
+  P.expect(/<dt>Finished<\/dt><dd>5<\/dd>/.test(h), 'five finishers: a player with one board unproven is not among them');
+  P.expect(leaders.join('|') === 'Sue Sooner|Sam Later|*you|Fay Fewer|Tom Most', 'the leaders in order: most stars, then the lower total, then who finished first: ' + leaders.join('|'));
+  P.sane('series leaders, five finishers');
+  P.click('pser-close');
+  P.hash('#sigplay');
+  P.expect(/Series finished:<\/b> Lights and cranks, every board proven\. You are #3 of 5\./.test(P.html()), 'and Pat’s result says where that leaves Pat: #3 of 5');
+  tab(P, 'series');
   // Continue: Bob's view after Pat played only the first board in another series is covered by plySerNext; here, a
   // player who has proven one board is offered the next.
   const Q = await viewer(cloud, 'u_quinn');

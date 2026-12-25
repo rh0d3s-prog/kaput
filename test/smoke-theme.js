@@ -29,6 +29,13 @@ A.expect(r.a['data-kp-palette'] === 'blueprint', 'Blueprint is set');
 A.click('th-palette', { v: 'neon' }); A.click('th-bright', { v: 'dim' });
 A.expect(A.saved().x.ui.palette === 'blueprint' && A.saved().x.ui.bright === 'auto', 'unknown choices change nothing');
 
+// Another tab saves a different look: this page takes it on with the save, not only the pressed buttons.
+A.handlers['w:storage']({ key: 'kaput.v1', newValue: JSON.stringify({ x: { ui: { bright: 'dark', palette: 'contrast' } } }) });
+A.expect(r.a['data-theme'] === 'dark' && r.a['data-kp-mode'] === 'dark' && r.a['data-kp-palette'] === 'contrast', 'a look saved in another tab is put on the page');
+A.expect(/data-act="th-bright" data-v="dark" aria-pressed="true"/.test(A.html()), 'and Settings shows the same choice');
+A.handlers['w:storage']({ key: 'kaput.v1', newValue: JSON.stringify({ x: { ui: { bright: 'auto', palette: 'blueprint' } } }) });
+A.expect(!('data-theme' in r.a) && r.a['data-kp-mode'] === 'light' && r.a['data-kp-palette'] === 'blueprint', 'and handed back the same way');
+
 // Erasing progress keeps the look.
 A.click('fit-tab', { view: 'settings', tab: 'over' }); A.click('set-erase'); A.click('set-erase');
 A.expect(A.saved().x.ui.palette === 'blueprint', 'Start over keeps the colours');
@@ -40,7 +47,7 @@ B.click('fit-tab', { view: 'settings', tab: 'look' });
 B.click('th-bright', { v: 'dark' });
 B.expect(h.a['data-theme'] === 'dark' && h.a['data-kp-palette'] === 'workshop', 'a bad saved palette reads as Workshop; Dark overrides the host page');
 B.click('th-bright', { v: 'auto' });
-B.expect(h.a['data-theme'] === 'light' && h.a['data-kp-mode'] === 'light' && /following the page around the game/.test(B.html()), 'Auto gives the host page its own setting back, over the dark device');
+B.expect(h.a['data-theme'] === 'light' && h.a['data-kp-mode'] === 'light' && /Auto follows the page around the game\. Now light\./.test(B.html()) && !/Auto follows your device/.test(B.html()), 'Auto gives the host page its own setting back, over the dark device');
 
 // Without a document root (the test harness, an odd embed) nothing breaks.
 let C = boot({ hash: '#settings' });

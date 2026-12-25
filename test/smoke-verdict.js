@@ -10,6 +10,17 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) requi
 const store = x => ({ 'kaput.v1': JSON.stringify({ sound: false, x: Object.assign({ shop: { id: 'auto' }, shell: { seen: 1 } }, x || {}) }) });
 const EXT = 'window.__v = []; sfx.voice = function (n) { window.__v.push(n); return 1; }; window.__r = { sig: function () { return app.sig; }, screen: function () { return app.screen; }, last: function () { return app.fxBig; }, keep: function () { return app.keep; } };';
 const MOTION = { matchMedia: () => ({ matches: false }) };
+// The sounds that do not go through sfx.voice (the bench's own fanfare and buzzer) reach the synth directly: __plays
+// lists every name asked of it. BUZZ adds a phone that can buzz: T.sandbox.__buzz() lists what it was asked to do.
+const PLAYS = 'window.__plays = []; if (SYNTH) { var fxbTestPlay = SYNTH.play; SYNTH.play = function (n) { window.__plays.push(n); return fxbTestPlay.apply(this, arguments); }; }';
+const BUZZ = () => { const log = []; return Object.assign({ navigator: { vibrate: p => { log.push(p); return true; } }, __buzz: () => log }, MOTION); };
+const verdictPlays = T => T.sandbox.__plays.filter(n => n === 'proven' || n === 'hunch' || n === 'wrong');
+// A key on the window, as the browser hands it to the listeners that hear it first. Returns what was done to it.
+const winKey = (T, type, key, props) => {
+  const ev = Object.assign({ key, stopped: 0, prevented: 0, target: { tagName: 'BODY', matches: () => false, closest: () => null }, stopPropagation() { ev.stopped++; }, preventDefault() { ev.prevented++; } }, props || {});
+  if (typeof T.handlers['w:' + type] === 'function') T.handlers['w:' + type](ev);
+  return ev.stopped + '/' + ev.prevented;
+};
 const jb = SC.sets().reduce((o, s) => o || s.jobs.find(j => j.id === 'g-crank'), null), v = S.validate(jb.rig, 400000), cul = S.culprit(v.C);
 const sel = T => { const m = /class="bench sig-bench" data-sel="([^"]*)"/.exec(T.html()); return m ? m[1] : null; };
 const pick = (T, s) => { if (sel(T) !== s) T.click('sig-sel', { s }); };
@@ -48,9 +59,9 @@ const funnel = T => { const m = /<p class="sig-funnel( sure)?" role="img" aria-l
 
 /* ---------- the held beat ---------- */
 {
-  const T = boot({ ext: EXT, globals: MOTION, store: store(), explain: 'manual' });
+  const T = boot({ ext: EXT + PLAYS, globals: BUZZ(), store: store(), explain: 'manual' });
   start(T); tests(T);
-  T.sandbox.__v.length = 0;
+  T.sandbox.__v.length = 0; T.sandbox.__plays.length = 0; T.sandbox.__buzz().length = 0;
   fix(T, cul.p, cul.mode);
   const L = layer(T), vs = () => T.sandbox.__v;
   T.expect(L && !L.hidden && /fxl-hold/.test(L.className) && /fxl-wait/.test(L.innerHTML), 'after the fix the screen waits behind the veil');
@@ -58,10 +69,34 @@ const funnel = T => { const m = /<p class="sig-funnel( sure)?" role="img" aria-l
   T.expect(vs().join() === 'big-hold', 'nothing else sounds during the wait: ' + vs().join());
   T.expect(T.sandbox.__r.last().hold > 0 && T.sandbox.__r.last().hold <= 1500, 'the wait is short: ' + T.sandbox.__r.last().hold + ' ms');
   T.expect(T.sandbox.__r.sig().G.solved, 'the job itself is already decided: the wait is only the show');
+  // Nothing else tells it early either: the phone's buzz and the bench's own fanfare wait in the line with the rest.
+  T.expect(T.sandbox.__buzz().length === 0, 'the phone does not buzz during the wait: ' + JSON.stringify(T.sandbox.__buzz()));
+  T.expect(verdictPlays(T).length === 0, 'and the bench plays no fanfare or buzzer of its own: ' + verdictPlays(T).join());
+  // The veil takes the taps; the keys of the wait are stopped on the window, before the page behind it hears them.
+  T.expect(typeof T.handlers['w:keydown'] === 'function' && typeof T.handlers['w:keyup'] === 'function', 'keys are heard on the window');
+  const held = ['Escape', 'Enter', ' ', 'n'].map(k => winKey(T, 'keydown', k)).concat(winKey(T, 'keyup', 'Enter')).join(' ');
+  T.expect(held === '1/1 1/1 1/1 1/0 1/1', 'during the wait a key goes no further, and Escape, Enter and Space do nothing of their own (stopped/prevented): ' + held);
+  const own = [{ ctrlKey: true }, { altKey: true }, { metaKey: true }].map(p => winKey(T, 'keydown', 'r', p)).join(' ');
+  T.expect(own === '0/0 0/0 0/0', 'a key with Ctrl, Alt or the command key stays the browser’s: ' + own);
   T.runTimers();
   T.expect(/fxl-win/.test(L.className) && vs().includes('big-win') && />Proven</.test(L.innerHTML), 'then the verdict lands');
+  T.expect(T.sandbox.__buzz().length >= 1, 'and the buzz comes with it: ' + JSON.stringify(T.sandbox.__buzz()));
+  T.expect(winKey(T, 'keydown', 'Escape') === '0/0' && winKey(T, 'keyup', 'n') === '0/0', 'once the wait is over the keys are the page’s again');
   T.runTimers();
   T.expect(L.hidden && L.innerHTML === '', 'and the layer clears');
+  // Left during the wait: the veil lifts, and no verdict is stamped or played over the screen the player went to.
+  const Y = boot({ ext: EXT + PLAYS, globals: BUZZ(), store: store(), explain: 'manual' });
+  start(Y); tests(Y); Y.sandbox.__v.length = 0; Y.sandbox.__plays.length = 0; Y.sandbox.__buzz().length = 0;
+  fix(Y, cul.p, cul.mode);
+  const LY = layer(Y);
+  Y.expect(/fxl-hold/.test(LY.className), 'the wait began');
+  Y.hash('#home');
+  Y.expect(Y.sandbox.__r.screen() === 'home', 'the player left during the wait');
+  Y.runTimers();
+  Y.expect(LY.hidden && LY.innerHTML === '' && !/fxl-(hold|win)/.test(LY.className), 'the veil is gone and nothing is stamped on the other screen: ' + LY.className);
+  Y.expect(!Y.sandbox.__v.includes('big-win'), 'and the fanfare does not play there');
+  Y.expect(verdictPlays(Y).length === 0 && !Y.sandbox.__v.some(n => /^win-/.test(n)), 'nor the bench’s own fanfare, which waited in the line: ' + verdictPlays(Y).concat(Y.sandbox.__v).join());
+  Y.expect(Y.sandbox.__buzz().length === 0, 'and the phone does not buzz there: ' + JSON.stringify(Y.sandbox.__buzz()));
   // A wrong fix waits exactly as long, so the wait says nothing.
   const U = boot({ ext: EXT, globals: MOTION, store: store() });
   start(U);
@@ -77,6 +112,22 @@ const funnel = T => { const m = /<p class="sig-funnel( sure)?" role="img" aria-l
   U.runTimers();
   U.expect(/was fine|cost|not/i.test((U.els.toast || {}).textContent || ''), 'and comes with the verdict: ' + (U.els.toast || {}).textContent);
   U.expect(/fxl-no/.test(LU.className) && U.sandbox.__v.includes('big-no'), 'then Not it');
+  // A wrong fix walked away from: the buzzer and the buzz are let go; the toast stays, since the part is still billed.
+  const Z = boot({ ext: EXT + PLAYS, globals: BUZZ(), store: store() });
+  start(Z);
+  const gz = Z.sandbox.__r.sig(), wz = gz.rig.parts.findIndex((p, i) => i !== cul.p && S.canFix(gz.G, i));
+  pick(Z, 'p' + wz); Z.click('sig-fix');
+  const mz = /data-act="sig-mode" data-mode="(\d+)"/.exec(Z.html());
+  if (mz) Z.click('sig-mode', { mode: mz[1] });
+  Z.sandbox.__v.length = 0; Z.sandbox.__plays.length = 0; Z.sandbox.__buzz().length = 0;
+  Z.click('sig-fix-yes');
+  Z.expect(gz.G.wrong === 1 && /fxl-hold/.test(layer(Z).className), 'a wrong fix: the wait began');
+  Z.hash('#home');
+  Z.runTimers();
+  Z.expect(Z.sandbox.__r.screen() === 'home' && layer(Z).hidden, 'left during the wait of a wrong fix: the veil is gone');
+  Z.expect(verdictPlays(Z).length === 0 && !Z.sandbox.__v.includes('big-no'), 'the buzzer does not play over the other screen: ' + verdictPlays(Z).concat(Z.sandbox.__v).join());
+  Z.expect(Z.sandbox.__buzz().length === 0, 'and the phone does not buzz there: ' + JSON.stringify(Z.sandbox.__buzz()));
+  Z.expect(/was fine|cost|not/i.test((Z.els.toast || {}).textContent || ''), 'the toast about the part still comes: ' + (Z.els.toast || {}).textContent);
   // No motion: no wait.
   const W = boot({ ext: EXT, store: store() });
   start(W); tests(W); W.sandbox.__v.length = 0; fix(W, cul.p, cul.mode);
@@ -103,6 +154,9 @@ const keepSheet = T => /data-dismissible="kp-close"/.test(T.html());
   T.click('go', { to: 'you' }); T.click('go', { to: 'home' });
   T.expect(!keepSheet(T), 'it does not come back in the same visit');
   T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(5) } }) });
+  T.click('go', { to: 'you' }); T.click('go', { to: 'home' });
+  T.expect(!keepSheet(T), 'left open and walked away from: closed, not open again on the next visit to Play');
+  T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(5) } }) });
   T.key('Escape'); T.expect(!keepSheet(T), 'Escape closes it');
   T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(5) } }) });
   T.handlers.click({ target: { closest: () => null } }); T.expect(!keepSheet(T), 'a click outside closes it');
@@ -121,6 +175,31 @@ const keepSheet = T => /data-dismissible="kp-close"/.test(T.html());
   T.expect(!keepSheet(T), 'a month later with seven more jobs: quiet');
   T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(15) }, keep: { at: now - 40 * day, n: 5 } }) });
   T.expect(keepSheet(T) && T.saved().x.keep.n === 15, 'a month and ten jobs later: once more');
+  // A stamp after now, or a count above the real one, is not a showing: the sheet still comes back.
+  T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(60) }, keep: { at: 9e14, n: 5 } }) });
+  T.expect(keepSheet(T) && T.saved().x.keep.at < now + day, 'a stamp far in the future: read as never shown');
+  T = boot({ ext: EXT, keep: true, store: store({ signal: { jobs: jobs(60) }, keep: { at: now - 40 * day, n: 9999999 } }) });
+  T.expect(keepSheet(T) && T.saved().x.keep.n === 60, 'a count above the real one: read as none');
+  // A panel in the way on the first draw does not spend the decision: it is made on the first draw without one.
+  T = boot({ ext: EXT, keep: true, hash: '#start', store: store({ signal: { jobs: jobs(5) } }) });
+  T.click('start-trade');
+  T.expect(!keepSheet(T) && T.html().includes('data-act="shop-set"') && T.saved().x.keep === undefined, 'behind the shop picker: not yet, and nothing saved');
+  T.click('shop-close');
+  T.expect(keepSheet(T) && T.saved().x.keep.n === 5, 'once the picker is closed: shown');
+  // Welcome back is due on the same visit (five jobs, back after five days): one sheet at a time, Welcome back first.
+  const ago = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const away = {}; away[ago(5)] = { j: 1 };
+  T = boot({ ext: EXT, keep: true, hash: '#home', store: store({ signal: { jobs: jobs(5) }, shift: { pts: 200, seeded: 1, days: away } }) });
+  T.expect(/Welcome back/.test(T.html()) && !keepSheet(T) && T.saved().x.keep === undefined, 'with Welcome back up: Keep it safe waits, and nothing is saved for it');
+  T.sane('Play with Welcome back, Keep it safe waiting');
+  T.click('wb-close');
+  T.expect(!/Welcome back/.test(T.html()) && keepSheet(T) && T.saved().x.keep.n === 5, 'once Welcome back is closed: shown, and only then noted');
+  // The first-time look around is due (five lessons done, none of them a job outside the Academy): the tour first.
+  const lessons = {}; SC.sets().find(s => s.id === 'academy').jobs.slice(0, 5).forEach(j => { lessons[j.id] = rec; });
+  T = boot({ ext: EXT, keep: true, starter: true, walk: true, hash: '#home', store: store({ signal: { jobs: lessons } }) });
+  T.expect(/class="walk-card"/.test(T.html()) && !keepSheet(T) && T.saved().x.keep === undefined, 'with the look around up: Keep it safe waits');
+  T.click('walk-close');
+  T.expect(!/class="walk-card"/.test(T.html()) && keepSheet(T) && T.saved().x.keep.n === 5, 'once the look around is closed: shown');
   // Off by default in the harness, and damaged data.
   T = boot({ ext: EXT, store: store({ signal: { jobs: jobs(9) } }) });
   T.expect(!keepSheet(T), 'KP_FORCE off: never');
@@ -148,6 +227,20 @@ const keepSheet = T => /data-dismissible="kp-close"/.test(T.html());
   const W = boot({ ext: EXT, starter: true, store: store({ signal: { jobs: three } }) });
   h = W.html();
   W.expect(/data-act="tri-open"/.test(h) && /class="pl-streak/.test(h) && !/class="pl-later"/.test(h), 'three finished: Sprint and the streak are on the page and the line is gone');
+  // A walk-in keeps no result of its own: the ones fixed count from the log, the ones not fixed do not.
+  const walk = st => ({ k: 'service', id: 'Automotive walk-in', at: 1, s: st ? 1 : 0, p: st ? 1 : 0, c: 3, par: 3, st: st, co: 0, h: 0 });
+  const logged = lines => ({ 'kaput.v1': JSON.stringify({ sound: false, log: lines, x: { shop: { id: 'auto' }, shell: { seen: 1 } } }) });
+  const Y = boot({ ext: EXT, starter: true, store: logged([walk(3), walk(0), walk(1), { k: 'service', id: 'Easy service job', st: 3 }, null, 'x']) });
+  Y.expect(/Finish 1 more job and more ways/.test(Y.html()), 'two walk-ins fixed: one more');
+  const Z = boot({ ext: EXT, starter: true, store: logged([walk(3), walk(2), walk(1)]) });
+  Z.expect(/data-act="tri-open"/.test(Z.html()) && !/class="pl-later"/.test(Z.html()), 'three walk-ins fixed: the whole page');
+  // The log keeps 400 lines: three fixed walk-ins that have fallen off a full log do not make the player new again.
+  const other = { k: 'service', id: 'Automotive checkup', at: 1, s: 0, p: 0, c: 3, par: 3, st: 0, co: 0, h: 0 }, full = [];
+  for (let i = 0; i < 400; i++) full.push(other);
+  const V = boot({ ext: EXT, starter: true, store: logged(full) });
+  V.expect(/data-act="tri-open"/.test(V.html()) && !/class="pl-later"/.test(V.html()), 'a full log: the whole page stays');
+  const V2 = boot({ ext: EXT, starter: true, store: logged(full.slice(0, 399)) });
+  V2.expect(/class="pl-later"/.test(V2.html()), 'a log one short of full with no job fixed: still the newcomer’s page');
   // The starter bench switched off in Settings: the whole page at once.
   const X = boot({ ext: EXT, starter: true, store: store({ ui: { starter: 'off' } }) });
   X.expect(/data-act="tri-open"/.test(X.html()) && !/class="pl-later"/.test(X.html()), 'with the starter bench off, nothing waits');

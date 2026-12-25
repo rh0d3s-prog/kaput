@@ -73,5 +73,19 @@ ok(S.play('test-beep') === S.MAX_DUR, 'a voice is cut off at the length limit');
 let threw = false; try { S.addVoice('', null); } catch (e) { threw = true; }
 ok(threw, 'a voice needs a name and a function');
 
+/* ---------- a hidden page plays nothing, and does not wake a suspended context ---------- */
+{
+  let resumed = 0;
+  fake.state = 'suspended'; fake.resume = () => { resumed++; };
+  global.document = { hidden: true };
+  now += 10;
+  const quiet = S.play('probe');
+  ok(quiet === 0 && resumed === 0, 'a hidden page plays nothing and leaves the context asleep: ' + quiet + ', resumed ' + resumed);
+  global.document.hidden = false;
+  const heard = S.play('probe');
+  ok(heard > 0 && resumed === 1, 'the page back in front plays, and wakes the context once: ' + heard + ', resumed ' + resumed);
+  delete global.document; delete fake.resume; fake.state = 'running';
+}
+
 console.log((fails ? fails + ' of ' : 'all ') + checks + ' synth checks ' + (fails ? 'failed' : 'passed'));
 process.exit(fails ? 1 : 0);

@@ -23,9 +23,14 @@ function instRow() {
 }
 function instHTML() {
   return '<p>Kaput then opens like an app, full screen, from its own icon.</p><dl class="inst-how"><div><dt>iPhone or iPad</dt><dd>In Safari, tap Share, then Add to Home Screen.</dd></div>' +
-    '<div><dt>Android</dt><dd>Open the browser’s menu, then Add to Home screen or Install app.</dd></div><div><dt>Computer</dt><dd>In Chrome or Edge, use the install button at the end of the address bar.</dd></div></dl>';
+    '<div><dt>Android</dt><dd>Open the browser’s menu, then Add to Home screen or Install app.</dd></div><div><dt>Computer</dt><dd>In Chrome or Edge, use the install button at the end of the address bar.</dd></div></dl>' +
+    '<p class="muted">On an iPhone or iPad the icon starts with no progress. Copy your progress code in Settings first, then restore it there.</p>';
 }
+// A second tap right after the browser's own prompt was asked for (a double tap, before the prompt covers the page)
+// does nothing: it must not open the how-to sheet behind that prompt.
+var instAsked = 0;
 ACT['inst-open'] = function () {
-  if (instEvt && typeof instEvt.prompt === 'function') { var e = instEvt; instEvt = null; try { e.prompt(); return; } catch (x) { /* fall through to the words */ } }
+  if (instAsked && Date.now() - instAsked >= 0 && Date.now() - instAsked < 1000) return;
+  if (instEvt && typeof instEvt.prompt === 'function') { var e = instEvt; instEvt = null; try { e.prompt(); instAsked = Date.now(); return; } catch (x) { /* fall through to the words */ } }
   app.plDay = 'inst'; render();
 };

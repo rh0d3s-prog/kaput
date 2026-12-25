@@ -39,6 +39,14 @@ function solve(U) {
   doAct(U, { k: 'fix', p: cul.p, mode: cul.mode });
   return app(U).sig.G.verdict;
 }
+// Ends the job on screen on a hunch: the covers the solver's line opens, then the fix with no test made.
+function guess(U) {
+  const g = app(U).sig, v = S.validate(g.rig, 200000), cul = S.culprit(v.C);
+  U.click('sig-drawer-close');
+  v.line.filter(a => a.k === 'open').forEach(a => doAct(U, a));
+  doAct(U, { k: 'fix', p: cul.p, mode: cul.mode });
+  return app(U).sig.G.verdict;
+}
 function write(U, title, story, lamp) {
   const text = ['KAPUT SCENARIO', 'title: ' + title, 'shop: Automotive', 'story: ' + story, 'parts:', '  Battery = power source',
     '  Dash lights = light, fed by Battery', '  Main fuse = fuse, fed by Battery', '  Light switch = switch (on), fed by Main fuse', '  Feed wire = wire, fed by Light switch',
@@ -96,6 +104,33 @@ const shareBtn = U => (/data-act="ply-share"( aria-disabled="true" title="([^"]*
   await flush();
   shelf = cloud.get('shelf/u_alice');
   A.expect(shelf.jobs.length === 1 && shelf.jobs[0].pub === ja.pub, 'an update keeps the first-shared time');
+
+  /* ---------- a remix whose title or story names the broken part is not shared (the check of Build a scenario) ---------- */
+  {
+    const c = cloud.client('u_remy'), rec = { stars: 3, total: 3, par: 3, verdict: 'proven' };
+    const X = boot({ globals: { claude: c.claude }, ext, store: { 'kaput.v1': JSON.stringify({ x: { signal: { jobs: { L01: rec }, played: 1, solved: 1, proven: 5 }, shell: { seen: 1 } } }) } });
+    await flush();
+    const redraw = () => { X.click('rx-sheet', { k: 'job' }); X.click('rx-sheet-close'); };
+    X.hash('#remix');
+    X.click('rx-job', { set: 'academy', id: 'L01' });
+    X.click('rx-sel', { s: 'p1' }); X.click('rx-fault', { m: 4 });          // the Fuse, another way: a fair job, par 2
+    X.expect(!!app(X).rx.fault && app(X).rx.rig.parts[1].n === 'Fuse', 'remix: the fuse is broken a new way');
+    X.input('rx-title', 'Dead fuse'); X.input('rx-story', 'The fuse has burnt out, so nothing lights at all.');
+    redraw();
+    X.expect(/The title or story names Fuse, the broken part\. Say what the customer notices instead\./.test(shareBtn(X)), 'remix: a title that names the broken part cannot be shared, and the button says why');
+    X.click('ply-share');
+    X.expect(/names Fuse, the broken part/.test(toastText(X)) && !/ply-share-no/.test(X.html()), 'remix: pressing Share says why and opens nothing');
+    X.click('ply-share-yes');
+    await flush();
+    X.expect(!cloud.get('shelf/u_remy'), 'remix: Yes by hand writes nothing either');
+    X.input('rx-title', 'Lights out again'); X.input('rx-story', 'The fuse has burnt out, so nothing lights at all.');
+    redraw();
+    X.expect(/names Fuse, the broken part/.test(shareBtn(X)), 'remix: the story alone is enough to stop it');
+    X.input('rx-story', 'Both lamps went dark at once and they stay dark.');
+    redraw();
+    X.expect(shareBtn(X) === '', 'remix: with the part left out of both, it can be shared');
+    X.sane('remix share, clean');
+  }
 
   /* ---------- no copies, three new boards a day ---------- */
   const B = await viewer(cloud, 'u_bob');
@@ -203,6 +238,21 @@ const shareBtn = U => (/data-act="ply-share"( aria-disabled="true" title="([^"]*
   const pe = cloud.get('plays/u_bob').r[first];
   B.expect(pe && pe.fa > 0 && pe.pa >= pe.fa && pe.p === 1, 'the play keeps its first play and first proof');
   B.sane('surprise result');
+  // Run it again on a pick is practice (its answer has been shown): proven again or lost, the run stays as it was,
+  // and so does the proof on record.
+  const runNow = () => { const r = B.saved().x.players.run; return r.cur + '/' + r.best; };
+  B.click('sig-again');
+  B.expect(app(B).screen === 'sigplay' && app(B).sig.src.again === true && app(B).sig.src.surprise === 1 && app(B).sig.src.key === first && !app(B).sig.G.solved, 'Run it again opens the pick again, as practice');
+  B.expect(solve(B) === 'proven', 'Bob proves it a second time');
+  await flush();
+  B.expect(runNow() === '1/1', 'proven again: the run does not count the same board twice (' + runNow() + ')');
+  B.click('sig-again');
+  B.expect(guess(B) === 'hunch', 'the next replay ends on a hunch');
+  await flush();
+  B.expect(runNow() === '1/1' && /Surprise run: 1 board proven in a row\. Best: 1\./.test(B.html()), 'a replay that is lost does not end the run (' + runNow() + ')');
+  const pe2 = cloud.get('plays/u_bob').r[first];
+  B.expect(pe2 && pe2.s === 1 && pe2.p === 1 && pe2.st >= pe.st && pe2.fa === pe.fa && pe2.pa === pe.pa, 'and the proof on record stays: still proven, no fewer stars, the same first play and first proof');
+  B.sane('surprise result, played again');
   B.click('ply-next');
   B.expect(app(B).screen === 'sigplay' && app(B).sig.src.key !== first && app(B).sig.src.surprise === 1, 'Next board plays another');
   B.click('sig-leave');
@@ -260,6 +310,61 @@ const shareBtn = U => (/data-act="ply-share"( aria-disabled="true" title="([^"]*
   await flush();
   B.expect(!cloud.get('plays/u_bob').r[first].r && /Report taken back/.test(toastText(B)), 'and Take back report removes it');
   B.click('ply-close');
+
+  /* ---------- the hide rule, both halves: three reports or more, and at least a third of the board's players ---------- */
+  {
+    const c2 = makeCloud(), kMany = 'u_erin/erin0001', kFew = 'u_erin/erin0002', kInsp = 'u_ivy/ivy00001';
+    c2.put('shelf/u_erin', { v: 1, jobs: [
+      { id: 'erin0001', code: codeOf(61), title: 'Erin relay', story: 'The pump relay chatters all day.', skin: 'car', par: 4, rating: 1100, at: NOW - 9 * DAY },
+      { id: 'erin0002', code: codeOf(62), title: 'Erin valve', story: 'The valve sticks half open.', skin: 'plumbing', par: 3, rating: 1100, at: NOW - 8 * DAY }] });
+    const tried = r => Object.assign({ s: 1, p: 1, t: 4, st: 2, v: 0, at: NOW - DAY, fa: NOW - DAY, pa: NOW - DAY }, r ? { r: 1 } : {});
+    // Ten players on the relay, three of them reporting it; three players on the valve, two of them reporting it.
+    for (let i = 0; i < 10; i++) c2.put('plays/u_h' + i, { v: 1, r: Object.assign({ [kMany]: tried(i < 3) }, i < 3 ? { [kFew]: tried(i < 2) } : {}) });
+    const H = await viewer(c2, 'u_hank');
+    tab(H, 'popular');
+    H.expect(tiles(H).includes(kMany), 'three reports of ten players (under a third) leave a board listed');
+    H.expect(tiles(H).includes(kFew), 'two reports of three players (fewer than three reports) leave a board listed');
+    H.expect(!/class="chip ply-hid"/.test(H.html()), 'and neither is marked Hidden');
+    H.input('ply-q', 'ERIN-0001');
+    H.expect(tiles(H).join() === kMany, 'the board with three reports of ten is found by its Board ID');
+    H.click('ply-clear');
+    H.sane('popular, reported boards still listed');
+    const d3 = c2.get('plays/u_h3');
+    d3.r[kMany].r = 1;
+    c2.put('plays/u_h3', d3);
+    await flush();
+    tab(H, 'popular');
+    H.expect(!tiles(H).includes(kMany) && tiles(H).includes(kFew), 'a fourth report of ten players (over a third) hides it; the other board stays');
+    H.input('ply-q', 'ERIN-0001');
+    H.expect(!tiles(H).length, 'and its Board ID no longer finds it');
+    H.click('ply-clear');
+
+    /* ---------- a shared inspection with nothing wrong: signed off with proof, it counts as proven ---------- */
+    const insp = require('../src/sheet.js').read(['KAPUT SCENARIO', 'title: Lights check', 'shop: Automotive', 'story: A check of the headlights before a long trip.', 'inspection: yes', 'parts:',
+      '  Battery = power source', '  Dash lights = light, fed by Battery', '  Main fuse = fuse, fed by Battery', '  Light switch = switch (on), fed by Main fuse', '  Feed wire = wire, fed by Light switch',
+      '  Left lamp = light, fed by Feed wire', '  Right lamp = light, fed by Feed wire', ''].join('\n'));
+    H.expect(!!insp && insp.ok && !!insp.rig && insp.rig.inspect === 1 && !insp.rig.fault, 'an inspection with nothing wrong reads as a job with no fault');
+    c2.put('shelf/u_ivy', { v: 1, jobs: [{ id: 'ivy00001', code: S.encode2(insp.rig), title: 'Lights check', story: 'A check of the headlights before a long trip.', skin: 'car', par: 1, rating: 900, at: NOW - 3 * DAY }] });
+    await flush();
+    tab(H, 'fresh');
+    H.expect(tiles(H).includes(kInsp), 'the shared inspection is listed in Fresh');
+    H.click('ply-play', { key: kInsp });
+    H.expect(app(H).screen === 'sigplay' && app(H).sig.src.key === kInsp, 'it opens on the bench');
+    const gi = app(H).sig, vi = S.validate(gi.rig, 200000);
+    H.click('sig-drawer-close');
+    vi.line.forEach(a => { if (a.k !== 'signoff') doAct(H, a); });
+    H.click('sig-signoff'); H.click('sig-signoff-yes');
+    H.expect(app(H).sig.G.solved === true && app(H).sig.G.verdict === 'cleared', 'checked first and then signed off, it is proven sound: ' + app(H).sig.G.verdict);
+    await flush();
+    const pi = (c2.get('plays/u_hank') || { r: {} }).r[kInsp];
+    H.expect(!!pi && pi.s === 1 && pi.p === 1 && pi.pa > 0 && pi.pa >= pi.fa, 'the play is on record as a proof, with its first proof');
+    H.sane('a shared inspection, proven sound');
+    H.click('sig-leave');
+    tab(H, 'fresh');
+    H.click('ply-open', { key: kInsp });
+    H.expect(/<dt>Proven<\/dt><dd>100%<\/dd>/.test(H.html()) && /You played it: proven\./.test(H.html()), 'and its sheet counts the proof');
+    H.click('ply-close');
+  }
 
   /* ---------- a whole machine as large as the engine allows: 16 boards, 4 levels, written as text ---------- */
   {

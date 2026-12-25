@@ -7,9 +7,17 @@
    it), data-kp-mode always holds the brightness in effect, and data-kp-palette the palette. theme.css keys off the last
    two. A host page that sets data-theme itself (the claude.ai viewer may) is what Auto follows. */
 var THEME_BRIGHT = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
-var THEME_PALETTE = [['workshop', 'Bright', 'Sky blue, white and indigo.'], ['blueprint', 'Blueprint', 'Cool blue drawing paper.'],
-  ['contrast', 'High contrast', 'Plain black and white. Faults and OK in orange and blue, easy to tell apart.']];
-var themeHost = null, themeHostRead = false, themeWatching = false, themeSetting = false;
+// id, name, what it looks like in light, and in dark (the words under Colors follow the brightness in effect).
+var THEME_PALETTE = [['workshop', 'Bright', 'Sky blue, white and indigo.', 'Deep indigo with bright colors.'],
+  ['blueprint', 'Blueprint', 'Cool blue drawing paper.', 'A navy blueprint.'],
+  ['contrast', 'High contrast', 'Plain black and white. Faults and OK in orange and blue, easy to tell apart.', 'Plain black and white. Faults and OK in orange and blue, easy to tell apart.']];
+var themeHost = null, themeHostRead = false, themeWatching = false, themeObs = null;
+// Writes data-theme only when it changes: a same-value write would still wake the observer below.
+function themeAttr(r, v) {
+  var cur = r.getAttribute('data-theme');
+  if (v === null || v === undefined || v === '') { if (cur !== null) r.removeAttribute('data-theme'); }
+  else if (cur !== v) r.setAttribute('data-theme', v);
+}
 
 function themeUi() { var x = save.x && save.x.ui; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
 function themeBright() { var v = themeUi().bright; return v === 'auto' || v === 'dark' ? v : 'light'; }
@@ -30,14 +38,12 @@ function themeApply() {
   if (!r || typeof r.setAttribute !== 'function') return;
   if (!themeHostRead) { themeHostRead = true; themeHost = r.getAttribute('data-theme'); }
   var b = themeBright();
-  themeSetting = true;
-  try {
-    if (b !== 'auto') r.setAttribute('data-theme', b);
-    else if (themeHost) r.setAttribute('data-theme', themeHost);
-    else r.removeAttribute('data-theme');
-    r.setAttribute('data-kp-mode', themeMode());
-    r.setAttribute('data-kp-palette', themePalette());
-  } finally { themeSetting = false; }
+  themeAttr(r, b !== 'auto' ? b : themeHost);
+  r.setAttribute('data-kp-mode', themeMode());
+  r.setAttribute('data-kp-palette', themePalette());
+  // The game's own write is not the host's: drop its record, so the observer hears only the page around the game.
+  // (The observer runs after this function has returned, so a flag set and cleared here could never tell it.)
+  try { if (themeObs && typeof themeObs.takeRecords === 'function') themeObs.takeRecords(); } catch (e) { /* kept */ }
   themeWatch(r);
 }
 // Follow the device turning dark at sunset, and a host page changing data-theme; a chosen brightness is put back.
@@ -49,12 +55,15 @@ function themeWatch(r) {
     if (mq) { var f = function () { themeApply(); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); }
   } catch (e) { /* no media queries here */ }
   try {
-    if (typeof MutationObserver === 'function') new MutationObserver(function () {
-      if (themeSetting) return;
-      var now = r.getAttribute('data-theme');
-      if (themeBright() === 'auto') { themeHost = now; themeApply(); }
-      else if (now !== themeBright()) themeApply();
-    }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    if (typeof MutationObserver === 'function') {
+      themeObs = new MutationObserver(function () {
+        var now = r.getAttribute('data-theme'), b = themeBright();
+        if (b === 'auto') { if (now !== themeHost) { themeHost = now; themeApply(); } }
+        // A chosen brightness is put back; what the host asked for is kept for a later Auto.
+        else if (now !== b) { themeHost = now; themeApply(); }
+      });
+      themeObs.observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    }
   } catch (e) { /* no observer here */ }
 }
 function themeSet(k, v) {
@@ -70,18 +79,30 @@ ACT['th-palette'] = function (el) { var v = el && el.getAttribute('data-v'); if 
 
 function themeSettingHTML() {
   var b = themeBright(), p = themePalette();
-  var auto = b === 'auto' ? ' Now ' + themeMode() + ', following ' + (themeHost === 'light' || themeHost === 'dark' ? 'the page around the game.' : 'this device.') : '';
-  return '<div class="set-row"><div><b>Brightness</b><p class="muted">Auto follows your device.' + auto + '</p></div>' +
+  // What Auto follows is said once, and truly: the page around the game when it sets a look, else the device.
+  var host = themeHost === 'light' || themeHost === 'dark', auto = b === 'auto' ? ' Now ' + themeMode() + '.' : '', dark = themeMode() === 'dark';
+  return '<div class="set-row"><div><b>Brightness</b><p class="muted">Auto follows ' + (host ? 'the page around the game' : 'your device') + '.' + auto + '</p></div>' +
     '<span class="ic-set" role="group" aria-label="Brightness">' + THEME_BRIGHT.map(function (o) {
       var on = o[0] === b;
       return '<button class="btn small' + (on ? ' on' : '') + '" data-act="th-bright" data-v="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
     }).join('') + '</span></div>' +
-    '<div class="set-row th-row"><div><b>Colors</b><p class="muted">' + esc(THEME_PALETTE.filter(function (o) { return o[0] === p; })[0][2]) + '</p></div>' +
+    '<div class="set-row th-row"><div><b>Colors</b><p class="muted">' + esc(THEME_PALETTE.filter(function (o) { return o[0] === p; })[0][dark ? 3 : 2]) + '</p></div>' +
     '<span class="th-pick" role="group" aria-label="Colors">' + THEME_PALETTE.map(function (o) {
       var on = o[0] === p;
       return '<button class="th-sw th-sw-' + o[0] + (on ? ' on' : '') + '" data-act="th-palette" data-v="' + o[0] + '" aria-pressed="' + on + '">' +
         '<i aria-hidden="true"><s></s><s></s><s></s></i><span>' + o[1] + '</span></button>';
     }).join('') + '</span></div>';
 }
+
+// The save can be replaced from outside themeSet (another tab's save, a pasted progress code): every redraw checks the
+// page still shows the saved look, and writes only when it does not.
+AFTER_RENDER.push(function () {
+  var r = themeRoot();
+  if (!r || typeof r.getAttribute !== 'function' || typeof r.setAttribute !== 'function') return;
+  var b = themeBright(), want = b !== 'auto' ? b : themeHost;
+  if (want === undefined || want === '') want = null;
+  if (!themeHostRead || r.getAttribute('data-theme') !== want || r.getAttribute('data-kp-mode') !== themeMode() ||
+    r.getAttribute('data-kp-palette') !== themePalette()) themeApply();
+});
 
 themeApply();

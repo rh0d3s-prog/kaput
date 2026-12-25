@@ -132,12 +132,14 @@ const root = T => T.els.app.className;
   T.click('tri-review', { i: '0' });
   h = T.html();
   T.expect(/Review · 1 of 3 · Triage, step \d/.test(h) && /class="tri-ask tri-why"[^>]*>It was <b>/.test(h) && /You tapped /.test(h) && /sig-culprit fixed/.test(h) && !/data-act="tri-tap"/.test(h), 'the first page shows the board, what was tapped, the part and why');
-  T.expect(/data-i="-1" disabled|data-act="tri-review" data-i="-1"/.test(h) && /data-i="-1"[^>]*>Previous|>Previous</.test(h) && /<button class="btn small" data-act="tri-review" data-i="-1" disabled>Previous/.test(h), 'Previous is off on the first page');
+  T.expect(/data-i="-1" disabled|data-act="tri-review" data-i="-1"/.test(h) && /data-i="-1"[^>]*>Previous|>Previous</.test(h) && /<button id="tri-rev-prev" class="btn small" data-act="tri-review" data-i="-1" disabled>Previous/.test(h), 'Previous is off on the first page');
+  // Previous and the way forward are found again by id after a page turn (a keyboard player's focus stays on the button pressed).
+  T.expect(/<button id="tri-rev-next" class="btn small tool" data-act="tri-review" data-i="1">Next</.test(h) && (h.match(/id="tri-rev-next"/g) || []).length === 1 && !/id="tri-rev-next"[^>]*>Done</.test(h), 'Next carries the id of the way forward while there is a next page');
   T.sane('review, page 1');
   T.click('tri-review', { i: '1' });
   T.expect(/Review · 2 of 3/.test(T.html()) && /class="tri-yours">Skipped</.test(T.html()), 'the skipped board says so');
   T.click('tri-review', { i: '99' });
-  T.expect(/Review · 3 of 3/.test(T.html()) && /data-i="3" disabled>Next/.test(T.html()), 'a page past the end is the last page, where Next is off');
+  T.expect(/Review · 3 of 3/.test(T.html()) && /data-i="3" disabled>Next/.test(T.html()) && /<button id="tri-rev-next" class="btn small tool" data-act="tri-review" data-i="-1">Done</.test(T.html()), 'a page past the end is the last page, where Next is off and Done is the way forward');
   T.click('tri-review', { i: 'x' }); T.click('tri-review', {});
   T.expect(/Review · 3 of 3/.test(T.html()), 'junk leaves the page where it is');
   const sv = JSON.stringify(T.saved().x.tri);
@@ -178,6 +180,9 @@ const root = T => T.els.app.className;
   B.expect(d.best === 0 && d.runs === 0 && d.right === 0 && d.last.score === 0 && d.last.step === 5, 'damaged saved data is cleaned');
   B.expect(!/<script>/.test(B.html()), 'and none of it reaches the page');
   B.sane('triage damaged');
+  const H = boot({ hash: '#sprint', store: { 'kaput.v1': JSON.stringify({ x: { tri: { best: 5e12, last: { score: 5e12, right: 5e12, wrong: 5e12, streak: 5e12, step: 2, at: 5e12 } } } }) }, ext: EXT });
+  const dh = H.sandbox.__t.data();
+  H.expect(dh.best === 1e6 && dh.last.score === 1e6 && dh.last.right === 1e6 && dh.last.wrong === 1e6 && dh.last.streak === 1e6 && dh.last.at === 5e12, 'the last run’s score and counts are read under the same limit as the best; its time is a time');
   const N = boot({ hash: '#sprint', store: { 'kaput.v1': JSON.stringify({ x: { signal: 'junk', tri: 'junk' } }) } });
   N.expect(/<h1>Sprint<\/h1>/.test(N.html()) && /The Academy teaches them/.test(N.html()), 'junk for the job records reads as nothing solved, and Sprint still opens');
 }
@@ -280,6 +285,17 @@ const root = T => T.els.app.className;
     });
   }
   T.expect(gateNames === 0, 'gate names appear only in the Logic shop');
+  // a name held by one part carries no number, whatever number it was given; a shared name is numbered 1, 2, 3
+  let oddNames = [];
+  for (let k = 0; k < 30; k++) ['garden', 'electrical', 'field'].forEach(id => {
+    const b = X.board(47, k, 1 + (k % 5), 'tri', id);
+    if (!b) return;
+    const by = {};
+    b.rig.parts.forEach(p => { const m = /^(.*) (\d+)$/.exec(p.n); if (m) (by[m[1]] = by[m[1]] || []).push(+m[2]); });
+    Object.keys(by).forEach(nm => { if (by[nm].length < 2 || by[nm].some((v, j) => v !== j + 1) || b.rig.parts.some(p => p.n === nm)) oddNames.push(id + ' ' + k + ': ' + nm + ' ' + by[nm].join(',')); });
+    if (new Set(b.rig.parts.map(p => p.n)).size !== b.rig.parts.length) oddNames.push(id + ' ' + k + ': a name twice');
+  });
+  T.expect(oddNames.length === 0, 'the only part of its name has no number, and shared names count from 1: ' + oddNames.slice(0, 3).join('; '));
   const lg = [0, 1, 2, 3, 4, 5, 6, 7].map(k => X.board(77, k, 5, 'tri', 'logic')).filter(b => b && b.rig.parts.some(p => /AND gate|OR gate|Inverter/.test(p.n)));
   T.expect(lg.length >= 3, 'and they do appear there');
   let rl = 0, either = 0, stuck = 0;
@@ -339,4 +355,86 @@ const root = T => T.els.app.className;
     Dm.expect(!sh.auto && !sh.plumbing && sh.nosuchshop === undefined && ({}).auto === undefined && (i < 2 || (sh.logic === 1e6 && sh.cooking === 60)), 'damaged mastery ' + i + ' reads as counts of real shops only');
   });
 }
-require('./harness.js').boot({}).done('triage');
+/* ---------- what a right answer earns is written down at once ---------- */
+{
+  const T = boot({ hash: '#sprint', store: solved(3), ext: EXT + 'window.__setTri = function (v) { save.x.tri = v; };' });
+  const X = T.sandbox.__t;
+  T.click('tri-start', { daily: '1' });
+  const r = X.app.tri, shop = r.b.shop;
+  T.click('tri-tap', { s: 'p' + r.b.cul });
+  let sv = T.saved().x.tri;
+  T.expect(r.active && sv.right === 1 && sv.days[r.daily].right === 1 && sv.days[r.daily].score === r.score && r.score > 0, 'mid-run, the board read right and the day’s score so far are already saved');
+  T.expect(sv.shops[shop] === 1, 'and so is the shop’s count');
+  T.expect(sv.best === r.score && sv.last && sv.last.score === r.score && sv.last.right === 1, 'and the best and the last run, so a run cut off by a reload still sets them');
+  // Another tab's save comes in mid-run (what is in storage replaces what is in memory): nothing already written drops,
+  // and nothing is counted twice.
+  T.sandbox.__setTri(JSON.parse(JSON.stringify(sv)));
+  T.click('tri-tap', { s: 'p' + r.b.cul });
+  T.click('tri-end');
+  sv = T.saved().x.tri;
+  T.expect(sv.right === 2 && sv.days[r.daily].right === 2 && sv.days[r.daily].score === r.score, 'the end of the run counts no board twice');
+  T.expect(sv.shops[shop] >= 1 && Object.keys(sv.shops).reduce((n, k) => n + sv.shops[k], 0) === 2, 'and the shops’ counts neither drop nor double when the save was replaced mid-run');
+  T.expect(sv.best === r.score && sv.last.score === r.score && r.isBest && /New best/.test(T.html()), 'a best written mid-run is still told as a new best at the end');
+}
+/* ---------- a double tap does not answer the board it brought up ---------- */
+{
+  const T = boot({ hash: '#sprint', store: solved(3), ext: EXT });
+  const X = T.sandbox.__t;
+  // A click as the browser sends it, with the event's own time (T.click sends none, and is never held back).
+  const tap = (act, attrs, t) => {
+    const target = { disabled: false, getAttribute: k => (k === 'data-act' ? act : (attrs[k.replace('data-', '')] !== undefined ? String(attrs[k.replace('data-', '')]) : null)) };
+    T.handlers.click({ timeStamp: t, target: { closest: () => target } });
+  };
+  const other = r => r.b.rig.parts.findIndex((p, i) => i !== r.b.cul);
+  tap('tri-start', { daily: '1' }, 1000);
+  const r = X.app.tri;
+  T.expect(r && r.active && r.skips === 3, 'the run of the day starts');
+  tap('tri-skip', {}, 1150); tap('tri-tap', { s: 'p' + other(r) }, 1200);
+  T.expect(r.i === 0 && r.skips === 3 && r.wrong === 0, 'the second tap of a double tap on Start touches nothing on the first board');
+  tap('tri-skip', {}, 1400);
+  T.expect(r.i === 1 && r.skips === 2 && r.skipped === 1, 'a skip in its own time is taken');
+  tap('tri-skip', {}, 1550); tap('tri-tap', { s: 'p' + other(r) }, 1600);
+  T.expect(r.i === 1 && r.skips === 2 && r.skipped === 1 && r.wrong === 0 && r.log.length === 1, 'a double tap on Skip skips one board, not two');
+  tap('tri-tap', { s: 'p' + r.b.cul }, 1800);
+  T.expect(r.right === 1 && r.i === 2, 'the next answer, a moment later, counts');
+  tap('tri-tap', { s: 'p' + other(r) }, 1900); tap('tri-skip', {}, 1950);
+  T.expect(r.wrong === 0 && r.skips === 2 && r.i === 2 && r.streak === 1, 'the second tap of a right answer is not an answer to the next board');
+  tap('tri-tap', { s: 'p' + r.b.cul }, 2200);
+  T.expect(r.right === 2 && r.i === 3, 'and the board is answered when it has been seen');
+  T.click('tri-end'); T.click('tri-type', { t: 'call' });
+  tap('tri-start', {}, 5000);
+  const c = X.app.tri;
+  tap('tri-call', { v: c.b.proven ? '1' : '0' }, 5400);
+  const was = c.b.proven;
+  tap('tri-call', { v: was ? '0' : '1' }, 5500);
+  T.expect(c.type === 'call' && c.right === 1 && c.wrong === 0 && c.i === 1, 'Call it: a double tap on Proven or Not yet answers one board');
+  tap('tri-call', { v: was ? '1' : '0' }, 5800);
+  T.expect(c.right === 2, 'and the next call counts');
+  T.click('tri-end');
+}
+/* ---------- the run's clock only goes forward: a clock set back or a sleeping device buys no time ---------- */
+{
+  // A wall clock (Date) and a steady clock (performance.now) the test moves by hand.
+  const c = { w: Date.now(), p: 5000 };
+  const FD = class extends Date { constructor(...a) { if (a.length) super(...a); else super(c.w); } static now() { return c.w; } };
+  const T = boot({ hash: '#sprint', store: solved(3), ext: EXT, globals: { Date: FD, performance: { now: () => c.p } } });
+  const X = T.sandbox.__t;
+  T.click('tri-start');
+  const r = X.app.tri;
+  T.expect(r && r.active, 'a run starts with a steady clock beside the wall clock');
+  c.w -= 60000; c.p += 80000;                                // the device clock is set back a minute while 80 seconds really pass
+  T.runTimers();
+  T.expect(!r.active && /Triage · that run/.test(T.html()), 'a clock set back mid-run buys no time: the run ends when its 75 seconds have really passed');
+  T.click('tri-start');
+  const r2 = X.app.tri;
+  T.expect(r2 !== r && r2.active, 'another run starts');
+  c.w += 80000;                                              // the device sleeps: the steady clock stands still, the wall clock moves on
+  T.runTimers();
+  T.expect(!r2.active, 'a device put to sleep buys no time either');
+  T.click('tri-start');
+  const r3 = X.app.tri;
+  c.w -= 60000; c.p += 20000;                                // set back again, 20 seconds really gone
+  T.click('tri-tap', { s: 'p' + r3.b.cul });
+  T.expect(r3.active && r3.right === 1 && r3.score === X.points(1, 20000, 0) && r3.score < X.points(1, 0, 0), 'a right tap after the clock was set back earns what the real time earns, with no speed bonus: ' + r3.score);
+  T.click('tri-end');
+}require('./harness.js').boot({}).done('triage');

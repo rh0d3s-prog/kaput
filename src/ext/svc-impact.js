@@ -85,7 +85,7 @@ sfx.streak = function () { return sfx.voice('streak') || sfx.chime(); };
 sfx.coin = function () { return sfx.voice('coin') || sfx.chime(); };
 sfx.medal = function () { return sfx.voice('medal') || sfx.chime(); };
 
-var FXB_WORDS = { win: 'Proven', cleared: 'Cleared', hunch: 'Fixed', no: 'Not it', bust: 'Job lost' };
+var FXB_WORDS = { win: 'Proven', cleared: 'Cleared', hunch: 'Fixed', signed: 'Signed off', alarm: 'False alarm', no: 'Not it', bust: 'Job lost' };
 var FXB_MS = { win: 2100, hunch: 1100, no: 800, bust: 1700, flash: 500 };
 /* The held beat (v99). A fix is tried before it is judged: for FXB_HOLD ms the screen waits behind a veil with three
    dots and a short climbing tick, and everything that moves on the page stands still. Then the veil lifts on the
@@ -116,13 +116,33 @@ function fxbFlush() {
 }
 Object.keys(sfx).forEach(function (k) { if (typeof sfx[k] === 'function') sfx[k] = fxbDefer(sfx[k]); });
 fxBuzz = fxbDefer(fxBuzz);
+var fxbToast = toast;
 toast = fxbDefer(toast);
+// A wait the player walked away from: the sounds and the buzz in the line are let go, so none plays over the screen
+// they went to. The toasts stay: what they say (a part billed, a medal) is still true and is not said anywhere else.
+function fxbDropSound() { fxbQ = fxbQ.filter(function (c) { return c[0] === fxbToast; }); }
 function fxbHolding(on) {
   fxbHoldOn = !!on;
   if (!on) fxbFlush();
   try { var r = document.documentElement; if (r && r.setAttribute) { if (on) r.setAttribute('data-fx-hold', '1'); else r.removeAttribute('data-fx-hold'); } } catch (e) { /* no root here */ }
 }
 var fxbT = 0;
+// The job on screen (fxGame, src/ext/feel.js), or null.
+function fxbJob() { try { return typeof fxGame === 'function' ? fxGame() : null; } catch (e) { return null; } }
+/* The veil takes the taps of the wait (.fxl-hold, svc-impact.css); this takes its keys, so N, Escape or Enter cannot
+   act on the page behind it. Heard on the window first, before any listener of the page. Keys with Ctrl, Alt or the
+   command key, and Tab, stay the browser's. */
+try {
+  if (typeof window !== 'undefined' && window && typeof window.addEventListener === 'function') {
+    var fxbKeyStop = function (ev) {
+      if (!fxbHoldOn || !ev || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+      if ((ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') && typeof ev.preventDefault === 'function') ev.preventDefault();
+    };
+    window.addEventListener('keydown', fxbKeyStop, true);
+    window.addEventListener('keyup', fxbKeyStop, true);
+  }
+} catch (e) { /* no window here */ }
 function fxbLayer() { try { return typeof document !== 'undefined' && document.getElementById ? document.getElementById('fx-layer') : null; } catch (e) { return null; } }
 function fxbRand(seed) { var s = seed % 2147483647 || 7; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 // Confetti: n pieces thrown up and out from just above the middle, each with its own reach, turn and delay.
@@ -159,7 +179,16 @@ function fxBig(m, o) {
     el.hidden = false;
     fxbHolding(true);
     clearTimeout(fxbT);
-    fxbT = setTimeout(function () { fxbHolding(false); sound(); fxbShow(el, m, stars, word); }, hold);
+    // The verdict belongs to the screen and the job the wait began on. If the player is somewhere else when the wait
+    // ends (the Back button, a key), the veil lifts and nothing is stamped or played over the new screen.
+    var scr = app.screen, job = fxbJob();
+    fxbT = setTimeout(function () {
+      var gone = app.screen !== scr || fxbJob() !== job;
+      if (gone) fxbDropSound();
+      fxbHolding(false);
+      if (gone) { el.hidden = true; el.innerHTML = ''; el.className = 'fxl'; return; }
+      sound(); fxbShow(el, m, stars, word);
+    }, hold);
     return did;
   }
   fxbShow(el, m, stars, word);
@@ -170,7 +199,8 @@ function fxbShow(el, m, stars, word) {
   var h = '<b class="fxl-edge"></b>';
   if (m === 'win') h += (stars === 3 ? '<b class="fxl-rays"></b>' : '') + '<b class="fxl-ring"></b>' + fxbConfetti([0, 14, 26, 44][stars], Date.now());
   else if (m === 'hunch') h += fxbConfetti(6, Date.now());
-  if (word) h += '<span class="fxl-word"><b>' + esc(word) + '</b>' + (m === 'win' ? '<i>' + '★★★'.slice(0, stars) + '</i>' : '') + '</span>';
+  // A long word ("Three stars") is one line that must still fit a phone's width: it is stamped smaller (svc-impact.css).
+  if (word) h += '<span class="fxl-word' + (word.length > 9 ? ' long' : '') + '"><b>' + esc(word) + '</b>' + (m === 'win' ? '<i>' + '★★★'.slice(0, stars) + '</i>' : '') + '</span>';
   el.className = 'fxl fxl-' + m + (stars ? ' s' + stars : '');
   el.innerHTML = h;
   el.hidden = false;
@@ -178,12 +208,21 @@ function fxbShow(el, m, stars, word) {
   fxbT = setTimeout(function () { el.hidden = true; el.innerHTML = ''; el.className = 'fxl'; }, FXB_MS[m]);
 }
 // The stars the result on screen shows now.
-function fxbStars() { try { return ($app.innerHTML.match(/class="fx-star"/g) || []).length; } catch (e) { return 0; } }
+// Counted from the result's own elements: a player's title or story may hold the same words as text.
+function fxbStars() {
+  try {
+    if ($app.querySelectorAll) return Math.min(3, $app.querySelectorAll('.stars .fx-star').length);
+    return Math.min(3, ($app.innerHTML.match(/class="fx-star"/g) || []).length);
+  } catch (e) { return 0; }
+}
 // feel.js calls this with the moment of the draw and the job on screen.
 function fxBigMoment(m, g) {
   if (m !== 'win' && m !== 'hunch' && m !== 'no' && m !== 'bust') return null;
   var stars = 0, word = '';
-  try { stars = ($app.innerHTML.match(/class="fx-star"/g) || []).length; } catch (e) { stars = 0; }
+  stars = fxbStars();
   if (m === 'win' && g && g.G && g.G.verdict === 'cleared') word = FXB_WORDS.cleared;
+  // The word is true to the result under it: a sign-off on a hunch fixed nothing, and a false alarm is not a fix.
+  else if (m === 'hunch' && g && g.G && g.G.verdict === 'cleared-hunch') word = FXB_WORDS.signed;
+  else if (m === 'no' && g && g.G && g.G.solved && g.G.verdict === 'false-alarm') word = FXB_WORDS.alarm;
   return fxBig(m, { stars: stars, word: word, hold: FXB_HOLD });
 }

@@ -14,7 +14,9 @@ T.expect(/Fix your first machine/.test(hero(T)) && bright(T.html()) === 1, 'a ne
 T.expect((T.html().match(/data-act="go" data-to="(home|learn|make|you)"/g) || []).length >= 4, 'four tabs');
 T.click('acad-lesson', { i: 0 }); T.click('sig-drawer-close'); T.click('go', { to: 'home' });
 T.expect(/Continue lesson 1/.test(hero(T)) && /data-to="sigplay"/.test(hero(T)), 'a lesson left half done leads, and goes back to it');
-T.expect(!/tabindex|role="button"/.test((/<div class="pl-art"[\s\S]*?<div class="pl-hero-words"/.exec(T.html()) || [''])[0]), 'the picture of the machine is not a control');
+const art = (/<div class="pl-art"[\s\S]*?<div class="pl-hero-words"/.exec(T.html()) || [''])[0];
+T.expect(/<svg/.test(art), 'the big card carries a picture of the machine');
+T.expect(!!art && !/data-act=|tabindex|role="button"/.test(art), 'the picture of the machine is not a control: no act, no tab stop, no button role');
 T = boot({ hash: '#home', store: st({ shop: { id: 'hvac' } }) });
 ['full-hvac', 'proj-hvac', 'trades', 'work'].forEach(s => T.expect(T.html().includes('data-to="' + s + '"'), 'Play reaches ' + s));
 ['sig-daily', 'tri-open', 'shp-walk', 'shp-day'].forEach(a => T.expect(T.has(a), 'Today has ' + a));

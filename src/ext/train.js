@@ -20,7 +20,8 @@
    Saved in save.x.train = { clean: { jobId: first time }, last: { jobId: latest time }, sg: { 'shop:system': time },
    lv: { 'shop': level index 1 to 4 }, lvAt: { 'shop:level': time } }. Times are Date.now() numbers. */
 var TR_DUE = 60 * 864e5, TR_LEVELS = ['', 'Apprentice', 'Technician', 'Senior', 'Master'];
-var TR_SILVER = 50, TR_GOLD = 150;          // boards read right in a shop's Sprint (TRI_TIERS in src/ext/triage.js)
+var TR_CLOCK_OK = Date.UTC(2026, 11, 23);   // a device clock earlier than this is wrong (trSync)
+var TR_SILVER = 50, TR_GOLD = 150;         // boards read right in a shop's Sprint (TRI_TIERS in src/ext/triage.js)
 function trOwn(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 function trTime(v) { return typeof v === 'number' && isFinite(v) && v > 0 && v < 1e14 ? Math.floor(v) : 0; }
 function trShopOk(id) { return typeof id === 'string' && trOwn(TR_SYS, id); }
@@ -113,13 +114,25 @@ function trLevelOf(shop, d) { return (d || trData()).lv[shop] || 0; }
 var trSeen = '';
 // Copies clean proofs out of the log, then signs off what they complete and grants levels. Toasts what is new.
 function trSync() {
-  var log = Array.isArray(save.log) ? save.log : [], L = log[log.length - 1], key = log.length + ':' + (L ? L.at + ':' + L.st : '') + ':' + (trSprintKey());
+  // The third star can be put back on any line, not only the last (a job answered after another was finished), so
+  // the key counts the three-star lines of the whole log.
+  var log = Array.isArray(save.log) ? save.log : [], L = log[log.length - 1], n3 = 0;
+  log.forEach(function (x) { if (x && x.st === 3) n3++; });
+  var key = log.length + ':' + (L ? L.at + ':' + L.st : '') + ':' + n3 + ':' + (trSprintKey());
   if (key === trSeen) return;
   trSeen = key;
   var d = trData(), news = [], changed = false, now = Date.now();
+  // A time later than now was written while the device clock was ahead. Kept, it would hold a system off Refresher
+  // due until sixty days after that date, so it is dated now, once. Nothing proven is lost. A clock that reads
+  // earlier than the day this rule was written is itself wrong (a flat battery, a reset): nothing is redated then,
+  // or one such start would overwrite every real date for good.
+  if (now >= TR_CLOCK_OK) ['clean', 'last'].forEach(function (k) { Object.keys(d[k]).forEach(function (id) { if (d[k][id] > now) { d[k][id] = now; changed = true; } }); });
   log.forEach(function (x) {
     if (!trCleanLine(x)) return;
-    var t = trTime(x.at) || now;
+    var t = trTime(x.at);
+    // A line whose time is damaged, or later than now, still counts as a clean proof, dated when it is first seen,
+    // but it never moves the latest time: it would read as proven now on every sync and the system would never fall due.
+    if (!t || t > now) { if (!trOwn(d.clean, x.id)) { d.clean[x.id] = now; changed = true; } return; }
     if (!trOwn(d.clean, x.id) || d.clean[x.id] > t) { d.clean[x.id] = t; changed = true; }
     if (!trOwn(d.last, x.id) || d.last[x.id] < t) { d.last[x.id] = t; changed = true; }
   });
@@ -142,6 +155,9 @@ function trSync() {
 }
 function trSprintKey() { try { var s = triData().shops, n = 0; Object.keys(s).forEach(function (k) { n += s[k]; }); return n; } catch (e) { return 0; } }
 AFTER_RENDER.push(function () { try { trSync(); } catch (e) { /* the record must never break a screen */ } });
+// A sheet left open here must not come back open on the next visit (a job opened from it, Back, a tab): drop it once
+// another screen is drawn.
+AFTER_RENDER.push(function () { if (app.screen !== 'training' && app.trOpen) app.trOpen = null; });
 
 /* ---------- the screen ---------- */
 var TR_STATE = { none: 'Not started', train: 'In training', signed: 'Signed off', due: 'Refresher due' };
@@ -156,8 +172,14 @@ function trNextLine(shop, d) {
   var lv = trLevelOf(shop, d);
   if (lv >= 4) return 'Every level held.';
   var miss = trChecks(shop, d, Date.now())[lv + 1].filter(function (x) { return !x[1]; }).map(function (x) { return x[0].replace(/ \(.*\)$/, '').replace(/\. None is written yet\.$/, ''); });
-  return 'Next, ' + TR_LEVELS[lv + 1] + ': ' + (miss.length ? miss.map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }).join('; ') : 'nearly there') + '.';
+  miss = miss.map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); });
+  // The line has two rows on a 360px phone (the page fits with a few pixels to spare): the checks that fit are
+  // named, the rest are counted. The Levels sheet lists every one.
+  var head = 'Next, ' + TR_LEVELS[lv + 1] + ': ', said = miss.slice(0, 1), i = 1;
+  while (i < miss.length && (head + said.concat(miss[i]).join('; ') + '.').length <= TR_NEXT_MAX) said.push(miss[i++]);
+  return head + (miss.length ? said.join('; ') + (i < miss.length ? ', and ' + (miss.length - i) + ' more' : '') : 'nearly there') + '.';
 }
+var TR_NEXT_MAX = 72;
 SCREENS.training = function () {
   trSync();
   var shops = trShops(), d = trData(), now = Date.now();
@@ -170,12 +192,12 @@ SCREENS.training = function () {
   h += '<div class="fit-tiles tr-sys" role="group" aria-label="' + esc(p.name) + ' systems">';
   sys.forEach(function (s) {
     var meta = s.state === 'signed' ? 'Signed off' : s.state === 'due' ? 'Refresher due' : s.clean.length >= 2 ? 'Needs a grade 3 job' : s.state === 'train' ? s.clean.length + ' of 2 clean' : 'Not started';
-    h += '<button class="fit-tile tr-st-' + s.state + '" data-act="tr-sys" data-sys="' + esc(s.id) + '" aria-label="' + esc(s.name + ': ' + TR_STATE[s.state]) + '"><span class="fit-tile-title">' + esc(s.name) + '</span><span class="fit-tile-meta">' + esc(meta) + '</span></button>';
+    h += '<button class="fit-tile tr-st-' + s.state + '" data-act="tr-sys" data-sys="' + esc(s.id) + '" aria-label="' + esc(s.name + ': ' + (meta === TR_STATE[s.state] ? meta : TR_STATE[s.state] + ', ' + meta.charAt(0).toLowerCase() + meta.slice(1))) + '"><span class="fit-tile-title">' + esc(s.name) + '</span><span class="fit-tile-meta">' + esc(meta) + '</span></button>';
   });
   h += '</div>';
   var ms = trMethods(d), mn = ms.filter(function (m) { return m.signed; }).length;
   h += '<div class="tr-methods"><p class="eyebrow">Methods · ' + mn + ' of ' + ms.length + ' signed off</p><div class="tr-marks" role="group" aria-label="Methods">' + ms.map(function (m) {
-    return '<button class="tr-mark' + (m.signed ? ' on' : m.n ? ' some' : '') + '" data-act="tr-move" data-move="' + esc(m.id) + '" aria-label="' + esc(m.name + (m.signed ? ', signed off' : ', ' + m.n + ' of 3 clean jobs')) + '" title="' + esc(m.name) + '"></button>';
+    return '<button class="tr-mark' + (m.signed ? ' on' : m.n ? ' some' : '') + '" data-act="tr-move" data-move="' + esc(m.id) + '" aria-label="' + esc(m.name + (m.signed ? ', signed off' : ', ' + Math.min(m.n, 3) + ' of 3 clean jobs' + (m.n >= 3 ? ', still needs a second shop' : ''))) + '" title="' + esc(m.name) + '"></button>';
   }).join('') + '</div></div>';
   h += '<div class="actions tr-acts"><button class="btn" data-act="tr-levels">Levels</button><button class="btn" data-act="tr-log">Logbook</button><button class="btn quiet" data-act="tr-share">Share</button></div>';
   h += trSheetHTML(shop, d, now);
@@ -189,7 +211,7 @@ function trSheetHTML(shop, d, now) {
     var s = trSystems(shop, d, now).filter(function (x) { return x.id === o.id; })[0];
     if (!s) return '';
     var per = 5, pages = Math.max(1, Math.ceil(s.jobs.length / per)), pg = Math.max(0, Math.min(pages - 1, o.pg || 0)), res = sigData().jobs;
-    var b = '<p>' + esc(s.blurb) + '</p><p class="muted">' + esc(TR_STATE[s.state]) + (s.at ? ' on ' + trDate(s.at) : '') + '. Two different jobs proven clean (three stars, no Coach) sign it off' +
+    var b = '<p>' + esc(s.blurb) + '</p><p class="muted">' + esc(TR_STATE[s.state]) + (s.at ? (s.state === 'due' ? ', signed off on ' : ' on ') + trDate(Math.min(s.at, now)) : '') + '. Two different jobs proven clean (three stars, no Coach) sign it off' +
       (s.jobs.some(function (id) { return trGrade(id) >= 3; }) ? ', one of them grade 3 or more' : '') + '.</p><ul class="tr-jobs">';
     s.jobs.slice(pg * per, pg * per + per).forEach(function (id) {
       var f = trJob(id), r = sigGet(res, id), mark = trOwn(d.clean, id) ? 'Clean' : r ? '★★★'.slice(0, r.stars) + '☆☆☆'.slice(0, 3 - r.stars) : 'Not played';
@@ -205,12 +227,13 @@ function trSheetHTML(shop, d, now) {
       '<p class="muted">' + (m.signed ? 'Signed off.' : 'Signed off after three clean jobs in two shops or more.') + ' You have ' + plural(m.n, 'clean job', 'clean jobs') + ' with it, in ' + plural(m.places, 'place', 'places') + '.</p>', 'tr-sheet');
   }
   if (o.k === 'levels') {
-    var c = trChecks(shop, d, now), lv = trLevelOf(shop, d), b2 = '<ol class="tr-lv">';
-    for (var i = 1; i <= 4; i++) {
-      b2 += '<li class="' + (i <= lv ? 'on' : '') + '"><b>' + TR_LEVELS[i] + '</b>' + (i <= lv ? ' <span class="muted">held since ' + trDate(d.lvAt[shop + ':' + i]) + '</span>' : '') +
+    // Two levels a page, like the other sheets here: four with their checks are taller than a phone's sheet.
+    var c = trChecks(shop, d, now), lv = trLevelOf(shop, d), b2 = '<ol class="tr-lv">', pgL = Math.max(0, Math.min(1, Math.floor(Number(o.pg)) || 0));
+    for (var i = pgL * 2 + 1; i <= pgL * 2 + 2; i++) {
+      b2 += '<li class="' + (i <= lv ? 'on' : '') + '"><b>' + TR_LEVELS[i] + '</b>' + (i <= lv ? ' <span class="muted">' + (d.lvAt[shop + ':' + i] ? 'held since ' + trDate(Math.min(d.lvAt[shop + ':' + i], now)) : 'held') + '</span>' : '') +
         '<ul>' + c[i].map(function (x) { return '<li class="' + (x[1] ? 'ok' : '') + '">' + (x[1] ? '✓ ' : '· ') + esc(x[0]) + '</li>'; }).join('') + '</ul></li>';
     }
-    return fitSheet('tr-close', esc(shellShopOf(shop).name) + ' levels', b2 + '</ol><p class="muted">Levels are for Kaput only. They are not a real qualification.</p>', 'tr-sheet');
+    return fitSheet('tr-close', esc(shellShopOf(shop).name) + ' levels', b2 + '</ol>' + trPager('tr-pg', pgL, 2) + '<p class="muted">Levels are for Kaput only. They are not a real qualification.</p>', 'tr-sheet');
   }
   if (o.k === 'log') {
     var lines = (Array.isArray(save.log) ? save.log : []).filter(function (x) { return x && x.k === 'service'; }).slice().reverse(), per2 = 6;
@@ -230,11 +253,12 @@ function trPager(act, pg, pages) {
 }
 function trShareText() {
   var d = trData(), shop = trCurShop(), sys = trSystems(shop, d), lv = trLevelOf(shop, d), ms = trMethods(d).filter(function (m) { return m.signed; }).length;
-  return 'Kaput training · ' + shellShopOf(shop).name + (lv ? ' ' + TR_LEVELS[lv] : '') + ' · ' + sys.filter(function (s) { return s.at; }).length + ' of ' + sys.length + ' systems · ' + ms + ' methods';
+  return 'Kaput training · ' + shellShopOf(shop).name + (lv ? ' ' + TR_LEVELS[lv] : '') + ' · ' + sys.filter(function (s) { return s.at; }).length + ' of ' + sys.length + ' systems · ' + plural(ms, 'method', 'methods');
 }
 ACT['tr-sys'] = function (el) { var s = el && el.getAttribute('data-sys'); if (typeof s === 'string' && trSysOk(trCurShop(), s)) { app.trOpen = { k: 'sys', id: s, pg: 0 }; render(); } };
 ACT['tr-move'] = function (el) { var m = el && el.getAttribute('data-move'); if (typeof m === 'string' && trOwn(SIG_MOVES, m)) { app.trOpen = { k: 'move', id: m }; render(); } };
-ACT['tr-levels'] = function () { app.trOpen = { k: 'levels' }; render(); };
+// Opens on the page of the level to earn next.
+ACT['tr-levels'] = function () { app.trOpen = { k: 'levels', pg: trLevelOf(trCurShop()) >= 2 ? 1 : 0 }; render(); };
 ACT['tr-log'] = function () { app.trOpen = { k: 'log', pg: 0 }; render(); };
 ACT['tr-pg'] = function (el) { var n = Number(el && el.getAttribute('data-pg')); if (app.trOpen && n >= 0 && n === Math.floor(n) && n < 1000) { app.trOpen.pg = n; render(); } };
 ACT['tr-close'] = function () { app.trOpen = null; render(); };

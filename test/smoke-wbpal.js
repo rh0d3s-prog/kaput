@@ -80,7 +80,7 @@ T.expect(lines(T) === pre, 'Undo takes the story and the fault back too');
   const txt = () => T2.sandbox.__ws.state().text, count = () => (txt().match(/\n  \S[^\n]*=/g) || []).length, say = () => (T2.els.toast && T2.els.toast.textContent) || '';
   T2.click('ws-scratch');
   T2.click('wb-put', { k: 'power source' });
-  T2.expect(count() === 1 && /The supply is in/.test(T2.html()), 'one part: the board says what to tap next');
+  T2.expect(count() === 1 && /The (supply|first part) is in/.test(T2.html()), 'one part: the board says what to tap next');
   T2.click('wb-put', { k: 'wire' });
   T2.expect(/data-act="wb-sel"/.test(T2.html()) && /data-cur="1"/.test(T2.html()), 'two parts are drawn at once, before anything the customer can see is there');
   T2.sane('a board of two parts');
@@ -91,6 +91,30 @@ T.expect(lines(T) === pre, 'Undo takes the story and the fault back too');
   T2.sane('a full board');
   for (let i = 0; i < 40; i++) T2.click('wb-undo');
   T2.expect(count() === 0, 'Undo walks all the way back');
+}
+// Undo puts the mark back where it was; a long story the sheet cut is kept whole; Keep mine keeps the view.
+{
+  const T9 = H.boot({ hash: 'write', ext });
+  const txt = () => T9.sandbox.__ws.state().text;
+  T9.click('ws-scratch'); T9.click('wb-put', { k: 'wire' }); T9.click('wb-put', { k: 'light' });
+  T9.click('wb-sel', { s: 'p0' }); T9.click('wb-here');
+  T9.click('wb-put', { k: 'switch (on)' });
+  T9.expect(/\n  Switch = switch \(on\), fed by Supply\n/.test(txt()), 'Build from here on the supply: the switch is fed by it');
+  T9.click('wb-undo');
+  T9.click('wb-put', { k: 'fuse' });
+  T9.expect(/\n  Fuse = fuse, fed by Supply\n/.test(txt()), 'after Undo the mark is where it was before the undone part: ' + txt());
+  const long = 'The pump hums but no water comes. '.repeat(9).trim();
+  T9.input('ws-text', txt().replace(/^story:.*$/m, 'story: ' + long));
+  T9.click('ws-sheet', { k: 'about' }); T9.input('ws-f-title', 'Dry tap'); T9.click('ws-about-set');
+  T9.expect(long.length > 200 && txt().indexOf('\nstory: ' + long + '\n') >= 0 && /\ntitle: Dry tap\n/.test(txt()), 'a story longer than the sheet shows is not cut when only the title changes');
+  T9.click('ws-sheet', { k: 'about' }); T9.input('ws-f-story', 'No water at all.'); T9.click('ws-about-set');
+  T9.expect(/\nstory: No water at all\.\n/.test(txt()), 'a story the player changes is written');
+  T9.click('wb-view', { v: 'text' });
+  const view0 = T9.sandbox.__ws.state().view, mine = txt();
+  T9.click('fit-tab', { view: 'write', tab: 'start' }); T9.click('ws-scratch');
+  T9.expect(/Replace your text\?/.test(T9.html()), 'an empty board over text the player has asks first');
+  T9.click('ws-sheet-close');
+  T9.expect(txt() === mine && T9.sandbox.__ws.state().view === view0, 'Keep mine keeps the text and the view it was in');
 }
 // The scenario being built is kept.
 T.runTimers();
@@ -111,6 +135,48 @@ for (const bad of [7, 'text', [], { text: 9 }, { text: 'x'.repeat(400000) }, nul
   T4.expect(typeof t === 'string' && t.length < 300000 && !/<script>alert/.test(T4.html()), 'a damaged kept board does no harm: ' + JSON.stringify(bad).slice(0, 40));
   T4.sane('start, damaged kept board');
   T4.click('fit-tab', { view: 'write', tab: 'text' }); T4.sane('board, damaged kept board');
+}
+// A part placed and the page put away before that moment is up: the board is written at once, when the page is closed
+// (pagehide) and when it is hidden (visibilitychange). No timer runs in this block.
+{
+  const Tp = H.boot({ hash: 'write', ext });
+  const txt = () => Tp.sandbox.__ws.state().text, draft = () => ((Tp.saved().x || {}).wsdraft || {}).text;
+  Tp.click('ws-scratch'); Tp.click('wb-put', { k: 'wire' });
+  Tp.expect(/\n  Wire = wire, fed by Supply\n/.test(txt()) && draft() === undefined, 'a part just placed is on the board and not in the save yet');
+  Tp.handlers['w:pagehide']({});
+  Tp.expect(draft() === txt() && /\n  Wire = wire, fed by Supply\n/.test(draft() || ''), 'closing the page writes the board at once');
+  Tp.click('wb-put', { k: 'light' });
+  Tp.expect(/\n  Light = light, fed by Wire\n/.test(txt()) && draft() !== txt(), 'the next part is on the board and not in the save yet');
+  Tp.handlers.visibilitychange({});
+  Tp.expect(draft() !== txt(), 'a page that is still showing writes nothing early');
+  Tp.sandbox.document.visibilityState = 'hidden';
+  Tp.handlers.visibilitychange({});
+  Tp.sandbox.document.visibilityState = 'visible';
+  Tp.expect(draft() === txt() && /\n  Light = light, fed by Wire\n/.test(draft() || ''), 'a page that is hidden writes it at once too');
+}
+// The save replaced under the open screen (another tab saved, a progress code was restored): the board follows the
+// save, so the old board is not written over the new save's draft. A change made here and not yet written stays.
+{
+  const Ts = H.boot({ hash: 'write', ext });
+  const txt = () => Ts.sandbox.__ws.state().text, draft = () => ((Ts.saved().x || {}).wsdraft || {}).text;
+  const other = n => 'KAPUT SCENARIO\ntitle: From the other tab ' + n + '\nshop: \nstory: \n\nparts:\n  Supply = power source\n  Lamp = light, fed by Supply\n\nfault: \n';
+  const send = text => { const s = JSON.stringify({ sound: false, x: { wsdraft: { v: 1, text } } }); Ts.store['kaput.v1'] = s; Ts.handlers['w:storage']({ key: 'kaput.v1', newValue: s }); };
+  Ts.click('ws-scratch'); Ts.click('wb-put', { k: 'wire' });
+  Ts.runTimers();
+  Ts.expect(draft() === txt() && /Wire = wire/.test(txt()), 'the board is in the save, nothing waits to be written');
+  send(other(1));
+  Ts.expect(txt() === other(1), 'the save was replaced under the screen: the board is the new save’s');
+  Ts.expect(/screen-write/.test(Ts.els.app.className) && /data-act="wb-put"/.test(Ts.html()), 'still on the board, with its parts row');
+  Ts.sane('the board after the save was replaced');
+  Ts.runTimers();
+  Ts.expect(draft() === other(1), 'and nothing of the old board is written over it');
+  Ts.click('wb-put', { k: 'wire' });
+  const mine = txt();
+  Ts.expect(mine !== other(1) && /\n  Wire = wire, fed by Supply\n/.test(mine) && draft() === other(1), 'a part placed here is on the board and not in the save yet');
+  send(other(2));
+  Ts.expect(txt() === mine, 'the save replaced again: a change still waiting to be written stays on the board');
+  Ts.runTimers();
+  Ts.expect(draft() === mine, 'and is written a moment later, as before');
 }
 
 // v95: drop a part on a part, connect two parts, the name first.

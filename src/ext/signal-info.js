@@ -197,13 +197,33 @@ SIG_MEANS.text = {
   shapes: ['Plain, smooth prose.', 'A clean rhythm, the way a list or a series reads.', 'A stiff rhythm: something makes the beat awkward.', 'Choppy: punctuation breaks the flow.', 'Gaps: a small word is missing.', 'A slower rhythm than it started.']
 };
 function sigMeans(skin) { return Object.prototype.hasOwnProperty.call(SIG_MEANS, skin) ? SIG_MEANS[skin] : SIG_MEANS.electric; }
+/* The texts of these skins speak of one thing, voltage or water. A part that reads in its own terms there (fuel, spark,
+   air, gas: a kind with its own level words in signal-tools.js), or an output fed straight by one, is not explained in
+   volts or water: an engine starved of fuel is not "getting less than full voltage". It gets the same explanation with
+   the medium left out. Without a part, the skin's text as before. */
+var SIG_MEANS_PLAIN = {
+  levels: ['Nothing is getting through to it, or the part itself has failed.', 'It is getting less than normal: something on the way is losing some, or the source itself is low.',
+    'It is getting the full, normal amount.', 'It is getting more than normal. Too much strains parts and wears them out.'],
+  unsteady: 'It is not steady. That is right for a part run by pulses; anywhere else it means something on the way keeps cutting in and out, or runs rough.',
+  shapes: ['Steady.', 'Clean pulses at a regular rate.', 'Pulses with soft, rounded edges: something is slowing them down.', 'Rough: it wavers instead of staying smooth.',
+    'Dropouts: it keeps vanishing for an instant.', 'Pulses arriving at a lower rate than they started out: something is dividing or slowing them.']
+};
+var SIG_MEANS_ONE_MEDIUM = { car: 1, aircraft: 1, phone: 1, plumbing: 1 };
+function sigMeansOther(skin, part, parts) {
+  if (!part || typeof part !== 'object' || SIG_MEANS_ONE_MEDIUM[skin] !== 1) return false;
+  if (sigKindFor(skin, part, 'levels')) return true;
+  if (!sigIsOut(part.t) || !Array.isArray(parts) || !Array.isArray(part.i)) return false;
+  for (var k = 0; k < part.i.length; k++) { var f = parts[part.i[k]]; if (f && typeof f === 'object' && sigKindFor(skin, f, 'levels')) return true; }
+  return false;
+}
+function sigMeansFor(skin, part, parts) { return sigMeansOther(skin, part, parts) ? SIG_MEANS_PLAIN : sigMeans(skin); }
 // A free reading k on a load or gauge (level * 2 + unsteady), in words.
-function sigMeansFree(skin, k) {
-  var M = sigMeans(skin), lv = k >> 1;
+function sigMeansFree(skin, k, part, parts) {
+  var M = sigMeansFor(skin, part, parts), lv = k >> 1;
   return M.levels[lv] + (lv && (k & 1) ? ' ' + M.unsteady : '');
 }
-function sigMeansCode(skin, code) {
-  var M = sigMeans(skin), lv = code >> 3;
+function sigMeansCode(skin, code, part, parts) {
+  var M = sigMeansFor(skin, part, parts), lv = code >> 3;
   return M.levels[lv] + (lv ? ' ' + M.shapes[code & 7] : '');
 }
 // Under the reading in the tray: what the most detailed reading taken at part i means.
@@ -213,10 +233,10 @@ function sigMeansPoint(sk, lv, part) {
   return lv === 0 ? 'Nothing comes out of this point.' : 'It reads “' + (L ? L[lv] : W.levels[lv]) + '” here' + (lv === 1 ? ', which is less than normal.' : lv === 3 ? ', which is more than normal.' : ', which is the normal level.');
 }
 function sigMeansHTML(g, i, R) {
-  var sk = g.rig.skin, t, out = sigIsOut(g.rig.parts[i].t);
-  if (R.scope[i] !== undefined) t = out ? sigMeansCode(sk, R.scope[i]) : sigMeansPoint(sk, R.scope[i] >> 3, g.rig.parts[i]) + (R.scope[i] >> 3 ? ' ' + sigMeans(sk).shapes[R.scope[i] & 7] : '');
-  else if (R.meter[i] !== undefined) t = (out ? sigMeans(sk).levels[R.meter[i]] : sigMeansPoint(sk, R.meter[i], g.rig.parts[i])) + (R.meter[i] ? ' The ' + esc(sigTool(sk, 'meter', g.rig.parts[i])) + ' shows only the level, not the pattern.' : '');
-  else if (R.free[i] !== undefined) t = sigMeansFree(sk, R.free[i]);
+  var sk = g.rig.skin, t, P = g.rig.parts, out = sigIsOut(P[i].t), M = sigMeansFor(sk, P[i], P);
+  if (R.scope[i] !== undefined) t = out ? sigMeansCode(sk, R.scope[i], P[i], P) : sigMeansPoint(sk, R.scope[i] >> 3, P[i]) + (R.scope[i] >> 3 ? ' ' + M.shapes[R.scope[i] & 7] : '');
+  else if (R.meter[i] !== undefined) t = (out ? M.levels[R.meter[i]] : sigMeansPoint(sk, R.meter[i], P[i])) + (R.meter[i] ? ' The ' + esc(sigTool(sk, 'meter', P[i])) + ' shows only the level, not the pattern.' : '');
+  else if (R.free[i] !== undefined) t = sigMeansFree(sk, R.free[i], P[i], P);
   return t ? '<p class="sig-means"><b>What this tells you.</b> ' + esc(t) + '</p>' : '';
 }
 // The ticket's "On the bench now": every load and gauge, what it shows, and what that means. Only what anyone can
@@ -227,7 +247,10 @@ function sigBenchNowHTML(g) {
     var k = R.free[i];
     if (k === undefined) return;
     var word = (P[i].t === 'meter' ? 'reads ' : '') + sigDevWord(sk, P[i], k);      // a gauge reads high; a lamp glows too strong
-    rows += '<li><b>' + esc(P[i].n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) ? ', ' + esc(W.flicker) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k)) + '</span></li>';
+    // The word for unsteady is the part's own where it has a look (sigWords on the board says the same): a motor runs
+    // uneven, a heater comes and goes. A dish that came out right but uneven has one word for both already.
+    var F = sigLook(sk, P[i]), odd = F && F.dish && k === 5 ? '' : F && F.odd ? F.odd : W.flicker;
+    rows += '<li><b>' + esc(P[i].n) + '</b> <span class="chip">' + esc(word) + ((k >> 1) && (k & 1) && odd ? ', ' + esc(odd) : '') + '</span> <span class="muted">' + esc(sigMeansFree(sk, k, P[i], P)) + '</span></li>';
   });
   return rows ? '<section class="sig-now"><h4>On the bench now: what you can see</h4><ul>' + rows + '</ul></section>' : '';
 }
@@ -247,15 +270,56 @@ function sigWhyHTML(g) {
   if (!changed.length) return '';
   var lead = KS.MODES[c.mode] === 'short'
     ? '<b>' + sigPN(g.rig, P[c.p].n) + '</b> dragged down the line that feeds it, and everything else on that line: '
-    : '<b>' + sigPN(g.rig, P[c.p].n) + '</b> was the only bad part. These read wrong because of it: ';
+    : '<b>' + sigPN(g.rig, P[c.p].n) + '</b> was the only bad part. ' + (changed.length === 1 ? 'This read wrong because of it: ' : 'These read wrong because of it: ');
   return '<section class="sig-why"><h3>What else it affected</h3><p>' + lead + sigAnd(changed) + '.</p>' +
     (shown.length ? '<p>What you could see:</p><ul>' + shown.join('') + '</ul>' : '') + '</section>';
 }
-function sigInfoText(skin, t) {
-  var own = SIG_INFO[skin] && Object.prototype.hasOwnProperty.call(SIG_INFO[skin], t) ? SIG_INFO[skin][t] : '';
-  if (own) return own;
-  return SIG_INFO_ELECTRICAL[skin] ? SIG_INFO.electric[t] || '' : '';
+/* The texts of these skins speak of one thing: electricity, or water. A part that carries something else there (fuel
+   or spark on a car, air or the call for heat on a furnace drawn with pipes) has a kind in signal-tools.js that gives
+   it its own reading words and its own name for this type. Its "What it is" would be wrong (a fuel tank called the
+   battery), so it is left out and the page goes on from the kind's own words under "How it behaves". Outputs keep the
+   skin's text: what does the work is the same thing whatever feeds it. Without a part, the skin's text as before. */
+var SIG_INFO_ONE_MEDIUM = { electric: 1, car: 1, aircraft: 1, phone: 1, hvac: 1, plumbing: 1 };
+function sigInfoOther(skin, t, part, parts) {
+  if (!part || typeof part !== 'object' || SIG_INFO_ONE_MEDIUM[skin] !== 1 || sigIsOut(t)) return false;
+  if (sigKindFor(skin, part, 'levels') && sigKindFor(skin, part, 'types', t)) return true;
+  if (skin !== 'hvac') return false;
+  if (sigInfoHvacOther(part)) return true;
+  // A source that feeds only such parts (a blower pushing air into the filter) is no battery either.
+  if (t !== 'supply' || !Array.isArray(parts)) return false;
+  var at = parts.indexOf(part), fed = 0;
+  for (var k = 0; at >= 0 && k < parts.length; k++) {
+    var q = parts[k];
+    if (!q || typeof q !== 'object' || !Array.isArray(q.i) || q.i.indexOf(at) < 0) continue;
+    if (!sigInfoHvacOther(q)) return false;
+    fed++;
+  }
+  return fed > 0;
 }
+/* A furnace has no text of its own: its controls are electrical and take the electrical one. What reads there in air
+   or gas (its own level words), or is measured with anything but the multimeter its controls get (an airflow meter, a
+   gauge set, a manometer, a thermometer), carries something else, whether or not its kind names this type: a filter
+   is no conductor. */
+function sigInfoHvacOther(part) {
+  return !!sigPartName(part) && (!!sigKindFor('hvac', part, 'levels') || sigToolFor('hvac', 'meter', part) !== 'multimeter');
+}
+function sigInfoText(skin, t, part, parts) {
+  if (sigInfoOther(skin, t, part, parts)) return '';
+  var own = SIG_INFO[skin] && Object.prototype.hasOwnProperty.call(SIG_INFO[skin], t) ? SIG_INFO[skin][t] : '';
+  if (own && own !== SIG_INFO.electric[t]) return own;
+  var txt = own || (SIG_INFO_ELECTRICAL[skin] ? SIG_INFO.electric[t] || '' : '');
+  if (!txt || !Object.prototype.hasOwnProperty.call(SIG_INFO_PLAIN, t)) return txt;
+  // Gate names belong to the shops that teach them (sigFormal): everywhere else the page says what the part needs,
+  // as its chip does. A part with more than two inputs needs all of them, not both.
+  if (typeof sigFormal !== 'function' || !sigFormal()) txt = SIG_INFO_PLAIN[t];
+  if (part && typeof part === 'object' && KS.mainIns(part) > 2) txt = txt.replace('both of its inputs are', 'all of its inputs are').replace('either input is', 'any of its inputs is');
+  return txt;
+}
+var SIG_INFO_PLAIN = {
+  and: 'An interlock: it gives an output only when both of its inputs are present. The machine runs only when the guard is shut and the start button is pressed.',
+  or: 'A part with more than one feed: it gives an output when either input is present. Backup feeds work this way: whichever source is live keeps the load running.',
+  not: 'A part that does the opposite of what it watches: its output comes on when its input goes away. Warning lights often work this way: they come on when the signal they watch goes away.'
+};
 // What part i should be doing right now: the healthy reading at the current switch setting.
 function sigShouldRead(g, i) {
   var G = g.G, C = G.C, code = C.healthy[G.cfg * C.n + i], sk = g.rig.skin, P = g.rig.parts;
@@ -264,7 +328,7 @@ function sigShouldRead(g, i) {
   return s;
 }
 function sigPartInfoHTML(g, i) {
-  var rig = g.rig, p = rig.parts[i], sk = rig.skin, X = sigManualExtra(rig), here = sigOwn(X.parts, String(i)), real = sigInfoText(sk, p.t);
+  var rig = g.rig, p = rig.parts[i], sk = rig.skin, X = sigManualExtra(rig), here = sigOwn(X.parts, String(i)), real = sigInfoText(sk, p.t, p, rig.parts);
   var C = g.G.C, mi = C.modOf[i], h = '<section class="sig-info" aria-label="About ' + esc(p.n) + '"><div class="tray-head"><h3>About ' + esc(p.n) + '</h3>' +
     '<span class="chip">' + esc(sigTypeName(sk, p.t, p)) + '</span><button class="btn small quiet" data-act="sig-info">Close</button></div>';
   if (real) h += '<p class="sig-info-k">What it is</p><p>' + esc(real) + '</p>';
@@ -274,10 +338,14 @@ function sigPartInfoHTML(g, i) {
   h += '<p class="sig-info-k">What it should be doing</p>' + (g.coach ? '<p>' + sigShouldRead(g, i) + (mi >= 0 ? ' It sits in ' + esc(rig.modules[mi].name) + '.' : '') + '</p>'
     : '<p>' + (mi >= 0 ? 'It sits in ' + esc(rig.modules[mi].name) + '. ' : '') + 'The healthy reading at every test point is in the manual. Comparing is your job.</p>' +
       (g.manual ? '' : '<p><button class="btn small" data-act="sig-manual" data-tab="tp">Open the test point table</button></p>'));
-  var modes = KS.modesFor(p.t, rig, (p.i || []).length);
+  var modes = KS.modesFor(p.t, rig, KS.mainIns(p));      // the ordinary inputs only, as the engine and the fix menu count them
   h += '<p class="sig-info-k">How it can fail</p><ul class="sig-fails">' + modes.map(function (m) { return '<li><b>' + esc(sigModeName(sk, m, g.rig.parts[i])) + '.</b> ' + esc(sigModeLineFor(sk, m, g.rig.parts[i])) + '</li>'; }).join('') + '</ul>';
   if (p.s) h += '<p class="muted">Sealed: it cannot be measured, so test the points around it.</p>';
-  else if (p.b) h += '<p class="muted">Buried: hard to reach, so each tool costs one more test here.</p>';
+  else if (p.b) {
+    // On a job scored by its bill the extra is minutes, as the buttons quote it; elsewhere it is one more test.
+    var reach = typeof sigBillScored === 'function' && sigBillScored(g) && C.bill && C.bill.time ? C.bill.time.reach : -1;
+    h += '<p class="muted">Buried: hard to reach' + (reach > 0 ? ', so each tool takes ' + reach + ' min longer here.' : reach === 0 ? '.' : ', so each tool costs one more test here.') + '</p>';
+  }
   return h + '</section>';
 }
 function sigModInfoHTML(g, k) {

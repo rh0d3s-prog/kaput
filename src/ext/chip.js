@@ -304,14 +304,14 @@ function chipPlayer(c, id, pos) {
   var sd = 15 / song.bpm, sw = (song.swing || 0) * sd, loopLen = score.steps - score.loopAt;
   var out = c.createGain();
   out.gain.value = 0; out.connect(c.destination);
-  var g = null, timer = 0, idx = 0, base = 0, held = Math.max(0, +pos || 0);
+  var g = null, timer = 0, idx = 0, base = 0, looped = 0, held = Math.max(0, +pos || 0);
   function wrap(st) { return st < score.steps ? st : score.loopAt + (st - score.loopAt) % loopLen; }
   function at(s) { return base + s * sd + (s % 2 ? sw : 0); }
   function tick() {
     if (p.paused || !g) return;
     var now = c.currentTime, until = now + CHIP_LOOK;
     for (var guard = 0; guard < 600; guard++) {
-      if (idx >= score.ev.length) { base += loopLen * sd; idx = score.loopIdx; }
+      if (idx >= score.ev.length) { base += loopLen * sd; idx = score.loopIdx; looped = 1; }
       var e = score.ev[idx], t = at(e.s);
       if (t > until) break;
       if (t >= now - 0.03) { try { chipPlayEv(c, g, song, e, t, sd); } catch (err) { /* one note lost */ } }
@@ -328,6 +328,7 @@ function chipPlayer(c, id, pos) {
         g = chipGraph(c, song, sd, out);
         var st = wrap(held / sd);
         base = c.currentTime + 0.08 - st * sd;
+        looped = 0;
         idx = 0; while (idx < score.ev.length && score.ev[idx].s < st) idx++;
         tick();
       } catch (e) { p.paused = true; }
@@ -346,7 +347,14 @@ function chipPlayer(c, id, pos) {
     removeAttribute: function (n) { if (n === 'src') p.src = ''; }
   };
   Object.defineProperty(p, 'currentTime', {
-    get: function () { if (p.paused) return held; var st = (c.currentTime - base) / sd; return st < 0 ? held : wrap(st) * sd; },
+    get: function () {
+      if (p.paused) return held;
+      var st = (c.currentTime - base) / sd;
+      // tick moves base on by a loop as soon as the last note is scheduled, a moment before the loop point is reached:
+      // until then the song is still in the end of the loop it is leaving.
+      if (looped && st < score.loopAt) st += loopLen;
+      return st < 0 ? held : wrap(st) * sd;
+    },
     set: function (v) { if (isFinite(v) && v >= 0 && p.paused) held = +v; }
   });
   return p;

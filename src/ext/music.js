@@ -10,8 +10,10 @@
      (no change)         a screen with no shop of its own (Settings, Learn, You) keeps the track already playing, so
                          moving between tabs never cuts the music; after Sprint it is main
    The files are music/<id>.mp3 next to the page. build.js copies them from music/tracks/. A track that fails to load
-   (missing, or a page with no files beside it, as the claude.ai artifact) is marked bad for the visit and the next
-   choice is main. If main fails too, the game is silent and nothing else changes.
+   (missing, or a page with no files beside it, as the claude.ai artifact) is marked bad and the next
+   choice is main. If main fails too, the game is silent and nothing else changes. The marks last until the tab is
+   next come back to or the device is back on line, when each track is asked for once more; after a second
+   failure a track counts as missing for the rest of the visit.
 
    Rules
    - Music plays only while Sound is on (save.sound) and the Music setting is not Off (save.x.ui.music, a number
@@ -31,7 +33,11 @@ var MUSIC_BASE = 'music/';
 var MUSIC_MAX = 0.45, MUSIC_DEFAULT = 20, MUSIC_WORDS = { off: 0, low: 35, normal: 50, high: 70 };
 function musicClamp(n) { return Math.max(0, Math.min(100, Math.round(n))); }
 var MUSIC_FADE_MS = 900, MUSIC_STEP_MS = 60;
-var mus = { el: null, id: '', kind: '', bad: {}, pos: {} };
+// keep: the track the last screen asked for. It outlives a moment of silence (volume 0, Sound off, a hidden tab),
+// which clears id, so a screen with no shop of its own still knows which track to carry on with.
+// out: tracks let go and still fading out, so a tab that hides in that second can stop them at once.
+// miss: how many times each track has failed to load this visit (see musicForgive).
+var mus = { el: null, id: '', kind: '', bad: {}, miss: {}, pos: {}, keep: '', out: [] };
 
 /* Music style (a trial): 'chip' plays the game's own chiptune (chip.js, chip-songs.js) where the browser has Web Audio;
    anything else plays the recorded tracks. Saved in save.x.ui.musicStyle; recorded is the default. */
@@ -61,14 +67,18 @@ function musicIsShop(id) {
 var MUSIC_FRONT = { home: 1, work: 1, start: 1, trades: 1, sigplay: 1, treeplay: 1 };
 function musicWant() {
   var sc = String(app.screen || ''), id = '';
-  if (sc === 'sprint') return 'sprint';
+  if (sc === 'sprint') return (mus.keep = 'sprint');
   try { id = typeof thShopFor === 'function' ? thShopFor() : ''; } catch (e) { id = ''; }
-  if (musicIsShop(id)) return id;
-  if (Object.prototype.hasOwnProperty.call(MUSIC_FRONT, sc) || /^(shop|jobs)-/.test(sc)) return 'main';
-  return mus.id && mus.id !== 'sprint' ? mus.id : 'main';
+  if (musicIsShop(id)) return (mus.keep = id);
+  if (Object.prototype.hasOwnProperty.call(MUSIC_FRONT, sc) || /^(shop|jobs)-/.test(sc)) return (mus.keep = 'main');
+  var was = mus.id || mus.keep;
+  return (mus.keep = was && was !== 'sprint' ? was : 'main');
 }
-function musicPick() {
+// A missing file counts only against the recordings: the chip synth needs no files and has a song for every screen
+// (chipSongFor, src/ext/chip.js), so it plays what the screen wants whatever failed to load.
+function musicPick(kind) {
   var id = musicWant();
+  if (kind === 'chip') return id;
   if (mus.bad[id]) id = 'main';
   return mus.bad[id] ? '' : id;
 }
@@ -140,15 +150,36 @@ function musicPlay(el) {
 }
 // A hidden page stops at once: timers are slowed or frozen behind it, so a fade could leave the track playing there.
 function musicRetire(el, key, now) {
-  try { if (key && isFinite(el.currentTime)) mus.pos[key] = el.currentTime; } catch (e) { /* position is a courtesy */ }
+  // A track let go before it loaded has not jumped to its saved place yet: its 0 must not replace that place.
+  try { if (key && !el.__musPend && isFinite(el.currentTime)) mus.pos[key] = el.currentTime; } catch (e) { /* position is a courtesy */ }
   if (now) { el.__musTo = 0; el.__musDone = null; musicStop(el); return; }
-  musicFade(el, 0, function () { musicStop(el); });
+  mus.out.push(el);
+  musicFade(el, 0, function () { var i = mus.out.indexOf(el); if (i >= 0) mus.out.splice(i, 1); musicStop(el); });
+}
+// The tracks still fading out stop now (the tab has gone behind another, where their fade would take many seconds).
+function musicCut() {
+  var o = mus.out;
+  mus.out = [];
+  for (var i = 0; i < o.length; i++) { o[i].__musTo = 0; o[i].__musDone = null; musicStop(o[i]); }
 }
 function musicStart(id, vol, kind) {
   var el;
   if (kind === 'chip') {
     el = chipPlayer(musicCtx(), id, mus.pos[musicPosKey(id, 'chip')] || 0);
     if (el) { mus.el = el; mus.id = id; mus.kind = 'chip'; musicPlay(el); musicFade(el, vol); return; }
+    if (mus.bad[id]) return;                               // no chip song and no file either: silent, not asked for again
+  }
+  // The same recording, let go a moment ago and still fading out, is taken up again where it is: a second copy
+  // started over it would be heard twice (main, when the shop's own track is asked for again and is still missing).
+  for (var i = 0; i < mus.out.length; i++) {
+    var o = mus.out[i];
+    if (o.__musId !== id || o.error) continue;
+    mus.out.splice(i, 1);
+    o.__musDone = null;
+    mus.el = o; mus.id = id; mus.kind = 'rec';
+    if (o.paused) musicPlay(o);
+    musicFade(o, vol);
+    return;
   }
   try { el = new Audio(); } catch (e) { return; }
   el.loop = true; el.preload = 'auto'; el.volume = 0;
@@ -156,12 +187,16 @@ function musicStart(id, vol, kind) {
   try {
     el.addEventListener('error', function () {
       if (mus.el !== el) return;
-      mus.bad[id] = 1; mus.el = null; mus.id = ''; mus.kind = '';
+      mus.bad[id] = 1; mus.miss[id] = (mus.miss[id] | 0) + 1; mus.el = null; mus.id = ''; mus.kind = '';
       musicStop(el);
       musicSync();
     });
-    if (resume) el.addEventListener('loadedmetadata', function () { try { el.currentTime = resume; } catch (e) { /* start over */ } });
+    if (resume) {
+      el.addEventListener('loadedmetadata', function () { el.__musPend = false; try { el.currentTime = resume; } catch (e) { /* start over */ } });
+      el.__musPend = true;
+    }
   } catch (e) { /* a player without events still plays */ }
+  el.__musId = id;
   el.src = MUSIC_BASE + id + '.mp3';
   musicRoute(el, el.src);
   mus.el = el; mus.id = id; mus.kind = 'rec';
@@ -171,7 +206,12 @@ function musicStart(id, vol, kind) {
 // Brings what is playing in line with the screen and the settings. Safe to call at any time, as often as wanted.
 function musicSync() {
   if (typeof Audio !== 'function') return;
-  var vol = musicVolume(), id = vol && !musicHidden() ? musicPick() : '', kind = id ? musicKind() : '';
+  if (musicHidden()) musicCut();
+  // The screen's track is worked out even while silent, so mus.keep follows the screens passed in silence too.
+  // The style is asked for only when something will play: asking makes the synth's audio context.
+  musicWant();
+  var vol = musicVolume(), on = !!vol && !musicHidden(), kind = on ? musicKind() : '', id = on ? musicPick(kind) : '';
+  if (!id) kind = '';
   if (id && id === mus.id && kind === mus.kind && mus.el) {
     if (mus.el.paused) musicPlay(mus.el);
     musicFade(mus.el, vol);
@@ -189,21 +229,28 @@ function musicNudge() {
   if (mus.el.__musGain) { try { var c = musicCtx(); if (c && c.state !== 'running' && c.resume) { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) { /* next tap */ } }
   if (mus.el.paused) musicPlay(mus.el);
 }
+function musicForgive() {
+  for (var k in mus.bad) if (Object.prototype.hasOwnProperty.call(mus.bad, k) && (mus.miss[k] | 0) < 2) delete mus.bad[k];
+}
 AFTER_RENDER.push(musicSync);
 try {
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, musicNudge, true); });
-  document.addEventListener('visibilitychange', function () { musicSync(); musicNudge(); });
+  // A track marked bad may only have met a moment without signal. Coming back to the tab, or back on line, asks for
+  // each once more; a file that really is missing fails again and gives way to main as before. A track that has
+  // failed twice in the visit is taken as missing and not asked for again (two shops have no recording).
+  document.addEventListener('visibilitychange', function () { if (!musicHidden()) musicForgive(); musicSync(); musicNudge(); });
+  window.addEventListener('online', function () { musicForgive(); musicSync(); });
 } catch (e) { /* no document events here */ }
 
 /* ---------- Settings, Play: Music ---------- */
 function musicWord(n) { return n ? String(n) : 'Off'; }
 function musicSettingHTML() {
   var cur = musicPref(), chip = musicStyle() === 'chip';
-  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">Each shop has its own tune. Starts quiet; slide to turn it up or off.</p></div>' +
+  return '<div class="set-row mus-row"><div><b>Music</b><p class="muted">' + (chip ? 'Each shop has its own tune.' : 'Most shops have their own tune.') + ' Starts quiet; slide to turn it up or off.</p></div>' +
     '<span class="mus-set"><input type="range" id="music-vol" class="mus-range" min="0" max="100" step="5" value="' + cur + '" aria-label="Music volume">' +
     '<output id="music-vol-n" class="mus-n" for="music-vol">' + musicWord(cur) + '</output></span></div>' +
     '<div class="set-row"><div><b>Music style</b><p class="muted">Trial: a chip song per shop.</p></div>' +
-    '<button class="btn small' + (chip ? ' on' : '') + '" data-act="music-style" aria-pressed="' + chip + '">' + (chip ? 'Chiptune' : 'Recorded') + '</button></div>';
+    '<button class="btn small' + (chip ? ' on' : '') + '" data-act="music-style" aria-label="Music style: ' + (chip ? 'Chiptune' : 'Recorded') + '">' + (chip ? 'Chiptune' : 'Recorded') + '</button></div>';
 }
 ACT['music-style'] = function () {
   var x = save.x.ui && typeof save.x.ui === 'object' && !Array.isArray(save.x.ui) ? save.x.ui : (save.x.ui = {});

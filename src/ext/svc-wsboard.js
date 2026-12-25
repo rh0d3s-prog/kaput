@@ -31,6 +31,7 @@ function wbPreview(st) {
     var P = WSK.parse(t), d = P.doc, f = d.fault;
     if (d.boards.length > 1) { out.kind = 'tree'; out.boards = d.boards.length; return out; }
     if (!d.boards.length || !d.boards[0].parts.length) return out;
+    out.insp = !!d.inspection;                                 // the text's own "inspection: yes", before the healthy drawing sets it
     d.fault = null; d.inspection = true;
     var B = WSK.build(d);
     if (!B.ok || B.kind !== 'rig') { out.kind = 'bad'; out.err = B.errors && B.errors[0] ? String(B.errors[0].msg) : ''; return out; }
@@ -60,8 +61,8 @@ function wbFaults(st, pv, i) {
   st.wbFc = st.wbFc || {};
   if (wbOwn(st.wbFc, i)) return st.wbFc[i];
   var p = pv.rig.parts[i], out = [], r0 = JSON.parse(JSON.stringify(pv.rig));
-  delete r0.inspect;
-  KS.modesFor(p.t, pv.rig, (p.i || []).length).forEach(function (m) {
+  if (!pv.insp) delete r0.inspect;                             // an inspection stays one, as in the job the text builds (src/sheet.js)
+  KS.modesFor(p.t, pv.rig, KS.mainIns(p)).forEach(function (m) {   // the ordinary inputs only, as the engine's check counts them
     var e = { m: m, ok: false, par: 0, word: wbModeWord(pv.rig, p, m) };
     if (!e.word) return;
     try { r0.fault = [i, m]; var v = KS.validate(r0, WB_BUDGET); e.ok = !!(v && v.ok); e.par = e.ok ? v.par : 0; } catch (err) { e.ok = false; }
@@ -73,15 +74,18 @@ function wbFaults(st, pv, i) {
 // The one next thing to do, as HTML: [words, button or ''].
 function wbNext(st, pv) {
   var b = function (act, k, label) { return '<button class="btn small tool" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + label + '</button>'; };
-  if (pv.kind === 'empty') return ['<b>Start with where it comes from:</b> tap Supply below. Each part you tap goes on the board.', ''];
-  if (pv.kind === 'thin') return ['<b>Now add what it feeds:</b> tap a wire, a switch, then something the customer can see, like a light.', ''];
+  // The parts are named as the row below names them (wbChipWord): a kitchen has no Supply button.
+  var sk = wbSkin(st), el = sk === 'electric', cw = function (k) { return wbChipWord(sk, wbPalOf(k)); };
+  if (pv.kind === 'empty') return ['<b>Start with where it comes from:</b> tap ' + esc(cw('power source')) + ' below. Each part you tap goes on the board.', ''];
+  if (pv.kind === 'thin') return ['<b>Now add what it feeds:</b> tap ' + (el ? 'a wire, a switch' : esc(cw('wire')) + ', ' + esc(cw('switch (on)'))) + ', then something the customer can see, like ' + (el ? 'a light' : esc(cw('light'))) + '.', ''];
   if (pv.kind === 'bad') return ['<b>One line needs fixing.</b> ' + esc(pv.err.slice(0, 220)), b('wb-view', '', 'Show the text').replace('data-act="wb-view"', 'data-act="wb-view" data-v="text"')];
   if (pv.kind === 'json' || pv.kind === 'tree') return ['', ''];
-  if (!wbSees(pv.rig)) return ['<b>Add something the customer can see:</b> tap a light, a motor or a gauge. That is how a player notices the fault.', ''];
-  if (pv.fault < 0) return ['<b>Now break something.</b> Tap the part you want to be the fault. Drag one part onto another to connect them.', ''];
+  if (!wbSees(pv.rig)) return ['<b>Add something the customer can see:</b> tap ' + (el ? 'a light, a motor or a gauge' : esc(wbEndWords(sk))) + '. That is how a player notices the fault.', ''];
+  // An inspection with nothing wrong ("inspection: yes", no fault line) is a job as it stands: the reader decides below.
+  if (pv.fault < 0 && !pv.insp) return ['<b>Now break something.</b> Tap the part you want to be the fault. Drag one part onto another to connect them.', ''];
   var r = wsRes(st);
   if (r && r.ok) {
-    var v = r.v, warn = v.par <= 1 ? ' It is very easy: try breaking a part further from what the customer sees.' : v.par > 10 ? ' It is long: try a part nearer the outputs.' : '';
+    var v = r.v, warn = pv.fault < 0 ? '' : v.par <= 1 ? ' It is very easy: try breaking a part further from what the customer sees.' : v.par > 10 ? ' It is long: try a part nearer the outputs.' : '';
     // Make, then play at once (v94): the job opens on the bench from here, and Leave comes back to this board.
     return ['<b>' + (v.par <= 1 ? 'It plays, par ' : 'A fair job, par ') + v.par + '.</b>' + (r.doc.story ? '' : ' Say what the customer says before you share it.') + warn,
       '<span class="wb-next-acts">' + b('ws-play', '', 'Try it') + (r.doc.story ? '<button class="btn small" data-act="ws-check">Save or share</button>' : '') + '</span>'];
@@ -101,16 +105,27 @@ function wbBoardInner(st) {
   var say = pv.kind === 'json' ? 'This scenario is JSON. Edit it in the text view.'
     : pv.kind === 'tree' ? 'A whole machine of ' + pv.boards + ' boards, with units inside. Machines are edited in the text view; Check and play shows how it plays.'
     : pv.kind === 'empty' ? 'Your board is empty. Tap a part below, or drag it up here.'
-    : pv.kind === 'thin' ? 'The supply is in. Tap what it feeds: a wire or a switch.'
+    : pv.kind === 'thin' ? (wbSkin(st) === 'electric' ? 'The supply is in. Tap what it feeds: a wire or a switch.'
+      : 'The first part is in. Tap what it feeds: ' + esc(wbChipWord(wbSkin(st), wbPalOf('wire'))) + ' or ' + esc(wbChipWord(wbSkin(st), wbPalOf('switch (on)'))) + '.')
     : 'The board cannot be drawn until that line is fixed.';
   return '<p class="wb-empty">' + say + '</p>';
+}
+// A part of the row by its kind words, and the word its button shows in this shop (as wbPalette draws it).
+function wbPalOf(k) { return WB_PAL.filter(function (p) { return p[0] === k; })[0] || WB_PAL[0]; }
+function wbChipWord(sk, P) { var w = wbWord(sk, P); return w && w.length <= 9 ? w : P[1]; }
+// The buttons that end a line in this shop, as words: "Dish or Thermometer".
+function wbEndWords(sk) {
+  var w = [];
+  WB_PAL.forEach(function (p) { if ((p[2] === 'load' || p[2] === 'meter') && wbWord(sk, p) && w.indexOf(wbChipWord(sk, p)) < 0) w.push(wbChipWord(sk, p)); });
+  return w.length > 1 ? w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1] : w.join('');
 }
 function wbSkin(st) {
   var pv = wbPreview(st);
   if (pv.rig && wbOwn(SKIN_LABEL, pv.rig.skin)) return pv.rig.skin;
   // No board yet: the shop line already says whose parts these are.
-  var m = /^shop:[ \t]*(.+)$/im.exec(st.text), want = m ? m[1].trim().toLowerCase() : '', sk = '';
-  if (want) Object.keys(WSK.SKIN_SHOP).forEach(function (k) { if (!sk && WSK.SKIN_SHOP[k].toLowerCase() === want && wbOwn(SKIN_LABEL, k)) sk = k; });
+  // Every shop the reader knows (WSK.SHOPS, as src/sheet.js build picks the look), not only the one name each look has.
+  var m = /^[ \t]*shop:[ \t]*(.+)$/im.exec(st.text), want = m ? m[1].replace(/\s+/g, ' ').trim().toLowerCase() : '', sk = '';
+  if (want && wbOwn(WSK.SHOPS || {}, want) && wbOwn(SKIN_LABEL, WSK.SHOPS[want])) sk = WSK.SHOPS[want];
   return sk || 'electric';
 }
 // What this shop calls a part of the row (a pipe, a valve), when it has a short plain word for it; else the row's own.
@@ -136,7 +151,11 @@ function wbToggle(st) {
     '<button class="btn small' + (v === 'text' ? ' on' : '') + '" data-act="wb-view" data-v="text" aria-pressed="' + (v === 'text') + '">Text</button></div>';
 }
 function wbBoardHTML(st) {
-  var pv = wbPreview(st), nx = wbNext(st, pv), story = /^story:[ \t]*\S/im.test(st.text), plain = pv.kind !== 'json';
+  var pv = wbPreview(st), nx = wbNext(st, pv), story = /^[ \t]*story:[ \t]*\S/im.test(st.text), plain = pv.kind !== 'json';
+  // The broken part is shown by its outline alone; a screen reader is told which one it is. This is the maker's own
+  // board, never a job being played.
+  var fp = pv.kind === 'rig' && pv.fault >= 0 && pv.rig.parts[pv.fault] ? pv.rig.parts[pv.fault] : null;
+  if (fp && nx[0]) nx[0] += '<span class="sr-only"> The broken part is ' + esc(fp.n) + '.</span>';
   return '<div class="wb"><div class="actions wb-tools">' + wbToggle(st) +
     (plain ? '<button class="btn small" data-act="ws-sheet" data-k="about">Title and story' + (pv.kind === 'rig' && !story ? ' <span class="bm-dot" aria-label="none yet">!</span>' : '') + '</button>' +
       '<button class="btn small" data-act="ws-sheet" data-k="part">Add a part</button>' : '') +
@@ -179,7 +198,7 @@ function wbPartSheet(st) {
 }
 // Whether the fault line already says this way of failing (the words the reader would map to the same mode).
 function wbSameHow(st, e) {
-  var m = /^fault:[ \t]*[^,\n]*,[ \t]*(.*)$/im.exec(st.text), how = m ? m[1].trim().toLowerCase() : '';
+  var m = /^[ \t]*fault:[ \t]*[^,\n]*,[ \t]*(.*)$/im.exec(st.text), how = m ? m[1].trim().toLowerCase() : '';
   if (!how) return false;
   if (how === e.word.toLowerCase() || how === String(KS.MODES[e.m])) return true;
   var name = KS.MODES[e.m];
@@ -190,12 +209,18 @@ function wbSameHow(st, e) {
 // Every mention of a part's name on the lines that name parts (part lines, boxes, in, out, fault), never the story
 // or a note after "--".
 function wsRenamePart(text, from, to) {
-  var re = new RegExp('(^|[\\s,=>:])' + wbReEsc(from) + '(?=\\s*(,|$|\\(|=|;)|\\s+(and|or)\\b|\\s+--)', 'gi');
+  // The name as one whole item (wsNameRe), so Switch never renames the end of Door switch. Part lines count
+  // indented or not, as the reader takes them.
+  var re = wsNameRe(from, 'gi'), names = wsNames(text);
   return String(text).split('\n').map(function (ln) {
-    if (!/^\s+\S/.test(ln) && !/^(fault|box\s[^:]*|in|out):/i.test(ln)) return ln;
+    if (!/^\s+\S/.test(ln) && !/^(fault|box\s[^:]*|in|out):/i.test(ln) && !wsPartName(ln)) return ln;
     var dd = ln.indexOf(' -- '), head = dd >= 0 ? ln.slice(0, dd) : ln, tail = dd >= 0 ? ln.slice(dd) : '';
     // On a part's own line the words that say what it is are left alone (v95): a fuse called Fuse stays a fuse.
-    var sub = function (s) { return s.replace(re, function (all, pre) { return pre + to; }); }, eq = /^\s+\S/.test(head) ? head.indexOf('=') : -1;
+    // A longer name that holds this one ("Salt and lemon" for Salt) is another part: it is left as it is.
+    var sub = function (s) {
+      var sp = wsLongSpans(s, from, names);
+      return s.replace(re, function (all, pre, off) { var at = off + pre.length; return sp.some(function (x) { return at >= x[0] && at < x[1]; }) ? all : pre + to; });
+    }, eq = /^\s+\S/.test(head) || wsPartName(head) ? head.indexOf('=') : -1;
     if (eq < 0) return sub(head) + tail;
     var after = head.slice(eq + 1), k = after.search(/,\s*fed by\b|;/i), kind = k < 0 ? after : after.slice(0, k), rest = k < 0 ? '' : after.slice(k);
     return sub(head.slice(0, eq + 1)).replace(/=$/, '') + '=' + kind + sub(rest) + tail;
@@ -203,7 +228,7 @@ function wsRenamePart(text, from, to) {
 }
 // The line of the part called name: its index, or -1.
 function wsPartLine(L, name) {
-  var re = new RegExp('^\\s+' + wbReEsc(name) + '\\s*=', 'i'), at = -1;
+  var re = new RegExp('^\\s*' + wbReEsc(name) + '\\s*=', 'i'), at = -1;
   L.forEach(function (ln, i) { if (at < 0 && re.test(ln)) at = i; });
   return at;
 }
@@ -213,10 +238,11 @@ function wsSetSwitch(text, name, on) {
   if (at < 0) return text;
   var ln = L[at], cut = ln.length;
   [/,\s*fed by\b/i, /;/, / -- /].forEach(function (re) { var k = ln.search(re); if (k >= 0 && k < cut) cut = k; });
-  var head = ln.slice(0, cut), tail = ln.slice(cut), word = on ? 'on' : 'off';
+  // Only the words after "=" hold the option: a switch may be called "Pump (on)", and its name stays as it is.
+  var eq = ln.slice(0, cut).indexOf('='), name0 = ln.slice(0, eq + 1), head = ln.slice(eq + 1, cut), tail = ln.slice(cut), word = on ? 'on' : 'off';
   if (/\([^)]*\b(on|off)\b[^)]*\)/i.test(head)) head = head.replace(/(\([^)]*)\b(on|off)\b([^)]*\))/i, '$1' + word + '$3');
   else head = head.replace(/\s+$/, '') + ' (' + word + ')';
-  L[at] = head + tail;
+  L[at] = name0 + head + tail;
   return L.join('\n');
 }
 
@@ -255,6 +281,8 @@ ACT['wb-rename'] = function () {
   var to = wsClean(st.wbLab, 16), from = p.n;
   if (!to) { toast('A part needs a name.'); return; }
   if (/[=,;|:]/.test(to)) { toast('A name may not hold = , ; : or |.'); return; }
+  if (/^#/.test(to)) { toast('A name may not start with #. A line that starts with # is a note.'); return; }
+  if (/(^|\s)--(\s|$)/.test(to)) { toast('A name may not hold two dashes on their own. What follows them on a line is read as a note.'); return; }
   if (to === from) return;
   if (to.toLowerCase() !== from.toLowerCase() && wsNames(st.text).some(function (n) { return n.toLowerCase() === to.toLowerCase(); })) { toast('There is already a part called ' + to + '.'); return; }
   var sel = st.wbSel;
@@ -308,7 +336,7 @@ function wbEnd(p) { return !!p && (p.t === 'load' || p.t === 'meter'); }
 // The words after "=" on a part's line say it ends a line (what the reader takes as a load or a gauge).
 function wbEndLine(text, name) {
   var L = String(text).split('\n'), at = wsPartLine(L, name);
-  return at >= 0 && /=\s*(light|lamp|motor|fan|heater|output|load|fixture|result|dish|sign|device|gauge|meter|display|indicator|readout|status light)\b/i.test(L[at]);
+  return at >= 0 && /=\s*(light|lamp|motor|fan|heater|output|load|fixture|result|what it runs|dish|sign|device|gauge|meter|display|indicator|readout|status light)\b/i.test(L[at]);
 }
 // The part the next one goes after: the marked one while it is still there, else the last part that can feed another.
 function wbCurName(st, text) {
@@ -317,10 +345,21 @@ function wbCurName(st, text) {
   for (var i = names.length - 1; i >= 0; i--) if (ok(names[i])) return names[i];
   return '';
 }
-function wbPush(st) { st.hist = (Array.isArray(st.hist) ? st.hist : []).slice(-(WB_HIST - 1)).concat([st.text]); }
+// A step Undo can take back: the text as it was and, beside it (st.histCur, the same length), the mark for where the
+// next part went, so Undo puts the mark back too. A list that has lost step with the texts (typing empties them) starts over.
+function wbPushStep(st, text, cur) {
+  var h = Array.isArray(st.hist) ? st.hist : [], c = Array.isArray(st.histCur) && st.histCur.length === h.length ? st.histCur : h.map(function () { return null; });
+  st.hist = h.slice(-(WB_HIST - 1)).concat([text]);
+  st.histCur = c.slice(-(WB_HIST - 1)).concat([typeof cur === 'string' ? cur : null]);
+}
+function wbPush(st) { wbPushStep(st, st.text, st.wbCur); }
+// A step that was refused comes off again, with its mark.
+function wbDropStep(st) { var had = Array.isArray(st.histCur) && st.histCur.length === st.hist.length; st.hist.pop(); if (had) st.histCur.pop(); }
 function wbFreeName(names, base) {
-  var low = names.map(function (n) { return n.toLowerCase(); }), n = base, i = 2;
-  while (low.indexOf(n.toLowerCase()) >= 0 && i < 400) n = base + ' ' + (i++);
+  // A tile holds 16 characters (LIMITS2.label): a long word gives up its last letters to the number, so the second
+  // Circuit breaker is "Circuit breake 2", a name the reader takes (and the player can rename on its sheet).
+  var low = names.map(function (n) { return n.toLowerCase(); }), n = base, i = 2, max = Number(KS.LIMITS2 && KS.LIMITS2.label) || 16;
+  while (low.indexOf(n.toLowerCase()) >= 0 && i < 400) { var tail = ' ' + (i++); n = (base.length + tail.length > max ? base.slice(0, max - tail.length).replace(/\s+$/, '') : base) + tail; }
   return n;
 }
 // The board's drawing with the marked part flagged, so the stylesheet can ring it.
@@ -345,7 +384,7 @@ function wbPalette(st, pv) {
 ACT['wb-put'] = function (el) {
   var st = wsState(), k = el && el.getAttribute('data-k'), P = WB_PAL.filter(function (p) { return p[0] === k; })[0], pv0 = wbPreview(st);
   if (!P || pv0.kind === 'json' || pv0.kind === 'tree') return;
-  var before = st.text, text = st.text.trim() ? st.text : WS_BLANK, names = wsNames(text), supply = P[0] === 'power source';
+  var before = st.text, cur0 = st.wbCur, text = st.text.trim() ? st.text : WS_BLANK, names = wsNames(text), supply = P[0] === 'power source';
   // Dropped on a part (data-on, v95): it goes after that one.
   var on = /^p(\d+)$/.exec(String(el.getAttribute('data-on') || '')), tp = on && pv0.kind === 'rig' ? pv0.rig.parts[Number(on[1])] : null;
   if (tp && !wbEnd(tp)) st.wbCur = tp.n;
@@ -358,19 +397,19 @@ ACT['wb-put'] = function (el) {
   // Dropped on the near side of a part (data-side before, v96): it goes into the line just before that part.
   var into = '';
   if (!supply && tp && el.getAttribute('data-side') === 'before' && tp.t !== 'supply' && tp.t !== 'clock') {
-    var L0 = text.split('\n'), a0 = wsPartLine(L0, tp.n), s0 = a0 >= 0 ? wsFeedSpan(L0[a0]) : null;
-    if (P[2] === 'load' || P[2] === 'meter') { toast(P[1] + ' ends a line, so it cannot go in front of ' + tp.n + '.'); return; }
+    var L0 = text.split('\n'), a0 = wsPartLine(L0, tp.n), s0 = a0 >= 0 ? wsFeedSpan(L0[a0], names) : null;
+    if (P[2] === 'load' || P[2] === 'meter') { toast(wbChipWord(sk, P) + ' ends a line, so it cannot go in front of ' + tp.n + '.'); return; }
     if (s0 && s0.list.length === 1 && names.indexOf(s0.list[0]) >= 0) { feed = s0.list[0]; into = tp.n; }
   }
-  if (!supply && !feed) { toast('Tap Supply first: every line starts at one.'); return; }
+  if (!supply && !feed) { toast('Tap ' + wbChipWord(sk, WB_PAL[0]) + ' first: every line starts at one.'); return; }
   text = wsAddPart(text, '  ' + name + ' = ' + P[0] + (feed ? ', fed by ' + feed : ''));
   if (into) text = wsSetFeeds(text, into, [name]);
-  st.hist = (Array.isArray(st.hist) ? st.hist : []).slice(-(WB_HIST - 1)).concat([before]);
+  wbPushStep(st, before, cur0);
   wsSetText(text);
   if (wbPreview(st).kind === 'bad') {   // a line the reader refuses is taken back, with its reason
     var why = wbPreview(st).err;
-    st.hist.pop(); wsSetText(before); render();
-    toast(why ? String(why).slice(0, 200) : P[1] + ' cannot go there.');
+    wbDropStep(st); wsSetText(before); render();
+    toast(why ? String(why).slice(0, 200) : wbChipWord(sk, P) + ' cannot go there.');
     return;
   }
   if (!(P[2] === 'load' || P[2] === 'meter')) st.wbCur = name;
@@ -382,8 +421,9 @@ ACT['wb-put'] = function (el) {
 ACT['wb-undo'] = function () {
   var st = wsState();
   if (!Array.isArray(st.hist) || !st.hist.length) return;
-  var t = st.hist.pop();
+  var marked = Array.isArray(st.histCur) && st.histCur.length === st.hist.length, t = st.hist.pop(), c = marked ? st.histCur.pop() : null;
   wsSetText(typeof t === 'string' ? t : '');
+  if (marked && typeof c === 'string') st.wbCur = c;   // the mark as it was before that step (Build from here)
   st.wbSel = -1; st.wbLab = null; st.sheet = '';
   try { sfx.swap(); } catch (e) { /* no sound here */ }
   render();
@@ -405,12 +445,24 @@ ACT['wb-here'] = function () {
      - tap a part: its name is the first thing on its sheet
    The drag is a layer over the same two actions a test can press: wb-put (data-on) and wb-link (data-a, data-b). */
 // The feeds a part's line names: { s, e, list } (where the list sits in the line), or null when it has none.
-function wsFeedSpan(ln) {
+// With the board's names it splits as the reader does (src/sheet.js resolveFeeds): a whole item that is a name is one
+// feed ("Salt and lemon"), and "A and B" is two only when both are names.
+function wsFeedSpan(ln, names) {
   var m = /,\s*fed by\s+/i.exec(ln);
   if (!m) return null;
   var s = m.index + m[0].length, e = ln.length;
   [/;/, / -- /, /\s{6,}\S/].forEach(function (re) { var k = ln.slice(s).search(re); if (k >= 0 && s + k < e) e = s + k; });
-  return { s: s, e: e, list: ln.slice(s, e).split(/\s*,\s*|\s+and\s+/i).map(function (x) { return x.trim(); }).filter(Boolean) };
+  if (!Array.isArray(names)) return { s: s, e: e, list: ln.slice(s, e).split(/\s*,\s*|\s+and\s+/i).map(function (x) { return x.trim(); }).filter(Boolean) };
+  var low = names.map(function (n) { return String(n).toLowerCase(); }), list = [];
+  ln.slice(s, e).split(',').forEach(function (chunk) {
+    var c = chunk.trim(), bits;
+    if (!c) return;
+    if (low.indexOf(c.toLowerCase()) >= 0) { list.push(c); return; }
+    bits = c.split(/\s+and\s+/i).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (bits.length > 1 && bits.every(function (x) { return low.indexOf(x.toLowerCase()) >= 0; })) list = list.concat(bits);
+    else list.push(c);
+  });
+  return { s: s, e: e, list: list };
 }
 function wsSetFeeds(text, name, list) {
   var L = String(text).split('\n'), at = wsPartLine(L, name);
@@ -433,7 +485,7 @@ ACT['wb-link'] = function (el) {
   if (!A || !B || A === B) return;
   if (wbEnd(A)) { toast(A.n + ' ends its line: it cannot feed another part. Drag from the part before it.'); return; }
   if (B.t === 'supply' || B.t === 'clock') { toast(B.n + ' is where it starts. Nothing feeds it.'); return; }
-  var L = String(st.text).split('\n'), at = wsPartLine(L, B.n), sp = at >= 0 ? wsFeedSpan(L[at]) : null, have = sp ? sp.list : [];
+  var L = String(st.text).split('\n'), at = wsPartLine(L, B.n), sp = at >= 0 ? wsFeedSpan(L[at], wsNames(st.text)) : null, have = sp ? sp.list : [];
   if (at < 0) return;
   if (have.some(function (n) { return n.toLowerCase() === A.n.toLowerCase(); })) {
     // Dragged again onto a join with another feed left: that connection comes off (v96).
@@ -444,13 +496,16 @@ ACT['wb-link'] = function (el) {
     toast(A.n + ' no longer feeds ' + B.n + '.');
     return;
   }
-  var join = wbOwn(WB_JOINS, B.t) && have.length < 3, before = st.text;
+  // A join takes as many feeds as the engine allows its kind (four for Both and Either, two for a two-way). A full
+  // one is left as it is: one more must never replace the feeds it has.
+  var join = wbOwn(WB_JOINS, B.t), most = join ? Number(KS.INSMAX && KS.INSMAX[B.t]) || 2 : 1, before = st.text;
+  if (join && have.length >= most) { toast(B.n + ' has ' + have.length + ' feeds, the most it takes. Drag one of them onto it again to take that one off first.'); return; }
   wbPush(st);
   wsSetText(wsSetFeeds(st.text, B.n, join ? have.concat([A.n]) : [A.n]));
   var now = wbPreview(st);
   if (now.kind !== 'rig') {   // a circle, or a line the reader refuses: taken back, with the reason
     var why = now.err;
-    st.hist.pop(); wsSetText(before); render();
+    wbDropStep(st); wsSetText(before); render();
     toast(why ? String(why).slice(0, 200) : 'Those two cannot be connected that way.');
     return;
   }
@@ -467,6 +522,17 @@ function wbDragTarget(x, y) {
   return { part: part, side: side, board: !!(e && e.closest && e.closest('.wb-board')), row: !!(e && e.closest && e.closest('.wb-pal')) };
 }
 function wbPartWord(el) { return String(el && el.getAttribute('aria-label') || '').split(',')[0]; }
+// Whether a part of the row let go on the near side of board part s ("p3") goes in before it, by the rule wb-put
+// itself uses: the part is no start of a line and has exactly one feed. Never by the words on its label, which are
+// the shop's own (Battery, Pantry) and the player's.
+function wbGoesBefore(s) {
+  try {
+    var st = wsState(), pv = wbPreview(st), m = /^p(\d+)$/.exec(String(s || '')), tp = m && pv.kind === 'rig' ? pv.rig.parts[Number(m[1])] : null;
+    if (!tp || tp.t === 'supply' || tp.t === 'clock') return false;
+    var names = wsNames(st.text), L = st.text.split('\n'), a = wsPartLine(L, tp.n), sp = a >= 0 ? wsFeedSpan(L[a], names) : null;
+    return !!(sp && sp.list.length === 1 && names.indexOf(sp.list[0]) >= 0);
+  } catch (e) { return false; }
+}
 function wbDragStop() {
   var d = wbDrag;
   wbDrag = null;
@@ -477,6 +543,7 @@ function wbDragStop() {
 }
 if (typeof document !== 'undefined' && document.addEventListener && document.createElement) {
   document.addEventListener('pointerdown', function (ev) {
+    wbDragEnd = 0;   // a new press is a new tap: only the click the drag itself leaves behind is stopped
     if (app.screen !== 'write' || ev.button > 0 || !ev.target || !ev.target.closest) return;
     var t = ev.target.closest('.wb-chip[data-act="wb-put"], .wb-board [data-act="wb-sel"]');
     wbDragStop();
@@ -498,7 +565,7 @@ if (typeof document !== 'undefined' && document.addEventListener && document.cre
     if (o === d.el) o = null;
     // The tag under the finger says what letting go will do.
     var say = d.word;
-    if (d.chip && o) say = d.word + (tg.side === 'before' && !/supply/.test(String(o.getAttribute('aria-label'))) ? ' before ' : ' after ') + wbPartWord(o);
+    if (d.chip && o) say = d.word + (tg.side === 'before' && wbGoesBefore(o.getAttribute('data-s')) ? ' before ' : ' after ') + wbPartWord(o);
     else if (!d.chip && o) say = d.word + ' feeds ' + wbPartWord(o);
     else if (!d.chip && tg.row) say = 'Take out ' + d.word;
     if (d.ghost.textContent !== say) d.ghost.textContent = say;

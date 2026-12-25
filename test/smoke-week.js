@@ -20,7 +20,8 @@ const card = T => (/<section class="tcard[^"]*tcard-week"[\s\S]*?<\/section>/.ex
   const U = boot({ hash: '#home', store: store({}), ext: EXT });
   U.expect(U.sandbox.__w.now().id === w.id, 'the same one for another player');
   T.sane('today, job of the week');
-  T.expect(T.saved().x.week === undefined || true, 'nothing needs saving to look');
+  const noted = W.data().weeks[w.monday];
+  T.expect(!!noted && noted.set === w.set && noted.id === w.id && noted.done === 0 && Object.keys(W.data().weeks).length === 1, 'the pick is written down the first time its week is looked at');
   T.hash('#work'); T.click('shell-sub', { sec: 'work', sub: 'Challenges' });
   T.expect(/data-to="week"/.test(T.html()) && /Job of the week/.test(T.html()), 'Challenges lists it');
   T.sane('work, challenges');
@@ -56,5 +57,25 @@ const card = T => (/<section class="tcard[^"]*tcard-week"[\s\S]*?<\/section>/.ex
     D.expect(!!D.sandbox.__w.now(), 'damaged week data ' + i + ': the week still has its job');
     D.hash('#week'); D.sane('damaged week data ' + i + ', screen');
   });
+}
+/* ---------- which weeks are kept: this week's job is never pushed out by keys dated after this Monday ---------- */
+{
+  const P = boot({ hash: '#home', store: store({}), ext: EXT }), W0 = P.sandbox.__w, mon = W0.now().monday;
+  const other = W0.pool().find(p => p.id !== W0.now().id);
+  const pad = n => String(n).padStart(2, '0');
+  const later = n => { const p = mon.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2] + 7 * n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const weeks = { [mon]: { set: other.set, id: other.id, done: 0 }, [later(-1)]: { set: other.set, id: other.id, done: 1 } };
+  for (let n = 1; n <= 26; n++) weeks[later(n)] = { set: other.set, id: other.id, done: 0 };   // an imported save, or a clock that was ahead
+  const T = boot({ hash: '#home', store: store({ shift: { seeded: 1, pts: 0 }, week: { weeks } }), ext: EXT });
+  const W = T.sandbox.__w;
+  T.expect(W.now().id === other.id && W.now().monday === mon && !W.now().done, 'with twenty-six weeks dated after this one in the save, this week keeps the job written down for it');
+  const kept = W.data().weeks;
+  T.expect(Object.keys(kept).length === 26 && !!kept[mon] && !!kept[later(-1)] && !!kept[later(1)] && !!kept[later(24)] && !kept[later(25)] && !kept[later(26)], 'twenty-six weeks are kept: the latest up to this one, then the nearest after it');
+  W.watch({ recorded: true, G: { solved: true }, src: { kind: 'job', set: other.set, id: other.id } });
+  W.watch({ recorded: true, G: { solved: true }, src: { kind: 'job', set: other.set, id: other.id } });
+  T.expect(W.now().done && W.sh().pts === 30 && T.saved().x.week.weeks[mon].done === 1, 'and solving it pays thirty points, once');
+  T.hash('#week');
+  T.expect(/done this week/.test(T.html()), 'its screen says it is done');
+  T.sane('week, weeks after this one in the save');
 }
 boot({}).done('week');

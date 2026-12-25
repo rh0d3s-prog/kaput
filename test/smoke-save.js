@@ -57,5 +57,74 @@ function sweep(label, save) {
   const U = sweep('keys named __proto__', '{"__proto__": {"stars": 3, "polluted": 1}, "constructor": 5, "camp": {"__proto__": {"stars": 3}}, "x": {"signal": {"jobs": {"__proto__": {"stars": 3}}}}}');
   // The harness hands the page this process's JSON, so the objects it parses are this process's: check both.
   U.expect(vm.runInContext('({}).polluted === undefined && ({}).stars === undefined', U.sandbox) && ({}).polluted === undefined && ({}).stars === undefined, 'a key named __proto__ never reaches Object.prototype');
+  {
+    /* A save that does not reach storage (full, or blocked), and a page brought back whole by the Back button
+       (persistLost in src/ui1.js, the pageshow listener in src/ui4.js). */
+    const S = require('../src/signal.js'), SC = require('../src/signal-content.js');
+    require('fs').readdirSync(require('path').join(__dirname, '..', 'src', 'sigpacks')).filter(n => n.endsWith('.js')).sort().forEach(f => require('../src/sigpacks/' + f));
+    const sel = T => { const m = /class="bench sig-bench" data-sel="([^"]*)"/.exec(T.html()); return m ? m[1] : null; };
+    const pick = (T, s) => { if (sel(T) !== s) T.click('sig-sel', { s }); };
+    const doAct = (T, a) => {
+      if (a.k === 'open') { pick(T, 'm' + a.m); T.click('sig-open'); return; }
+      if (a.k === 'fix') { pick(T, 'p' + a.p); T.click('sig-fix'); T.click('sig-mode', { mode: a.mode }); T.click('sig-fix-yes'); return; }
+      if (a.k === 'sense') { pick(T, a.m !== undefined ? 'm' + a.m : 'p' + a.p); T.click('sig-sense', { sense: a.s }); return; }
+      pick(T, 'p' + a.p); T.click('sig-' + a.k);
+    };
+    const jb = SC.sets().find(s => s.id === 'plumbing').jobs[2], v = S.validate(jb.rig, 200000), cul = S.culprit(v.C);
+    const EXT = 'window.__sv = function () { return save; };';
+    const start = JSON.stringify({ x: { shop: { id: 'plumbing' }, shell: { seen: 1 } } });
+    const other = JSON.stringify({ x: { shop: { id: 'plumbing' }, shell: { seen: 1 }, signal: { jobs: { 'from-the-store': { stars: 2, total: 3, par: 1, verdict: 'hunch' } }, daily: {} } } });
+    const mem = T => Object.keys(((T.sandbox.__sv().x || {}).signal || {}).jobs || {}).join();
+    const page = full => {
+      const st = { 'kaput.v1': start }, c = { full: false };
+      const T = boot({ hash: '#home', ext: EXT, globals: { localStorage: { getItem: k => (k in st ? st[k] : null), setItem: (k, val) => { if (c.full) throw new Error('QuotaExceededError'); st[k] = String(val); } } } });
+      T.hash('#jobs-plumbing'); T.click('sig-job', { set: 'plumbing', id: jb.id });
+      c.full = full;
+      v.line.forEach(a => doAct(T, a)); doAct(T, { k: 'fix', p: cul.p, mode: cul.mode });
+      return { T, st, c };
+    };
+    // Storage fills up while a job is open: its result is in memory only.
+    const L = page(true);
+    L.T.expect(mem(L.T) === jb.id && !/"jobs"/.test(L.st['kaput.v1']), 'with storage full, a finished job is held in memory and not in the store');
+    L.st['kaput.v1'] = other;
+    L.T.handlers['w:pageshow']({ persisted: true });
+    L.T.expect(mem(L.T) === jb.id, 'a page back from the Back button does not load the older stored save over it: ' + mem(L.T));
+    L.T.hash('#record'); L.T.sane('record, storage full');
+    // Once a later save reaches storage again, storage is whole and is read as usual.
+    L.c.full = false; L.T.click('sound');
+    L.T.expect((((JSON.parse(L.st['kaput.v1']).x.signal || {}).jobs || {})[jb.id] || {}).stars === 3, 'when storage takes writes again, the next save carries the result');
+    L.st['kaput.v1'] = other;
+    L.T.handlers['w:pageshow']({ persisted: true });
+    L.T.expect(mem(L.T) === 'from-the-store', 'and a page brought back after that reads the store again');
+    // The ordinary case: every save arrived, the store changed underneath (another tab), the page comes back.
+    const O = page(false);
+    O.st['kaput.v1'] = other;
+    O.T.handlers['w:pageshow']({ persisted: false });
+    O.T.expect(mem(O.T) === jb.id, 'a page shown for the first time (not brought back) reads nothing again');
+    O.T.handlers['w:pageshow']({ persisted: true });
+    O.T.expect(mem(O.T) === 'from-the-store', 'a page brought back whole takes the stored save');
+    O.T.hash('#record'); O.T.sane('record, after pageshow');
+    O.st['kaput.v1'] = '{"x": ';
+    O.T.handlers['w:pageshow']({ persisted: true });
+    O.T.expect(mem(O.T) === 'from-the-store', 'a stored save that cannot be read is left alone');
+  }
+  {
+    /* Another tab's save redraws the screen; a progress code being typed is put back (typedNote, typedBack in
+       src/ui4.js). A small DOM for this check: the field loses its text whenever the screen is drawn again. */
+    const field = (drawnAs) => {
+      const T = boot({ hash: '#settings' }), app = T.els.app, input = T.sandbox.document.getElementById('restore-code');
+      let markup = app.innerHTML;
+      Object.assign(input, { type: 'text', value: 'KPS1.half-typed', defaultValue: '' });
+      Object.defineProperty(app, 'innerHTML', { get: () => markup, set: h => { markup = h; input.defaultValue = drawnAs; input.value = drawnAs; } });
+      app.contains = el => el === input;
+      app.querySelectorAll = q => (/input/.test(String(q)) ? [input] : []);
+      const s = JSON.stringify({ x: { signal: { jobs: { L01: { stars: 3, total: 1, par: 1, verdict: 'proven' } }, daily: {} } } });
+      T.store['kaput.v1'] = s; T.handlers['w:storage']({ key: 'kaput.v1', newValue: s });
+      T.expect(/1 job and 0 daily results/.test(T.html()), 'the other tab’s save is taken and drawn');
+      return input.value;
+    };
+    U.expect(field('') === 'KPS1.half-typed', 'a code being typed survives another tab’s save');
+    U.expect(field('KPS1.drawn') === 'KPS1.drawn', 'but not when the screen now draws the field with text of its own');
+  }
   U.done('save');
 }

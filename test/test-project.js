@@ -40,6 +40,24 @@ for (const K of kinds) {
   ok((Date.now() - t0) / N < 120, K.id + ': a roll is quick enough for a phone (' + ((Date.now() - t0) / N).toFixed(0) + ' ms)');
 }
 
+// Stars: the share of the master's gain (over leaving it all alone) that was made: three from 97 in 100, two from 85,
+// one from 60. The master's own result is three stars, doing nothing is none.
+{
+  const K = P.find('mc-barn-find');
+  for (let seed = 0; seed < 10; seed++) {
+    const R = P.roll(K, seed), S = P.solve(K, R), none = P.result(K, R, [], 0).net, at = gain => ({ net: none + gain });
+    ok(P.stars(K, R, S.master.net, S.master) === 3 && P.share(K, R, S.master.net, S.master) === 1, 'seed ' + seed + ': the master\'s own result is three stars');
+    ok(P.stars(K, R, none, S.master) === 0 && P.share(K, R, none, S.master) === 0, 'seed ' + seed + ': doing nothing is no stars');
+    ok(P.stars(K, R, none - 500, S.master) === 0 && P.share(K, R, none - 500, S.master) === 0, 'seed ' + seed + ': worse than doing nothing is no stars, and no share below nothing');
+    ok(P.stars(K, R, S.master.net + 500, S.master) === 3, 'seed ' + seed + ': better than the master is three stars');
+    // a master who gained exactly 1000: the edges of each star, to the dollar
+    [[1000, 3], [970, 3], [969, 2], [850, 2], [849, 1], [600, 1], [599, 0], [0, 0]].forEach(([g, n]) =>
+      ok(P.stars(K, R, none + g, at(1000)) === n, 'seed ' + seed + ': ' + g + ' of 1000 gained is ' + n + ' stars (got ' + P.stars(K, R, none + g, at(1000)) + ')'));
+    // a machine the master could not better: matching it is three stars, less is none
+    ok(P.stars(K, R, none, at(0)) === 3 && P.stars(K, R, none - 1, at(0)) === 0, 'seed ' + seed + ': with nothing to gain, matching the master is three stars');
+  }
+}
+
 // The budget and days come from the kind and machine alone.
 {
   const K = P.find('mc-barn-find'), seen = {};
@@ -73,6 +91,45 @@ for (const K of kinds) {
   }
 }
 
+// Large prices that are not round (a damaged save reaches roll() through clean() alone): the page is not held up,
+// and the par is still the exact one, checked against the same brute force on three systems.
+{
+  const big = (n, value) => P.clean({ id: 'my-big' + n, shop: 'auto', model: 'restore', title: 't', story: 's', machines: [{ name: 'm', value: value }],
+    systems: Array.from({ length: n }, (_, i) => ({ name: 'n' + i, weight: 5, part: 49990 - i * 130, devices: ['a', 'b'], looks: ['x', 'y', 'z'] })) }).K;
+  let t0 = Date.now();
+  P.roll(big(6, 500), 1);
+  ok(Date.now() - t0 < 2000, 'a kind with large prices that are not round rolls without holding the page (' + (Date.now() - t0) + ' ms)');
+  t0 = Date.now();
+  ok(!P.check(big(6, 500)).K && Date.now() - t0 < 5000, 'and is checked, and refused, without holding the page (' + (Date.now() - t0) + ' ms)');
+  const K = big(3, 400000);
+  for (let seed = 0; seed < 10; seed++) {
+    const R = P.roll(K, seed), S = P.solve(K, R);
+    const best = (i, m, d) => {
+      if (i === K.systems.length) return 0;
+      const pr = P.pairOf(R.look[i]), s = K.systems[i];
+      let v = P.worth(K, R, i, pr[1], '', 0) + best(i + 1, m, d);
+      if (d >= 1) v = Math.max(v, Math.min(...pr.map(c => {
+        let b = P.worth(K, R, i, c, '', 0) + best(i + 1, m, d - 1);
+        if (c > 0) for (const w of P.WAYS) { const x = P.cost(s, c, w); if (x.m <= m && x.d <= d - 1) b = Math.max(b, P.worth(K, R, i, c, w, 3) - x.m + best(i + 1, m - x.m, d - 1 - x.d)); }
+        return b;
+      })));
+      return v;
+    };
+    ok(Math.abs(Math.round(R.base + best(0, R.budget, R.days)) - S.par) <= 1, 'par is exact with large prices on seed ' + seed);
+    ok(S.master.spent <= R.budget && S.master.days <= R.days && S.master.net >= S.par - 1, 'the master keeps to the money and days with large prices on seed ' + seed);
+  }
+}
+
+// Saved text of any size is cut before it is worked on: reading it is quick, and gives what the short text gives.
+{
+  const kind = (story, look) => ({ id: 'my-long', shop: 'auto', model: 'restore', title: 't', story: story, machines: [{ name: 'm', value: 9000 }],
+    systems: [1, 2, 3].map(i => ({ name: 'n' + i, weight: i, part: 100 * i, devices: ['a', 'b'], looks: [look, 'y', 'z'] })) });
+  const t0 = Date.now(), r = P.clean(kind('A  story. ' + 'x '.repeat(2e6), new Array(100000).fill('A look.')));
+  ok(Date.now() - t0 < 1000, 'oversized saved text is read quickly (' + (Date.now() - t0) + ' ms)');
+  ok(r.K && r.K.story.length === 240 && r.K.story.indexOf('A story. x x') === 0 && r.K.systems[0].looks[0].length === 4, 'and cut as before');
+  ok(JSON.stringify(P.clean(kind('  A   story.  ', ['', ' A look. ', 5, 'Another.'])).K) === JSON.stringify(P.clean(kind('A story.', ['A look.', 'Another.'])).K), 'ordinary text reads as it did');
+}
+
 // Player text: the template reads, round-trips, and junk is refused with plain reasons.
 {
   const r = P.parseText(P.TEMPLATE, SHOPS);
@@ -89,7 +146,32 @@ for (const K of kinds) {
   ok(!P.fromCode('KPJ1.' + Buffer.from('{"__proto__":{"x":1},"title":"<script>"}').toString('base64')).K, 'a hostile code is refused');
   ok(!P.fromCode('nonsense').K && !P.fromCode('KPJ1.@@@@').K, 'a bad code is refused');
   const big = P.parseText(P.TEMPLATE.replace('Story: ', 'Story: ' + 'x'.repeat(5000)), SHOPS);
-  ok(!big.K || big.K.story.length <= 240, 'long text is cut');
+  ok(!big.K && /The story is too long: keep it to 240 characters\./.test(big.errors.join(' ')), 'a story past 240 characters is refused with a reason, not cut quietly: ' + big.errors.join('; '));
+  // What would be cut is said, not cut quietly: a long Look line, a seventh machine, a fifth line for one look.
+  const longLook = P.parseText(P.TEMPLATE.replace('Look B: The points are pitted', 'Look B: ' + 'The points are pitted and worn. '.repeat(4) + 'The points are pitted'), SHOPS);
+  ok(!longLook.K && /Look B line is too long: keep it to 90 characters/.test(longLook.errors.join(' ')), 'a Look line past 90 characters is refused with a reason: ' + longLook.errors.join('; '));
+  const seven = P.parseText(P.TEMPLATE + '\nMachine: Another one | 9000 | A line.'.repeat(6), SHOPS);
+  ok(!seven.K && /Machines: 6 at most/.test(seven.errors.join(' ')), 'a seventh machine is refused with a reason: ' + seven.errors.join('; '));
+  const five = P.parseText(P.TEMPLATE + '\nLook C: The loom is gone.'.repeat(4), SHOPS);
+  ok(!five.K && /Look C lines: 4 at most/.test(five.errors.join(' ')), 'a fifth line for one look is refused with a reason: ' + five.errors.join('; '));
+  // A machine's line keeps a | written in it; a fourth field on a System line is said, not dropped.
+  const barLine = P.parseText(P.TEMPLATE.replace('Thirty years in a barn.', 'Thirty years in a barn | seized | no title'), SHOPS);
+  ok(barLine.K && barLine.K.machines[0].line === 'Thirty years in a barn | seized | no title', 'a machine line keeps its | : ' + barLine.errors.join('; '));
+  const four = P.parseText(P.TEMPLATE.replace('System: Ignition | 3 | 180', 'System: Ignition | 3 | 180 | 9'), SHOPS);
+  ok(!four.K && /a System line has three parts/.test(four.errors.join(' ')), 'a fourth field on a System line is refused with a reason: ' + four.errors.join('; '));
+  // A project from a code with | or , in its names comes back from Edit as it went in.
+  if (r.K) {
+    const odd = JSON.parse(JSON.stringify(r.K));
+    odd.machines[0].name = 'CB750 | K2'; odd.machines[0].line = 'Seized | no title';
+    odd.systems[0].name = 'Ign | spark\\'; odd.systems[0].devices = ['Nuts, bolts', 'Coil', 'A\\B', 'Plug'];
+    const oc = P.fromCode(P.toCode(odd));
+    ok(!!oc.K, 'a code with separators in its names reads: ' + oc.errors.join('; '));
+    if (oc.K) {
+      const back = P.parseText(P.toText(oc.K), SHOPS);
+      ok(back.K && JSON.stringify(back.K.machines) === JSON.stringify(oc.K.machines) && JSON.stringify(back.K.systems) === JSON.stringify(oc.K.systems),
+        'names with | and , round-trip through the text: ' + back.errors.join('; '));
+    }
+  }
   // A project where fixing never pays is refused.
   const dull = P.parseText(P.TEMPLATE.replace(/\| 9000 \|/, '| 500 |').replace(/\| 180$/m, '| 9000').replace(/\| 140$/m, '| 9000').replace(/\| 90$/m, '| 9000'), SHOPS);
   ok(!dull.K, 'a project where fixing never pays is refused');

@@ -291,7 +291,7 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   U.expect(stamp(U) === 'Proven', 'the authored job can be proven');
   U.expect(U.saved().x.signal.jobs['t-job'].stars === 3, 'its best result is saved');
   U.click('sig-leave');
-  U.expect(/data-id="t-job"><span class="row-title">[^<]*<\/span><span class="row-desc">[^<]*<\/span><span class="row-meta"><span class="stars">★★★/.test(U.html()), 'the list shows its stars');
+  U.expect(/data-id="t-job"><span class="row-title">[^<]*<\/span><span class="row-desc">[^<]*<\/span><span class="row-meta"><span class="stars" role="img" aria-label="3 of 3 stars">★★★/.test(U.html()), 'the list shows its stars');
 }
 
 /* ---------- every installed authored job plays to PROVEN, and the perfect line shown has no wasted steps ---------- */
@@ -360,9 +360,10 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   // Find a probeable part and meter it from the keyboard.
   const p = S.expected(j.C).points.find(q => S.canProbe(j.G, q));
   pick(T, 'p' + p);
+  T.key('m', { repeat: true }); T.key('s', { repeat: true });
+  T.expect(/<b>0<\/b><span>tests<\/span>/.test(T.html()) && !T.html().includes('chip-read'), 'a held M or S takes no reading');
   T.key('m');
   T.expect(/<b>[12]<\/b><span>tests?<\/span>/.test(T.html()) && T.html().includes('aria-label="Meter on ' + esc(j.rig.parts[p].n)), 'M meters');
-  T.key('m', { repeat: true });
   T.key('s');
   T.expect(T.html().includes('aria-label="Scope on ' + esc(j.rig.parts[p].n)), 'S scopes');
   T.key('Escape');
@@ -374,6 +375,8 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   pick(T, 'p' + fixable);
   T.key('x');
   T.expect(T.has('sig-mode'), 'X opens the fault choice');
+  T.key('m'); T.key('h'); T.key('ArrowRight');
+  T.expect(T.has('sig-mode') && sel(T) === 'p' + fixable, 'bench keys do nothing behind the open fault choice');
   T.key('Escape');
   T.expect(!T.has('sig-mode') && sel(T) === 'p' + fixable, 'Escape closes the fault choice first');
   const before = Number(/<b>(\d+)<\/b><span>tests?<\/span>/.exec(T.html())[1]);
@@ -386,6 +389,80 @@ for (const [seed, level] of [[11, 0], [23, 1], [57, 2], [91, 2]]) {
   T.expect(/class="bench sig-bench"/.test(T.html()), 'and the job resumes');
   const sw = j.C.sw[0];
   if (sw !== undefined) { pick(T, 'p' + sw); T.key('f'); T.expect(/Switched <b>[^<]*<\/b> (on|off)\./.test(T.html()), 'F flips'); }
+}
+
+/* ---------- keys behind a panel or a question, and held keys ---------- */
+{
+  // A letter or an arrow pressed while the manual, the Suspects drawer or the fault choice is open, or while a swap or
+  // sign-off question waits, spends nothing and moves nothing; a held key spends nothing either.
+  const K = boot({ ext: 'window.__peek = { sig: function () { return app.sig; }, toast: function () { return String(app.toast || ""); } };' });
+  const g = () => K.sandbox.__peek.sig(), said = () => K.sandbox.__peek.toast();
+  const tests = () => Number((/<b>(\d+)<\/b><span>tests?<\/span>/.exec(K.html()) || [])[1]);
+  const chips = () => (K.html().match(/class="sig-chip chip-read/g) || []).length;
+  const fresh = () => { clock += 1000; };                  // a new toast replaces the last one instead of joining it
+  const j = findRig(1, j => j.rig.modules.some((m, k) => S.canSwap(j.G, k)) && j.rig.parts.some((q, i) => S.modesFor(q.t).length && j.C.modOf[i] < 0 && S.canProbe(j.G, i)));
+  const p = j.rig.parts.findIndex((q, i) => S.modesFor(q.t).length && j.C.modOf[i] < 0 && S.canProbe(j.G, i)), mod = j.rig.modules.findIndex((m, k) => S.canSwap(j.G, k));
+  startRandom(K, j.seed, 1);
+  K.click('sig-drawer-close');
+  pick(K, 'p' + p);
+  K.expect(tests() === 0 && chips() === 0 && sel(K) === 'p' + p, 'a part with no reading is picked, nothing spent');
+  // Held keys.
+  K.key('m', { repeat: true }); K.key('s', { repeat: true }); K.key('h', { repeat: true }); K.key('x', { repeat: true });
+  K.expect(tests() === 0 && chips() === 0 && !/Hint: /.test(K.html()) && !g().hint && !g().fixing && g().G.steps.length === 0, 'held M, S, H and X spend nothing and open nothing');
+  K.change('sig-call', { checked: true });
+  K.click('sig-meter');
+  K.expect(K.has('sig-call-level') && tests() === 0, 'with Call your shot on, the call row waits');
+  K.key('1', { repeat: true }); K.key('0', { repeat: true });
+  K.expect(K.has('sig-call-level') && tests() === 0 && chips() === 0, 'a held digit makes no call and takes no reading');
+  K.key('Escape');
+  K.change('sig-call', { checked: false });
+  K.expect(!K.has('sig-call-level') && tests() === 0 && sel(K) === 'p' + p, 'the call row is closed again, nothing spent');
+  // Under the manual.
+  fresh();
+  K.click('sig-manual');
+  K.key('m'); K.key('s'); K.key('h'); K.key('x'); K.key('ArrowRight');
+  K.expect(tests() === 0 && chips() === 0 && sel(K) === 'p' + p && g().manual === true && !g().fixing && /aria-label="Service manual"/.test(K.html()), 'under the manual, M, S, H, X and an arrow spend nothing, move nothing and leave it open');
+  K.expect(said().indexOf('Close the panel first.') >= 0, 'and the player is told why: ' + said());
+  K.click('sig-drawer-close');
+  // Under the Suspects drawer.
+  fresh();
+  K.click('sig-drawer', { d: 'sus' });
+  K.expect(g().drawer === 'sus', 'the Suspects drawer is open');
+  K.key('m'); K.key('s'); K.key('h'); K.key('ArrowRight');
+  K.expect(tests() === 0 && chips() === 0 && sel(K) === 'p' + p && g().drawer === 'sus', 'the same under the Suspects drawer');
+  K.expect(said().indexOf('Close the panel first.') >= 0, 'with the same words: ' + said());
+  K.click('sig-drawer-close');
+  // Under the fault choice.
+  fresh();
+  K.key('x');
+  K.expect(K.has('sig-mode') && g().fixing === true, 'X opens the fault choice');
+  K.key('m'); K.key('s'); K.key('h'); K.key('ArrowLeft');
+  K.expect(tests() === 0 && chips() === 0 && sel(K) === 'p' + p && g().fixing === true && K.has('sig-mode'), 'under the fault choice, M, S, H and an arrow spend nothing and it stays on its part');
+  K.expect(said().indexOf('Close the panel first.') >= 0, 'and says so: ' + said());
+  K.click('sig-fix-no');
+  // While the swap question waits.
+  fresh();
+  pick(K, 'm' + mod); K.click('sig-swap');
+  K.expect(K.has('sig-swap-yes'), 'the swap question is open');
+  K.key('h'); K.key('o'); K.key('m'); K.key('x');
+  K.expect(tests() === 0 && g().G.opn === 0 && g().G.steps.length === 0 && K.has('sig-swap-yes') && sel(K) === 'm' + mod, 'while the swap question waits, H, O, M and X spend nothing and the question stays');
+  K.expect(said().indexOf('Answer the question first.') >= 0 && said().indexOf('Close the panel') < 0, 'and the player is told to answer it: ' + said());
+  K.click('sig-swap-no');
+  K.key('h');
+  K.expect(tests() === 1, 'with nothing open the keys work again');
+  K.click('sig-leave');
+  // While the sign-off question waits (an inspection).
+  fresh();
+  K.hash('#service'); K.click('sig-job', { set: 'buy', id: 'i-hatch' });
+  K.click('sig-drawer-close');
+  K.click('sig-signoff');
+  K.expect(K.has('sig-signoff-yes') && tests() === 0, 'the sign-off question is open');
+  K.key('h'); K.key('m'); K.key('s');
+  K.expect(tests() === 0 && g().G.steps.length === 0 && K.has('sig-signoff-yes') && stamp(K) === '', 'while the sign-off question waits, H, M and S spend nothing and the question stays');
+  K.expect(said().indexOf('Answer the question first.') >= 0, 'and the player is told to answer it: ' + said());
+  K.click('sig-end-no');
+  K.sane('keys behind panels');
+  K.click('sig-leave');
 }
 
 /* ---------- the daily: pinned by the fixture, recorded once ---------- */
@@ -439,6 +516,38 @@ D.expect(bare(want) === bare(raw) && S.validate(want, 200000).par === S.validate
   D.expect(D.saved().log.filter(r => r.k === 'service').length === 2, 'both runs are in the log');
 }
 
+/* ---------- the daily left open over midnight ---------- */
+{
+  const fx = JSON.parse(fs.readFileSync(FIX, 'utf8'));
+  const KEY = '2026-12-04', NEXT = '2026-12-05', want = dressed(S.decode2(fx.days[KEY].code));
+  const share = 'Kaput service daily ' + KEY + '\nPROVEN ★★★';
+  const store = () => ({ 'kaput.v1': JSON.stringify({ x: { dstart: { daily: KEY }, signal: { daily: { [KEY]: { verdict: 'proven', stars: 3, total: 4, par: 4, share } } } } }) });
+  const PEEK = 'window.__peek = { sig: function () { return app.sig; }, screen: function () { return app.screen; }, toast: function () { return String(app.toast || ""); } };';
+  const clockAt = () => { const c = { AT: new Date(2026, 11, 4, 23, 58, 0).getTime() }; return { c, FD: class extends Date { constructor(...a) { if (a.length) super(...a); else super(c.AT); } static now() { return c.AT; } } }; };
+  // Practice run pressed after midnight: nothing starts, the new day is drawn.
+  {
+    const { c, FD } = clockAt(), M = boot({ globals: { Date: FD }, store: store(), ext: PEEK });
+    M.hash('#service');
+    M.expect(M.html().includes('<h2>' + esc(want.title) + '</h2>') && M.has('sig-share-daily') && M.html().includes('Practice run'), 'before midnight the list shows the 4th, played');
+    c.AT = new Date(2026, 11, 5, 0, 1, 0).getTime();
+    M.click('sig-daily');
+    M.expect(!M.sandbox.__peek.sig() && M.sandbox.__peek.screen() === 'service' && M.sandbox.__peek.toast().indexOf('A new day has started') >= 0, 'Practice run pressed after midnight starts nothing and says a new day has started: ' + M.sandbox.__peek.toast());
+    M.expect(M.saved().x.dstart.daily === KEY && !M.saved().x.signal.daily[NEXT], 'the new day’s try is not spent, and nothing is recorded for it');
+    M.expect(!M.has('sig-share-daily') && M.html().includes('Play today’s job') && !M.html().includes('Practice run'), 'the list is drawn again for the 5th, not yet played');
+    M.sane('service over midnight');
+    M.click('sig-daily');
+    const g = M.sandbox.__peek.sig();
+    M.expect(g && g.src.kind === 'daily' && g.src.key === NEXT && g.src.practice === false && M.saved().x.dstart.daily === NEXT, 'pressed again it is the new day’s real try');
+  }
+  // Share result pressed after midnight: the result on the screen, the 4th's.
+  {
+    const { c, FD } = clockAt(), M = boot({ globals: { Date: FD }, store: store(), ext: PEEK });
+    M.hash('#service');
+    c.AT = new Date(2026, 11, 5, 0, 1, 0).getTime();
+    M.click('sig-share-daily');
+    M.expect(M.els.copybox && M.els.copybox.hidden === false && M.els['copybox-text'].value === share, 'Share result pressed after midnight shares the day on the screen: ' + JSON.stringify(M.els['copybox-text'] && M.els['copybox-text'].value));
+  }
+}
 /* ---------- hostile saved data ---------- */
 {
   const today = keyOf(new Date());
@@ -670,7 +779,7 @@ const ELECTRIC = /\b(voltage|ripple|clock|(soft|rounded|sharp) edges|scope)\b/i;
     U.expect(/★★★/.test(h.replace(/<\/?b[^>]*>/g, '')) && U.saved().x.signal.jobs[id].mark === 1 && U.saved().x.signal.jobs[id].cm === reads && U.saved().x.signal.jobs[id].cr === reads, id + ': saved with the best result');
     U.sane('mark ' + id);
     U.click('sig-leave'); U.hash('#jobs-' + setId);
-    if (setId !== 'academy') U.expect(new RegExp('data-id="' + id + '"><span class="row-title">[^<]*</span><span class="row-desc">[^<]*</span><span class="row-meta"><span class="stars">★★★<i></i></span><span class="sig-mark small">').test(U.html()), id + ': the list shows the mark');
+    if (setId !== 'academy') U.expect(new RegExp('data-id="' + id + '"><span class="row-title">[^<]*</span><span class="row-desc">[^<]*</span><span class="row-meta"><span class="stars" role="img" aria-label="3 of 3 stars">★★★<i></i></span><span class="sig-mark small">').test(U.html()), id + ': the list shows the mark');
   }
   // Not deserved: one no idea; over par with every call right; a later worse run keeps the mark.
   {

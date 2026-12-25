@@ -23,7 +23,8 @@ Q.SC.jobs().forEach(j => {
 T.expect(n > 300, 'that was every board (' + n + ')');
 
 // What the text form cannot hold is said, in plain words.
-T.expect(Q.lost([]) === '' && Q.lost(['free', 'time']) === '', 'nothing to say when nothing a player would miss is left out');
+T.expect(Q.lost([]) === '' && Q.lost(['shop', 'time']) === '', 'nothing to say when nothing a player would miss is left out');
+T.expect(Q.lost(['free']) === 'what can be smelled, heard or felt' && Q.lost(['senses', 'free']) === 'what can be smelled, heard or felt', 'a free list alone is a job with senses, and is named once');
 T.expect(Q.lost(['senses', 'boxes inside the box Logic board']) === 'what can be smelled, heard or felt and units inside units', 'smells and nested units are named');
 const water = Q.SC.jobs().find(j => j.id === 'ph-water');
 T.expect(/smelled/.test(Q.from(Q.KS.encode2(water.rig)).lost), 'a pasted job with smells says they were left out');

@@ -10,7 +10,7 @@ const dir = path.join(__dirname, '..', 'src', 'sigpacks');
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(path.join(dir, f));
 const { boot } = require('./harness.js');
 
-const EXT = 'window.__v = []; sfx.voice = function (n) { window.__v.push(n); return 1; }; window.__fx = { moment: fxMoment, stars: fxStarStr, fam: fxFamily, SHOP: FX_SHOP, SKIN: FX_SKIN, shops: SHELL_SHOPS.map(function (p) { return p.id; }) };';
+const EXT = 'window.__v = []; sfx.voice = function (n) { window.__v.push(n); return 1; }; window.__fx = { at: function () { return app.screen + "/" + (app.sig && app.sig.src ? app.sig.src.set : ""); }, moment: fxMoment, stars: fxStarStr, fam: fxFamily, SHOP: FX_SHOP, SKIN: FX_SKIN, shops: SHELL_SHOPS.map(function (p) { return p.id; }) };';
 const T = boot({ ext: EXT });
 const root = () => T.els.app.className;
 const voices = () => T.sandbox.__v;
@@ -96,12 +96,20 @@ const FX = T.sandbox.__fx;
   g.G.wrong = 1; T.expect(FX.moment(g) === 'no' && FX.moment(g) === '', 'no, once per wrong fix');
   g.G.wrong = 2; T.expect(FX.moment(g) === 'no', 'and again for the next one');
   g.G.solved = true; g.G.verdict = 'hunch'; T.expect(FX.moment(g) === 'hunch' && FX.moment(g) === '', 'a fix that was not proven is a hunch, once');
+  const fa = { G: { solved: false, failed: false, wrong: 0, verdict: '' } }; FX.moment(fa); FX.moment(fa);
+  fa.G.solved = true; fa.G.wrong = 1; fa.G.verdict = 'false-alarm'; T.expect(FX.moment(fa) === 'no' && FX.moment(fa) === '', 'a false alarm is a wrong fix, never a fix, once');
   const p = { G: { solved: true, failed: false, wrong: 0, verdict: 'proven' } };
   T.expect(FX.moment(p) === '', 'a job met already finished plays nothing');
   const q = { G: { solved: false, failed: false, wrong: 0 } }; FX.moment(q);
   q.G.failed = true; q.G.wrong = 3; T.expect(FX.moment(q) === 'bust' && FX.moment(q) === '', 'a lost job is a bust, once');
   const c = { G: { solved: false, failed: false, wrong: 0 } }; FX.moment(c);
   c.G.solved = true; c.G.verdict = 'cleared'; T.expect(FX.moment(c) === 'win', 'an inspection signed off with proof is a win');
+  // A bench picked up where it was left: drawn once behind its briefing, then the kept actions are put back.
+  const r = { G: { solved: false, failed: false, wrong: 0, verdict: '' }, drawer: 'brief' };
+  T.expect(FX.moment(r) === '', 'behind the briefing, nothing yet');
+  r.G.wrong = 2; r.drawer = '';
+  T.expect(FX.moment(r) === 'in' && FX.moment(r) === '', 'a resumed bench ripples and does not replay its old wrong fixes');
+  r.G.wrong = 3; T.expect(FX.moment(r) === 'no', 'a new wrong fix on it still lands');
   const d = { G: { solved: false, failed: false, wrong: 0 }, fx: 'junk' }; T.expect(FX.moment(d) === 'in', 'damaged state is replaced');
 }
 
@@ -120,8 +128,12 @@ const FX = T.sandbox.__fx;
   }
   T.sandbox.__v.length = 0;
   T.hash('#academy');
-  const a = /data-act="sig-job" data-set="([^"]+)" data-id="([^"]+)"/.exec(T.html());
-  if (a) { T.click('sig-job', { set: a[1], id: a[2] }); T.expect(voices().length === 0, 'an Academy lesson opens without a sting: ' + voices().join()); }
+  // The Academy draws its lessons as acad-lesson tiles (src/ext/tutor.js); lesson 1 has a skin with a family (electric).
+  T.expect(T.has('acad-lesson'), 'the Academy lists its lessons');
+  T.click('acad-lesson', { i: 0 });
+  T.expect(FX.at() === 'sigplay/academy', 'lesson 1 opens on the bench: ' + FX.at());
+  T.expect(voices().length === 0, 'an Academy lesson opens without a sting: ' + voices().join());
+  T.click('sig-leave');
 }
 
 /* ---------- Settings: Motion ---------- */
@@ -193,8 +205,10 @@ const FX = T.sandbox.__fx;
 
   // A lesson, a sentence and Less keep the briefing; damaged saved data is survived.
   I.hash('#academy');
-  const a = /data-act="sig-job" data-set="([^"]+)" data-id="([^"]+)"/.exec(I.html());
-  if (a) { I.click('sig-job', { set: a[1], id: a[2] }); I.expect(!/sig-drawer fx-intro/.test(I.html()), 'an Academy lesson has no intro'); I.click('sig-leave'); }
+  I.expect(I.has('acad-lesson'), 'the Academy lists its lessons');
+  I.click('acad-lesson', { i: 0 });
+  I.expect(/class="bench sig-bench"/.test(I.html()) && !/sig-drawer fx-intro/.test(I.html()), 'an Academy lesson opens on the bench and has no intro');
+  I.click('sig-leave');
   const L = boot({ globals: MM, store: { 'kaput.v1': JSON.stringify({ x: { ui: { motion: 'less' }, fx: { seen: ['x'], junk: 1 } } }) } });
   L.hash('#service'); L.click('sig-job', { set: 'garage', id: 'g-bulbs' });
   L.expect(!/sig-drawer fx-intro/.test(L.html()) && /aria-label="Briefing"/.test(L.html()), 'with Motion on Less the briefing opens as before');

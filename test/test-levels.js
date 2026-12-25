@@ -122,6 +122,18 @@ for (let b = 0; b < 6; b++) deep.boards.push({ id: 'B' + b, name: 'B' + b, outs:
     : [{ t: 'in', k: 0, x: 0, y: 0, n: 'I', i: [] }, { t: 'wire', x: 1, y: 0, n: 'W', i: [0] }] });
 deep.boards.forEach((bd, b) => { if (b > 0 && b < 5) bd.outs = [2]; if (b === 5) bd.outs = [1]; });
 ok(L.sanitize(deep) === null && L.structure(deep).some(e => /too deep/.test(e)), 'five levels are refused (four is the limit)');
+{
+  // Par 0 across boards: what shows at the start already proves a part on the open board. It is a sound system, not a tangled one.
+  const two = { v: 3, title: 'Two', story: '', fault: [0, 1, 0], boards: [
+    { id: 'T', name: 'Top', parts: [{ t: 'supply', x: 0, y: 0, n: 'S', i: [] }, { t: 'load', x: 3, y: 0, n: 'Lamp A', i: [0] }, { t: 'box', x: 1, y: 1, n: 'X', i: [0], b: 1 },
+      { t: 'port', x: 2, y: 1, n: 'P', i: [2], k: 0 }, { t: 'load', x: 3, y: 1, n: 'Lamp B', i: [3] }] },
+    { id: 'C', name: 'Child', outs: [1], parts: [{ t: 'in', k: 0, x: 0, y: 0, n: 'I', i: [] }, { t: 'wire', x: 1, y: 0, n: 'W', i: [0] }] }] };
+  const v0 = L.validate(two, 200000, { engine: 'tree' });
+  ok(v0.ok && v0.par === 0 && v0.line.length === 0 && !v0.errors.length && !!v0.parBill, 'a system of boards whose par is 0 is accepted, with an empty par line');
+  const G0 = L.newGame(v0.T), c0 = L.culprit(v0.T);
+  L.act(G0, { k: 'fix', b: c0.b, p: c0.p, mode: c0.mode });
+  ok(G0.verdict === 'proven' && L.score(G0) === 0, 'and fixing it straight away is proven at par');
+}
 
 /* ---------- codes ---------- */
 const code = L.encode(pc);
@@ -129,6 +141,35 @@ ok(/^KSL1\./.test(code), 'a tree has a KSL1 code');
 ok(JSON.stringify(L.decode(code)) === JSON.stringify(L.sanitize(pc)), 'a tree code decodes to the sanitized tree');
 ok(L.encode(L.decode(code)) === code, 'codes are stable');
 ok(L.decode('KSL1.@@@') === null && L.decode('KSL1.' + Buffer.from('[1,2]').toString('base64')) === null && L.decode(42) === null, 'damaged codes decode to null');
+{
+  /* The longest code that is read: 64000 characters, the length the screens hand out and take (PLY_CODE_MAX in
+     src/ext/svc-players.js). A sound system of sixteen boards with every module described comes close to it. */
+  const bigTree = len => {
+    const top = { id: 'T', name: 'Top', parts: [{ t: 'supply', x: 0, y: 0, n: 'S', i: [] }] }, boards = [top];
+    const inner = (b, child) => {
+      const parts = [{ t: 'in', k: 0, x: 0, y: 0, n: 'In', i: [] }, { t: 'wire', x: 1, y: 0, n: 'Wire 1', i: [0] }];
+      if (child) parts.push({ t: 'box', x: 2, y: 0, n: 'Box', i: [1], b: child }, { t: 'port', x: 3, y: 0, n: 'Out', i: [2], k: 0 });
+      else parts.push({ t: 'wire', x: 2, y: 0, n: 'Wire 2', i: [1] }, { t: 'wire', x: 3, y: 0, n: 'Wire 3', i: [2] });
+      for (let x = 4; x < 8; x++) parts.push({ t: 'wire', x, y: 0, n: 'Wire ' + x, i: [x - 1] });
+      for (let y = 1; y < 3; y++) for (let x = 1; x < 8; x++) parts.push({ t: 'load', x, y, n: ('Lamp ' + b + ' ' + y + x + ' ').padEnd(16, 'x'), i: [parts[x - 1].t === 'box' ? x - 2 : x - 1] });
+      const own = parts.map((p, q) => q).filter(q => parts[q].t === 'wire' || parts[q].t === 'load').slice(0, 8);
+      const modules = own.map((q, m) => ({ id: 'm' + m, name: 'Module ' + m, line: ('Board ' + b + ', module ' + m + '. ').padEnd(len, 'what it does '), parts: [q] }));
+      return { id: 'B' + b, name: 'Board ' + b, line: ('Board ' + b + '. ').padEnd(len, 'what it is for '), outs: [7], parts, modules };
+    };
+    for (let k = 0; k < 5; k++) {
+      const q = top.parts.length, b = 1 + 3 * k;
+      top.parts.push({ t: 'box', x: 1, y: k, n: 'Box ' + (k + 1), i: [0], b }, { t: 'port', x: 2, y: k, n: 'Out ' + (k + 1), i: [q], k: 0 }, { t: 'load', x: 3, y: k, n: 'Lamp ' + (k + 1), i: [q + 1] });
+      boards.push(inner(b, b + 1), inner(b + 1, b + 2), inner(b + 2, 0));
+    }
+    return { v: 3, title: 'A long system', story: 'x'.repeat(200), boards, fault: [3, 1, 0] };
+  };
+  const long = bigTree(150), longCode = L.encode(long), over = bigTree(200), overCode = L.encode(over);
+  ok(L.structure(long).length === 0 && typeof longCode === 'string' && longCode.length > 60000 && longCode.length <= 64000, 'a sound system of sixteen boards has a code between 60001 and 64000 characters (' + (longCode && longCode.length) + ')');
+  ok(JSON.stringify(L.decode(longCode)) === JSON.stringify(L.sanitize(long)) && L.decode(longCode).boards.length === 16, 'a code that long decodes to its sanitized tree');
+  ok(L.sanitize(over) !== null && typeof overCode === 'string' && overCode.length > 64000 && L.decode(overCode) === null, 'a code over 64000 characters is not read (' + (overCode && overCode.length) + ')');
+  // The limit itself, to the character: the same code inside pasted text of exactly 64000 characters, and of one more.
+  ok(L.decode(longCode.padEnd(64000, ' ')) !== null && L.decode(longCode.padEnd(64001, ' ')) === null, 'text of 64000 characters is read, of 64001 is not');
+}
 const plain = SC.sets().find(s => s.id === 'academy').jobs.find(j => j.id === 'b-meter' || j.alias === 'b-meter' || /meter/i.test(j.id)).rig;
 ok(L.encode(L.fromRig(plain)) === S.encode2(plain), 'a one-level tree keeps its rig\'s KSG1 code');
 ok(JSON.stringify(L.toRig(L.decode(S.encode2(plain)))) === JSON.stringify(S.decode2(S.encode2(plain))), 'a KSG1 code decodes to the one-level tree of its rig');

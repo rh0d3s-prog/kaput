@@ -133,7 +133,7 @@ for (const how of Object.keys(WANT)) {
     T.expect(srated(T).hist.length === 1, 'par: drawing again records nothing more');
     T.click('sig-leave');
     T.expect(app(T).screen === 'svc-rated' && srated(T).hist.length === 1 && srated(T).n === 1, 'par: Leave goes to Rated and records nothing more');
-    T.expect(new RegExp('rated-num">' + e.r + '<').test(T.html()) && /not settled yet/.test(T.html()) && /Proven at par, \d+ vs par \d+/.test(T.html()), 'par: the screen shows the rating and the result');
+    T.expect(new RegExp('rated-num">' + e.r + '<').test(T.html()) && /not settled yet/.test(T.html()) && new RegExp('Proven ' + (e.c < e.par ? 'under' : 'at') + ' par, ' + e.c + ' vs par ' + e.par).test(T.html()), 'par: the screen shows the rating and the result');
     T.sane('svc-rated after a job');
     T.expect(new RegExp('data-to="svc-rated"[\\s\\S]*?row-meta">' + e.r + '<').test(T.index()), 'par: the Work row shows the rating');
     // The next rated job, from the result button.

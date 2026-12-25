@@ -59,9 +59,10 @@ const lit = T => (/<button class="tab" data-act="go" data-to="(\w+)" aria-curren
     A.expect(count(R.html(), /class="pt-id"/g) === 14 && !/pt-pager/.test(R.html()), 'playtest, no window: all fourteen jobs listed');
     const Q = boot({ hash: '#playtest', store, globals: { innerWidth: 360, innerHeight: 640 } });
     A.expect(/data-tab="sum"[^>]*aria-pressed="true"/.test(Q.html()) && /data-tab="jobs"/.test(Q.html()), 'the report opens on Summary, with By job as its second tab');
-    A.expect(count(Q.html(), /class="pt-id"/g) === 5 && /1–5 of 14/.test(Q.html()), '360x640: five jobs a page');
-    Q.click('pt-page', { d: '1' }); Q.click('pt-page', { d: '1' }); Q.click('pt-page', { d: '1' });
-    A.expect(/11–14 of 14/.test(Q.html()) && count(Q.html(), /class="pt-id"/g) === 4, 'Later stops at the last page');
+    A.expect(count(Q.html(), /class="pt-id"/g) === 4 && /1–4 of 14/.test(Q.html()), '360x640: four jobs a page');
+    A.expect(/class="pt-id" style="min-width:0;overflow-wrap:anywhere"/.test(Q.html()), 'a job title with no space in it breaks inside the row');
+    Q.click('pt-page', { d: '1' }); Q.click('pt-page', { d: '1' }); Q.click('pt-page', { d: '1' }); Q.click('pt-page', { d: '1' });
+    A.expect(/13–14 of 14/.test(Q.html()) && count(Q.html(), /class="pt-id"/g) === 2, 'Later stops at the last page');
     Q.sane('playtest last page');
   } else A.expect(false, 'the seeded playtest save did not draw a job list');
   const E = boot({ hash: '#playtest' });
@@ -80,7 +81,15 @@ const lit = T => (/<button class="tab" data-act="go" data-to="(\w+)" aria-curren
   for (let i = 0; i < 300; i++) U.click('al-ver', { d: '1' });
   U.expect(/data-act="al-ver" data-d="1" disabled/.test(U.html()), 'Older stops at the first version');
   U.sane('changelog last page');
-  for (let i = 0; i < 80; i++) U.click('al-ver', { d: '-1' });
+  // A long entry goes over two or three pages, each short enough for the popup on a 360x640 phone.
+  let longest = 0, pagesSeen = 1, cont = 0;
+  for (let i = 0; i < 300; i++) {
+    longest = Math.max(longest, ((/class="al-ver">([\s\S]*?)<\/p>/.exec(U.html()) || ['', ''])[1].replace(/<[^>]*>/g, '')).length);
+    if (/class="al-ver"><b>v\d+<\/b> <span class="muted">\(continued\)<\/span> /.test(U.html())) cont++;
+    if (/data-act="al-ver" data-d="-1" disabled/.test(U.html())) break;
+    U.click('al-ver', { d: '-1' }); pagesSeen++;
+  }
+  U.expect(longest > 0 && longest <= 660 && cont >= 3 && pagesSeen > 70, 'no page of What is new is longer than a phone popup holds (longest ' + longest + ' characters, ' + cont + ' continued pages)');
   U.expect(ver() === newest, 'Newer goes back to the newest and stops');
   U.click('fit-topic-close');
   U.expect(!/fit-topic-sheet/.test(U.html()), 'the popup closes');

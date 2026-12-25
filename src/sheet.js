@@ -143,7 +143,8 @@
       if (/^kaput scenario\b/i.test(s)) { seenHead = true; continue; }
       if ((m = /^board\s+(.+?):\s*$/i.exec(s))) { cur = board(m[1].trim(), at); continue; }
       if (/^parts:\s*$/i.test(s)) { if (doc.boards.length) err(at, 'There is already a board before this "parts:" line. Start every board after the first with "board Name:".'); cur = board('', at); continue; }
-      if ((m = /^box\s+(.+?):\s*(.*)$/i.exec(s))) {
+      // A box line has no "=" before its colon: "Box fan = motor ... -- a note: more" is a part called Box fan.
+      if ((m = /^box\s+([^=]+?):\s*(.*)$/i.exec(s))) {
         if (!cur) { err(at, 'A box belongs to a board. Put it after the parts it covers.'); continue; }
         cur.boxes.push({ name: m[1].trim(), parts: m[2].split(',').map(function (x) { return x.trim(); }).filter(Boolean), line: at }); continue;
       }
@@ -335,7 +336,7 @@
         if (t === 'unit') {
           var bn = p.boardName || p.name, cb = own(boardOf, low(bn)) ? boardOf[low(bn)] : -1;
           if (cb < 0) err(p.line, p.name + ' is a unit, so it needs its own board: add "board ' + bn + ':" with its parts.');
-          else if (own(unitBoard, cb)) err(p.line, 'The board ' + p.name + ' is used by two units.');
+          else if (own(unitBoard, cb)) err(p.line, 'The board ' + B[cb].name + ' is used by two units.');
           else { unitBoard[cb] = { b: bi, p: p }; p.child = cb; }
         }
       });
@@ -348,7 +349,7 @@
       bd.parts.forEach(function (p) {
         p.from.concat(p.needs.map(function (x) { return x.from; })).forEach(function (f) {
           var q = own(t, low(f)) ? t[low(f)] : null;
-          if (q && (q.t === 'load' || q.t === 'meter')) err(p.line, p.name + ' is fed by ' + q.name + ', but ' + q.name + ' is a ' + q.kind + ': an end the player sees, so nothing can be fed by it. If it passes something on, make it a pump or a driver, and put the light, output or gauge after it.');
+          if (q && (q.t === 'load' || q.t === 'meter')) err(p.line, p.name + ' is fed by ' + q.name + ', but ' + q.name + ' is ' + (/^[aeiou]/i.test(q.kind.trim()) ? 'an ' : 'a ') + q.kind + ': an end the player sees, so nothing can be fed by it. If it passes something on, make it a pump or a driver, and put the light, output or gauge after it.');
         });
       });
     });
@@ -369,7 +370,7 @@
       bd.parts.forEach(function (p) {
         if (p.t !== 'unit' || p.child === undefined) return;
         var outs = B[p.child].outs;
-        if (!outs.length) err(B[p.child].line, 'The board ' + p.name + ' gives nothing out. Add "out: Part name" with the part or parts that leave it.');
+        if (!outs.length) err(B[p.child].line, 'The board ' + B[p.child].name + ' gives nothing out. Add "out: Part name" with the part or parts that leave it.');
         outs.forEach(function (o, kk) { items.push({ name: o, t: 'port', k: kk, feeds: [p.name], line: p.line, portOf: p.name }); });
       });
       items.forEach(function (it, n) { var key = low(it.name) + (it.t === 'port' ? '' : ''); if (it.t === 'port') idx['port:' + low(it.name)] = n; else idx[low(it.name)] = n; });
@@ -488,7 +489,7 @@
     if (errors.length) return { ok: false, errors: errors };
 
     var skin = own(SHOPS, low(doc.shop)) ? SHOPS[low(doc.shop)] : 'electric';
-    if (doc.shop && !own(SHOPS, low(doc.shop))) err(0, 'I do not know the shop "' + doc.shop + '". Use one of: ' + Object.keys(SKIN_SHOP).map(function (k2) { return SKIN_SHOP[k2]; }).join(', ') + '.');
+    if (doc.shop && !own(SHOPS, low(doc.shop))) err(0, 'I do not know the shop "' + doc.shop + '". Use one of: ' + SHOP_NAMES.join(', ') + '.');
     var out = { ok: !errors.length, errors: errors, skin: skin, meta: { scene: doc.scene, how: doc.how, ask: doc.ask } };
     var m2 = doc.rules.indexOf('extended') >= 0, m3 = doc.rules.indexOf('inputs') >= 0;
     if (nB === 1) {
@@ -529,6 +530,30 @@
   }
 
   /* ---------- read: text -> a judged job ---------- */
+  /* Why the engine refused what build made, where that can be told. sanitize only says no, and these are limits build
+     does not check (a one-part text is still a board being written, for the Board view's preview): a board of one
+     part, a board over the limit once each "out" of its units takes its place, a box that covers nothing, a part under
+     two boxes, too many boxes. boards: the engine boards build made; doc.boards has their names and lines. */
+  function refused(boards, doc) {
+    var out = [];
+    boards.forEach(function (bd, bi) {
+      var src = doc.boards[bi] || {}, where = src.name ? 'The board ' + src.name : 'The board', line = src.line || 0, n = bd.parts.length;
+      var mods = bd.modules || [], boxes = src.boxes || [], under = {};
+      if (boards.length === 1 && n < 2) out.push({ line: line, msg: where + ' has one part. It needs at least two: where it starts, and something fed by it.' });
+      if (n > S.LIMITS2.parts) out.push({ line: line, msg: where + ' has ' + n + ' parts, counting each "out" of its units as one. The most is ' + S.LIMITS2.parts + ': move some of them into a unit.' });
+      if (mods.length > S.LIMITS2.modules) out.push({ line: line, msg: where + ' has ' + mods.length + ' boxes. The most is ' + S.LIMITS2.modules + '.' });
+      mods.forEach(function (m, k) {
+        var bl = (boxes[k] && boxes[k].line) || line, name = (boxes[k] && boxes[k].name) || m.name;
+        if (!m.parts.length) out.push({ line: bl, msg: 'The box ' + name + ' covers no parts. Write the parts it covers after the colon: box ' + name + ': Part, Part.' });
+        m.parts.forEach(function (q) {
+          var pn = bd.parts[q] ? bd.parts[q].n : 'A part';
+          if (!own(under, q)) under[q] = name;
+          else out.push({ line: bl, msg: under[q] === name ? 'The box ' + name + ' names ' + pn + ' twice.' : pn + ' is under two boxes, ' + under[q] + ' and ' + name + '. A part can be under one.' });
+        });
+      });
+    });
+    return out.slice(0, 30);
+  }
   function read(text) {
     var P = parse(text);
     if (!P.ok) {
@@ -544,12 +569,18 @@
     try {
       if (Bd.kind === 'rig') {
         var manual = Bd.rig.manual, rig = S.sanitize2(Bd.rig);
-        if (!rig) { out.errors.push({ line: 0, msg: 'The board could not be built. Check that every part has the right number of feeds for its kind.' }); return out; }
+        if (!rig) {
+          out.errors = refused([{ parts: Bd.rig.parts, modules: Bd.rig.modules }], P.doc);
+          if (!out.errors.length) out.errors.push({ line: 0, msg: 'The board could not be built. Check that every part has the right number of feeds for its kind.' });
+          return out;
+        }
         rig.skin = Bd.skin;
         if (manual) rig.manual = manual;
         v = S.validate(rig, 200000); out.rig = rig;
       } else {
         var tree = L.sanitize(Bd.tree);
+        if (!tree) out.errors = refused(Bd.tree.boards, P.doc);
+        if (!tree && out.errors.length) return out;
         if (!tree) { out.errors.push({ line: 0, msg: 'The system could not be built. Check that every unit has a board, that boards nest at most ' + L.MAX_LEVELS + ' deep, and that every part has the right number of feeds for its kind.' }); return out; }
         tree.skin = Bd.skin;
         Bd.tree.boards.forEach(function (bd, bi) { if (bd.manual && tree.boards[bi]) tree.boards[bi].manual = bd.manual; });
@@ -567,14 +598,25 @@
     meta = meta || {};
     var tree = L.isTree(job) ? job : L.fromRig(job), flat = !L.isTree(job), lost = [], out = ['KAPUT SCENARIO'], B;
     // A name may hold = , ; or | on a board ("called," in a sentence), and not in a sheet: they are left out here.
-    if (tree.boards.some(function (b) { return b.parts.some(function (p) { return /[=,;|]/.test(p.n || ''); }); })) {
+    // So is what the reader would take for something else: a name that starts with # (a comment line), one that
+    // opens like a key line ("Note: fuse", "in:x", "box a: b"), and " -- ", which starts a note wherever the name is
+    // a feed. A board's name loses brackets (read as options after "unit of") and a box's name its colon.
+    var colonRe = /^(?:[a-z ]+:(?:\s|$)|(?:in|out|fault|box\s[^:]*):)/i, dashRe = /(^|\s)-{2,}(?=\s|$)/;
+    function badName(n) { n = String(n || ''); return /[=,;|]/.test(n) || /^\s*#/.test(n) || dashRe.test(n) || colonRe.test(n) || /^kaput\s+scenario\b/i.test(n); }
+    function badBoard(n) { n = String(n || ''); return /[();]/.test(n) || dashRe.test(n); }
+    function badBox(n) { n = String(n || ''); return /[:=]/.test(n); }
+    if (tree.boards.some(function (b, bi) { return (bi > 0 && badBoard(b.name)) || b.parts.some(function (p) { return badName(p.n); }) || (b.modules || []).some(function (m) { return m && badBox(m.name); }); })) {
       tree = JSON.parse(JSON.stringify(tree));
-      tree.boards.forEach(function (b) {
+      tree.boards.forEach(function (b, bi) {
         b.parts.forEach(function (p, i) {
-          if (!/[=,;|]/.test(p.n || '')) return;
-          var n = p.n.replace(/[=,;|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Part ' + (i + 1);
+          if (!badName(p.n)) return;
+          var n = String(p.n).replace(/[=,;|]+/g, ' ');
+          if (colonRe.test(n.trim())) n = n.replace(/:+/g, ' ');
+          n = n.replace(/(^|\s)-{2,}(?=\s|$)/g, '$1-').replace(/^[#\s]+/, '').replace(/^(kaput)\s+(scenario)\b/i, '$1-$2').replace(/\s+/g, ' ').trim() || 'Part ' + (i + 1);
           p.n = b.parts.some(function (q) { return q !== p && q.n === n; }) ? n + ' ' + (i + 1) : n;
         });
+        if (bi > 0 && badBoard(b.name)) b.name = String(b.name).replace(/[();]+/g, ' ').replace(/(^|\s)-{2,}(?=\s|$)/g, '$1-').replace(/\s+/g, ' ').trim() || b.name;
+        (b.modules || []).forEach(function (m) { if (m && badBox(m.name)) m.name = String(m.name).replace(/[:=]+/g, ' ').replace(/\s+/g, ' ').trim() || m.name; });
       });
     }
     B = tree.boards;
@@ -778,7 +820,7 @@
     EXAMPLE
   ].join('\n');
 
-  var api = { parse: parse, build: build, read: read, write: write, toJSON: toJSON, kindOf: kindOf, KINDS: KINDS, FAULTS: FAULTS, SHOPS: SHOPS, SKIN_SHOP: SKIN_SHOP, SHOP_NAMES: SHOP_NAMES,
+  var api = { parse: parse, build: build, read: read, write: write, toJSON: toJSON, unwrap: unwrap, kindOf: kindOf, KINDS: KINDS, FAULTS: FAULTS, SHOPS: SHOPS, SKIN_SHOP: SKIN_SHOP, SHOP_NAMES: SHOP_NAMES,
     SPEC: SPEC, TEMPLATE: TEMPLATE, EXAMPLE: EXAMPLE, PROMPT: PROMPT, MAX_TEXT: MAX_TEXT };
   if (node) module.exports = api;
   else root.KaputSheet = api;

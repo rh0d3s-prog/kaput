@@ -164,10 +164,17 @@ function sbRig(R, step, opt) {
     add('load', lx, 1, [g]);
     add('load', lx, rows[2], [ends[2]]);
   } else for (j = 0; j < brN; j++) add(chain ? 'meter' : 'load', lx, rows[j], [ends[j]]);   // a gauge can only fail one way, so a line weighs evenly
-  // A part that is the only one of its name needs no number.
-  var seen = {};
+  // A part that is the only one of its name needs no number, whatever number it was given (devices share one count
+  // across their names, and the relay takes its name after the numbers are given out); parts that share a name are
+  // numbered 1, 2, 3 in the order they were laid. Names only: no draw from R, so the wiring is as it was.
+  var seen = {}, nth = {};
   P.forEach(function (p) { var m = /^(.*) (\d+)$/.exec(p.n); if (m) seen[m[1]] = (seen[m[1]] || 0) + 1; });
-  P.forEach(function (p) { var m = /^(.*) 1$/.exec(p.n); if (m && seen[m[1]] === 1) p.n = m[1]; });
+  P.forEach(function (p) {
+    var m = /^(.*) (\d+)$/.exec(p.n);
+    if (!m) return;
+    if (seen[m[1]] === 1) p.n = m[1];
+    else { nth[m[1]] = (nth[m[1]] || 0) + 1; p.n = m[1] + ' ' + nth[m[1]]; }
+  });
   var rig = { v: 2, title: 'Sprint board', story: '', author: 'Kaput', cols: lx + 1, rows: rows[rows.length - 1] + 1, parts: P, sbTrunk: trunkN, sbHot: typeof hot === 'undefined' ? [] : hot };
   if (D.skin !== 'electric') rig.skin = D.skin;
   return rig;
@@ -315,7 +322,8 @@ function sbSay(b) {
   });
   return order.map(function (k) {
     var w = k.split('|'), n = groups[k], names = n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
-    return esc(names) + (n.length > 1 ? ' are ' : ' is ') + esc(w[0]) + ', and should be ' + esc(w[1]) + '.';
+    // A lone device whose name is a plural (it carries no number when it is the only one) takes "are" too.
+    return esc(names) + (n.length > 1 || /^(Tomatoes|Roses|Cookies|Gears)$/.test(n[0]) ? ' are ' : ' is ') + esc(w[0]) + ', and should be ' + esc(w[1]) + '.';
   }).join(' ');
 }/* Why, in a line, for a miss. It names the faulty part and says how the readings give it away; if the part tapped
    reads exactly as it should, or reads wrong only because of what reaches it, it says that too. */

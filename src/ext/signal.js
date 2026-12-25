@@ -182,7 +182,8 @@ function sigListen(g, i) {
 function sigListenHealthy(g) {
   var C = g.G.C, base = g.G.cfg * C.n, parts = sigVoiceParts(g);
   if (!parts.length) return;
-  var play = function () { parts.slice(0, 1).forEach(function (i) { sfx.voice(g.voices[g.rig.parts[i].n], sigCoarseCode(KS.coarse(C.healthy[base + i]))); }); };
+  // Only on the bench it was earned on: a job left or replaced before the timer fires stays silent.
+  var play = function () { if (app.sig !== g || app.screen !== 'sigplay') return; parts.slice(0, 1).forEach(function (i) { sfx.voice(g.voices[g.rig.parts[i].n], sigCoarseCode(KS.coarse(C.healthy[base + i]))); }); };
   if (typeof setTimeout === 'function') setTimeout(play, 450); else play();
 }
 function sigCallStats(g) {
@@ -242,11 +243,17 @@ function sigFinish(g, force) {
   g.recRes = JSON.parse(JSON.stringify(res));
   d.played++;
   if (G.solved) d.solved++;
-  if (G.verdict === 'proven') d.proven++;
+  if (G.verdict === 'proven' || G.verdict === 'cleared') d.proven++;   // an inspection proven sound is a proof, as in the log line below
   if (s.kind === 'job' && !badKey(String(s.id))) {
     var prev = sigGet(d.jobs, s.id);
-    if (sigBetter(prev, res)) { if (prev && prev.mark) res.mark = 1; d.jobs[s.id] = res; }
-    else if (res.mark) prev.mark = 1;                     // the mark, once earned, stays with the best result
+    if (sigBetter(prev, res)) {
+      if (prev && prev.mark) res.mark = 1;
+      // A proof replaces a result without one whatever its stars: the stars already held for the job stay.
+      var keep = res;
+      if (prev && typeof prev.stars === 'number' && prev.stars > res.stars && prev.stars <= 3) { keep = JSON.parse(JSON.stringify(res)); keep.stars = prev.stars; }
+      d.jobs[s.id] = keep;
+    }
+    else if (res.mark) prev.mark = 1;                    // the mark, once earned, stays with the best result
   }
   if (s.kind === 'daily' && !s.practice && !sigGet(d.daily, s.key)) { res.share = sigShare(g); d.daily[s.key] = res; }
   if (s.kind === 'gdaily' && !s.practice && typeof gdRecord === 'function') gdRecord(g, res);
@@ -308,7 +315,17 @@ function sigBillStars(g) {
   return 1;
 }
 // The count on the bench: tests made, and what each wrong fix cost. It is the number the stars compare with par.
-function sigCount(G) { return G.tests + KS.WRONG_COST * (G.wrong | 0); }
+// A comeback counts too, but only once the customer has come back (the job was reopened): while one is still pending
+// its cost stays out of sight, as the comeback itself does.
+function sigComebackPaid(G) {
+  var S = (G && G.steps) || [], n = 0;
+  for (var i = 0; i < S.length; i++) {
+    if (!S[i] || S[i].k !== 'reopen') continue;
+    for (var j = 0; j < i; j++) if (S[j] && S[j].comeback && S[j].n === S[i].at && S[j].penalty > 0) n += S[j].penalty;
+  }
+  return n;
+}
+function sigCount(G) { return G.tests + KS.WRONG_COST * (G.wrong | 0) + sigComebackPaid(G); }
 function sigStarsOf(g) { return sigBillScored(g) ? sigBillStars(g) : KS.stars(g.G, g.par); }
 // The better of two saved results: more stars, then (both scored by the bill) the lower bill, else fewer tests.
 function sigBetter(prev, r) {
@@ -329,7 +346,7 @@ function sigBillWords(g, h) {
   h = h.replace(/(data-act="sig-(meter|scope|flip)"[^>]*>[^<]*?) · \d+ tests?<\/button>/g, function (m, head, k) {
     return p < 0 ? m : head + '<span class="sig-price"> · ' + KS.billCost(C, { k: k, p: p }).min + ' min</span></button>';
   });
-  return h.replace(/(Swap the module) · counts as \d+/g, '$1').replace('>Hint · 1 test<', '>Hint · no third star<');
+  return h.replace(/(Swap the module) · counts as \d+/g, '$1').replace(/>Hint · 1 test</g, '>Hint · no third star<');
 }
 // What a wrong fix costs, in the job's own measure: tests where tests are counted, the bill where the bill is.
 function sigWrongLine(g, i) {
@@ -349,24 +366,35 @@ function sigPortionHud(g) {
     (left === 1 ? sigPortionWord(sk).replace(/s$/, '') : sigPortionWord(sk)) + ' left</span></div>';
 }
 function sigHudBillHTML(g) {
-  var G = g.G, done = G.solved || G.failed, show = g.coach || done, b = G.bill || { min: 0, usd: 0, total: 0 }, pb = g.parBill;
+  // A comeback still pending opens again: the count of causes stays a Coach reading until the job is really over.
+  var G = g.G, done = G.solved || G.failed, show = g.coach || (done && !sigPending(g)), b = G.bill || { min: 0, usd: 0, total: 0 }, pb = g.parBill;
   return '<div class="hud sig-hud sig-hud-bill' + (show ? '' : ' sig-hud3') + '"><div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' +
-    (done && G.solved ? '<div title="The fair bill: the test budget plus this repair"><b>' + sigMoney(pb.fair.total) + '</b><span>fair bill</span></div>'
+    (done && G.solved && !sigPending(g) ? '<div title="The fair bill: the test budget plus this repair"><b>' + sigMoney(pb.fair.total) + '</b><span>fair bill</span></div>'
       : '<div title="The test budget: the most you need to spend on tests to be sure of the fault, whatever it turns out to be. The repair comes on top"><b>' + sigMoney(pb.diag.total) + '</b><span>test budget</span></div>') +
-    '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' + (done ? '' : sigPortionHud(g)) +
+    '<div title="Each wrong fix uses a spare. Three and the job is over"><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
-    (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
+    (show ? sigHypsCell(G) : '') + '</div>';
+}
+/* On an inspection the explanations still fitting include "nothing is wrong" (C.none in src/signal.js). That one is
+   no cause and no fault, so the Coach words count the faults alone, and say apart whether nothing wrong still fits. */
+function sigHasNone(G) { var C = G && G.C; return !!(C && typeof C.none === 'number' && C.none >= 0); }
+function sigNoneIn(G) { return sigHasNone(G) && !!G.H && G.H.indexOf(G.C.none) >= 0; }
+function sigFaultsLeft(G) { return G.H.length - (sigNoneIn(G) ? 1 : 0); }
+function sigHypsCell(G) {
+  var insp = sigHasNone(G), n = insp ? sigFaultsLeft(G) : G.H.length;
+  return '<div class="sig-hyps"><b>' + n + '</b><span>' + (insp ? (n === 1 ? 'fault left' : 'faults left') : (n === 1 ? 'cause left' : 'causes left')) + '</span></div>';
 }
 function sigHudHTML(g) {
   if (sigBillScored(g)) return sigHudBillHTML(g);
   // The starter bench (src/ext/starter.js) counts tests alone until the bill has been taught, calls par the target,
   // and drops "causes left" once the job is solved.
-  var G = g.G, done = G.solved || G.failed, st = stBench(g), show = g.coach || (done && !(st && G.solved)), b = G.bill || { min: 0, usd: 0, total: 0 };
-  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div' + (G.wrong > 0 ? ' title="' + G.tests + ' tested, and ' + KS.WRONG_COST + ' for each wrong fix"' : '') + '><b>' + sigCount(G) + '</b><span>' + (sigCount(G) === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>' + (st ? 'to aim for' : 'par') + '</span></div>' +
-    '<div title="Each wrong fix uses a spare. Three and the job is over."><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
+  var G = g.G, done = G.solved || G.failed, st = stBench(g), show = g.coach || (done && !(st && G.solved) && !sigPending(g)), b = G.bill || { min: 0, usd: 0, total: 0 };
+  var cb = sigComebackPaid(G);
+  return '<div class="hud sig-hud' + (show ? '' : ' sig-hud3') + '"><div' + (G.wrong > 0 || cb > 0 ? ' title="' + G.tests + ' tested' + (G.wrong > 0 ? ', and ' + KS.WRONG_COST + ' for each wrong fix' : '') + (cb > 0 ? ', and ' + cb + ' for the comeback' : '') + '"' : '') + '><b>' + sigCount(G) + '</b><span>' + (sigCount(G) === 1 ? 'test' : 'tests') + '</span></div><div title="Par: the fewest tests that prove the fault however the readings fall"><b>' + g.par + '</b><span>' + (st ? 'to aim for' : 'par') + '</span></div>' +
+    '<div title="Each wrong fix uses a spare. Three and the job is over"><b>' + G.wrong + '/' + KS.MAX_WRONG + '</b><span>wrong fixes</span></div>' +
     (stBillShown(g) ? '<div class="sig-billhud" title="The bill so far: labor by the minute, and parts"><b>' + sigMoney(b.total) + '</b><span>bill · ' + sigMins(b.min) + '</span></div>' : '') + (done ? '' : sigPortionHud(g)) +
     (KS.timeLeft && KS.timeLeft(G) !== null ? '<div class="sig-timehud' + (KS.timeLeft(G) <= 10 ? ' low' : '') + '"><b>' + sigMins(Math.max(0, KS.timeLeft(G))) + '</b><span>time left</span></div>' : '') +
-    (show ? '<div class="sig-hyps"><b>' + G.H.length + '</b><span>' + (G.H.length === 1 ? 'cause left' : 'causes left') + '</span></div>' : '') + '</div>';
+    (show ? sigHypsCell(G) : '') + '</div>';
 }
 /* The bill card: what the job cost, against the cheapest bill that guarantees proof (par bill), and against what the
    swap of the module holding the fault would have cost. The customer's face follows the bill against par. */
@@ -382,10 +410,23 @@ function sigFace(g) {
   if (G.reopened && G.solved) return { face: '😠', word: 'Furious', line: 'They had to come back, and paid twice. Fixed now, but the trust is gone.' };
   if (!G.solved) return { face: '😠', word: 'Furious', line: 'They paid for the time and the parts, and the problem is still there.' };
   var fair = sigFairTotal(g);
-  if (!pb || !(fair > 0)) return SIG_FACES[0];
+  if (!pb || !(fair > 0)) return sigFaceTop(G);
   var r = b.total / fair;
-  for (var i = 0; i < SIG_FACES.length; i++) if (r <= SIG_FACES[i].at) return SIG_FACES[i];
+  for (var i = 0; i < SIG_FACES.length; i++) if (r <= SIG_FACES[i].at) return i ? SIG_FACES[i] : sigFaceTop(G);
   return SIG_FACES[SIG_FACES.length - 1];
+}
+// The top face's line says the customer can be told exactly what failed. That holds for a fault found and named;
+// these verdicts keep the face (it follows the bill) and get a line that is true of them.
+var SIG_FACE_LINES = {
+  misdiagnosed: 'Fair price, and it works. But what you told them had failed is not what did.',
+  repaired: 'Fair price, and it works. But you cannot tell them which part failed.',
+  cleared: 'Fair price, and you can tell them for certain that nothing is wrong.',
+  'cleared-hunch': 'Fair price, and nothing was wrong with it.',
+  'false-alarm': 'Fair price for the work. They do not know that nothing was wrong with it.'
+};
+function sigFaceTop(G) {
+  var f = SIG_FACES[0];
+  return Object.prototype.hasOwnProperty.call(SIG_FACE_LINES, G.verdict) ? { at: f.at, face: f.face, word: f.word, line: SIG_FACE_LINES[G.verdict] } : f;
 }
 function sigBillHTML(g) {
   var G = g.G, C = G.C, b = G.bill, pb = g.parBill, sw = g.swapBill, rate = C.bill.rate, labor = b.total - b.usd, f = sigFace(g);
@@ -394,6 +435,9 @@ function sigBillHTML(g) {
     '<tr><td>Labor · ' + sigMins(b.min) + ' at ' + sigMoney(rate) + ' an hour</td><td>' + sigMoney(labor) + '</td></tr>' +
     '<tr><td>Parts</td><td>' + sigMoney(b.usd) + '</td></tr>' +
     '<tr class="sum"><td>Total</td><td>' + sigMoney(b.total) + '</td></tr>';
+  // A comeback still pending: the job opens again, so nothing that follows from the true fault is on the bill yet
+  // (the fair bill prices its repair, the swap row names the module that holds it).
+  if (sigPending(g)) return h + (pb && pb.fair ? '<tr class="par"><td>Test budget: the most you need to spend to be sure</td><td>' + sigMoney(pb.diag.total) + '</td></tr>' : '') + '</tbody></table></section>';
   if (pb && pb.fair) h += '<tr class="par"><td>Test budget: the most you need to spend to be sure</td><td>' + sigMoney(pb.diag.total) + '</td></tr>' +
     '<tr class="par"><td>Fair bill: the test budget plus this repair</td><td>' + sigMoney(pb.fair.total) + '</td></tr>';
   else if (pb) h += '<tr class="par"><td>Par bill: the cheapest that guarantees proof</td><td>' + sigMoney(pb.total) + '</td></tr>';
@@ -463,9 +507,13 @@ function sigCallHTML(g) {
 }
 function sigTrayHTML(g) {
   var G = g.G, C = G.C, rig = g.rig, P = rig.parts, M = rig.modules || [], sel = sigSel(g), R = sigReadMap(G), h, sk = rig.skin, W = sigW(sk);
-  var coachLine = g.coach ? '<p class="tip sig-coachline">' + plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '. Dimmed parts are ruled out.</p>' : '';
+  // An inspection counts the faults alone: "nothing is wrong" is no cause, and sits on no part.
+  var nF = sigFaultsLeft(G), coachLine = !g.coach ? '' : '<p class="tip sig-coachline">' + (!sigHasNone(G) ? plural(G.H.length, 'possible cause still fits', 'possible causes still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '.'
+    : nF ? plural(nF, 'possible fault still fits', 'possible faults still fit') + ', on ' + plural(KS.suspectParts(C, G.H).length, 'part', 'parts') + '.' + (sigNoneIn(G) ? ' So does nothing being wrong.' : '')
+    : 'No fault still fits your readings.') + ' Dimmed parts are ruled out.</p>';
   // A question (swap it? sign it off?) takes the whole panel: under the part's own words it fell below a phone's panel.
-  if (!sel && g.endArm) return '<section class="tray asks">' + sigEndHTML(g) + '</section>';
+  // Its head is there for the x (viewSigPlay adds it to every tray-head while something is picked or asked).
+  if (!sel && g.endArm) return '<section class="tray asks"><div class="tray-head"><h2>' + esc(C.inspect ? (KS.signoffWord && KS.signoffWord(sk)) || 'Sign it off' : 'Hand it back') + '</h2></div>' + sigEndHTML(g) + '</section>';
   if (!sel) {
     // Name only what this bench has: a word group on the text bench, a module only where there is one.
     var hasM = (g.rig.modules || []).length > 0, what = g.rig.skin === 'text' ? 'a word group or a reader' : hasM ? 'a part, a port or a module' : 'a part';
@@ -484,9 +532,14 @@ function sigTrayHTML(g) {
     var m = M[sel.i], mi0 = C.mods[sel.i], isOpen = (G.opn >> sel.i) & 1, ports = KS.bits(mi0.ports).map(function (i) { return esc(P[i].n); });
     var swc = KS.swapCost(C, sel.i), parent = mi0.parent >= 0 ? M[mi0.parent] : null, kids = mi0.sub.map(function (k) { return esc(M[k].name); });
     var bill = C.bill, sw = bill.swap[sel.i];
+    // What the open cover gives: the module's own parts. A sealed one still cannot be measured, and a part in a box
+    // inside it waits for that box.
+    var sealedIn = P.some(function (q, qi) { return !!q.s && C.modOf[qi] === sel.i; });
+    var openLine = 'The cover is off. ' + (kids.length ? 'Its own parts can be measured' + (sealedIn ? ', all but a sealed one' : '') + ', and the boxes inside it can be opened.'
+      : sealedIn ? 'The parts inside can be fixed, and all but a sealed one can be measured.' : 'Every part inside can be measured and fixed.');
     h = '<section class="tray live"><div class="tray-head"><h2>' + esc(m.name) + '</h2><span class="chip">Module</span><span class="chip">' + (isOpen ? 'Open' : 'Closed') + '</span>' +
       (parent ? '<span class="chip">In ' + esc(parent.name) + '</span>' : '') + '</div>' + sigHintTip(g, sel) +
-      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? 'The cover is off. Every part inside can be measured' + (kids.length ? ', and the boxes inside it can be opened' : ' and fixed') + '.' : ports.length ? 'With the cover on you can test: ' + ports.join(', ') + '.' : 'Nothing in it can be tested with the cover on.') + '</p>' +
+      (m.line ? '<p>' + esc(m.line) + '</p>' : '') + '<p class="reading">' + (isOpen ? openLine : ports.length ? 'With the cover on you can test: ' + ports.join(', ') + '.' : 'Nothing in it can be tested with the cover on.') + '</p>' +
       (kids.length ? '<p class="muted">Inside it: ' + sigAnd(kids) + '.</p>' : '') + sigSenseLine(g, 'm' + sel.i);
     if (sigCallingAt(g, { m: sel.i })) return h + sigCallHTML(g) + '</section>';
     h += (g.info ? sigModInfoHTML(g, sel.i) : '<p class="sig-about"><button class="link" data-act="sig-info">About this module</button></p>');
@@ -552,7 +605,7 @@ function sigFixSheetHTML(g) {
   if (auto && g.mode >= 0) return fitSheet('sig-fix-no', 'Replace ' + esc(p.n) + '?', '<div class="confirm"><div><p>Replace <b>' + esc(p.n) + '</b>? ' + wrongLine + '</p>' +
     '<div class="actions"><button class="btn tool" data-act="sig-fix-yes">Yes, replace it</button><button class="btn" data-act="sig-fix-no">Not yet, keep testing</button></div></div></div>', 'sig-fix-sheet');
   var h = '<div class="sig-modes' + (g.mode >= 0 ? ' picked' : '') + '" role="group" aria-label="What is wrong with it">';
-  KS.modesFor(p.t, g.rig, (p.i || []).length).forEach(function (m) {
+  KS.modesFor(p.t, g.rig, KS.mainIns(p)).forEach(function (m) {   // the ordinary inputs only, as the engine judges a fix
     h += '<button class="btn sig-mode' + (g.mode === m ? ' on' : '') + '" data-act="sig-mode" data-mode="' + m + '" aria-pressed="' + (g.mode === m ? 'true' : 'false') + '"><b>' + esc(sigModeName(sk, m, p)) + '</b><span>' + esc(sigModeLineFor(sk, m, p)) + '</span></button>';
   });
   h += '</div>';
@@ -562,29 +615,48 @@ function sigFixSheetHTML(g) {
   } else h += '<p class="muted sig-fix-pick">Pick what is wrong with it. You confirm next.</p>';
   return fitSheet('sig-fix-no', 'What is wrong with ' + esc(p.n) + '?', h, 'sig-fix-sheet');
 }
+// The words of a call, or '' when the value is not one this step could have been called as (a damaged kept bench).
+function sigCallWord(s, v, sk) {
+  var W = sigW(sk);
+  if (typeof v !== 'number' || v !== Math.floor(v) || v < 0 || v > 255) return '';
+  if (s.k === 'sense') return esc(sigSenseWord(sk, s.s, v));
+  if (s.k === 'meter') return v < W.levels.length ? sigWords('meter', v, sk) : '';
+  if (s.k === 'scope') return (v >> 3) < W.levels.length && ((v >> 3) === 0 || (v & 7) < W.shapes.length) ? sigWords('scope', v, sk) : '';
+  return sigWords(s.k, v, sk);
+}
+// True when the one explanation still fitting is the no-fault one (an inspection of a healthy system). Once a
+// single explanation is left it never changes, so a hint logged at that point can be worded from it later.
+function sigOnlyNone(g) {
+  var G = g && g.G;
+  return !!(G && G.C && G.H && G.H.length === 1 && typeof G.C.none === 'number' && G.C.none >= 0 && G.H[0] === G.C.none);
+}
 function sigStepText(g, s) {
   var P = g.rig.parts, M = g.rig.modules || [], nm = s.p !== undefined && P[s.p] ? '<b>' + sigPN(g.rig, P[s.p].n) + '</b>' : '', cost = s.c > (s.k === 'scope' ? KS.SCOPE_COST : 1) ? ' for ' + s.c + ' tests' : '';
   var sk = g.rig.skin, call = Object.prototype.hasOwnProperty.call(g.calls || {}, s.n) ? g.calls[s.n] : null, said = '';
-  if (call) said = call.v < 0 ? ' No call.' : ' You called ' + (s.k === 'sense' ? esc(sigSenseWord(sk, s.s, call.v)) : sigWords(s.k, call.v, sk)) + ': ' + (call.right ? '<b class="sig-call-ok">right</b>.' : '<b class="sig-call-miss">wrong</b>.');
+  // A kept bench can hand back a call that is no level, pattern or sense word at all: it is logged as a wrong call, without a word.
+  var cw = call && call.v >= 0 ? sigCallWord(s, call.v, sk) : '';
+  if (call) said = call.v < 0 ? ' No call.' : (cw ? ' You called ' + cw : ' Your call') + ': ' + (call.right ? '<b class="sig-call-ok">right</b>.' : '<b class="sig-call-miss">wrong</b>.');
   switch (s.k) {
     case 'sense': return esc(sigSensePast(sk, s.s)) + ' at ' + (s.m !== undefined && M[s.m] ? '<b>' + esc(M[s.m].name) + '</b>' : nm) + ': ' + esc(sigSenseWord(sk, s.s, s.val)) + '.' + said;
     case 'meter': return esc(sigCap(sigTool(sk, 'meter', P[s.p]))) + ' on ' + nm + cost + ': ' + sigWords('meter', s.val, sk, P[s.p]) + '.' + said;
     case 'scope': return esc(sigCap(sigTool(sk, 'scope', P[s.p]))) + ' on ' + nm + cost + ': ' + sigWords('scope', s.val, sk, P[s.p]) + '.' + said;
     case 'flip': return 'Switched ' + nm + ' ' + onoff(s.on).toLowerCase() + '. ' + (s.changed ? 'Something you can see changed.' : 'Nothing you can see changed.');
     case 'open': return 'Opened <b>' + esc(M[s.m].name) + '</b>.';
-    case 'hint': return s.a ? 'Bought a hint: ' + sigActText(g, s.a) + '.' : 'Asked for a hint. Your readings already point to one fault.';
+    case 'hint': return s.a ? 'Bought a hint: ' + sigActText(g, s.a) + '.' : s.before > 1 ? 'Asked for a hint. It had no test to suggest.' : sigOnlyNone(g) ? 'Asked for a hint. Your readings already left nothing wrong.' : 'Asked for a hint. Your readings already point to one fault.';
     case 'ask': var qa = (g.questions || [])[s.q]; return qa ? 'Asked: ' + esc(qa.q) + ' <i>' + esc(qa.a) + '</i>' : 'Asked the customer a question.';
     case 'compare': return esc(KS.compareWord ? KS.compareWord(sk) : 'Compared with a working one') + '. Its readings now show beside yours.';
-    case 'signoff': return esc(KS.signoffWord(sk) || 'Signed it off') + '. ' + (s.ok ? (s.proven ? 'Nothing else was left to explain what you saw.' : 'Other explanations still fit.') : 'There was a fault in it.');
+    // Past tense, as every other line: the skin's word is the button's label, so it follows in brackets.
+    case 'signoff': var sw0 = KS.signoffWord(sk) || ''; return 'Signed it off' + (sw0 && sw0 !== 'Sign it off' ? ' (' + esc(sw0.toLowerCase()) + ')' : '') + '. ' + (s.ok ? (s.proven ? 'Nothing else was left to explain what you saw.' : 'Other explanations still fit.') : 'There was a fault in it.');
     case 'giveup': return 'Handed it back unfixed.';
     case 'reopen': return 'The customer is back: the new <b>' + esc(sigTargetName(g, s.target)) + '</b> died too. Another part, one that comes before it, killed it. The job is open again.';
     case 'swap':
       if (s.comeback) return 'Swapped <b>' + esc(M[s.m].name) + '</b>. It works again, for now.';
-      return 'Swapped <b>' + esc(M[s.m].name) + '</b>. ' + (s.ok ? 'The system works again.' : 'The fault is not in it. +' + KS.WRONG_COST + ' tests.');
+      // On a healthy inspection (a false alarm) there was no fault anywhere: the line must not say it is somewhere else.
+      return 'Swapped <b>' + esc(M[s.m].name) + '</b>. ' + (s.ok ? 'The system works again.' : (s.falseAlarm ? 'Nothing was wrong with it. ' : 'The fault is not in it. ') + (sigBillScored(g) ? 'The new module stays on the bill.' : '+' + KS.WRONG_COST + ' tests.'));
     case 'fix':
       var mw = esc(sigModeName(sk, s.mode, P[s.p]).toLowerCase());
       if (s.comeback) return 'Replaced ' + nm + ' (' + mw + '). It works again, for now.';
-      if (!s.ok) return 'Fixed ' + nm + ' (' + mw + '), but it was not the fault. +' + KS.WRONG_COST + ' tests.';
+      if (!s.ok) return 'Fixed ' + nm + ' (' + mw + '), but ' + (s.falseAlarm ? 'nothing was wrong with it. ' : 'it was not the fault. ') + (sigBillScored(g) ? 'The new part stays on the bill.' : '+' + KS.WRONG_COST + ' tests.');
       if (!s.rightMode) return 'Fixed ' + nm + ' (' + mw + '). Right part, but it ' + esc(sigModePastFor(sk, s.trueMode, P[s.p])) + '.';
       return 'Fixed ' + nm + ' (' + mw + '). ' + (s.verdict === 'proven' ? 'It was the only explanation left.' : 'Other explanations still fit.');
   }
@@ -592,8 +664,16 @@ function sigStepText(g, s) {
 }
 function sigLogHTML(g, review) {
   var G = g.G, show = review || g.coach, h = '<ol class="steps">';
-  h += '<li><span class="n">0</span><span>' + (show ? 'At the start: <b>' + G.hyps0 + '</b> possible faults, in ' + plural(G.suspects0, 'part', 'parts') + ', could explain what the ' + sigW(g.rig.skin).outs + ' show.'
+  // An inspection that looked healthy at the start: "nothing is wrong" was one of the explanations, and is no fault.
+  var al0 = sigHasNone(G) && G.alibi ? G.alibi[G.C.none] : null, none0 = sigHasNone(G) && !(al0 && al0.step === 0) && G.hyps0 > 0;
+  h += '<li><span class="n">0</span><span>' + (show && none0 ? 'At the start: <b>' + (G.hyps0 - 1) + '</b> ' + (G.hyps0 - 1 === 1 ? 'possible fault' : 'possible faults') + ', in ' + plural(G.suspects0, 'part', 'parts') + ', fit what the ' + sigW(g.rig.skin).outs + ' show. So did nothing being wrong.'
+    : show ? 'At the start: <b>' + G.hyps0 + '</b> ' + (G.hyps0 === 1 ? 'possible fault' : 'possible faults') + ', in ' + plural(G.suspects0, 'part', 'parts') + ', could explain what the ' + sigW(g.rig.skin).outs + ' show.'
     : 'The job is on the bench. ' + sigCap(sigW(g.rig.skin).outs) + ' show what they are getting. Compare them with the manual before you spend a test.') + '</span><span></span></li>';
+  // On an inspection the counts are of faults alone, as the opener and the HUD give them: "nothing is wrong" is
+  // taken out of a step's count for as long as it still fitted (its alibi says at which step it stopped).
+  var insp = sigHasNone(G), causes = insp ? 'Possible faults ' : 'Possible causes ';
+  function noneAt(n, after) { return insp && (!al0 || !(al0.step < n + (after ? 1 : 0))) ? 1 : 0; }
+  function span(s) { return causes + Math.max(0, s.before - noneAt(s.n, 0)) + ' → ' + Math.max(0, s.after - noneAt(s.n, 1)) + '.' + (insp && al0 && al0.step === s.n ? ' Nothing being wrong no longer fits.' : ''); }
   G.steps.forEach(function (s) {
     var tag = '', sub = '';
     if (show) {
@@ -601,13 +681,14 @@ function sigLogHTML(g, review) {
       else if (s.k === 'signoff') tag = '<span class="q ' + (s.ok ? (s.proven ? 'sharp' : 'soft') : 'miss') + '">' + esc(sigVerdictName(g, s.verdict)) + '</span>';
       else if (s.k === 'giveup') tag = '<span class="q miss">Handed back</span>';
       else if (s.comeback) tag = '<span class="q miss">Comeback</span>';
-      else if (s.k === 'reopen') { tag = '<span class="q miss">Back again</span>'; sub = 'Possible causes ' + s.before + ' → ' + s.after + '. The dead replacement rules it out, and points to a part before it.'; }
+      else if (s.k === 'reopen') { tag = '<span class="q miss">Back again</span>'; sub = span(s) + ' The dead replacement rules it out, and points to a part before it.'; }
+      else if (s.falseAlarm) tag = '<span class="q miss">' + esc(sigVerdictName(g, s.verdict)) + '</span>';
       else if (s.k === 'fix') tag = !s.ok ? '<span class="q miss">Wrong part</span>' : !s.rightMode ? '<span class="q miss">Wrong diagnosis</span>' : '<span class="q ' + (s.verdict === 'proven' ? 'sharp' : 'soft') + '">' + esc(sigVerdictName(g, s.verdict)) + '</span>';
       else if (s.k === 'swap') tag = s.ok ? '<span class="q soft">Swapped</span>' : '<span class="q miss">Wrong module</span>';
       else if (s.k === 'hint') tag = '<span class="q soft">Hint</span>';
       else {
         tag = '<span class="q ' + s.q + '">' + QLABEL[s.q] + '</span>';
-        sub = 'Possible causes ' + s.before + ' → ' + s.after + '.';
+        sub = span(s);
         if (s.q === 'none') sub += ' Every fault still possible gives this same reading, so it could not tell them apart.';
         if (s.q === 'extra') sub += ' You already had proof before this test.';
         if (s.q === 'setup') sub += ' No news by itself, but it opened a better test.';
@@ -626,7 +707,7 @@ function sigBrokenHTML(g) {
   if (mode === 'short') {
     var f = (P[c.p].i || [])[0], sibs = [];
     P.forEach(function (q, j) { if (j !== c.p && (q.i || []).indexOf(f) >= 0) sibs.push(esc(q.n)); });
-    t += ', dragging ' + (f >= 0 ? esc(P[f].n) : 'its feed') + ' down' + (sibs.length ? ', so ' + sigAnd(sibs) + ' got less too' : '');
+    t += ', dragging ' + (f >= 0 ? esc(P[f].n) : 'its feed') + ' down' + (sibs.length > 3 ? ', so the ' + sibs.length + ' other parts on it got less too' : sibs.length ? ', so ' + sigAnd(sibs) + ' got less too' : '');   // a headline: Details names them all
   }
   var T = C.hyps[C.trueH].sig, sym = [];
   C.free.forEach(function (i) {
@@ -649,10 +730,11 @@ function sigCleanLine(g) {
   }
   return line.filter(function (a, n) {
     if (a.k !== 'open') return true;
-    if (cul && C.modOf[cul.p] === a.m) return true;
+    // Nested: an outer cover counts too, when the fault or a later reading sits in a module inside it.
+    if (cul && ((C.mods[a.m].mask >> cul.p) & 1)) return true;
     for (j = n + 1; j < line.length; j++) {
       var b = line[j];
-      if ((b.k === 'meter' || b.k === 'scope') && C.modOf[b.p] === a.m && !((C.mods[a.m].ports >> b.p) & 1)) return true;
+      if ((b.k === 'meter' || b.k === 'scope') && ((C.mods[a.m].mask >> b.p) & 1) && !((C.mods[a.m].ports >> b.p) & 1)) return true;
     }
     return false;
   });
@@ -673,22 +755,43 @@ function sigEndHTML(g) {
   }
   return h;
 }
-ACT['sig-signoff'] = function () { var g = sigLive(); if (g && g.G.C.inspect) { g.endArm = 'signoff'; g.sel = ''; render(); } };
-ACT['sig-giveup'] = function () { var g = sigLive(); if (g && !g.G.C.inspect) { g.endArm = 'giveup'; g.sel = ''; render(); } };
+// A question asked by keyboard: the pressed button is gone after the redraw, and the focus falls on the first button of
+// the question (its Yes, so a held or doubled Enter would commit it), or, where the question's panel is not the part
+// panel, on the page heading. It goes to the button that commits nothing instead, as a sheet parks it on Close (the
+// deep bench does the same in tree-swap). Nothing moves for the pointer, or when the focus is somewhere else.
+function sigAskFocus(yes, no) {
+  try {
+    var a = document.activeElement, on = !!(a && a.getAttribute && a.getAttribute('data-act') === yes);
+    if (!on && typeof focusKbd !== 'undefined' && focusKbd) on = !a || a === document.body || !!(a.matches && a.matches('h1, [role="heading"]'));
+    var el = on ? $app.querySelector('[data-act="' + no + '"]') : null;
+    if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
+}
+/* The second tap of a double tap must not answer the question the first one opened, nor repeat what the first one
+   paid for: the screen is redrawn at once, and on a phone the Yes (or the same button again) is under the finger by
+   then. The tap that did it notes its time; the same kind of tap within SIG_TAP_GRACE ms of it is passed by. Only real
+   events carry a time (as PANEL_GRACE in src/ui4.js), so keys, timers and the tests are never held back. */
+var SIG_TAP_GRACE = 400, sigTapAt = null, sigTapKey = '';
+function sigEvT(ev) { var t = ev ? ev.timeStamp : null; return typeof t === 'number' && isFinite(t) ? t : null; }
+function sigTapNote(ev, key) { sigTapAt = sigEvT(ev); sigTapKey = sigTapAt === null ? '' : key; }
+function sigTapTwice(ev, key) { var t = sigEvT(ev); return t !== null && sigTapAt !== null && sigTapKey === key && t >= sigTapAt && t - sigTapAt < SIG_TAP_GRACE; }
+ACT['sig-signoff'] = function (el, ev) { var g = sigLive(); if (g && g.G.C.inspect) { g.endArm = 'signoff'; g.sel = ''; sigTapNote(ev, 'signoff'); render(); sigAskFocus('sig-signoff-yes', 'sig-end-no'); } };
+ACT['sig-giveup'] = function (el, ev) { var g = sigLive(); if (g && !g.G.C.inspect) { g.endArm = 'giveup'; g.sel = ''; sigTapNote(ev, 'giveup'); render(); sigAskFocus('sig-giveup-yes', 'sig-end-no'); } };
 ACT['sig-end-no'] = function () { var g = sigLive(); if (g) { g.endArm = ''; render(); } };
-ACT['sig-signoff-yes'] = function () {
+ACT['sig-signoff-yes'] = function (el, ev) {
   var g = sigLive();
-  if (!g || g.endArm !== 'signoff') return;
+  if (!g || g.endArm !== 'signoff' || sigTapTwice(ev, 'signoff')) return;
   g.endArm = '';
   var st = sigDo({ k: 'signoff' });
   if (st && !st.ok) toast('There was a fault in it. That is a missed fault.');
   render();
 };
 // Handing back is the player's choice, not an engine action: the job is closed as failed with verdict 'gave-up'.
-ACT['sig-giveup-yes'] = function () {
+ACT['sig-giveup-yes'] = function (el, ev) {
   var g = sigLive();
-  if (!g || g.endArm !== 'giveup') return;
+  if (!g || g.endArm !== 'giveup' || sigTapTwice(ev, 'giveup')) return;
   g.endArm = ''; g.sel = '';
+  if (g.drawer === 'sus' || g.drawer === 'brief') g.drawer = '';     // neither is drawn on the result: do not leave one open unseen
   var G = g.G;
   G.failed = true; G.verdict = 'gave-up';
   G.steps.push({ n: G.steps.length + 1, k: 'giveup', cost: { min: 0, usd: 0 } });
@@ -703,20 +806,29 @@ ACT['sig-giveup-yes'] = function () {
 function sigPending(g) { return g.G.verdict === 'comeback'; }
 function sigTargetName(g, t) { return t && t.m !== undefined ? g.rig.modules[t.m].name : t ? g.rig.parts[t.p].n : ''; }
 function sigPendingHTML(g) {
-  var G = g.G, t = G.comeback && G.comeback.target, nm = esc(sigTargetName(g, t));
+  var G = g.G, t = G.comeback && G.comeback.target, nm = esc(sigTargetName(g, t)), fc = sigFace(g);
+  // The bill card opens as a sheet, as on the finished result: inline it pushed "A week later…" out of the phone's
+  // bottom sheet. Up front, one line: the bill so far and the customer's face (no fair bill: it prices the true repair).
+  var billLine = stBench(g) && !stBillShown(g) ? '<p class="sig-billline">' + fc.face + ' The customer is <b>' + esc(fc.word.toLowerCase()) + '</b>.</p>'
+    : '<p class="sig-billline">Bill <b>' + sigMoney(G.bill.total) + '</b> · ' + fc.face + ' ' + esc(fc.word) + '</p>';
   return '<section class="result sig-result sig-pending"><div class="result-top"><div class="stamp hunch' + (g.stamped ? '' : ' in') + '">' + SIG_VERDICT.comeback + '</div></div>' +
     (g.stamped = true, '') +
     '<h2>The new ' + nm + ' works. The customer leaves happy.</h2>' +
     '<p>You replaced ' + nm + ' and the symptom went away. Whether that was the fault, or only where it showed, you will find out if they come back.</p>' +
-    sigBillHTML(g) +
-    '<div class="actions"><button class="btn tool" data-act="sig-comeback">A week later…</button><button class="btn quiet" data-act="sig-leave">Leave</button></div></section>';
+    billLine +
+    // Once the job is recorded as a comeback (sigSettle: another job or a deep system was opened over it), the week
+    // cannot pass here any more: the callback has it now, and a repair made here would be saved nowhere.
+    '<div class="actions">' + (g.recorded ? '' : '<button class="btn tool" data-act="sig-comeback">A week later…</button>') + '<button class="btn quiet" data-act="sig-leave">Leave</button></div>' +
+    '<p class="sig-more"><button class="btn small" data-act="sig-details">The bill</button></p>' +
+    sigClosedSheet(fitSheet('sig-details-close', 'The bill', sigBillHTML(g), 'sig-details-sheet'), g.details) + '</section>';
 }
 ACT['sig-comeback'] = function () {
   var g = app.sig;
-  if (!g || !sigPending(g)) return;
+  if (!g || !sigPending(g) || g.recorded) return;
   var t = g.G.comeback.target, st = KS.act(g.G, { k: 'reopen' });
   if (!st) return;
-  g.stamped = false; g.sel = ''; g.hint = null;
+  g.stamped = false; g.sel = ''; g.hint = null; g.endArm = ''; g.details = false;
+  g.woke = false;                             // the reopened job wakes up again when the real fault is fixed
   sfx.phone();
   toast('The phone rings. The new ' + sigTargetName(g, t) + ' has died, and the problem is back.');
   render();
@@ -780,8 +892,9 @@ function sigResultHTML(g) {
     '. Par is the number of tests that is always enough to be sure, whatever the readings turn out to be.</p>';
   var K = sigKind(g.src), again = K.again === false ? '' : '<button class="btn" data-act="sig-again">' + (g.src && g.src.kind === 'daily' ? 'Practice run' : 'Run it again') + '</button>';
   var extra = frCardButton(g) + '<button class="btn" data-act="sig-share">Share result</button>', man = '<button class="btn" data-act="sig-manual">Manual</button>';
-  // The starter result keeps three buttons; the card, Share and the manual move into Details.
-  if (starter) more += '<div class="actions st-more">' + extra + man + '</div>';
+  // The starter result keeps three buttons; the card, Share and the manual move into Details. They go on its first
+  // page (lead): at the end of more they fell behind the shortest-way line, which sigDetailPages gives the last page.
+  if (starter) lead += '<div class="actions st-more">' + extra + man + '</div>';
   if (typeof earnHTML === 'function') h += earnHTML(g);
   h += '<div class="actions">' + (K.buttons ? K.buttons(g) || '' : '') + sigNextButton(g.src) + (starter ? again : extra + again + man) +
     '<button class="btn quiet" data-act="sig-leave">Leave</button></div>' + (K.note ? K.note(g) || '' : '') + sigSetDoneNote(g.src);
@@ -915,6 +1028,7 @@ function sigDo(a, sound) {
   g.swapArm = -1;
   sigCallClear(g);
   if (g.G.solved || g.G.failed) {
+    if (g.drawer === 'sus' || g.drawer === 'brief') g.drawer = '';   // neither is drawn on the result: do not leave one open unseen
     g.sel = ''; sigFinish(g); (g.G.verdict === 'proven' ? sfx.proven : g.G.solved ? sfx.hunch : sfx.wrong)();
     if (g.G.solved) sigListenHealthy(g);
   }
@@ -941,14 +1055,29 @@ ACT['sig-sel'] = function (el) {
   render();
 };
 function sigCallClear(g) { g.calling = null; g.callLv = -1; g.callSh = -1; }
+// The call row opened by keyboard: the tool button is gone, and the focus falls on "No idea", where a held or doubled
+// Enter would take the reading with no call made. It goes to Cancel, which spends nothing.
+function sigCallFocus() {
+  try {
+    var a = document.activeElement, el = a && a.getAttribute && a.getAttribute('data-act') === 'sig-call-none' ? $app.querySelector('[data-act="sig-call-cancel"]') : null;
+    if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
+}
+// Can action a be paid for now (the kind's test budget, the time left, the portions)? The same tests sigDo refuses on.
+function sigPayable(g, a) {
+  var K = sigKind(g.src), cap = K.budget ? K.budget(g) : null;
+  if (cap !== null && cap !== undefined && sigTestsFor(g, a) > cap - g.G.tests) return false;
+  return !KS.canAfford || KS.canAfford(g.G, a);
+}
 function sigProbe(k) {
   var g = sigLive(), sel = g && sigSel(g);
   if (!sel || sel.k !== 'p') return;
   var R = sigReadMap(g.G);
   if (!KS.canProbe(g.G, sel.i) || R.scope[sel.i] !== undefined || (k === 'meter' && R.meter[sel.i] !== undefined)) return;
-  if (g.call) {                                   // ask for the call first; the reading waits for it
+  if (g.call && sigPayable(g, { k: k, p: sel.i })) {   // ask for the call first; the reading waits for it
     g.calling = { k: k, p: sel.i }; g.callLv = -1; g.callSh = -1; g.fixing = false; g.mode = -1;
     render();
+    sigCallFocus();
     return;
   }
   if (!sigDo({ k: k, p: sel.i }, sfx.probe)) return;
@@ -960,16 +1089,18 @@ function sigCalled(v) {
   if (!c) return;
   var st = sigDo(c.k === 'sense' ? sigSenseAct(c, c.s) : { k: c.k, p: c.p }, sfx.probe);
   if (st) g.calls[st.n] = { v: v, right: v >= 0 && v === st.val };
+  else sigCallClear(g);                           // refused (sigDo said why): the call row does not stay open
   render();
 }
 // A sense at the picked part or closed module: data-sense is the sense. With Call your shot on, the call comes first.
 ACT['sig-sense'] = function (el) {
   var g = sigLive(), t = g && sigSenseTarget(g), s = Number(el && el.getAttribute('data-sense'));
   if (!t || !(s >= 0 && s < KS.SENSES.length && s === Math.floor(s)) || !KS.canSense(g.G, sigSenseAct(t, s))) return;
-  if (g.call) {
+  if (g.call && sigPayable(g, sigSenseAct(t, s))) {
     g.calling = t.m !== undefined ? { k: 'sense', m: t.m, s: s } : { k: 'sense', p: t.p, s: s };
     g.callLv = -1; g.callSh = -1; g.fixing = false; g.mode = -1; g.swapArm = -1;
     render();
+    sigCallFocus();
     return;
   }
   if (sigDo(sigSenseAct(t, s), sfx.probe)) render();
@@ -1003,10 +1134,12 @@ ACT['sig-listen'] = function () {
   var g = sigLive(), sel = g && sigSel(g);
   if (sel && sel.k === 'p' && Object.prototype.hasOwnProperty.call(g.voices || {}, g.rig.parts[sel.i].n)) { sigListen(g, sel.i); sigAchHook('listen', g); }
 };
-ACT['sig-flip'] = function () {
+// The button is in the same place after the flip, saying the opposite: the second tap of a double tap would flip the
+// switch back and pay for both (sigTapTwice).
+ACT['sig-flip'] = function (el, ev) {
   var g = sigLive(), sel = g && sigSel(g);
-  if (!sel || sel.k !== 'p' || g.rig.parts[sel.i].t !== 'switch') return;
-  if (sigDo({ k: 'flip', p: sel.i }, sfx.flip)) render();
+  if (!sel || sel.k !== 'p' || g.rig.parts[sel.i].t !== 'switch' || sigTapTwice(ev, 'flip' + sel.i)) return;
+  if (sigDo({ k: 'flip', p: sel.i }, sfx.flip)) { sigTapNote(ev, 'flip' + sel.i); render(); }
 };
 function sigModOfSel(g) {
   var sel = sigSel(g);
@@ -1018,13 +1151,23 @@ ACT['sig-open'] = function () {
   if (m < 0 || !KS.canOpen(g.G, m)) return;
   if (sigDo({ k: 'open', m: m }, sfx.open)) render();
 };
-ACT['sig-swap'] = function () { var g = sigLive(), sel = g && sigSel(g); if (sel && sel.k === 'm' && KS.canSwap(g.G, sel.i)) { g.swapArm = sel.i; render(); } };
-ACT['sig-swap-no'] = function () { var g = sigLive(); if (g) { g.swapArm = -1; render(); } };
+ACT['sig-swap'] = function () { var g = sigLive(), sel = g && sigSel(g); if (sel && sel.k === 'm' && KS.canSwap(g.G, sel.i)) { g.swapArm = sel.i; render(); sigAskFocus('sig-swap-yes', 'sig-swap-no'); } };
+// Closed from its own button (the keyboard's place since sigAskFocus), the focus goes back to the button that asked,
+// not to the panel's first tool: a held Enter would go on to press that one, and on a closed module it is "Open the
+// cover", a paid test nobody chose. Held on Swap it only asks and closes again. Only when the focus was on "Not yet" itself; otherwise nothing moves.
+ACT['sig-swap-no'] = function () {
+  var g = sigLive(), on = false;
+  if (!g) return;
+  try { var a = document.activeElement; on = !!(a && a.getAttribute && a.getAttribute('data-act') === 'sig-swap-no'); } catch (e) { on = false; }
+  g.swapArm = -1; render();
+  if (!on) return;
+  try { var el = $app.querySelector('[data-act="sig-swap"]:not([disabled])'); if (el && typeof el.focus === 'function') el.focus({ preventScroll: true }); } catch (e) { /* focus is a courtesy */ }
+};
 ACT['sig-swap-yes'] = function () {
   var g = sigLive();
   if (!g || g.swapArm < 0) return;
   var st = sigDo({ k: 'swap', m: g.swapArm }, sfx.swap);
-  if (st && !st.ok && !g.G.failed) { sfx.wrong(); toast('The fault was not in that module. That cost ' + KS.WRONG_COST + ' tests.'); }
+  if (st && !st.ok && !g.G.failed) { sfx.wrong(); toast((st.falseAlarm ? 'That module was fine. ' : 'The fault was not in that module. ') + (sigBillScored(g) ? 'The new module still goes on the bill.' : 'That cost ' + KS.WRONG_COST + ' tests.')); }
   render();
 };
 /* The first lessons come before the one that teaches naming a fault (Academy lesson 4). There a fix names only the
@@ -1032,13 +1175,15 @@ ACT['sig-swap-yes'] = function () {
    wrong either way), and the result says what it was. The verdict still comes from the evidence, as everywhere. */
 function sigFixAuto(g) { return typeof acadNoNaming === 'function' && acadNoNaming(g); }
 function sigAutoMode(g, i) {
-  var C = g.G.C, t = C.trueH >= 0 ? C.hyps[C.trueH] : null, ms = KS.modesFor(g.rig.parts[i].t, g.rig, (g.rig.parts[i].i || []).length);
+  var C = g.G.C, t = C.trueH >= 0 ? C.hyps[C.trueH] : null, ms = KS.modesFor(g.rig.parts[i].t, g.rig, KS.mainIns(g.rig.parts[i]));
   return t && t.p === i ? t.m : ms.length ? ms[0] : -1;
 }
-ACT['sig-fix'] = function () { var g = sigLive(), sel = g && sigSel(g); if (sel && sel.k === 'p' && KS.canFix(g.G, sel.i)) { g.fixing = true; g.mode = sigFixAuto(g) ? sigAutoMode(g, sel.i) : -1; render(); } };
+// A part already replaced in vain has no fix sheet (the tray says so): the X key must not arm one that cannot be drawn.
+function sigTriedFix(g, i) { return (g.G.steps || []).some(function (s) { return s.k === 'fix' && s.ok === false && !s.comeback && s.p === i; }); }
+ACT['sig-fix'] = function () { var g = sigLive(), sel = g && sigSel(g); if (sel && sel.k === 'p' && KS.canFix(g.G, sel.i) && !sigTriedFix(g, sel.i)) { g.fixing = true; g.mode = sigFixAuto(g) ? sigAutoMode(g, sel.i) : -1; render(); } };
 ACT['sig-mode'] = function (el) {
   var g = sigLive(), sel = g && sigSel(g), m = Number(el.getAttribute('data-mode'));
-  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.rig.parts[sel.i].t, g.rig, (g.rig.parts[sel.i].i || []).length).indexOf(m) < 0) return;
+  if (!sel || sel.k !== 'p' || !g.fixing || KS.modesFor(g.rig.parts[sel.i].t, g.rig, KS.mainIns(g.rig.parts[sel.i])).indexOf(m) < 0) return;
   g.mode = m;
   render();
 };
@@ -1054,10 +1199,18 @@ ACT['sig-hint'] = function () {
   var g = sigLive();
   if (!g) return;
   if (sigKind(g.src).hints === false) { toast('No hints on this job.'); return; }
-  var st = sigDo({ k: 'hint' });
+  // A hint asked for again with nothing done since is the same hint (the engine picks by the bench alone): it is
+  // shown again, not bought again. A double tap on the button, or a second press of H, would else pay twice for it.
+  var last = g.G.steps[g.G.steps.length - 1], again = !!last && last.k === 'hint', st = again ? last : sigDo({ k: 'hint' });
   if (!st) return;
-  if (st.a) { g.hint = st.a; g.sel = st.a.k === 'open' || (st.a.k === 'sense' && st.a.m !== undefined) ? 'm' + st.a.m : 'p' + st.a.p; sfx.probe(); }
-  else toast('Your readings already point to one fault. Fix it.');
+  if (again) { if (g.drawer === 'brief') g.drawer = ''; g.fixing = false; g.mode = -1; g.swapArm = -1; sigCallClear(g); }
+  if (st.a) { g.hint = st.a; g.endArm = ''; g.sel = st.a.k === 'open' || (st.a.k === 'sense' && st.a.m !== undefined) ? 'm' + st.a.m : 'p' + st.a.p; sfx.probe(); }
+  // No step to suggest is not always proof: with the portions used up, several causes can still fit.
+  // With none left the engine drops a meter or scope suggestion: say that, not that nothing would tell more.
+  else if (g.G.H.length > 1 && KS.portionsLeft && KS.portionsLeft(g.G) === 0 && KS.suggest && KS.suggest(g.G)) toast('The best test left needs ' + sigPortionWord(g.rig.skin) + ', and you have none left.');
+  // On an inspection the one explanation left can be "nothing is wrong": then there is no fault to fix.
+  else if (g.G.H.length === 1 && sigOnlyNone(g)) toast('Your readings already leave nothing wrong. ' + ((KS.signoffWord && KS.signoffWord(g.rig.skin)) || 'Sign it off') + '.');
+  else toast(g.G.H.length > 1 ? 'No test you can still do would tell you more. Decide with what you know.' : 'Your readings already point to one fault. Fix it.');
   render();
   sigReveal();
 };
@@ -1108,7 +1261,12 @@ function sigClosedSheet(html, open) { return open ? html : html.replace('<div cl
 ACT['sig-details'] = function () { var g = app.sig; if (g) { g.details = !g.details; render(); } };
 ACT['sig-details-close'] = function () { var g = app.sig; if (g && g.details) { g.details = false; render(); } };
 ACT['sig-share'] = function () { if (app.sig) shareText(sigShare(app.sig)); };
-ACT['sig-share-daily'] = function () { var r = sigGet(sigData().daily, todayKey()); if (r && r.share) shareText(r.share); };
+// The day the screen was last drawn on: its daily buttons (here, on Play, on the shift card) show that day's job and
+// result. Kept in memory only.
+var sigDrawnDay = '';
+AFTER_RENDER.push(function () { sigDrawnDay = todayKey(); });
+// The result shared is the one on the screen: the day it was drawn on (a screen left open over midnight still shares it).
+ACT['sig-share-daily'] = function () { var r = sigGet(sigData().daily, sigDrawnDay || todayKey()); if (r && r.share) shareText(r.share); };
 // A day's job (the service daily, the Garage daily) gets one real try. The try starts when the job does: a job left
 // unfinished, or lost to a reload, saves no result, so without this mark it could be scouted and then replayed as a
 // first try. save.x.dstart = { <kind>: day key it was started }.
@@ -1136,6 +1294,10 @@ function sigDayBtn(play) {
 }
 ACT['sig-daily'] = function () {
   var key = todayKey(), d = sigDailyFor(key);
+  // The screen was drawn on an earlier day (left open over midnight): its button shows yesterday's job or says
+  // "Practice run", and would start the new day's one real try with nothing said. Draw the new day's screen instead
+  // and say so; nothing is started (the Garage daily does the same, src/ext/gdaily.js).
+  if (sigDrawnDay && sigDrawnDay !== key) { toast('A new day has started. Here is today’s job.'); render(); return; }
   if (sigDayLive('daily', key)) { go('sigplay'); return; }
   sigStart(d.rig, { kind: 'daily', key: key, practice: sigDayGate('daily', key, !!sigGet(sigData().daily, key)) });
 };
@@ -1215,9 +1377,12 @@ ON_CHANGE['sig-call-pref'] = function (t) {
 function sigTargets(g) {
   var out = [], P = g.rig.parts, M = g.rig.modules || [], i;
   for (i = 0; i < P.length; i++) if (sigVis(g, i) !== 'hidden') out.push({ s: 'p' + i, x: P[i].x, y: P[i].y });
+  var C = g.G.C, opn = g.G.opn;
   for (i = 0; i < M.length; i++) {
-    if ((g.G.opn >> i) & 1) continue;
-    var c = sigModCells(g.rig, i);
+    if ((opn >> i) & 1) continue;
+    // A module inside a closed one is not drawn (sigBoardDraw), so an arrow must not land on it.
+    if (!C.mods[i].anc.every(function (a) { return (opn >> a) & 1; })) continue;
+    var c = sigModCells(g.rig, i, C);
     out.push({ s: 'm' + i, x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 + 0.01 });
   }
   return out;
@@ -1265,9 +1430,9 @@ function sigKeys(ev) {
     return;
   }
   // The customer's question: 1 to 3 pick a chain.
-  if (!live && frAsking(g) && /^[1-9]$/.test(key) && Number(key) <= g.ex.opts.length) { used(); if (!ev.repeat) ACT['fr-ex']({ getAttribute: function () { return String(Number(key) - 1); } }); return; }
+  if (!live && frAsking(g) && !g.manual && !g.drawer && /^[1-9]$/.test(key) && Number(key) <= g.ex.opts.length) { used(); if (!ev.repeat) ACT['fr-ex']({ getAttribute: function () { return String(Number(key) - 1); } }); return; }
   // On the result, N opens the next job of the set (the Next job button).
-  if (!live && !frAsking(g) && k === 'n' && !g.drawer && !g.manual && !g.details) {
+  if (!live && !frAsking(g) && k === 'n' && !g.drawer && !g.manual && !g.details && !g.frCard) {
     var nx = sigNextJob(g.src);
     if (nx) { used(); if (!ev.repeat) ACT['sig-job']({ getAttribute: function (a) { return a === 'data-set' ? nx.set : a === 'data-id' ? nx.id : null; } }); }
     return;
@@ -1284,25 +1449,33 @@ function sigKeys(ev) {
       else ACT[g.calling.k === 'sense' ? 'sig-call-sense' : 'sig-call-level']({ getAttribute: function () { return String(Number(key) - 1); } });
       return;
     }
-    if ('msfoxh'.indexOf(k) >= 0 && k.length === 1) { used(); toast('Make your call first: 1 to 4 for a level, 0 for no idea.'); return; }
+    if ('msfoxh'.indexOf(k) >= 0 && k.length === 1) { used(); toast(g.calling.k === 'sense' ? 'Make your call first: 1 to ' + nk + ' for what you expect, 0 for no idea.' : 'Make your call first: 1 to 4 for a level, 0 for no idea.'); return; }
     if (key.indexOf('Arrow') === 0) { used(); return; }
   }
   var dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[key];
+  // Not while the fault sheet, the manual or the suspects are open over the bench: a key pressed in a panel must not
+  // spend a test or move the pick behind it. A swap or hand-back question in the tray holds the letter keys too; an
+  // arrow still leaves it, as before, since that spends nothing. (The briefing steps aside; the bench log is no overlay.)
+  var over = g.fixing || g.manual || g.drawer === 'sus', asked = g.swapArm >= 0 || !!g.endArm;
   if (dir) {
     used();
+    if (over) { if (!ev.repeat) toast('Close the panel first.'); return; }
     var next = sigMove(g, dir);
-    if (next !== g.sel) { g.sel = next; g.fixing = false; g.mode = -1; g.swapArm = -1; render(); sigReveal(); }
+    if (next !== g.sel) { g.sel = next; g.fixing = false; g.mode = -1; g.swapArm = -1; g.endArm = ''; render(); sigReveal(); }
     return;
   }
   if ('msfoxh'.indexOf(k) < 0 || k.length !== 1) return;
   if (ev.repeat) return;                       // a held key must not spend tests
   used();
+  if (over) { toast('Close the panel first.'); return; }
+  if (asked) { toast('Answer the question first.'); return; }
   if (k === 'h') { ACT['sig-hint'](); return; }
   var sel = sigSel(g), P = g.rig.parts;
   if (!sel) { toast('Pick a part first. The arrow keys move between parts, ports and modules.'); return; }
   if (k === 'o') {
     var m = sigModOfSel(g);
-    if (m < 0) toast('That is not in a module.');
+    // -1 is also a part whose covers are all off already.
+    if (m < 0) toast(sel.k === 'p' && g.G.C.modOf[sel.i] >= 0 ? 'Its cover is already off.' : 'That is not in a module.');
     else if ((g.G.opn >> m) & 1) toast('That cover is already off.');
     else ACT['sig-open']();
     return;
@@ -1319,10 +1492,20 @@ function sigKeys(ev) {
     else ACT['sig-flip']();
   } else if (k === 'x') {
     if (!KS.canFix(g.G, sel.i)) toast(p.n + ' is behind a closed cover. Open it first.');
+    else if (sigTriedFix(g, sel.i)) toast('You already replaced ' + p.n + ', and it was not the fault.');
     else ACT['sig-fix']();
   }
 }
 document.addEventListener('keydown', sigKeys);
+// The text bench draws its word groups and readers as spans with role="button". The shared Enter and Space handler
+// (src/ui4.js) presses only the drawn parts (g[data-act]), so these are pressed here, the same way.
+document.addEventListener('keydown', function (ev) {
+  if (!ev || ev.defaultPrevented || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+  var t = ev.target;
+  if (!t || !t.matches || !t.matches('span[data-act][role="button"]') || typeof t.dispatchEvent !== 'function' || typeof MouseEvent !== 'function') return;
+  if (ev.preventDefault) ev.preventDefault();
+  t.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
 
 /* The shared close helper (src/ui4.js) calls these acts with null on Escape or a click outside. Note when it did,
    so the same Escape is not handled again by this screen's own keys (which would close a second panel, or leave). */
@@ -1335,8 +1518,8 @@ var sigDismissed = false;
 // A kind's afterEnd runs once, after the act that ended the job has drawn the screen (sigFinish notes the step).
 ['sig-fix-yes', 'sig-swap-yes', 'sig-signoff-yes', 'sig-giveup-yes'].forEach(function (n) {
   var f = ACT[n];
-  ACT[n] = function (el) {
-    var g = app.sig, r = f(el), K = g ? sigKind(g.src) : {};
+  ACT[n] = function (el, ev) {
+    var g = app.sig, r = f(el, ev), K = g ? sigKind(g.src) : {};
     if (g && g.endStep && !g.endRan && K.afterEnd) { g.endRan = true; K.afterEnd(g, g.endStep); }
     return r;
   };

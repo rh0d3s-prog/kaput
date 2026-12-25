@@ -13,9 +13,13 @@
    the Garage's own random cars (KaputBlocks.generateSystem). Nothing here touches a pinned daily.
    Saved: save.x.shpday = { <shop>: { <day key>: { stars, total, par, verdict } } }, the last SHP_KEEP days a shop. */
 var SHP_DAY_STEP = [4, 2, 2, 3, 3, 4, 4];          // by getDay(), Sunday first: Mon and Tue small, Wed and Thu medium, Fri to Sun big
-var SHP_SIZES = { s: { name: 'Small', step: 2, line: 'A few parts, one thing wrong.' }, m: { name: 'Medium', step: 3, line: 'More branches, and one part held in by another.' },
-  l: { name: 'Big', step: 4, line: 'Three branches, two that meet, and faults that only run weak.' } };
-var SHP_KEEP = 30, SHP_TRIES = 30;
+// A size's line says only what every board of that size has, and "often" or "may" for the rest: at step 3 the board
+// maker (sbRig) draws two or three branches and a relay on some boards only, and a weak fault is one draw in four.
+var SHP_SIZES = { s: { name: 'Small', step: 2, line: 'A few parts, one thing wrong.' }, m: { name: 'Medium', step: 3, line: 'Often more branches. One part may be held in by another.' },
+  l: { name: 'Big', step: 4, line: 'Three branches, two that meet. A fault may only run weak.' } };
+// Automotive's walk-ins are the Garage's cars (shp-walk-go), not these boards, so its sizes have lines of their own.
+var SHP_CAR_LINES = { s: 'A small car system, one thing wrong.', m: 'A bigger car system, more to check.', l: 'The biggest car systems, the most to check.' };
+var SHP_KEEP = 400, SHP_TRIES = 30;                 // 400 days kept: as far back as shpStreak counts, so a long streak is not cut short
 var shpCache = {};
 function shpShop(id) { return typeof id === 'string' && sbShopOk(id) && !!shellShopOf(id) ? id : ''; }
 function shpName(id) { var p = shellShopOf(id); return p ? p.name : 'Shop'; }
@@ -126,7 +130,8 @@ function shpPlace(shop, tag, rig) {
   shpParts(shop, rig);
   return sc[0];
 }
-function shpLc(s) { return s.length > 1 && !/^.[^ ]*[A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+// A name's first letter in the middle of a sentence. A name that is a proper noun keeps its capital.
+function shpLc(s) { return s.length > 1 && !/^.[^ ]*[A-Z]/.test(s) && !/^(Sunday|Bluetooth)\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
 // A job for a shop: a Sprint board in the shop's dress, broken fairly, at least par 2 (3 from step 4), told in the
 // customer's words. The same shop, tag and step give the same job. { rig, par, step } or { none: true }.
 function shpBuild(shop, tag, step) {
@@ -159,11 +164,11 @@ var SHP_CHECK = {
   auto: 'In for a check before a long trip.', plumbing: 'The house is being sold and the buyer wants the plumbing checked.',
   electrical: 'An insurance check on the wiring.', cooking: 'The health inspector is due: go down the line before service.',
   hvac: 'The yearly service before winter.', appliance: 'A used machine, checked over before it is sold again.',
-  baking: 'A trial bake before the big order.', computers: 'A small office wants its network checked before a busy week.',
+  baking: 'A trial bake before the big order.', computers: 'The network is due a check before a busy week.',
   clinical: 'A routine checkup, made up for practice.', money: 'The year-end check of the books.',
   grammar: 'A last read before it goes to print.', garden: 'A look around the yard before summer.',
   engines: 'A mower ready for the season?', bikes: 'A safety check before a long ride.', motorcycles: 'A check before a long ride.',
-  electronics: 'A used phone, checked before it is sold again.', logic: 'A safety test of the controls.', aviation: 'The preflight inspection.',
+  electronics: 'A used device, checked before it is sold again.', logic: 'A safety test of the controls.', aviation: 'The preflight inspection.',
   field: 'A routine check on a call.' };
 function shpCheck(shop, tag) {
   var dress = sbDress(shop), out = null;
@@ -198,7 +203,11 @@ function shpData() {
   Object.keys(x).forEach(function (s) {
     if (!shpShop(s) || !x[s] || typeof x[s] !== 'object' || Array.isArray(x[s])) return;
     var days = {}, n = function (v) { v = Number(v); return v >= 0 && v < 1e6 ? Math.floor(v) : 0; };
-    Object.keys(x[s]).filter(function (k) { return !badKey(k) && /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort().slice(-SHP_KEEP).forEach(function (k) {
+    // The latest days up to today are kept first, so keys dated after today (a damaged or imported save, a clock set
+    // back) can never push today's result out; whatever room is left goes to the nearest later days.
+    var tk = todayKey(), dk = Object.keys(x[s]).filter(function (k) { return !badKey(k) && /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+    var dPast = dk.filter(function (k) { return k <= tk; }).slice(-SHP_KEEP), dLater = dk.filter(function (k) { return k > tk; });
+    dPast.concat(dLater.slice(0, SHP_KEEP - dPast.length)).forEach(function (k) {
       var r = x[s][k];
       if (!r || typeof r !== 'object') return;
       days[k] = { stars: Math.min(3, n(r.stars)), total: n(r.total), par: n(r.par), verdict: SIG_VERDICT.hasOwnProperty(r.verdict) ? r.verdict : 'failed' };
@@ -224,6 +233,7 @@ function shpRecord(g, res) {
 // Days in a row this shop's daily was solved, ending today (or yesterday while today is open).
 function shpStreak(shop) {
   var D = shpData()[shop] || {}, ok = function (r) { return !!r && r.stars > 0; }, k = todayKey(), n = 0;
+  if (D[k] && !ok(D[k])) return 0;                            // today's one try was spent without a fix: the run has ended (as gdStreak)
   if (!ok(D[k])) k = gdShift(k, -1);
   while (ok(D[k]) && n < 400) { n++; k = gdShift(k, -1); }
   return n;
@@ -262,6 +272,10 @@ ACT['shp-day'] = function (el) {
   var shop = shpShop(el && el.getAttribute('data-shop')), key = todayKey();
   if (!shop) return;
   if (shop === 'auto') { go('garage-daily'); return; }
+  // The tile was drawn on an earlier day (left open over midnight): it shows that day's stars or state, and would
+  // start the new day's one real try with nothing said. Draw today's tiles and say so; nothing is started (as
+  // Today's job, src/ext/signal.js, and the Garage daily, src/ext/gdaily.js).
+  if (typeof sigDrawnDay === 'string' && sigDrawnDay && sigDrawnDay !== key) { toast('A new day has started. Here is today’s job.'); render(); return; }
   var d = shpDay(shop, key);
   if (!d || d.none) { toast('No job came in today. Try a walk-in.'); return; }
   var practice = sigDayGate('shpday-' + shop, key, !!shpToday(shop));
@@ -301,12 +315,12 @@ function shpStripHTML(shop) {
   var day, rec, dsub;
   if (shop === 'auto') {
     rec = typeof gdData === 'function' ? gdData().days[todayKey()] : null;
-    dsub = rec ? starStr(rec.stars) : shpDayState('gdaily') || 'Garage car';
+    dsub = rec ? shellStars(rec.stars) : shpDayState('gdaily') || 'Garage car';
     day = '<button class="shp-tile" data-act="go" data-to="garage-daily"><span class="shp-t">Daily</span><span class="shp-m">' + dsub + '</span></button>';
   } else {
     rec = shpToday(shop);
     var st = shpStreak(shop);
-    dsub = rec ? '<span class="stars">' + starStr(rec.stars) + '</span>' + (st > 1 ? ' · ' + st + ' days' : '') : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(todayKey())) + ' today';
+    dsub = rec ? shellStars(rec.stars) + (st > 1 ? ' · ' + st + ' days' : '') : shpDayState('shpday-' + shop) || shpSizeOf(shpDayStep(todayKey())) + ' today';
     day = '<button class="shp-tile" data-act="shp-day" data-shop="' + esc(shop) + '" title="One job a day for everyone in this shop. The first try counts."><span class="shp-t">' + 'Daily' + '</span><span class="shp-m">' + dsub + '</span></button>';
   }
   var n = 0;
@@ -320,9 +334,10 @@ function shpStripHTML(shop) {
 function shpWalkSheet() {
   var shop = shpShop(app.shpWalk);
   if (!shop) return '';
+  var car = shop === 'auto' && !!window.KaputBlocks;
   var body = '<p class="muted">Someone walks into ' + esc(shpName(shop)) + ' with a problem. A new job every time.</p><div class="shp-sizes">' +
     Object.keys(SHP_SIZES).map(function (k) {
-      return '<button class="row" data-act="shp-walk-go" data-shop="' + esc(shop) + '" data-size="' + k + '"><span class="row-title">' + SHP_SIZES[k].name + '</span><span class="row-desc">' + SHP_SIZES[k].line + '</span></button>';
+      return '<button class="row" data-act="shp-walk-go" data-shop="' + esc(shop) + '" data-size="' + k + '"><span class="row-title">' + SHP_SIZES[k].name + '</span><span class="row-desc">' + (car ? SHP_CAR_LINES[k] : SHP_SIZES[k].line) + '</span></button>';
     }).join('') + '</div>';
   return fitSheet('shp-walk-close', 'Walk-in', body, 'shp-walk-sheet');
 }

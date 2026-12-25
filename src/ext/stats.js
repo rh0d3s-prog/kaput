@@ -37,7 +37,7 @@ var recSummary = function () { return { solved: 0, proven: '0%' }; };
     return esc((t || id).slice(0, 60));
   }
   function when(r) {
-    var at = num(r.at);
+    var at = typeof r.at === 'number' && r.at > 1e11 && r.at < 1e14 ? r.at : 0;   // a real time: num() would clamp it to 1970
     if (!at) return '';
     var d = new Date(at);
     if (!isFinite(d.getTime())) return '';                  // a hand-edited save can hold a time no date has
@@ -126,6 +126,7 @@ var recSummary = function () { return { solved: 0, proven: '0%' }; };
       last.slice(p * PER, p * PER + PER).forEach(function (r) {
         var bits = [r.co ? 'Coach on' : 'Coach off'], hints = Math.round(num(r.h));
         if (hints > 0) bits.push(plural(hints, 'hint', 'hints'));
+        // A long name (a player's job can run to 60 characters) keeps to two lines, so four rows still fit a phone.
         rows += '<li><span class="rec-when">' + when(r) + '</span><span class="rec-what"><b>' + what(r) + '</b><span class="rec-kind">' + bits.join(' · ') + '</span></span>' +
           '<span class="rec-score">' + Math.round(num(r.c)) + ' vs par ' + Math.round(num(r.par)) + '</span>' +
           '<span class="q ' + (r.s ? (r.p ? 'sharp' : 'soft') : 'miss') + '">' + (r.s ? (r.p ? 'Proven' : 'Hunch') : 'Not fixed') + '</span></li>';

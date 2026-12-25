@@ -108,8 +108,10 @@ function icDecorate(h, caps) {
       var n = /(\d+)\/(\d+)$/.exec(text);
       if (n) extra = '<span class="ic-cost" aria-hidden="true"><span class="ic-n">' + n[1] + '/' + n[2] + '</span></span>';
     } else extra = icCost(parts.slice(1));
+    // The words come out of the page's own markup, where a text node keeps a raw double quote: escape it for the attributes.
+    text = text.replace(/"/g, '&quot;');
     var tip = text + (M[1] ? '. ' + M[1] : '');
-    return '<button class="' + cls + ' ic" data-act="' + act + '"' + attrs.replace(/ title="[^"]*"/, '') + ' data-tip="' + tip + '"' + (/ aria-label="/.test(attrs) ? '' : ' aria-label="' + text + '"') + '>' +
+    return'<button class="' + cls + ' ic" data-act="' + act + '"' + attrs.replace(/ title="[^"]*"/, '') + ' data-tip="' + tip + '"' + (/ aria-label="/.test(attrs) ? '' : ' aria-label="' + text + '"') + '>' +
       pic + (caps ? '<span class="ic-cap" aria-hidden="true">' + parts[0].replace(/\s*\d+\/\d+$/, '').replace('Bench log', 'Log') + '</span>' : '') + extra + '</button>';
   });
   // Wrong fixes as strikes: one mark for each spare, filled once it is used.
@@ -154,7 +156,8 @@ AFTER_RENDER.push(function () {
   if (!g || g.G.solved || g.G.failed) return;
   var h = $app.innerHTML, was = h, mode = icMode(g), icons = mode === 'icons' || (mode === 'caps' && icKnown(g));
   // The dock comes with the icons: in words the empty tray holds the instructions a new player needs, and both do not fit.
-  if (icons && icWide() && !g.sel && !g.endArm && !g.drawer && !g.manual && !g.fixing) {
+  // Not on the starter bench (src/ext/starter.js): Suspects waits there until the job is over, as its button does.
+  if (icons && icWide() && !g.sel && !g.endArm && !g.drawer && !g.manual && !g.fixing && !(typeof stBench === 'function' && stBench(g))) {
     var dock = icDockHTML(g);
     if (dock) h = h.replace('<section class="log sig-log"', function (m) { return dock + m; }).replace('class="play sig-play ', 'class="play sig-play has-dock ');
   }
@@ -192,7 +195,7 @@ function icTipShow(el, ms) {
   var text = el && el.getAttribute && el.getAttribute('data-tip');
   if (!text || !document.createElement || !document.body) return;
   if (!icTipEl) { icTipEl = document.createElement('div'); icTipEl.id = 'ic-tip'; icTipEl.className = 'ic-tip'; icTipEl.setAttribute('role', 'tooltip'); document.body.appendChild(icTipEl); }
-  icTipEl.innerHTML = text;                       // the tip is the button's own text, already escaped where it was drawn
+  icTipEl.textContent = text;                     // plain text: the attribute comes back decoded, and may hold a player's words
   icTipEl.hidden = false;
   icTipFor = el;
   var r = el.getBoundingClientRect(), t = icTipEl.getBoundingClientRect(), vw = window.innerWidth || 0, vh = window.innerHeight || 0;

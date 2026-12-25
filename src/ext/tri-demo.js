@@ -60,7 +60,21 @@ function tdBeats(type, b) {
   var nm = function (k) { return '<b>' + esc(P[k].n) + '</b>'; }, up = function (s) { return '<b>' + esc(String(s).toUpperCase()) + '</b>'; };
   var chip = W.chip || ['none', 'low', 'normal', 'high'], glow = W.glow || ['off', 'weak', 'working', 'too strong'];
   var hasDev = P.some(function (p) { return p.t === 'load'; });
-  var first = { h: 'When it works', cap: 'This is the machine with nothing wrong. Follow the arrows: that is the way it runs. ' + (hasDev ? 'Each device at the end says what it is doing: ' + up(glow[2]) + ' is a healthy one.' : 'The gauge at the end reads ' + up(chip[2]) + '.'), opt: { fixed: true } };
+  // The words the devices on THIS board carry (sigDevWord, as the board and the complaint have them): a wiper is
+  // "running" and a horn "sounding" where the skin's own word is "working". Those that fit pick(i), or every device.
+  var devWords = function (map, pick, lv, dflt) {
+    var out = [], all = [], add = function (list, w) { if (w && list.indexOf(w) < 0) list.push(w); };
+    P.forEach(function (p, k) {
+      if (p.t !== 'load') return;
+      add(all, sigDevWord(b.rig.skin, p, lv));
+      if (map[k] !== undefined && ((map[k] | 0) >> 1) === (lv >> 1) && pick(k)) add(out, sigDevWord(b.rig.skin, p, map[k]));
+    });
+    return out.length ? out : all.length ? all : [dflt];
+  };
+  var orList = function (list) { return list.length > 1 ? list.slice(0, -1).join(', ') + ' or ' + list[list.length - 1] : list[0]; };
+  var well = devWords(ok, function () { return true; }, 4, glow[2]);
+  var idle = devWords(now, function (k) { return !sym[k]; }, 0, glow[0]);
+  var first = { h: 'When it works', cap: 'This is the machine with nothing wrong. Follow the arrows: that is the way it runs. ' + (hasDev ? 'Each device at the end says what it is doing: ' + orList(well.map(up)) + ' is a healthy one.' : 'The ' + esc(String(sbDress(b.shop).w.meter).toLowerCase()) + ' at the end reads ' + up(chip[2]) + '.'), opt: { fixed: true } };
   var words = { h: 'The words', cap: 'The word over a part is what comes out of it: ' + up(chip[2]) + ', ' + up(chip[1]) + ' or ' + up(chip[0]) + '. No word means nobody measured there. It is not a bad sign.', opt: {} };
   if (type === 'half') {
     var sus = {}, end = -1;
@@ -92,10 +106,14 @@ function tdBeats(type, b) {
   var keepOff = {}, o = b.tdOff, D = sbDress(b.shop).w;
   keepOff[o] = 1;
   P.forEach(function (p, k) { if ((p.i || []).indexOf(o) >= 0) keepOff[k] = 1; });
+  // Page two names the idle devices' own words; where that would run past what a phone shows, the first of them.
+  var say2 = function (w) { return 'The complaint names only what is wrong: ' + sbSay(b) + ' A device that is ' + esc(w) + ' and not in the complaint is meant to be.'; };
+  var cap2 = say2(orList(idle));
+  if (cap2.replace(/<[^>]*>/g, '').length > 215) cap2 = say2(idle[0]);
   return [first,
-    { h: 'Now it is broken', cap: 'The complaint names only what is wrong: ' + sbSay(b) + ' A device that is ' + esc(glow[0]) + ' and not in the complaint is meant to be.', opt: { sym: sym, cleared: tdMask(P, sym) } },
+    { h: 'Now it is broken', cap: cap2, opt: { sym: sym, cleared: tdMask(P, sym) } },
     words,
-    { h: 'Nothing, and fine', cap: nm(o) + ' gives ' + up(chip[0]) + ', and that is right: it is off. A ' + esc(D.not.toLowerCase()) + ', and a part waiting on a second feed or a dashed line, can do the same. <b>The parts</b> lists them.', opt: { sel: 'p' + o, cleared: tdMask(P, keepOff) } },
+    { h: 'Nothing, and fine', cap: nm(o) + ' gives ' + up(chip[0]) + ', and that is right: it is off. ' + tdUp1(tdA(D.not, 'backup')) + ', and a part waiting on a second feed or a dashed line, can do the same. <b>The parts</b> lists them.', opt: { sel: 'p' + o, cleared: tdMask(P, keepOff) } },
     { h: 'How to find it', cap: 'Walk back from the complaint. The fault is where right turns to wrong: fed properly, gives the wrong thing. Take the first wrong reading from the supply, not the one nearest the device.', opt: { sym: sym, cleared: tdMask(P, path) } },
     { h: 'This one', cap: nm(b.cul) + ' is fed ' + up(chip[2]) + ' and gives ' + up(chip[0]) + ': tap it. If every reading on the way is right, the device itself has failed.', opt: { sym: sym, culprit: b.cul, culpritCls: 'fixed', cleared: tdMask(P, path) } },
     { h: 'Harder boards', cap: 'One fault explains all that is wrong. If ' + tdA(D.or, 'part that takes either feed') + ' gives nothing, both sides are dead: find the part both depend on. If ' + tdA(D.and, 'part that needs both feeds') + ' or ' + tdA(D.relay, 'relay') + ' gives nothing, one dead feed is enough.', opt: {} }
@@ -104,7 +122,9 @@ function tdBeats(type, b) {
 // "an interlock", "a sign-off": a shop's name for a part, lower case, with its article.
 // (An "AND gate" keeps its capitals.)
 // A shop whose name for the part is "Needs both" gets the plain words: "a needs both gives nothing" does not read.
-function tdA(name, plain) { var w = String(name && !/^needs both$/i.test(name) ? name : plain); if (!/[A-Z]{2}/.test(w)) w = w.toLowerCase(); return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + esc(w); }
+// A name that takes no article ("Either pan", "Extra heat", "Backup heat", "Combine") is given as it is on the board,
+// in bold: "an either pan gives nothing" and "a combine or an extra heat" do not read.
+function tdA(name, plain) { var w = String(name && !/^needs both$/i.test(name) ? name : plain); if (/^either |heat$|^combine$/i.test(w)) return '<b>' + esc(w) + '</b>'; if (!/[A-Z]{2}/.test(w)) w = w.toLowerCase(); return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + esc(w); }
 function tdUp1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function tdShop() { return triDress() === 'mine' ? triMine() : 'field'; }
 function tdMoving() { return typeof fxMotionOK === 'function' && fxMotionOK(); }
@@ -117,14 +137,17 @@ function triDemoHTML() {
   Object.keys(bt.opt).forEach(function (k) { o[k] = bt.opt[k]; });
   var secs = tdSecs(String(bt.cap).replace(/<[^>]*>/g, '')), auto = !!dm.auto && tdMoving() && !last;
   var daily = type === 'tri' && !triToday(triData()), dots = '';
+  dm.daily = daily;                                             // what the button says, for the press (tri-demo-start)
   for (var k = 0; k < n; k++) dots += '<button class="td-dot' + (k === i ? ' on' : '') + '" data-act="tri-demo-go" data-i="' + k + '" aria-label="Page ' + (k + 1) + ' of ' + n + '"' + (k === i ? ' aria-current="step"' : '') + '></button>';
   return '<aside class="sig-drawer fx-intro tri-demo" role="dialog" aria-label="How ' + TRI_TYPES[type].name + ' works" data-dismissible="tri-demo-close" data-n="' + (dm.n | 0) + '" data-i="' + i + '" style="--fx-d0:0s;--fx-t1:' + secs + 's;--fx-t2:0s">' +
     '<div class="tray-head"><h3>' + TRI_TYPES[type].name + ' · ' + esc(bt.h) + '</h3>' + closeX('tri-demo-close') + '</div>' +
-    '<div class="fx-stage" aria-hidden="true"><div class="fx-b td-b">' + sigBoardSVG({ rig: S.b.rig, G: S.b.G, layer: '' }, o) + '</div></div>' +
+    '<div class="fx-stage" aria-hidden="true"><div class="fx-b td-b">' + triBoardSVG({ rig: S.b.rig, G: S.b.G, layer: '' }, o) + '</div></div>' +
     '<div class="fx-caps td-caps"><p class="fx-cap td-c" role="status">' + bt.cap + '</p></div>' +
     '<div class="td-nav"><div class="td-dots" role="group" aria-label="Pages">' + dots + '</div>' + (auto ? '<div class="fx-prog" aria-hidden="true"><i></i></div>' : '') + '</div>' +
-    '<div class="actions"><button class="btn small" data-act="tri-demo-go" data-i="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Previous</button>' +
-    (last ? '<button class="btn small" data-act="tri-demo" data-t="' + type + '">Replay</button>' : '<button class="btn small tool" data-act="tri-demo-go" data-i="' + (i + 1) + '">Next</button>') +
+    // Previous and Next carry an id: the keyboard focus is found again by it after the page turns. Without one it was
+    // looked up by data-act and data-i, which the dot of the page just opened also carries, and the dots come first.
+    '<div class="actions"><button id="td-prev" class="btn small" data-act="tri-demo-go" data-i="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>Previous</button>' +
+    (last ? '<button class="btn small" data-act="tri-demo" data-t="' + type + '">Replay</button>' : '<button id="td-next" class="btn small tool" data-act="tri-demo-go" data-i="' + (i + 1) + '">Next</button>') +
     '<button class="btn' + (last ? ' tool' : '') + ' td-start" data-act="tri-demo-start">' + (daily ? 'Today’s run' : 'Start') + '</button></div></aside>';
 }
 // Turn the page by itself after its reading time, until the player turns one.
@@ -135,12 +158,25 @@ function tdArm() {
   var n = dm.n, i = dm.i | 0, ms = tdSecs(String(S.beats[i].cap).replace(/<[^>]*>/g, '')) * 1000;
   tdTimer = setTimeout(function () {
     var d2 = app.triDemo;
-    if (!d2 || d2 !== dm || d2.n !== n || (d2.i | 0) !== i || !d2.auto || app.screen !== 'sprint') return;
+    if (!d2 || d2 !== dm || d2.n !== n || (d2.i | 0) !== i || !d2.auto) return;
+    if (app.screen !== 'sprint') { d2.auto = false; return; }   // the player is elsewhere: stop turning, so the page does not show as turning when they are back
+    if (tdHidden()) { d2.away = true; return; }                 // the tab or app is out of sight: the page waits, and is given its time again on the way back (below)
     d2.i = i + 1;
     render();
     tdArm();
   }, ms);
 }
+function tdHidden() { try { return typeof document !== 'undefined' && document.hidden === true; } catch (e) { return false; } }
+// Back in sight: a page that waited starts its reading time again, bar and all.
+try {
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', function () {
+    var dm = app.triDemo;
+    if (!dm || !dm.away || tdHidden()) return;
+    dm.away = false;
+    if (app.screen !== 'sprint') { dm.auto = false; return; }
+    if (dm.auto) { render(); tdArm(); }
+  });
+} catch (e) { /* no page to listen to */ }
 // The first look at a round opens its brief once. Called by viewSprint for the round on show.
 function triDemoFirst(type) {
   if (!tdOk(type) || app.triDemo) return;
@@ -167,11 +203,14 @@ ACT['tri-demo-go'] = function (el) {
   render();
 };
 ACT['tri-demo-close'] = function () { clearTimeout(tdTimer); app.triDemo = null; render(); };
-ACT['tri-demo-start'] = function () {
+ACT['tri-demo-start'] = function (el, ev) {
   var dm = app.triDemo, type = dm && tdOk(dm.type) ? dm.type : '';
   clearTimeout(tdTimer);
   app.triDemo = null;
   if (!type) { render(); return; }
   app.triType = type;
-  triStart(type === 'tri' && !triToday(triData()), type);
+  // The run that counts starts only from a button that said so. A brief drawn after the day's run says Start; left
+  // open over midnight, its Start is still a free run, and the new day's run waits on the first screen.
+  triStart(type === 'tri' && dm.daily !== false && !triToday(triData()), type);
+  if (typeof triStamp === 'function') triStamp(ev);
 };

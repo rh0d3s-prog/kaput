@@ -60,6 +60,26 @@ T.expect(T.index().includes('data-to="achievements"'), 'a section card links to 
   T.click('sig-leave');
 }
 
+/* ---------- a job played again has shown its answer: it adds to no count and no run ---------- */
+{
+  const jb = job('g-crank'), v = S.validate(jb.rig, 400000), cul = S.culprit(v.C), starter = jb.rig.parts.findIndex(p => p.n === 'Starter');
+  const before = JSON.stringify(ach().n), was = ach().n;
+  const prove = () => {
+    pick('p' + starter); T.click('sig-listen');
+    T.click('sig-manual'); T.click('sig-manual');
+    v.line.concat([{ k: 'fix', p: cul.p, mode: cul.mode }]).forEach(doAct);
+  };
+  T.expect(was.fairBill === 1 && was.ear === 1 && was.manualJobs === 1 && was.clean === 1 && was.noSwap === 1, 'the first proof left its counts: ' + before);
+  T.hash('#service'); T.click('sig-job', { set: 'garage', id: 'g-crank' });     // a job that already has a result
+  prove();
+  T.expect(JSON.stringify(ach().n) === before, 'a job with a result, opened and proved again, moves no count and no run: ' + JSON.stringify(ach().n));
+  T.click('sig-again');                                                          // Run it again, from its result
+  prove();
+  T.expect(JSON.stringify(ach().n) === before, 'nor does Run it again: ' + JSON.stringify(ach().n));
+  T.expect(ach().got['fair-bill'].t === 1 && ach().got['good-ear'].t === 1 && !ach().got['on-par'] === !(was.onPar >= 1), 'so no medal moves a tier by replaying one known job');
+  T.click('sig-leave');
+}
+
 /* ---------- a comeback, then the real fix: the surprise appears, and the clean run breaks ---------- */
 {
   const jb = job('g-bulbs'), v = S.validate(jb.rig, 400000), cul = S.culprit(v.C), lamp = jb.rig.parts.findIndex(p => p.n === 'Left lamp');
@@ -88,6 +108,26 @@ T.expect(T.index().includes('data-to="achievements"'), 'a section card links to 
   });
   T.expect(ach().got['set-garage'] && ach().got['set-garage'].t === 1, 'proving every garage job earns Garage regular');
   T.expect(ach().got['all-moves'] && ach().got['all-moves'].t >= 1, 'proving jobs with several moves earns Full toolkit');
+}
+
+/* ---------- a wrong fix is no test, so a proof with one in it is neither on par nor under it ---------- */
+{
+  const U = boot({ globals: { Date: Noon } });
+  const jb = job('g-crank'), v = S.validate(jb.rig, 400000), cul = S.culprit(v.C);
+  const modes = i => S.modesFor(jb.rig.parts[i].t, jb.rig, S.mainIns(jb.rig.parts[i]));
+  const other = jb.rig.parts.findIndex((p, i) => i !== cul.p && !((v.C.killP >> i) & 1) && S.canFix(S.newGame(v.C), i) && modes(i).length > 0);
+  const acts = [{ k: 'fix', p: other, mode: modes(other)[0] }].concat(v.line, [{ k: 'fix', p: cul.p, mode: cul.mode }]);
+  const G = S.replay(v.C, acts);
+  U.expect(other >= 0 && G.verdict === 'proven' && G.wrong === 1 && G.tests <= v.par, 'a job to test with: one wrong fix, then the proof, in no more tests than par (' + G.tests + ' against ' + v.par + ')');
+  const selU = () => { const m = /class="bench sig-bench" data-sel="([^"]*)"/.exec(U.html()); return m ? m[1] : null; };
+  U.hash('#service'); U.click('sig-job', { set: 'garage', id: 'g-crank' });
+  acts.forEach(a => {
+    if (selU() !== 'p' + a.p) U.click('sig-sel', { s: 'p' + a.p });
+    if (a.k === 'fix') { U.click('sig-fix'); U.click('sig-mode', { mode: a.mode }); U.click('sig-fix-yes'); } else U.click('sig-' + a.k);
+  });
+  const rec = ((U.saved().x.signal || {}).jobs || {})['g-crank'], A = U.saved().x.ach || { got: {}, n: {} };
+  U.expect(!!rec && rec.verdict === 'proven' && A.n.clean === 1, 'it was proved, and the proof was counted: ' + JSON.stringify(A.n));
+  U.expect(!A.n.onPar && !A.n.underPar && !A.got['on-par'] && !A.got['lucky-read'], 'with a wrong fix in it, the proof earns neither Right on par nor Lucky read');
 }
 
 /* ---------- damaged saved data never breaks the screen or play ---------- */

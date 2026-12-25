@@ -70,7 +70,10 @@
 .fx-stage .sig-needle, .fx-stage .t-meter .sig-flick { display: none; }     /* a gauge's value is read on the bench */
 .fx-caps { display: grid; }
 .fx-cap { grid-area: 1 / 1; margin: 0; font-weight: 600; font-size: 1.05rem; line-height: 1.35; min-height: 4.05em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
-.fx-intro .fx-b1, .fx-intro .fx-c1 { opacity: 0; }                            /* at rest: the complaint */
+/* A long complaint (over 140 characters; stories run past 200) is set smaller with more lines, so its last
+   sentence is shown and not cut: the board gives up the height. */
+.fx-cap.fx-long { font-size: .9rem; -webkit-line-clamp: 7; }
+.fx-intro .fx-b1, .fx-intro .fx-c1 { opacity: 0; }                          /* at rest: the complaint */
 .fx-prog { height: 4px; border-radius: var(--r1); background: var(--rule); overflow: hidden; }
 .fx-prog i { display: block; height: 100%; width: 100%; background: var(--tool); transform-origin: 0 50%; }
 .fx-intro .actions { flex-wrap: nowrap; }
@@ -78,6 +81,7 @@
 @media (min-width: 900px) {
   .wrap .sig-drawer.fx-intro { left: 0; right: 0; top: 0; bottom: 0; margin: auto; width: min(92vw, 80rem); height: min(90dvh, 56rem); max-height: none; padding: 1rem 1.3rem 1.2rem; }
   .fx-cap { font-size: 1.3rem; min-height: 2.7em; -webkit-line-clamp: 3; }
+  .fx-cap.fx-long { font-size: 1.15rem; -webkit-line-clamp: 4; }
 }
 @media (max-width: 520px) and (max-height: 760px) { .fx-cap { font-size: .95rem; } }
 /* A phone on its side: little height, so the panel takes nearly all of it and the head, caption and buttons shrink
@@ -86,6 +90,7 @@
   .wrap .sig-drawer.fx-intro, .wrap.screen-sigplay.has-tabs .sig-drawer.fx-intro { top: 0; bottom: 0; margin: auto 0; height: calc(100dvh - .8rem); max-height: none; gap: .3rem; padding: .45rem .9rem .55rem; }
   .fx-intro .tray-head h3 { font-size: .95rem; }
   .fx-cap { font-size: .95rem; line-height: 1.3; min-height: 2.6em; -webkit-line-clamp: 2; }
+  .fx-cap.fx-long { font-size: .82rem; line-height: 1.25; -webkit-line-clamp: 3; }
   .fx-intro .actions .btn { min-height: 38px; padding-top: .4rem; padding-bottom: .4rem; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 900px) { .wrap .sig-drawer.fx-intro { margin: auto; } }

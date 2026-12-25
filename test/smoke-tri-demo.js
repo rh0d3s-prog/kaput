@@ -6,7 +6,7 @@
 const { boot } = require('./harness.js');
 
 const MM = { matchMedia: () => ({ matches: false }) };
-const EXT = 'window.__d = { app: app, data: triData, board: tdBoard, beats: tdBeats, secs: tdSecs, read: typeof fxReadS === "function" ? fxReadS : null };';
+const EXT = 'window.__d = { app: app, data: triData, board: tdBoard, beats: tdBeats, secs: tdSecs, word: sigDevWord, okMap: function (b) { return sigFixedMap(b.G).free; }, nowMap: function (b) { return sigReadMap(b.G).free; }, read: typeof fxReadS === "function" ? fxReadS : null };';
 const mk = x => ({ 'kaput.v1': JSON.stringify({ x: Object.assign({ shell: { seen: 1 } }, x) }) });
 const demo = T => (/<aside class="sig-drawer fx-intro tri-demo[\s\S]*?<\/aside>/.exec(T.html()) || [''])[0];
 const page = T => +(/data-i="(\d+)" style=/.exec(demo(T)) || [0, -1])[1];
@@ -70,6 +70,13 @@ const cap = T => ((/class="fx-cap td-c"[^>]*>([\s\S]*?)<\/p>/.exec(demo(T)) || [
   T.click('tri-demo', { t: 'tri' }); T.click('tri-parts');
   T.expect(!demo(T) && /tri-parts-sheet/.test(T.html()), 'opening the parts sheet puts the brief away');
   T.click('tri-parts-close');
+  // left open and the player goes elsewhere (Back, a tab): neither comes back open on the next visit
+  T.click('tri-parts'); T.hash('#work'); T.hash('#sprint');
+  T.expect(!/tri-parts-sheet/.test(T.html()) && !X.app.triParts, 'the parts sheet left open is put away when the player leaves Sprint');
+  T.click('tri-demo', { t: 'tri' }); T.hash('#work');
+  T.expect(X.app.triDemo === null, 'and so is the brief');
+  T.hash('#sprint');
+  T.expect(!demo(T), 'which is not there on the way back');
 
   // the other rounds
   T.click('tri-type', { t: 'half' });
@@ -105,7 +112,27 @@ const cap = T => ((/class="fx-cap td-c"[^>]*>([\s\S]*?)<\/p>/.exec(demo(T)) || [
     T.expect(!!b && beats.length >= 5 && beats[0].opt.fixed === true && beats.every(x => x.h && x.h.length <= 18 && x.cap.replace(/<[^>]*>/g, '').length <= 215 && !/<script/.test(x.cap)), id + ' ' + type + ': a brief that opens on the working machine, with captions short enough to read');
   }));
   const k = X.beats('tri', X.board('tri', 'cooking'));
-  T.expect(/JUST RIGHT is a healthy one/.test(k[0].cap.replace(/<[^>]*>/g, '')) && /RIGHT, UNDER or NONE/.test(k[2].cap.replace(/<[^>]*>/g, '')), 'the kitchen\'s brief uses the kitchen\'s words');
+  T.expect(/ is a healthy one/.test(k[0].cap.replace(/<[^>]*>/g, '')) && /RIGHT, UNDER or NONE/.test(k[2].cap.replace(/<[^>]*>/g, '')), 'the kitchen\'s brief uses the kitchen\'s words');
+  // The device words a brief quotes are the ones on its own board: a wiper is "running", a soup "good" (sigDevWord),
+  // where the skin's general word is "working" or "just right".
+  ['auto', 'cooking', 'baking', 'hvac', 'plumbing'].forEach(id => {
+    const b = X.board('tri', id), bt = X.beats('tri', b), P = b.rig.parts, ok = X.okMap(b), now = X.nowMap(b), txt = x => x.cap.replace(/<[^>]*>/g, '');
+    const well = [], idle = [];
+    P.forEach((p, i) => {
+      if (p.t !== 'load' || ok[i] === undefined || now[i] === undefined) return;
+      if ((ok[i] >> 1) === 2) well.push(X.word(b.rig.skin, p, ok[i]).toUpperCase());
+      if (now[i] === ok[i] && (now[i] >> 1) === 0) idle.push(X.word(b.rig.skin, p, now[i]));
+    });
+    const said = (/doing: (.*) is a healthy one/.exec(txt(bt[0])) || ['', ''])[1].split(/, | or /);
+    T.expect(!well.length || (well.every(w => said.includes(w)) && said.every(w => well.includes(w))), id + ': page one names the healthy words on its board: ' + said.join('/'));
+    const off = (/A device that is (.*) and not in the complaint/.exec(txt(bt[1])) || ['', ''])[1].split(/, | or /);
+    T.expect(!idle.length || off.every(w => idle.includes(w)), id + ': page two names an idle word on its board: ' + off.join('/'));
+  });
+  // a part's name reads in its sentence: the right article, none before a name that takes none, the end part by its own name
+  const pl = x => x.cap.replace(/<[^>]*>/g, ''), lg = X.beats('tri', X.board('tri', 'logic')), kh = X.beats('half', X.board('half', 'cooking'));
+  T.expect(/it is off\. An inverter, and a part/.test(pl(lg[3])) && !/\bA inverter/.test(pl(lg[3])), 'logic: an inverter, not a inverter');
+  T.expect(/If Either pan gives nothing/.test(pl(k[6])) && /If Combine or Extra heat gives nothing/.test(pl(k[6])) && !/\ban? (either|combine|extra heat)\b/i.test(pl(k[6])), 'the kitchen: no article before Either pan, Combine or Extra heat');
+  T.expect(/The thermometer at the end reads RIGHT/.test(pl(kh[0])) && !/gauge/i.test(pl(kh[0])), 'the kitchen\'s Half-split brief calls the end part a thermometer');
 }
 /* without motion: the same pages, turned by hand */
 {
@@ -116,6 +143,34 @@ const cap = T => ((/class="fx-cap td-c"[^>]*>([\s\S]*?)<\/p>/.exec(demo(T)) || [
   S.click('tri-demo-go', { i: '1' });
   S.expect(page(S) === 1, 'Next turns it');
   S.sane('sprint, brief without motion');
+}
+/* out of sight (another tab, another app): the page waits, and has its time again on the way back */
+{
+  const T = boot({ hash: '#sprint', store: mk({ shop: { id: 'plumbing' } }), ext: EXT, globals: MM });
+  T.sandbox.document.hidden = true;
+  for (let k = 0; k < 4; k++) T.runTimers();
+  T.expect(page(T) === 0 && !!demo(T), 'with the page hidden the brief does not turn its pages');
+  T.sandbox.document.hidden = false;
+  if (T.handlers.visibilitychange) T.handlers.visibilitychange({});
+  T.expect(page(T) === 0 && /class="fx-prog"/.test(demo(T)), 'back in sight it is still on page one, with its bar');
+  T.runTimers();
+  T.expect(page(T) === 1, 'and then it turns as before');
+}
+/* a brief left open over midnight: its Start is still the free run the button said */
+{
+  const c = { w: new Date(2026, 5, 10, 12).getTime() };
+  const FD = class extends Date { constructor(...a) { if (a.length) super(...a); else super(c.w); } static now() { return c.w; } };
+  const T = boot({ hash: '#sprint', store: mk({ shop: { id: 'plumbing' }, tri: { demo: { tri: 1, half: 1, call: 1 } } }), ext: EXT, globals: { Date: FD } });
+  const X = T.sandbox.__d;
+  T.click('tri-start', { daily: '1' }); T.click('tri-end');
+  T.click('tri-type', { t: 'tri' }); T.click('tri-demo', { t: 'tri' });
+  T.expect(/data-act="tri-demo-start">Start</.test(demo(T)) && Object.keys(T.saved().x.tri.days).length === 1, 'with the day played, the brief’s button says Start');
+  c.w += 24 * 3600 * 1000;                                   // the brief stays open until the next day
+  T.click('tri-demo-start');
+  const r = X.app.tri;
+  T.expect(!!r && r.active && r.type === 'tri' && r.daily === '' && Object.keys(T.saved().x.tri.days).length === 1, 'pressed the next morning it is a free run: the new day’s run is not spent by a button that said Start');
+  T.click('tri-end'); T.click('tri-type', { t: 'tri' });
+  T.expect(/data-act="tri-start" data-daily="1">Today’s run</.test(T.html()), 'and the first screen offers the new day’s run');
 }
 /* damaged saved data */
 [{ tri: { demo: 'd' } }, { tri: { demo: ['tri'] } }, { tri: { demo: { tri: '<b>', half: 7, '__proto__': 1, call: true } } }].forEach((x, i) => {

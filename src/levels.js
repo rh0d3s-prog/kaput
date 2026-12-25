@@ -489,7 +489,12 @@
   function nextStep(T, st, h) {
     var nd = T.nodes[T.hyps[h].n], b = nd.b, chain = [];
     while (b > 0 && !visited(st, b)) { chain.unshift(b); b = T.parent[b]; }
-    if (chain.length) { var c = chain[0]; return { k: 'enter', b: T.parent[c], box: T.boxAt[c], c: c }; }
+    if (chain.length) {
+      // A box under a closed cover cannot be entered yet (see enterable): the cover comes off first.
+      var c = chain[0], pb = T.parent[c], bq = T.boxAt[c];
+      if (closedAt(T, st, pb, bq)) return { k: 'open', b: pb, m: T.modOf[pb][bq] };
+      return { k: 'enter', b: pb, box: bq, c: c };
+    }
     if (closedAt(T, st, nd.b, nd.p)) return { k: 'open', b: nd.b, m: T.modOf[nd.b][nd.p] };
     return null;
   }
@@ -663,7 +668,11 @@
     else return null;
     var chain = [];
     while (b > 0) { chain.unshift(b); b = T.parent[b]; }
-    for (var i = 0; i < chain.length; i++) line.push({ k: 'enter', b: T.parent[chain[i]], box: T.boxAt[chain[i]], c: chain[i] });
+    // A box inside a module of its board is behind that module's cover: the cover comes off before the box can be
+    // entered or swapped (actT and doSwap refuse it otherwise), and its minutes are on the bill.
+    function cover(bb, q) { var m = T.modOf[bb][q]; if (m >= 0) line.push({ k: 'open', b: bb, m: m }); }
+    for (var i = 0; i < chain.length; i++) { cover(T.parent[chain[i]], T.boxAt[chain[i]]); line.push({ k: 'enter', b: T.parent[chain[i]], box: T.boxAt[chain[i]], c: chain[i] }); }
+    if (target.box !== undefined) cover(target.b, target.box);
     line.push(target);
     var pr = priceLine(T, line);
     return { min: pr.min, usd: pr.usd, total: billTotal(pr.min, pr.usd, T.bill.rate), line: line.map(function (a) { return a.k === 'swap' ? a : playable(T, a); }) };
@@ -917,7 +926,9 @@
     }
     var pr = par(T, { budget: budget });
     res.par = pr.par; res.exact = pr.exact; res.kind = pr.kind; res.nodes = pr.nodes; res.line = pr.line; res.parMs = pr.ms;
-    res.ok = pr.par < 90 && !!pr.line.length;
+    // Par 0 has an empty line and is sound: what shows at the start already proves a part that can be fixed there (the
+    // one-level engine accepts it too). An empty line with any other par means no line was found.
+    res.ok = pr.par < 90 && (pr.par === 0 || !!pr.line.length);
     if (!res.ok) { res.errors.push('This system is too tangled to solve. Simplify it.'); return res; }
     res.parBill = parBillOf(T, { budget: budget });
     res.swapBill = swapBillOf(T);
@@ -1050,7 +1061,7 @@
         var mods = [];
         if (bd.modules !== undefined && bd.modules !== null) {
           if (!Array.isArray(bd.modules) || bd.modules.length > LIMITS.modules) return null;
-          var owner = {}, ids = {};
+          var owner = {}, ids = Object.create(null);   // no inherited names: a module may be called toString
           for (i = 0; i < bd.modules.length; i++) {
             var M = bd.modules[i];
             if (!obj(M) || !Array.isArray(M.parts) || !M.parts.length || (M.sub && M.sub.length)) return null;
@@ -1107,7 +1118,8 @@
   }
   function decode(code) {
     try {
-      if (typeof code !== 'string' || code.length > 60000) return null;
+      // The same length the screens hand out and take (PLY_CODE_MAX, src/ext/svc-players.js): a code they let through is read.
+      if (typeof code !== 'string' || code.length > 64000) return null;
       var mt = code.match(/KSL1\.([A-Za-z0-9_-]+)/);
       if (mt) return sanitizeTree(JSON.parse(unb64u(mt[1])));
       var r = S.decode2(code);

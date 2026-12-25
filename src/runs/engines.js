@@ -275,7 +275,7 @@
         reads: { '': 'Forty minutes in tall grass and it never misses.', coil: 'It quits at thirty minutes. The tester is dark while it winds down.', wire: 'It quits at thirty minutes. The tester is dark while it winds down.', cap: 'It quits at thirty minutes. The tester is still flashing blue while it winds down.' } },
       { id: 'off', name: 'Mow with the stop wire off', dur: 2, cost: 5, again: 2, adds: ['hot'], line: 'Unplugged at the coil. Neither the key nor the seat can stop it now, so a helper walks along with a hand by the gas valve.',
         reads: { '': 'Forty minutes in tall grass and it never misses.', coil: 'It quits at thirty minutes. The tester is dark while it winds down.', cap: 'It quits at thirty minutes. The tester is still flashing blue while it winds down.' } },
-      { id: 'loose', name: 'Crack the cap as it sags', dur: 2, cost: 5, adds: ['hot'], line: 'Half an hour of mowing, one hand ready on the gas cap.',
+      { id: 'loose', name: 'Crack the cap as it sags', dur: 2, cost: 5, adds: ['hot'], line: 'Mowing until it starts to sag, one hand ready on the gas cap.',
         reads: { '': 'Nothing changes when you loosen it.', cap: 'A long hiss, and the engine picks up again.' } }
     ],
     how: ['Why you test it the second it dies', 'Heat faults heal as they cool. Wait ten minutes and the spark is back, so a strong spark on a cold engine proves nothing. Put the tester in line first, then mow until it stops. Spark still there means look at the gas. No spark has two common causes that look the same: the coil, or the wire that grounds it to stop the engine. Unplug that wire at the coil and run it hot again. If it still quits, it is the coil, even a new one. One good run is not proof either, so run it twice.']

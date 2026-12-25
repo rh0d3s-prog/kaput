@@ -25,6 +25,7 @@ T.expect(flat.length >= 40, 'there are written flat jobs to play (' + flat.lengt
 
 /* ---------- every written job: the question after the par line ---------- */
 let asked = 0, none = 0, healthy = 0, wrongTried = 0, rightTried = 0;
+const askedJobs = [];        // the jobs that asked, for the two-tab checks further down
 flat.forEach(({ s, jb }, idx) => {
   const v = S.validate(jb.rig, 200000), cul = S.culprit(v.C);
   T.hash('#jobs-' + s.id);
@@ -37,6 +38,7 @@ flat.forEach(({ s, jb }, idx) => {
   if (!peek) { none++; T.expect(T.html().includes('data-act="sig-details"'), jb.id + ': with no question, the result shows at once'); T.click('sig-leave'); return; }
   asked++;
   const h = T.html();
+  if (h.includes('the right one earns your third star')) askedJobs.push({ s, jb });
   T.expect(peek.length >= 2 && peek.length <= 4 && peek.filter(Boolean).length === 1, jb.id + ': two to four chains, one right (' + peek.length + ')');
   T.expect(h.includes('So what was it?'), jb.id + ': the customer asks');
   T.expect(!h.includes('data-act="sig-details"') && !h.includes('class="sig-faultline"'), jb.id + ': nothing about the fault shows before the answer');
@@ -181,6 +183,7 @@ console.log('  framing: ' + asked + ' jobs asked, ' + none + ' with no visible s
   if (/id="sig-call" checked/.test(U.html())) U.change('sig-call', { checked: false });
   v.line.forEach(a => doAct(U, a)); doAct(U, { k: 'fix', p: cul.p, mode: cul.mode });
   if (U.asking()) {
+    U.expect(!((U.saved().x.frame || {}).fm || {})[jb.id], 'while the question waits, the new card is not in the save');
     U.click('fr-ex-skip');
     U.expect(!U.asking() && U.html().includes('data-act="sig-details"'), 'skip shows the result');
     U.expect(U.saved().x.signal.jobs[jb.id].stars === 2, 'a skipped question keeps two stars');
@@ -234,7 +237,9 @@ console.log('  framing: ' + asked + ' jobs asked, ' + none + ' with no visible s
       if (last[p] === Infinity) {
         for (let n = 1; n <= G.steps.length; n++) { U.click('fr-sus-ev', { n }); U.click('fr-sus-pick', { p }); }
         U.click('fr-sus-back');
-        U.expect(!U.html().includes('data-p="' + p + '"') || U.html().includes('data-act="fr-sus-pick" data-p="' + p + '"'), jb.id + ': a part still in play stays on the list after every step is tried');
+        // Still listed with its Cross off button: a crossed-off entry shows a chip in its place and has no button.
+        const li = (U.html().split('<ul class="fr-sus">')[1] || '').split('</ul>')[0].split('</li>').find(x => x.includes('data-p="' + p + '"')) || '';
+        U.expect(li.includes('data-act="fr-sus-pick" data-p="' + p + '"') && !li.includes('Crossed off'), jb.id + ': a part still in play stays on the list after every step is tried');
         wrongRefused++;
         U.click('fr-sus-back');
       } else {
@@ -270,4 +275,115 @@ console.log('  framing: ' + asked + ' jobs asked, ' + none + ' with no visible s
   U.expect(U.html().includes(alive.length + ' wrong'), 'the wrong tries are shown');
   U.sane('suspects refused');
 }
+
+/* ---------- generated answers: a random job has no written ones, so frChainsOf words them from the readings ----------
+   Checked against the engine's own signatures: one right answer, no two alike, every wrong one wrong for a reason that
+   holds on the board, and the part at fault never named as its own feed. */
+{
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const R = boot({ explain: 'manual', ext: "ACT['t-start'] = function (el) { sigStart(KS.decode2(el.getAttribute('data-code')), { kind: 'random', level: Number(el.getAttribute('data-level')) || 0 }); }; window.__sig = function () { return app.sig; };" });
+  const PLAYED = ['meter', 'scope', 'flip', 'open', 'sense'];
+  let checked = 0, noQ = 0, inside = 0, decoys = 0, turned = 0;
+  for (let level = 0; level <= 2; level++) for (let seed = 1; seed <= 16; seed++) {
+    const tag = 'random level ' + level + ' seed ' + seed;
+    R.click('t-start', { code: S.encode2(S.generate2(seed, level)), level });
+    const g = R.sandbox.__sig();
+    if (!g || !g.cul || !g.line || Array.from(g.line).some(a => PLAYED.indexOf(a.k) < 0)) { if (g) R.click('sig-leave'); continue; }
+    if (/id="sig-call" checked/.test(R.html())) R.change('sig-call', { checked: false });
+    Array.from(g.line).forEach(a => doAct(R, a));
+    doAct(R, { k: 'fix', p: g.cul.p, mode: g.cul.mode });
+    if (!R.asking() || !g.ex) { noQ++; R.click('sig-leave'); continue; }
+    checked++;
+    const h = R.html(), opts = Array.from(g.ex.opts), right = opts.filter(o => o.right), wrong = opts.filter(o => !o.right);
+    const P = g.rig.parts, C = g.G.C, n = C.n, cul = g.cul.p, Ts = C.hyps[C.trueH].sig, Hh = C.healthy, cn = '<b>' + esc(P[cul].n) + '</b>';
+    // The switch setting the answers are worded at: the starting one, or the first where something shows (as frChainsOf picks it).
+    const symsAt = f => Array.from(C.free).filter(k => S.coarse(Ts[f * n + k]) !== S.coarse(Hh[f * n + k]));
+    let cfg = C.cfg0, syms = symsAt(cfg);
+    for (let i = 0; !syms.length && i < (C.nCfg || 1); i++) { syms = symsAt(i); if (syms.length) cfg = i; }
+    const base = cfg * n;
+    R.expect(syms.length > 0, tag + ': a question is asked only when something showed');
+    R.expect(h.includes('So what was it?') && h.includes('You found it: ' + cn + ' ') && /class="fr-q">What you saw: <b>[^<]+<\/b>, [^<]+[\s\S]*?\. How did the fault cause that\?<\/h2>/.test(h), tag + ': the question names the fault found and what was seen');
+    R.expect(typeof g.ex.cause === 'string' && g.ex.cause.length > cn.length + 1 && typeof g.ex.q === 'string' && g.ex.q.length > 30, tag + ': the fault and the question are worded');
+    R.expect(opts.length >= 2 && opts.length <= 4 && right.length === 1, tag + ': two to four answers, one right (' + opts.length + ')');
+    R.expect(new Set(opts.map(o => o.html)).size === opts.length && opts.every(o => typeof o.html === 'string' && o.html.length > 15), tag + ': no two answers alike');
+    if (right.length !== 1) { R.click('sig-leave'); continue; }
+    const rh = right[0].html;
+    // The part at fault is never its own feed: when it is the very thing seen, the answer says the trouble was inside it.
+    const through = rh.indexOf(' comes through ' + cn);
+    if (P.filter(p => p.n === P[cul].n).length === 1) R.expect(through < 0 || rh.slice(0, through).indexOf(cn) < 0, tag + ': the part at fault is not named as its own feed: ' + rh);
+    if (syms[0] === cul && S.MODES[g.cul.mode] !== 'short') { inside++; R.expect(rh.indexOf('The trouble was inside ' + cn) === 0, tag + ': the fault seen at the part itself is told as inside it: ' + rh); }
+    wrong.forEach(o => {
+      R.expect(typeof o.why === 'string' && o.why.indexOf('<b>') === 0 && o.why.length > 20, tag + ': a wrong answer has its reason: ' + o.html);
+      const m = /^<b>([^<]*)<\/b> (?:was|were) giving (?:more|less) than normal too, and that is what reached /.exec(o.html);
+      if (m) {
+        // A wrong cause: a part said to have changed. It is only wrong if that part read exactly as a healthy one does.
+        decoys++;
+        const ks = P.map((p, k) => k).filter(k => esc(P[k].n) === m[1]);
+        R.expect(ks.length > 0 && ks.some(k => k !== cul && Ts[base + k] === Hh[base + k] && (Ts[base + k] >> 3) > 0), tag + ': a part called wrong for changing did not change: ' + o.html);
+      } else {
+        // A wrong direction: the link in the middle, said to have gone the other way.
+        turned++;
+        R.expect(/ got (nothing at all|less than normal, not more|more than normal, not less)\.$/.test(o.why), tag + ': the other wrong answer is the wrong direction: ' + o.html + ' / ' + o.why);
+      }
+    });
+    R.sane('generated question ' + tag);
+    R.explain(true);
+    R.expect(!R.asking() && R.html().includes('<b>That’s right.</b> ' + rh), tag + ': the right answer is confirmed in its own words');
+    R.click('sig-leave');
+  }
+  R.expect(checked >= 12 && decoys > 0, 'random jobs ask with generated answers (' + checked + ' asked, ' + noQ + ' with no question)');
+  console.log('  generated answers: ' + checked + ' random jobs, ' + decoys + ' wrong causes, ' + turned + ' wrong directions, ' + inside + ' seen at the part itself');
+}
+
+/* ---------- two tabs: one try holds across them, and the card waits for the answer ---------- */
+if (askedJobs.length >= 2) {
+  const [{ s, jb }, other] = askedJobs;
+  const solve = (U, x) => {
+    const v = S.validate(x.jb.rig, 200000), cul = S.culprit(v.C);
+    U.hash('#jobs-' + x.s.id); U.click('sig-job', { set: x.s.id, id: x.jb.id });
+    if (/id="sig-call" checked/.test(U.html())) U.change('sig-call', { checked: false });
+    v.line.forEach(a => doAct(U, a)); doAct(U, { k: 'fix', p: cul.p, mode: cul.mode });
+  };
+  const send = (to, from) => { const str = JSON.stringify(from.saved()); to.store['kaput.v1'] = str; to.handlers['w:storage']({ key: 'kaput.v1', newValue: str }); };
+  const said = U => (U.els.toast && U.els.toast.textContent) || '';
+  const from = U => ({ explain: 'manual', store: { 'kaput.v1': JSON.stringify(U.saved()) } });
+  const A = boot({ explain: 'manual' });
+  solve(A, { s, jb });
+  A.expect(A.asking() && A.html().includes('the right one earns your third star') && A.saved().x.signal.jobs[jb.id].stars === 2, 'tab A: the question is open and the third star waits');
+  const rightA = (A.sandbox.__frPeek() || []).indexOf(true);
+  // Another job solved in another tab is no reason to close this question.
+  const B2 = boot(from(A));
+  solve(B2, other);
+  if (B2.asking()) B2.explain(true);
+  send(A, B2);
+  A.expect(A.asking() && !/solved again in another tab/.test(said(A)), 'another job solved in another tab leaves the question open');
+  // The same job solved again in another tab, where the question shows its right answer: the question here is closed.
+  const B = boot(from(A));
+  solve(B, { s, jb });
+  B.expect(B.asking(), 'tab B: the same job, run again, asks too');
+  B.explain(false);
+  B.expect(!B.asking() && B.html().includes('<b>What happened:</b>'), 'tab B: a wrong pick is shown the right answer');
+  send(A, B);
+  A.expect(!A.asking(), 'tab A: the question is closed once the job was solved again in another tab');
+  A.expect(/solved again in another tab/.test(said(A)), 'tab A: and it says why: ' + said(A));
+  A.expect(A.html().includes('data-act="sig-details"') && !A.html().includes('data-act="fr-ex"'), 'tab A: the result shows in its place');
+  A.click('fr-ex', { i: rightA });
+  A.expect(A.saved().x.signal.jobs[jb.id].stars === 2 && !A.html().includes('<b>That’s right.</b>'), 'tab A: the answer seen in the other tab earns no third star here');
+  A.sane('question closed from another tab');
+
+  // While the question is open the job's card stays shut, in the save and on the Field manual screen; leaving opens it.
+  const C = boot({ explain: 'manual' });
+  solve(C, { s, jb });
+  const card = 'data-view="fm-' + s.id + '" data-tab="' + jb.id + '"';
+  C.hash('#fieldmanual'); C.change('fm-set', { value: s.id });
+  C.expect(C.asking() && C.html().includes('<select id="fm-set">') && !C.html().includes(card), 'the Field manual shows no card for a job whose question is still open');
+  C.expect(!((C.saved().x.frame || {}).fm || {})[jb.id], 'nor is the card in the save yet');
+  C.sane('field manual, question open');
+  C.click('sig-leave');
+  C.expect(!C.asking() && ((C.saved().x.frame || {}).fm || {})[jb.id] === 1, 'leaving without an answer still opens the card of the solved job');
+  C.expect(C.saved().x.signal.jobs[jb.id].stars === 2, 'and the unanswered question keeps two stars');
+  C.hash('#fieldmanual'); C.change('fm-set', { value: s.id });
+  C.expect(C.html().includes(card), 'then the Field manual shows it');
+} else T.expect(false, 'two jobs that ask with the third star waiting, for the two-tab checks (' + askedJobs.length + ')');
+
 T.done('framing');

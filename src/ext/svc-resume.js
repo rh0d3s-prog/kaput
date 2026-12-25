@@ -55,7 +55,9 @@ function rsResume() {
   g.coached = !!r.co;
   if (r.acts.length) g.drawer = '';
   rsPutExtra(g, r.x);
-  rsLast = rsDaySig(g);
+  // sigStart drew the clean bench, and that draw kept an empty list over the real one: the draw below writes the
+  // rebuilt list back (rsLast empty, so it is never taken as already written).
+  rsLast = null;
   toast(r.acts.length ? 'Back to today’s job, where you left it.' : 'Back to today’s job.');
   render();
   return true;
@@ -193,7 +195,7 @@ function rsJobKept(src) { var k = rsJobKey(src); return k ? rsJobs()[k] || null 
       for (var i = 0; ok && i < e.acts.length; i++) if (!KS.act(g.G, e.acts[i])) ok = false;
       if (ok && (g.G.solved || g.G.failed) && g.G.verdict !== 'comeback') ok = false;
     } catch (x) { ok = false; }
-    if (!ok) { var m = rsJobs(); delete m[key]; rsJobsStore(m); rsJobLast2[0] = ''; open(el); return; }   // not replayable: a new game
+    if (!ok) { var m = rsJobs(); delete m[key]; rsJobsStore(m); rsJobLast2[0] = ''; if (app.sig === g) app.sig = null; open(el); return; }   // not replayable: a new game (the half-replayed bench is dropped, never settled)
     g.coached = !!e.co;
     if (e.acts.length) g.drawer = '';                     // nothing done yet: the briefing opens as on any first look
     if (e.ag) g.src.again = true;
@@ -334,7 +336,7 @@ function rsDayResume(gate, key, rig, src) {
   g.coached = !!e.co;
   if (e.acts.length) g.drawer = '';
   rsPutExtra(g, e.x);
-  rsDayLast = gate + rsDaySig(g);
+  rsDayLast = '';                                         // as rsResume: the draw below writes the rebuilt list back
   toast(e.acts.length ? 'Back to today’s job, where you left it.' : 'Back to today’s job.');
   render();
   return true;

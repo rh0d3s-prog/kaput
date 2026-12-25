@@ -60,10 +60,14 @@ const fake = (G, extra) => Object.assign({ G: Object.assign({ solved: true, verd
   T.expect(/\+12 points/.test(h) && /Clean run 3/.test(h) && !/earn-chip cash/.test(h), 'what the job added: points and the run, no money when none came');
   h = E.strip(fake({}, { earn0: { pts: 60, cash: -50, run: 3 }, src: { kind: 'job' } }));
   T.expect(/earn-chip cash">\+\$50/.test(h) && !/earn-chip pts/.test(h), 'money is its own chip');
-  h = E.strip(fake({}, { earn0: E.look() }));
+  h = E.strip(fake({}, { earn0: E.look(), src: { kind: 'shpwalk' } }));
   T.expect(/Today’s 5 paid walk-ins are done/.test(h), 'a proven walk-in that added nothing says why');
-  h = E.strip(fake({ verdict: 'hunch' }, { earn0: E.look() }));
+  h = E.strip(fake({ verdict: 'hunch' }, { earn0: E.look(), src: { kind: 'shpwalk' } }));
   T.expect(/A walk-in pays when it is proven/.test(h), 'and a hunch says what would pay');
+  h = E.strip(fake({}, { earn0: E.look() }));
+  T.expect(/Today’s 5 paid random jobs and walk-ins are done/.test(h), 'a proven random job that added nothing is called a random job');
+  h = E.strip(fake({ verdict: 'hunch' }, { earn0: E.look() }));
+  T.expect(/A random job pays when it is proven/.test(h) && !/A walk-in/.test(h), 'and so is one fixed on a hunch');
   h = E.strip(fake({}, { earn0: E.look(), src: { kind: 'job' } }));
   T.expect(!/earn-chip/.test(h), 'a set job that added nothing shows only the rank');
   T.expect(E.html(null) === '' && E.html(fake({ solved: false })) === '', 'no strip before a job ends');
@@ -91,6 +95,8 @@ const fake = (G, extra) => Object.assign({ G: Object.assign({ solved: true, verd
   const g = walk();
   E.pay(g); E.pay(g);
   T.expect(E.pts() === p0 + E.WALK && E.data().n === 1 && /Walk-in proven: \+3 points \(1 of 5 today\)/.test(toastText(T)), 'a proven walk-in pays once: ' + toastText(T));
+  E.pay(walk({}, 'random'));
+  T.expect(E.data().n === 2 && /Random job proven: \+3 points \(2 of 5 today\)/.test(toastText(T)), 'a proven random job is paid as a random job: ' + toastText(T));
   for (let i = 0; i < 9; i++) E.pay(walk({}, i % 2 ? 'random' : 'shpwalk'));
   T.expect(E.pts() === p0 + E.WALK * E.MAX && E.data().n === E.MAX, 'and no more than five in a day');
   T.expect(T.saved().x.earn.n === 5 && /^\d{4}-\d{2}-\d{2}$/.test(T.saved().x.earn.day), 'the count is saved with its day');

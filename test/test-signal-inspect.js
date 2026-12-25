@@ -476,8 +476,8 @@ for (let lv = 0; lv <= 3; lv++) {
     if (s < 20) ok(eq(r, S.generate2(seed, lv, opt)), 'level ' + lv + ' seed ' + seed + ': deterministic');
     if (s < 10) ok(eq(S.generate2(seed, lv, lv === 3 ? { nest: true } : undefined), S.generate2(seed, lv, lv === 3 ? { nest: true, inspect: false } : { inspect: false })), 'level ' + lv + ' seed ' + seed + ': { inspect: false } changes nothing');
     const v = S.validate(r, 12000);
-    if (v.ok && v.exact && r.inspect === 1 && r.limit && r.limit.min === Math.ceil(v.needMin * (1 + S.INSPECT_MARGIN[lv])) && r.limit.min >= v.parBill.min) fair++;
-    else ok(false, 'level ' + lv + ' seed ' + seed + ': fair, exact, with its limit (' + v.errors.join(' ') + ', limit ' + JSON.stringify(r.limit) + ', need ' + v.needMin + ')');
+    if (v.ok && v.exact && v.par >= 1 && r.inspect === 1 && r.limit && r.limit.min === Math.ceil(v.needMin * (1 + S.INSPECT_MARGIN[lv])) && r.limit.min >= v.parBill.min) fair++;
+    else ok(false, 'level ' + lv + ' seed ' + seed + ': fair, exact, a par of 1 or more, with its limit (' + v.errors.join(' ') + ', par ' + v.par + ', limit ' + JSON.stringify(r.limit) + ', need ' + v.needMin + ')');
     if (!v.ok) continue;
     parSum += v.par; limSum += r.limit.min;
     if (!r.fault) healthy++;

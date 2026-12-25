@@ -56,7 +56,7 @@ function walkLead(h) {
 function walkHTML(w) {
   var s = WALK_STEPS[w.i], n = WALK_STEPS.length, last = w.i === n - 1;
   return '<div class="walk-back" aria-hidden="true"></div><div class="walk-hole" aria-hidden="true" hidden></div>' +
-    '<section class="walk-card" data-dismissible="walk-close" role="dialog" aria-modal="true" aria-labelledby="walk-h" data-i="' + w.i + '">' +
+    '<section class="walk-card" data-dismissible="walk-close" role="dialog" aria-modal="true" aria-labelledby="walk-h" tabindex="-1" data-i="' + w.i + '">' +
     '<div class="walk-head"><p class="eyebrow">' + (w.i === 0 && !w.again ? 'A quick look around · ' : '') + (w.i + 1) + ' of ' + n + '</p>' + closeX('walk-close') + '</div>' +
     '<h2 id="walk-h">' + esc(s.title) + '</h2><p class="walk-body">' + esc(s.body) + '</p>' +
     '<div class="walk-dots" aria-hidden="true">' + WALK_STEPS.map(function (x, i) { return '<i' + (i === w.i ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
@@ -91,6 +91,35 @@ function walkPlace() {
     card.style.left = cx + 'px'; card.style.top = cy + 'px';
   } catch (e) { /* the card stays where CSS puts it */ }
 }
+/* By keyboard, the card is the dialog it says it is. The core's focus rules (src/ui4.js) know sheets and drawers, not
+   this card, so after a draw the focus could sit on the page behind it (the heading, or nowhere once Next or Back
+   was gone from the new step). Then it goes to the card itself: read out as a dialog, Enter commits nothing, and Tab
+   goes on to its buttons. Tab stays inside the card while it is up. Pointer play is untouched. */
+function walkCan(card) {
+  return Array.prototype.filter.call(card.querySelectorAll('button:not([disabled])'), function (x) { return !x.getClientRects || x.getClientRects().length > 0; });
+}
+function walkFocus() {
+  try {
+    if (!app.walk || !focusKbd || typeof document === 'undefined' || !document.querySelector) return;
+    var card = document.querySelector('.walk-card'), a = document.activeElement;
+    if (!card || typeof card.focus !== 'function' || (a && card.contains(a))) return;
+    card.focus({ preventScroll: true });
+  } catch (e) { /* focus is a courtesy */ }
+}
+try {
+  document.addEventListener('keydown', function (e) {
+    if (!e || e.key !== 'Tab' || e.defaultPrevented || !app.walk || !document.querySelector) return;
+    var card = document.querySelector('.walk-card');
+    if (!card) return;
+    var can = walkCan(card);
+    if (!can.length) return;
+    var at = can.indexOf(document.activeElement), to = null;
+    if (at < 0) to = e.shiftKey ? can[can.length - 1] : can[0];
+    else if (e.shiftKey && at === 0) to = can[can.length - 1];
+    else if (!e.shiftKey && at === can.length - 1) to = can[0];
+    if (to) { e.preventDefault(); to.focus({ preventScroll: true }); }
+  });
+} catch (e) { /* no document events here */ }
 var walkResizeOn = false;
 AFTER_RENDER.push(function () {
   if (app.walk && app.screen !== 'home') walkEnd();
@@ -104,6 +133,7 @@ AFTER_RENDER.push(function () {
     // A frame, and a timer as well: a page in a hidden tab or frame skips its frames until it is shown.
     if (window.requestAnimationFrame) window.requestAnimationFrame(walkPlace);
     setTimeout(walkPlace, 60);
+    setTimeout(walkFocus, 0);   // after the core has put the focus where it would (render: focusRestore, focusAfter)
     if (!walkResizeOn && window.addEventListener) { walkResizeOn = true; window.addEventListener('resize', function () { if (app.walk) walkPlace(); }); }
   } catch (e) { /* no window: the harness */ }
 });
